@@ -5,7 +5,8 @@ const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu a
   dag: { sis: 0xc3ccd4, uzak: [87, 206], gok: ["#4373a9", "#8fb0cf", "#c9d2da"], sirt: [0x4f5e66, 0x7f8f9c] },
   col: { sis: 0xd2c1a7, uzak: [67, 175], gok: ["#5a7fa8", "#a3b8c6", "#dccbb0"], sirt: [0x8a6a52, 0xa08a74] },
   deniz: { sis: 0xb4c5cc, uzak: [78, 182], gok: ["#3f71a6", "#87abc8", "#bccbd1"], sirt: [0x4c645c, 0x768b92] },
-  sualti: { sis: 0x174a5a, uzak: [25, 102], gok: ["#3d7f8a", "#1d5a72", "#0e3346"] },
+  sualti: { sis: 0x102833, uzak: [9, 62], gok: ["#2a4852", "#142e3b", "#102833"] },
+  savas: { sis: 0x524e49, uzak: [20, 88], gok: ["#30353a", "#4b4f51", "#665d51"], kapali: true },
   uzay: { sis: 0x0c0f18, uzak: [48, 210], gok: ["#05070d", "#0d111d", "#0c0f18"] },
   salon: { sis: 0x4c5054, uzak: [35, 105], gok: ["#2a2e33", "#4e555b", "#4c5054"] }
 };
@@ -13,7 +14,8 @@ const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu a
 const OYUN_TEMALARI = {
   sehir: "araba motor gokart park taksi gazete itfaiye tren",
   dag: "kano kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
-  col: "kovboy tank kepce",
+  col: "kovboy kepce",
+  savas: "tank",
   deniz: "sorf yuzme tekne",
   sualti: "denizalti",
   uzay: "ay uzay",
@@ -72,8 +74,37 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     return bulut;
   }
 
+  // Çok katmanlı kapalı hava: üstten yaygın soğuk gün ışığı, ufukta soluk kuru toz.
+  // Azimut periyodik: kamera dönerken equirectangular dikiş görünmez.
+  function kapaliGok(c, w, h) {
+    const img = c.createImageData(w, h), mix = (a,b,t) => a + (b-a)*t;
+    const smooth = t => t*t*(3-2*t);
+    const hash = (x, y) => ((Math.imul(x + 173, 374761393) ^ Math.imul(y + 55, 668265263)) >>> 0) / 4294967295;
+    function noise(u,v,n,m) {
+      const x=u*n, y=v*m, ix=Math.floor(x), iy=Math.floor(y);
+      const tx=smooth(x-ix), ty=smooth(y-iy), a=(ix+n)%n, b=(a+1)%n;
+      return mix(mix(hash(a,iy),hash(b,iy),tx),mix(hash(a,iy+1),hash(b,iy+1),tx),ty);
+    }
+    for(let y=0;y<h;y++){
+      const v=y/(h-1), up=Math.max(0,1-v*2), horizon=Math.exp(-Math.pow((v-.40)/.15,2.0));
+      const merge=smooth(Math.max(0,Math.min(1,(v-.38)/.11)));
+      for(let x=0;x<w;x++){
+        const u=x/w, ii=4*(y*w+x), wind=v*.14;
+        const strata = .54*noise((u+wind)%1,v,7,19)+.25*noise(u,v,19,48)+.13*noise(u,v,43,91)+.08*noise(u,v,91,179);
+        const bank = .48 + .52*Math.sin((u-.27)*Math.PI*2)**2;
+        const light = (strata-.53)*(25+28*up) + horizon*(8+9*bank);
+        img.data[ii]   = mix(mix(72,43,up) + light + 11*horizon, 0x52, merge);
+        img.data[ii+1] = mix(mix(72,49,up) + light + 5*horizon, 0x4e, merge);
+        img.data[ii+2] = mix(mix(72,54,up) + light - 2*horizon, 0x49, merge);
+        img.data[ii+3] = 255;
+      }
+    }
+    c.putImageData(img,0,0);
+  }
+
   function gokDoku(tema) {
     return dokuYap(1024, 512, (c, w, h) => {
+      if (tema.kapali) { kapaliGok(c, w, h); return; }
       const g = c.createLinearGradient(0, 0, 0, h * 0.52);
       g.addColorStop(0, tema.gok[0]); g.addColorStop(0.64, tema.gok[1]); g.addColorStop(1, tema.gok[2]);
       c.fillStyle = g; c.fillRect(0, 0, w, h);
@@ -202,7 +233,10 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     isik?.(ad);
     const tema = TEMALAR[ad], { doku, sirt } = tonlar.get(ad);
     if (sirt) ufuk.add(sirt);
-    gunduz.map = doku; gunduz.needsUpdate = true;
+    gunduz.map = doku;
+    // Match horizon and display-space fog instead of tonemapping these
+    // deliberately color-matched backdrops a second time.
+    gunduz.toneMapped = ad !== "sualti" && ad !== "savas"; gunduz.needsUpdate = true;
     gok.material = yukselis ? (yuksekGok ||= yuksekGokYap()) : gunduz;
     zemin.material.color.set(tema.sis);
     sahne.fog.color.set(tema.sis);
