@@ -171,3 +171,8 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `taksiMotor` | `assets/ses/oyunlar/taksiMotor.ogg` | Mihacappy, [dv6_idle_bay.wav](https://freesound.org/people/Mihacappy/sounds/819133/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sitenin herkese açık HQ önizlemesi kullanıldı. | Gerçek araç içten yanma kaydı; mono miks, hafif bant filtresi, 0,33 sn çapraz geçişli 32 kHz Ogg döngüsü. Hızla yumuşak devir değişimi; yalnız Taksi. |
 
 OpenGameArt adayları tarayıcı aramasında görülemedi. [Sonniss GDC lisansı](https://sonniss.com/gdc-bundle-license/) oyun senkronizasyonuna izin verse de bu turda yeniden dağıtım koşulları daha açık olan CC0 kaynak seçildi. Sonniss varlığı eklenmedi.
+
+## v0.14 | Gokart
+
+- `gokart.js` bariyer çarpma sesi: Çizgi film köpük/plastik karakterli `duvarCarp` (`squishsplat_impact.mp3` + `plop_02.ogg`) çağrısı kaldırıldı; yerine mevcut CC0 1.0 lisanslı `aracCarp` (`assets/ses/oyunlar/aracCarp1.mp3`, `aracCarp2.mp3`, kaynak: https://opengameart.org/content/100-cc0-metal-and-wood-sfx + https://opengameart.org/content/more-sound-effects) 0.36 düzeyinde bağlandı. `duvarCarp` yalnızca Şekil Duvarı için korunmuştur.
+
