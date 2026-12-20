@@ -51,7 +51,7 @@ export default function balonKur(O) {
         const m = new THREE.Mesh(tepe, K.cevre.dogal); m.position.set(x, 0, z); m.receiveShadow = true; g.add(m);
       }
       silL(o, 0x4aa8e8, -2, 0.03, -2, 9, 0.05, 0, 0, 24); // göl
-      for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xffe0c0, 0xffd0d0, 0xd0e8ff][i % 3], [R.kirmizi, R.mavi, R.turuncu][i % 3], (i % 2) * 0.4); }
+      for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xd8cfc0, 0xc9b48f, 0x9fb1bd][i % 3], [0x6b3a2e, 0x4a4f55, 0x7a4b35][i % 3], (i % 2) * 0.4); }
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.4, Math.sin(a) * (SINIR + 3), 0.4, 0.8, 0, 0, 6); }
       // Havadan okunabilecek tarlalar, bahçeler ve köy patikaları.
       for (let i = 0; i < 11; i++) {

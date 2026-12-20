@@ -1394,26 +1394,22 @@ export default function oyunlar2Kur(O) {
             dl.push(
               p(sil(10), R.gri, xx, 0.08, zz, 0, 0, 0, 0.34, 0.16, 0.34),
               p(sil(10), R.beyaz, xx, 1.25, zz, 0, 0, 0, 0.065, 2.5, 0.065),
-              p(koni(14), CANLI[i % 8], xx, 2.6, zz, 0, 0, 0, 1.56, 0.64, 1.56),
-              p(koni(7), R.beyaz, xx, 2.62, zz, 0, 0.2, 0, 1.52, 0.62, 1.52),
-              p(kure(8), R.sari, xx, 2.95, zz, 0, 0, 0, 0.12),
+              p(koni(14), [0xd8d4cc, 0x2a4d6e, 0x8a3a2a, 0x3a5a4a][i % 4], xx, 2.6, zz, 0, 0, 0, 1.56, 0.64, 1.56),      // keten şemsiye
+                            p(kure(8), 0x9aa0a6, xx, 2.95, zz, 0, 0, 0, 0.08),
               // Ahşap şezlong + renkli minder + yastık
               p(yKutu(0.96, 0.1, 2.08, 0.04), R.ahsap, xx + yon * 1.35, 0.3, zz),
-              p(yKutu(0.86, 0.1, 1.96, 0.05), CANLI[(i + 3) % 8], xx + yon * 1.35, 0.39, zz),
-              p(yKutu(0.9, 0.56, 0.12, 0.04), CANLI[(i + 3) % 8], xx + yon * 1.35, 0.64, zz - 0.94, 0.42, 0, 0),
+              p(yKutu(0.86, 0.1, 1.96, 0.05), [0xe9e6dd, 0x3a4650][i % 2], xx + yon * 1.35, 0.39, zz),
+              p(yKutu(0.9, 0.56, 0.12, 0.04), [0xe9e6dd, 0x3a4650][i % 2], xx + yon * 1.35, 0.64, zz - 0.94, 0.42, 0, 0),
               p(yKutu(0.62, 0.16, 0.16, 0.07), R.beyaz, xx + yon * 1.35, 0.82, zz - 0.84, 0.3, 0, 0)
             );
           } else if (t === 1) {
-            for (let k = 0; k < 6; k++) dl.push(p(sil(10), k % 2 ? 0xb5803f : 0xa36f33, xx + Math.sin(k * 0.3) * 0.2 * yon, 0.4 + k * 0.7, zz, 0, 0, yon * 0.06 * k, 0.24 - k * 0.016, 0.74, 0.24 - k * 0.016));
-            for (let k = 0; k < 3; k++) { const a = k * 2.1; dl.push(p(kure(8), 0x6b4226, xx + yon * 0.25 + Math.cos(a) * 0.24, 4.15, zz + Math.sin(a) * 0.24, 0, 0, 0, 0.14)); }
-            for (let k = 0; k < 7; k++) { const a = k / 7 * PI * 2; dl.push(p(kure(10), k % 2 ? 0x3fae5a : 0x52c86e, xx + Math.cos(a) * 1.08 + yon * 0.25, 4.35, zz + Math.sin(a) * 1.08, 0, -a, 0.42, 1.15, 0.12, 0.36)); }
+            C.palmiyeParca(dl, xx, zz, 1.15);      // ortak palmiye (cevre.js)
           } else {
             dl.push(
-              p(simit(0.56, 0.23, PI * 2, 22), CANLI[(i + 5) % 8], xx, 0.23, zz, PI / 2, 0, 0),
-              p(simit(0.56, 0.06, PI * 2, 22), R.beyaz, xx, 0.44, zz, PI / 2, 0, 0),
-              p(kure(12), R.sari, xx + yon * 1.6, 0.5, zz + 1, 0, 0, 0, 0.52),
-              p(simit(0.5, 0.06, PI * 2, 18), R.kirmizi, xx + yon * 1.6, 0.5, zz + 1, 0.5, 0.3, 0)
+              p(sil(18), 0x8f8b84, xx, 0.42, zz, 0, 0, 0, 0.62, 0.84, 0.62),      // beton saksı
+              p(sil(18), 0x3d3226, xx, 0.85, zz, 0, 0, 0, 0.55, 0.04, 0.55)
             );
+            O.N.egreltiL(dl, xx, zz, 0.9, 0x3d5a2c, 0.86);
           }
         }
         for (let i = 0; i < Math.ceil(BOY / 14); i++) { const zz = -6 - i * 14; dl.push(p(sil(6), R.beyaz, 0, 4.2, zz, 0, 0, PI / 2, 0.025, 15.6, 0.025)); for (let k = 0; k < 16; k++) dl.push(p(koni(3), CANLI[k % 8], -7.4 + k, 3.95, zz, PI, 0, 0, 0.23, 0.46, 0.04)); dl.push(p(sil(8), R.beyaz, -7.8, 2.1, zz, 0, 0, 0, 0.07, 4.2, 0.07), p(sil(8), R.beyaz, 7.8, 2.1, zz, 0, 0, 0, 0.07, 4.2, 0.07)); }
@@ -1606,7 +1602,9 @@ export default function oyunlar2Kur(O) {
         const l = [];
         for (let i = 0; i < 10; i++) l.push(p(yKutu(0.46, 0.035, 0.55, 0.01), i % 2 ? R.beyaz : R.siyah, -2.07 + i * 0.46, 0.03, 0));
         for (const sx of [-2.85, 2.85]) l.push(p(sil(12), R.kirmizi, sx, 1.5, 0, 0, 0, 0, 0.16, 3.0, 0.16), p(sil(12), R.beyaz, sx, 1.5, 0, 0, 0, 0, 0.17, 0.45, 0.17));
-        for (let i = 0; i < 13; i++) { const a = i / 12 * PI; l.push(p(kure(12), CANLI[i % 8], Math.cos(a) * 2.85, 0.5 + Math.sin(a) * 2.85, 0, 0, 0, 0, 0.36, 0.42, 0.36)); }
+        for (const dy of [3.0, 2.55]) l.push(p(yKutu(5.9, 0.08, 0.08, 0.01), 0x3a3c40, 0, dy, 0), p(yKutu(5.9, 0.08, 0.08, 0.01), 0x3a3c40, 0, dy, 0.4));      // bitiş kafes kirişi
+        for (let i = 0; i < 14; i++) l.push(p(yKutu(0.05, 0.62, 0.05, 0.005), 0x3a3c40, -2.7 + i * 0.42, 2.78, (i % 2) * 0.4, 0, 0, (i % 2 ? 0.6 : -0.6)));
+        l.push(p(yKutu(4.2, 0.4, 0.04, 0.01), 0x1d1e21, 0, 2.78, 0.2));
         bitisG.add(ag(l));
         // Siperlikli trafik ışığı direği + parlak sinyal küresi
         lamba = new THREE.Mesh(new THREE.SphereGeometry(0.46, 18, 14), new THREE.MeshStandardMaterial({ color: 0x46d16a, emissive: 0x46d16a, emissiveIntensity: 0.95 }));
@@ -1615,7 +1613,7 @@ export default function oyunlar2Kur(O) {
           p(sil(12), 0x495368, 3.8, 0.16, -4, 0, 0, 0, 0.34, 0.32, 0.34),
           p(sil(10), 0x6b7790, 3.8, 1.85, -4, 0, 0, 0, 0.09, 3.5, 0.09),
           p(yKutu(1.18, 1.25, 0.78, 0.14), 0x2a2438, 3.8, 3.6, -4.18),
-          p(simit(0.48, 0.075, PI * 2, 22), R.sari, 3.8, 3.6, -3.76)
+          p(simit(0.48, 0.05, PI * 2, 22), 0x2a2b2d, 3.8, 3.6, -3.76)
         ]));
         DEK.agac = agac(); DEK.cam = cam();
         const calilar = []; C.caliL(calilar, 0, 0, 1);
@@ -1628,15 +1626,8 @@ export default function oyunlar2Kur(O) {
           }
           DEK["cicek" + i] = birlestir(cl);
         }
-        DEK.bank = birlestir([
-          p(yKutu(1.68, 0.08, 0.22, 0.025), R.ahsap, 0, 0.5, 0.12), p(yKutu(1.68, 0.08, 0.22, 0.025), R.ahsap, 0, 0.5, -0.14),
-          p(yKutu(1.68, 0.18, 0.07, 0.025), R.ahsap, 0, 0.74, -0.26, -0.12, 0, 0), p(yKutu(1.68, 0.18, 0.07, 0.025), R.ahsap, 0, 0.96, -0.29, -0.12, 0, 0),
-          ...[-0.72, 0.72].flatMap(bx => [p(yKutu(0.09, 0.54, 0.5, 0.025), 0x262130, bx, 0.27, 0), p(yKutu(0.11, 0.07, 0.52, 0.02), 0x262130, bx, 0.66, 0), p(yKutu(0.08, 0.52, 0.08, 0.02), 0x262130, bx, 0.82, -0.28)])
-        ]);
-        DEK.balon = birlestir([
-          p(kure(12), R.kirmizi, 0, 2.62, 0, 0, 0, 0, 0.36, 0.44, 0.36), p(kure(12), R.sari, 0.42, 2.84, 0.1, 0, 0, 0, 0.33, 0.4, 0.33), p(kure(12), R.mavi, -0.38, 2.94, -0.1, 0, 0, 0, 0.33, 0.4, 0.33),
-          p(sil(6), R.beyaz, 0, 1.35, 0, 0, 0, 0, 0.014, 2.6, 0.014), p(yKutu(0.46, 0.34, 0.46, 0.06), 0xa9744f, 0, 0.17, 0), p(yKutu(0.48, 0.08, 0.48, 0.02), R.sari, 0, 0.18, 0)
-        ]);
+        DEK.bank = (() => { const l = []; C.bankL(l, 0, 0); return birlestir(l); })();      // ortak park bankı (cevre.js)
+        DEK.balon = (() => { const l = []; C.lambaL(l, 0, 0, 3.6); return birlestir(l); })();      // balon süsü yerine sokak lambası
         DEK.cit = birlestir([
           p(yKutu(0.11, 0.72, 0.11, 0.03), R.beyaz, 0, 0.36, 0), p(koni(4), R.beyaz, 0, 0.78, 0, 0, PI / 4, 0, 0.095, 0.14, 0.095),
           p(yKutu(0.065, 0.085, 2.2, 0.02), R.beyaz, 0, 0.54, -1.1), p(yKutu(0.065, 0.085, 2.2, 0.02), R.beyaz, 0, 0.25, -1.1)
@@ -1895,9 +1886,9 @@ export default function oyunlar2Kur(O) {
         const mGovde = mBoya.clone(); mGovde.side = THREE.DoubleSide;
         const mIc = mPlastik.clone(); mIc.side = THREE.DoubleSide;
         sandal.add(ag([
-          p(kabuk(1, 0), 0x2c7cf5, 0, 0, 0, 0, 0, 0, 1, 1, 2.1),
-          p(simit(0.95, 0.045, PI * 2, 32), R.kirmizi, 0, 0.2, 0, PI / 2, 0, 0, 1, 2.1, 1),
-          p(simit(0.99, 0.07, PI * 2, 32), R.beyaz, 0, 0.39, 0, PI / 2, 0, 0, 1, 2.1, 1)
+          p(kabuk(1, 0), 0x2f4a5c, 0, 0, 0, 0, 0, 0, 1, 1, 2.1),      // koyu petrol mavisi ahşap sandal
+          p(simit(0.95, 0.045, PI * 2, 32), 0xd8d4cc, 0, 0.2, 0, PI / 2, 0, 0, 1, 2.1, 1),
+          p(simit(0.99, 0.07, PI * 2, 32), 0x7a5634, 0, 0.39, 0, PI / 2, 0, 0, 1, 2.1, 1)      // ahşap küpeşte
         ], true, mGovde));
         sandal.add(ag([p(kabuk(0.93, 0.045), 0xb07a48, 0, 0, 0, 0, 0, 0, 1, 1, 2.1)], false, mIc));
         // Su hattının üstünde tek parça, opak ahşap taban. Çıta çizgileri yalnızca yüzeydedir.
@@ -1912,7 +1903,7 @@ export default function oyunlar2Kur(O) {
         sandal.add(ag(doseme, true, tahta), ag([
           p(yKutu(1.3, 0.11, 0.35, 0.035), R.ahsap, 0, 0.33, 1.3),
           p(yKutu(1.2, 0.11, 0.34, 0.035), R.ahsap, 0, 0.31, -1.35),
-          p(kure(10), R.kirmizi, 0, 0.44, -2.06, 0, 0, 0, 0.13)
+          p(sil(10), 0x8d9297, 0, 0.44, -2.06, 0, 0, 0, 0.06, 0.12, 0.06)
         ], true, tahta));
         sandal.add(ag([
           p(sil(10), 0, -0.92, 0.46, -0.1, 0, 0, 0, 0.055, 0.24, 0.055), p(sil(10), 0, 0.92, 0.46, -0.1, 0, 0, 0, 0.055, 0.24, 0.055),
@@ -1923,9 +1914,9 @@ export default function oyunlar2Kur(O) {
           g.add(ag([
             p(sil(10), R.koyuAhsap, yon * 0.6, 0, 0, 0, 0, PI / 2, 0.038, 2.06, 0.038),
             p(sil(10), 0x2a2233, yon * 0.02, 0, 0, 0, 0, PI / 2, 0.052, 0.16, 0.052),
-            p(yKutu(0.66, 0.048, 0.3, 0.022), R.sari, yon * 1.78, -0.02, 0),
-            p(yKutu(0.54, 0.054, 0.08, 0.015), R.kirmizi, yon * 1.82, -0.02, 0),
-            p(kure(10), R.kirmizi, -yon * 0.44, 0, 0, 0, 0, 0, 0.065)
+            p(yKutu(0.66, 0.048, 0.3, 0.022), 0x8a6a48, yon * 1.78, -0.02, 0),
+            p(yKutu(0.54, 0.054, 0.08, 0.015), 0x5a4a38, yon * 1.82, -0.02, 0),
+            p(kure(10), 0x2a2b2d, -yon * 0.44, 0, 0, 0, 0, 0, 0.065)
           ]));
           sandal.add(g); kurekler[t] = g;
         }

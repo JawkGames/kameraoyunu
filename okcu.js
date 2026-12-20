@@ -1,6 +1,6 @@
-// Interactive Game — OKÇU
-// Oyuncak kale kulesinin tepesinde, bize dönük durur; kolları bizim kollarımızın aynasıdır. İki yandan kötü oyuncakların
-// balonları, zeplinleri ve planörleri kaleye doğru gelir. Bir kolunu yaya uzat (nişan: kolun açısı), öbür elinle kirişi
+// Kamera Oyunu — OKÇU
+// Taş kale kulesinin tepesinde, bize dönük durur; kolları bizim kollarımızın aynasıdır. İki yandan istilacıların
+// sıcak hava balonları, zeplinleri ve planörleri kaleye doğru gelir. Bir kolunu yaya uzat (nişan: kolun açısı), öbür elinle kirişi
 // göğsüne doğru çek (ne kadar çekersen o kadar güçlü), bırak: ok yay çizerek uçar. Kuleye değen düşman can götürür.
 // Düşmanlar, oklar ve efektler tek veri tabanlı sistemle havuzdan yönetilir (oyun sırasında yeni nesne yok).
 import efektYap from "./efekt.js";
@@ -139,11 +139,11 @@ export default function okcuKur(O, Y) {
   function zeplinParcalari() {
     const gov = new THREE.LatheGeometry(zeplinProf.map(q => new THREE.Vector2(q[0], q[1])), 26);
     const ust = [
-      p(gov, 0x5c4694, 0, 0, 0, 0, 0, -PI / 2),
+      p(gov, 0x9a9c98, 0, 0, 0, 0, 0, -PI / 2),      // gümüş zeplin
       // Altın perçinli kemerler + parlak burun konisi
-      p(simit(0.67, 0.048, PI * 2, 26), R.sari, 0.32, 0, 0, 0, PI / 2, 0),
-      p(simit(0.64, 0.048, PI * 2, 26), R.sari, -0.42, 0, 0, 0, PI / 2, 0),
-      p(simit(0.45, 0.035, PI * 2, 22), 0xff8a2a, 1.02, 0, 0, 0, PI / 2, 0),
+      p(simit(0.67, 0.03, PI * 2, 26), 0x6b6e70, 0.32, 0, 0, 0, PI / 2, 0),
+      p(simit(0.64, 0.03, PI * 2, 26), 0x6b6e70, -0.42, 0, 0, 0, PI / 2, 0),
+      p(simit(0.45, 0.035, PI * 2, 22), 0x55585b, 1.02, 0, 0, 0, PI / 2, 0),
       p(kure(12), R.sari, 1.48, 0, 0, 0, 0, 0, 0.11),
       // Arka motor yuvası
       p(sil(12), 0x4b5563, -1.46, 0, 0, 0, 0, PI / 2, 0.15, 0.24, 0.15)
@@ -196,22 +196,22 @@ export default function okcuKur(O, Y) {
   function planorParcalari() {
     const ust = [
       // Ana kanat + renkli orta şerit + ahşap ön direk & yan çıtalar
-      p(koni(3), R.kirmizi, 0, 0.06, 0, 0, 0, -PI / 2, 0.98, 1.42, 0.075),
-      p(koni(3), R.sari, 0.05, 0.08, 0, 0, 0, -PI / 2, 0.68, 1.06, 0.085),
+      p(koni(3), 0xe9e7e1, 0, 0.06, 0, 0, 0, -PI / 2, 0.98, 1.42, 0.075),
+      p(koni(3), 0x8a2f2a, 0.05, 0.08, 0, 0, 0, -PI / 2, 0.68, 1.06, 0.085),
       p(koni(3), 0x2a2436, 0.1, 0.09, 0, 0, 0, -PI / 2, 0.42, 0.72, 0.095),
       // Ahşap gövde kirişi + dikey kuyruk dümeni + askı direği
       p(sil(8), 0x8a5629, -0.08, -0.14, 0, 0, 0, PI / 2, 0.034, 1.38, 0.034),
-      p(yKutu(0.32, 0.26, 0.045, 0.015), R.kirmizi, -0.7, 0.02, 0, 0, 0, 0.25),
+      p(yKutu(0.32, 0.26, 0.045, 0.015), 0xe9e7e1, -0.7, 0.02, 0, 0, 0, 0.25),
       p(sil(6), 0x6e4426, 0.05, -0.06, 0, 0, 0, 0, 0.024, 0.34, 0.024),
       p(sil(6), 0x6e4426, -0.15, -0.16, 0.12, 0.35, 0, 0, 0.018, 0.3, 0.018),
       p(sil(6), 0x6e4426, -0.15, -0.16, -0.12, -0.35, 0, 0, 0.018, 0.3, 0.018)
     ];
     const pervane = O.birlestir([
-      p(kure(8), R.sari, 0, 0, 0, 0, 0, 0, 0.065),
+      p(kure(8), 0x8a2f2a, 0, 0, 0, 0, 0, 0, 0.065),
       p(yKutu(0.024, 0.44, 0.075, 0.01), 0xfbfbfb, 0, 0, 0)
     ]);
     const alt = [
-      p(yKutu(0.28, 0.045, 0.12, 0.015), R.kirmizi, -0.26, -0.5, 0.04, 0, 0, 0.15)      // arkaya dalgalanan atkı ucu
+      p(yKutu(0.28, 0.045, 0.12, 0.015), 0xe9e7e1, -0.26, -0.5, 0.04, 0, 0, 0.15)      // arkaya dalgalanan atkı ucu
     ];
     goblin(alt, 0.02, -0.4, 0.06, 0.92, true);
     return { ust: O.birlestir(ust), alt: O.birlestir(alt), pervane };
@@ -414,7 +414,7 @@ export default function okcuKur(O, Y) {
       if (e.tur === "zeplin") {
         // Zeplin gövdesi ve pervanesi ANINDA patlar, enkaz saçılır, sadece gondol+goblin düşer!
         e.ust.visible = false; if (e.pervane) e.pervane.visible = false;
-        FX.patla(e.x, e.y, e.z, 1.25, [0x5c4694, R.sari, 0x8f5a2b], false);
+        FX.patla(e.x, e.y, e.z, 1.25, [0x9a9c98, 0x6b6e70, 0x8f5a2b], false);
         sokAt(e.x, e.y, e.z, 0xffe066, 2.2);
         kirikSac(e.x, e.y, e.z, "zeplin", 22, 5.6);
       } else if (e.tur === "balon" && Math.random() < 0.3) {
@@ -658,8 +658,8 @@ export default function okcuKur(O, Y) {
       const parcaYildiz = rnk => O.birlestir([p(koni(5), rnk, 0, 0, 0, PI / 2, 0, 0, 0.18, 0.05, 0.18)]);
       parcaGeo.balon = [R.kirmizi, R.sari, R.beyaz, 0xff6b78].map(parcaUcgen);
       parcaGeo.altin = [0xffcf3a, 0xfff3b0, R.beyaz, R.kirmizi].map((r, i) => i < 2 ? parcaYildiz(r) : parcaUcgen(r));
-      parcaGeo.zeplin = [0x5c4694, R.sari, 0x3b2c63, 0x8f5a2b].map((r, i) => i === 3 ? parcaCita(r) : parcaUcgen(r));
-      parcaGeo.planor = [R.kirmizi, R.sari, 0x2a2436, 0x8a5629].map((r, i) => i === 3 ? parcaCita(r) : parcaUcgen(r));
+      parcaGeo.zeplin = [0x9a9c98, 0x6b6e70, 0x4a4d50, 0x8f5a2b].map((r, i) => i === 3 ? parcaCita(r) : parcaUcgen(r));
+      parcaGeo.planor = [0xe9e7e1, 0x8a2f2a, 0x2a2436, 0x8a5629].map((r, i) => i === 3 ? parcaCita(r) : parcaUcgen(r));
       parcaGeo.tahta = [0xb87e42, 0x8f5a2b, 0x7d4c22].map(parcaCita);
 
       // Dikey patlama şok halkaları (kameraya dönük anlık "PAT!" halkası)
@@ -724,22 +724,20 @@ export default function okcuKur(O, Y) {
         l.push(
           p(sil(20), TAS, s * 5.75, 1.48, -0.6, 0, 0, 0, 0.8, 2.95, 0.8),
           p(sil(20), TAS_K, s * 5.75, 2.94, -0.6, 0, 0, 0, 0.88, 0.14, 0.88),
-          p(koni(20), R.kirmizi, s * 5.75, 3.6, -0.6, 0, 0, 0, 1.02, 1.25, 1.02),
+          p(koni(20), 0x4a4f55, s * 5.75, 3.6, -0.6, 0, 0, 0, 1.02, 1.25, 1.02),      // arduvaz kule çatısı
           p(yKutu(0.26, 0.38, 0.1, 0.06), 0x262233, s * 5.75, 2.1, 0.16),
           p(sil(6), 0x6e4426, s * 5.75, 4.42, -0.6, 0, 0, 0, 0.03, 0.6, 0.03)
         );
-        const yf = new THREE.Mesh(O.birlestir([p(koni(3), s < 0 ? R.sari : R.turkuaz, 0.28, 0, 0, 0, 0, -PI / 2, 0.18, 0.56, 0.03)]), mPlastik);
+        const yf = new THREE.Mesh(O.birlestir([p(koni(3), s < 0 ? 0x7a2a26 : 0x2a4d6e, 0.28, 0, 0, 0, 0, -PI / 2, 0.18, 0.56, 0.03)]), mPlastik);
         yf.position.set(s * 5.75, 4.55, -0.6); grup.add(yf); yanFlamalar.push(yf);
-        for (const [x, z, renk] of [[2.6, -3.3, R.turuncu], [4.5, -3.9, R.mavi], [7.6, -3.1, R.mor]]) {
-          O.cevre.evL(l, s * x, z, 1.7, 1.35, 1.48, 0xf0d2a0, renk, 0);
+        for (const [x, z, renk] of [[2.6, -3.3, 0x6b3a2e], [4.5, -3.9, 0x4a4f55], [7.6, -3.1, 0x7a4b35]]) {
+          O.cevre.evL(l, s * x, z, 1.7, 1.35, 1.48, 0xc9bca5, renk, 0);
         }
       }
       // Ön planda sevimli çiçek ve çalı öbekleri
-      for (const [cx, cz, rn] of [[-2.4, 0.8, R.pembe], [-3.2, 1.2, R.sari], [2.5, 0.9, R.sari], [3.4, 1.1, R.pembe], [-4.8, 0.7, R.beyaz], [4.9, 0.8, R.beyaz]]) {
-        l.push(p(kure(8), R.yesil, cx, 0.12, cz, 0, 0, 0, 0.24, 0.16, 0.24), p(kure(8), rn, cx, 0.24, cz, 0, 0, 0, 0.09));
-      }
+      for (const [cx, cz] of [[-2.4, 0.8], [-3.2, 1.2], [2.5, 0.9], [3.4, 1.1], [-4.8, 0.7], [4.9, 0.8]]) O.N.kayaL(l, cx, 0, cz, 0.28, 0.2, 0.26, 0x7c776e);      // ön planda kaya öbekleri
       for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, x = s * (8.5 + Math.random() * 10), z = -4 - Math.random() * 14, m = new THREE.Mesh(Math.random() < 0.5 ? agacGeo : camGeo, mPlastik); m.position.set(x, 0, z); m.scale.setScalar(0.9 + Math.random() * 0.6); m.castShadow = true; grup.add(m); }
-      for (let i = 0; i < 8; i++) kaba.push(p(kure(16), [0x6cbd62, 0x5fae58, 0x7ac86c][i % 3], -42 + i * 12 + Math.random() * 4, -3, -36 - Math.random() * 10, 0, 0, 0, 11 + Math.random() * 5, 8 + Math.random() * 4, 7));
+      for (let i = 0; i < 8; i++) kaba.push(p(O.N.kayaGeo, [0x5d6b4a, 0x55623f, 0x667353][i % 3], -42 + i * 12 + Math.random() * 4, -3, -36 - Math.random() * 10, 0.1, i, 0, 11 + Math.random() * 5, 8 + Math.random() * 4, 7));
       // Süzülen bulutlar (ayrı mesh'ler ki gökyüzünde yavaşça aksınlar)
       for (let i = 0; i < 6; i++) {
         const bp = [];
@@ -750,10 +748,10 @@ export default function okcuKur(O, Y) {
       }
       grup.add(ag(l), ag(kaba, false), new THREE.Mesh(O.birlestir(parlakL), mParlak));
       bayrak = new THREE.Mesh(O.birlestir([
-        p(yKutu(1.05, 0.6, 0.035, 0.012), R.mavi, 0.52, 0, 0),
-        p(yKutu(1.06, 0.1, 0.04, 0.008), R.sari, 0.52, 0.22, 0),
-        p(yKutu(1.06, 0.1, 0.04, 0.008), R.sari, 0.52, -0.22, 0),
-        p(kure(10), R.sari, 0.52, 0, 0.025, 0, 0, 0, 0.16, 0.16, 0.025)
+        p(yKutu(1.05, 0.6, 0.035, 0.012), 0x2a3f5c, 0.52, 0, 0),      // lacivert sancak, pirinç şerit
+        p(yKutu(1.06, 0.06, 0.04, 0.008), 0xb08d3a, 0.52, 0.27, 0),
+        p(yKutu(1.06, 0.06, 0.04, 0.008), 0xb08d3a, 0.52, -0.27, 0),
+        p(sil(16), 0xb08d3a, 0.52, 0, 0.025, PI / 2, 0, 0, 0.14, 0.02, 0.14)
       ]), mPlastik);
       bayrak.position.set(-0.9, TH + 1.98, -0.9); grup.add(bayrak);
       // ok havuzu, yay, kiriş, takılı ok, yörünge noktaları

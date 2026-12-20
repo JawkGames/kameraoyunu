@@ -61,14 +61,14 @@ export default function ipKur(O) {
       // karşı kule: bölüme göre ipin ucuna taşınır
       kule = new THREE.Group(); const kz = [], kk = [];
       kutu(kz, 0x88806f, 0, -2.5, 0, iki ? 16 : 10, 5, 6); for (let i = 0; i < 9; i++) kutu(kz, dokular[i % 4], 0, -6 - i * 3.5, 0.5, 9 + i * 0.5, 3.6, 5 + i * 0.5);
-      kutu(kk, R.sari, iki ? -4.5 : -2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, R.sari, iki ? 4.5 : 2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, R.sari, 0, 4.3, -1.8, iki ? 9.3 : 4.3, 0.5, 0.3);
+      kutu(kk, 0x4e5257, iki ? -4.5 : -2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, 0x4e5257, iki ? 4.5 : 2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, 0x4e5257, 0, 4.3, -1.8, iki ? 9.3 : 4.3, 0.5, 0.3);      // çelik kapı çerçevesi
       kule.add(ag(kz, false, kayaMalzeme)); kule.add(ag(kk)); g.add(kule);
       kuslar = [0, 1, 2].map(i => { const kus = K.cevre.kusYap(0x8b7968, 0xddd1b4); kus.scale.setScalar(0.78 + i * 0.11); g.add(kus); return kus; });
     }
     function ipKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 3.4 : -3.4) : 0;
       const ip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 1), new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.9 })); ip.position.set(s.cx, -0.05, 0); grup.add(ip); s.ip = ip;
-      s.direkler = []; for (let k = 0; k * KP <= LEN_MAX; k++) { const l = []; kutu(l, R.gri, 0, -0.9, 0, 0.18, 1.8, 0.18); kutu(l, R.sari, 0, -0.05, 0, 0.5, 0.06, 0.5); const m = ag(l); m.position.set(s.cx, 0, k * KP); grup.add(m); s.direkler.push(m); }
+      s.direkler = []; for (let k = 0; k * KP <= LEN_MAX; k++) { const l = []; kutu(l, 0x6e737a, 0, -0.9, 0, 0.18, 1.8, 0.18); kutu(l, 0x4e5257, 0, -0.05, 0, 0.5, 0.06, 0.5); const m = ag(l); m.position.set(s.cx, 0, k * KP); grup.add(m); s.direkler.push(m); }
       s.g = new THREE.Group(); s.direk = direkYap(); s.direk.position.set(0, 0.58, 0.14); s.g.add(s.direk); grup.add(s.g); s.dus = null; return s;
     }
     function ipBoy() {      // ip, direkler ve karşı kule şimdiki boya göre

@@ -163,14 +163,7 @@ export default function oyunlariKur(O) {
     ];
     const cam = C.camAgacGeo(false);
     const agac = C.yaprakAgacGeo();
-    const lamba = birlestir([
-      p(sil(12), 0x495368, 0, 0.18, 0, 0, 0, 0, 0.38, 0.36, 0.38),
-      p(sil(12), 0x5c6780, 0, 0.44, 0, 0, 0, 0, 0.24, 0.22, 0.24),
-      p(sil(10), 0x6b7790, 0, 2.8, 0, 0, 0, 0, 0.1, 4.9, 0.1),
-      p(simit(0.65, 0.08, PI, 14), 0x6b7790, 0.65, 5.15, 0, 0, 0, 0),
-      p(koni(12), 0x495368, 1.3, 5.15, 0, 0, 0, 0, 0.42, 0.24, 0.42),
-      p(kure(12), 0xfff5b8, 1.3, 4.86, 0, 0, 0, 0, 0.29, 0.34, 0.29)
-    ]);
+    const lamba = (() => { const l = []; C.lambaL(l, 0, 0, 5.2); return birlestir(l); })();      // ortak sokak lambası (cevre.js)
     const lastik = birlestir([
       ...[0, 1, 2].map(i => p(simit(0.64, 0.3, PI * 2, 22), [0x241f2e, R.beyaz, R.kirmizi][i], 0, 0.3 + i * 0.58, 0, PI / 2, 0, 0)),
       p(simit(0.64, 0.3, PI * 2, 22), R.kirmizi, 1.28, 0.3, 0.2, PI / 2, 0, 0),
