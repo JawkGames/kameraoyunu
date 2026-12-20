@@ -4,8 +4,8 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 
 | Ses Adı (`SES_YOL`) | Dosya Yolu | Kaynak Sayfa Adresi | Lisans | Not |
 |---|---|---|---|---|
-| `elmas` | https://opengameart.org/content/gold-coin-6 | Özgün sentez | Özgün, proje içi | Yontulmuş taş teması ve sönümlenen kristal rezonansı; eski madeni para jingle’ı kullanılmıyor. |
-| `geriSayim` | https://opengameart.org/content/various-sound-effects-0 | Özgün sentez | Özgün, proje içi | Kısa, yumuşak mekanik yarış geri sayımı. |
+| `elmas` | `assets/ses/elmaslar/elmas.mp3` | Özgün sentez | Özgün, proje içi | Yontulmuş taş teması ve sönümlenen kristal rezonansı; eski madeni para jingle’ı kullanılmıyor. |
+| `geriSayim` | `assets/ses/genel/geriSayim.mp3` | Özgün sentez | Özgün, proje içi | Kısa, yumuşak mekanik yarış geri sayımı. |
 | `adim` | `assets/ses/genel/adim1.mp3`, `adim2.mp3`, `adim3.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Oyuncak Koşusu için 3 hafif adım varyasyonu (`sfx100v2_footstep_wood_01..03`) |
 | `kosuCarp` | `assets/ses/oyunlar/kosuCarp1.mp3`, `kosuCarp2.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Engele çarpma / oyuncak devrilme bonk sesi, 2 varyasyon (`sfx100v2_wood_hit_01..02`) |
 | `halka` | `assets/ses/oyunlar/halka.mp3` | https://opengameart.org/content/swishes-sound-pack + https://opengameart.org/content/bell-dingschimes | CC0 1.0 | Halkadan geçme: hızlı vınn + parıltı çanı (`swish-7.wav` + `bell_ding1.wav` katmanlandı) |
@@ -32,8 +32,8 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `davulTom` | `assets/ses/oyunlar/davulTom.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu mavi/sağ davul gerçek tom örneği (`perc3.ogg`) |
 | `metronom` | `assets/ses/oyunlar/metronom.mp3` | https://opengameart.org/content/ticking-clock | CC0 1.0 | Davulcu son 10 saniye geri sayım tik sesi (`ticking clock - tick1.wav`) |
 | `davul` (müzik) | `assets/ses/muzik/davul.ogg` | https://opengameart.org/content/childrens-march-theme | CC0 1.0 | Davulcu arka plan müziği (`Children's March Theme.wav`, stereo 44.1 kHz ~64 kbps OGG) |
-| `durKalkSarki` | Özgün düzenleme + https://opengameart.org/content/52-cc0-drums-and-synths | Özgün sentez | Özgün, proje içi | Yeşil-sarı ışıkta yumuşak derin vurmalı ve tuşlu motif; son üç vuruş, durma uyarısı. |
-| `durKalkDur` | Özgün düzenleme + https://opengameart.org/content/52-cc0-drums-and-synths | Özgün sentez | Özgün, proje içi | Kırmızı ışıkta kısa, tok dur işareti. |
+| `durKalkSarki` | `assets/ses/oyunlar/durKalkSarki.mp3` | Özgün sentez | Özgün, proje içi | Yeşil-sarı ışıkta yumuşak derin vurmalı ve tuşlu motif; son üç vuruş, durma uyarısı. |
+| `durKalkDur` | `assets/ses/oyunlar/durKalkDur.mp3` | Özgün sentez | Özgün, proje içi | Kırmızı ışıkta kısa, tok dur işareti. |
 | `tankPalet` | `assets/ses/oyunlar/tankPalet.ogg` | Pixabay (u_3rdmeaw7un, tank track ratteling 197409) | Pixabay License | Düşman Savar: yaklaşan tank paleti (döngü, mono) |
 | `heliPervane` | `assets/ses/oyunlar/heliPervane.ogg` | Pixabay (freesound_community, helicopter sound 41975) | Pixabay License | Düşman Savar: yaklaşan helikopter (döngü, mono) |
 | `ucakGecis` | `assets/ses/oyunlar/ucakGecis.mp3` | Pixabay (freesound_community, airplane fly by 26222) | Pixabay License | Düşman Savar: uçağın yaklaşıp geçişi (kırpılmış, mono) |
@@ -55,7 +55,7 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `kungfuSavur` | `assets/ses/oyunlar/kungfuSavur.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Kung Fu: uçan dev yıldız (`Katana Swing.wav`) |
 
 > **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.
-| `ipucuBoing` | https://github.com/wyzowl/sfx-kit | Özgün sentez | Özgün, proje içi | Saklambaçta kısa, kapalı ahşap/bez ipucu; oyuncak yay efekti kullanılmıyor. |
+| `ipucuBoing` | `assets/ses/oyunlar/ipucuBoing.mp3` | Özgün sentez | Özgün, proje içi | Saklambaçta kısa, kapalı ahşap/bez ipucu; oyuncak yay efekti kullanılmıyor. |
 | `kapiAc` | `assets/ses/oyunlar/kapiAc1.mp3`, `kapiAc2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx ; https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | Saklambaç: ahşap ev ve dolap kapısı açılma (2 varyasyon) |
 | `kapiKapa` | `assets/ses/oyunlar/kapiKapa1.mp3`, `kapiKapa2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: ahşap kapı kapanma (`wood_close_01..02`) |
 | `konteynerAc` | `assets/ses/oyunlar/konteynerAc.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: metal konteyner kapısı açılma (`metal_open_01`) |
@@ -70,7 +70,7 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `aramaBasla` | `assets/ses/oyunlar/aramaBasla.mp3` | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds | CC0 1.0 | Saklambaç: arama aşaması başlangıç jingle'ı (`Rise04.aif`) |
 | `sicakPing` | `assets/ses/oyunlar/sicakPing.mp3` | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds | CC0 1.0 | Saklambaç: sıcak-soğuk uyarı pingi (`Coin01.aif`) |
 | `bulundu` | `assets/ses/oyunlar/bulundu.mp3` | https://opengameart.org/content/level-up-power-up-coin-get-13-sounds | CC0 1.0 | Saklambaç: bulunma sürpriz fanfarı (`Upper01.aif`) |
-| `sureBitti` | https://github.com/wyzowl/sfx-kit | Özgün sentez | Özgün, proje içi | Süreli bölümlerde tok, iki vuruşlu bitiş sinyali. |
+| `sureBitti` | `assets/ses/genel/sureBitti.mp3` | Özgün sentez | Özgün, proje içi | Süreli bölümlerde tok, iki vuruşlu bitiş sinyali. |
 | `tankAtes` | `assets/ses/oyunlar/tankAtes.mp3` | https://opengameart.org/content/100-cc0-sfx + https://github.com/wyzowl/sfx-kit | CC0 1.0 | Oyuncak Tank: namlu top atışı (`shot_01` + `boom-hit-medium`) |
 | `oyuncakEz` | `assets/ses/oyunlar/oyuncakEz1.mp3`, `oyuncakEz2.mp3` | https://opengameart.org/content/more-sound-effects + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Oyuncak Tank: plastik asker ezilme sesi, 2 varyasyon (`Plastic_05/07` + `plop_01/02`) |
 | `metalCarp` | `assets/ses/oyunlar/metalCarp1.mp3`, `metalCarp2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Sumo Dozer & Oyuncak Tank: zırh/dozer metal çarpışması (`metal_hit_01/03`) |
@@ -163,3 +163,11 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 - **Çevre döngüleri:** Motorlar, rüzgâr, su/dalga, brülör, palet, pervane, bisiklet, tren ve uzay uğultuları mevcut kayıtların filtrelenmiş düzenlemeleridir. Döngü başı ve sonu yumuşatılmış, doğal yüzey dokusu için özgün düşük seviyeli gürültü katmanı eklenmiştir. Kaynak kayıtların yukarıdaki lisansları geçerlidir. Yukarıda linki listelenmeyen üç eski dosyanın (`arabaMotor`, `motorMotor`, `ruzgar`) kaynak arşivi depo geçmişindeki `e2f4fd6` sürümüdür; yeni bir üçüncü taraf kaynağı kullanılmamıştır.
 - **Müzik:** `muzik-menu.ogg`, `muzik-oyun.ogg` ve `muzik/acikHava.ogg` için özgün, 16 ölçülü üç altyapı. Menü ve bitiş ekranı menü/açık hava parçalarını sırayla kullanır; açık hava oyunlarında daha sakin parça, diğerlerinde ritmik altyapı çalar. Dansın eşzamanlı müziği değişmedi. Eski müzikler dosya olarak saklanır ama menü ve genel oyun müziği seçimlerine dahil edilmez.
 - **Yeniden üretim:** `python scripts/gercekci-ses.py`. NumPy, SciPy ve FFmpeg gerekir. `--only ui`, `--only ambience` veya `--only score` ile ayrı ayrı üretilebilir.
+
+## v0.13 | Taksi
+
+| Oyun sesi | Dosya | Kaynak ve lisans | Düzenleme |
+|---|---|---|---|
+| `taksiMotor` | `assets/ses/oyunlar/taksiMotor.ogg` | Mihacappy, [dv6_idle_bay.wav](https://freesound.org/people/Mihacappy/sounds/819133/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sitenin herkese açık HQ önizlemesi kullanıldı. | Gerçek araç içten yanma kaydı; mono miks, hafif bant filtresi, 0,33 sn çapraz geçişli 32 kHz Ogg döngüsü. Hızla yumuşak devir değişimi; yalnız Taksi. |
+
+OpenGameArt adayları tarayıcı aramasında görülemedi. [Sonniss GDC lisansı](https://sonniss.com/gdc-bundle-license/) oyun senkronizasyonuna izin verse de bu turda yeniden dağıtım koşulları daha açık olan CC0 kaynak seçildi. Sonniss varlığı eklenmedi.

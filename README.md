@@ -2,6 +2,8 @@
 
 Kamerayla (vücut hareketiyle) oynanan, yetişkinlere yönelik gerçekçi görselli mini oyun derlemesi. Kod Interactive Game'den alındı.
 
+[Gerçekçilik turları ve performans hedefi](gercekcilik-yol-haritasi.md) · [Görsel üretim promptları](gorsel-promptlari.md)
+
 ## Karakterleri değiştirmek
 
 Atlas (eski kayıt kimliği `zipir`) ilk oyuncunun varsayılan karakteri. Gövdesi ve kıyafetleri kodla oluşturulan 3B yüzeylerden, yüzü özgün bir doku atlasından oluşur. Mevcut kol, dirsek, kalça, diz ve baş eklemlerini kullanır; kamera kontrolleri değişmez. Diğer karakterlerin modelleri bu turda değişmedi.

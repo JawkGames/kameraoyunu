@@ -65,6 +65,7 @@ export default function cevreKur(O) {
         }
       }
     }, en / 12, boy / 12);
+    O.kaliteDokuKaydet?.(doku);
     const m = new THREE.MeshStandardMaterial({ color: renk, map: doku, bumpMap: doku, bumpScale: tur === "cim" ? 0.12 : 0.065, roughness: 0.91, envMapIntensity: 0.25 });
     kaplama.uygula(m, tur);
     yuzeyler.set(anahtar, m);
@@ -331,11 +332,11 @@ export default function cevreKur(O) {
     ekle(0x838078, 0, 0.055, dz + 0.53, kapEn + 0.5, 0.11, 0.24);
   }
 
-  function binaL(l, x, z, w, h, d, renk, ry = 0, zemin = 0, cepheDetayi = false) {
+  function binaL(l, x, z, w, h, d, renk, ry = 0, zemin = 0, cepheDetayi = false, duvarlar = null) {
     const cs = Math.cos(ry), sn = Math.sin(ry);
-    const ekle = (r, lx, ly, lz, w, h, d) =>
-      kutu(l, r, x + lx * cs + lz * sn, ly + zemin, z - lx * sn + lz * cs, w, h, d, ry);
-    ekle(renk, 0, h / 2, 0, w, h, d);
+    const ekle = (r, lx, ly, lz, w, h, d, hedef = l) =>
+      kutu(hedef, r, x + lx * cs + lz * sn, ly + zemin, z - lx * sn + lz * cs, w, h, d, ry);
+    ekle(renk, 0, h / 2, 0, w, h, d, duvarlar || l);
     ekle(0x7d827b, 0, h + 0.13, 0, w + 0.22, 0.26, d + 0.22);
     ekle(0x8b8f8a, w * 0.2, h + 0.39, d * 0.17, w * 0.28, 0.52, d * 0.28);
     const sutun = Math.max(2, Math.floor(w / 3.5)), derin = Math.max(2, Math.floor(d / 3.5));

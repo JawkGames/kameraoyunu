@@ -59,6 +59,7 @@ export default function kaplamaKur(O) {
       }
     });
     doku.colorSpace = THREE.NoColorSpace;
+    O.kaliteDokuKaydet?.(doku);
     desenler.set(tur, doku);
     return doku;
   }

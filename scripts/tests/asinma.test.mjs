@@ -6,7 +6,7 @@ import * as THREE from 'three';
 const shaderSource = await readFile(new URL('../../asinma-dokulari.js',import.meta.url),'utf8');
 const {asinmaPikselleri,yuzeyDokulari}=await import('data:text/javascript;base64,'+Buffer.from(shaderSource).toString('base64'));
 const root = new URL('../../',import.meta.url);
-const yuzeyler=['denizCelik','tankGovde','tankPalet','tankTas'];
+const yuzeyler=['denizCelik','tankGovde','tankPalet','tankTas','sehirCephe'];
 
 test('Doku setleri kendine özgü, kararlı ve döşenebilir', ()=>{
   const ilk=yuzeyler.map(t=>asinmaPikselleri(t));

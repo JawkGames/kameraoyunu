@@ -1,0 +1,29 @@
+# Kamera Oyunu | Görsel üretim kuyruğu
+
+**İlk paket: şehir içi asfalt, cephe ve yarış pisti.** Bunlar üretim girdisi; henüz oyuna eklenmiş görseller değil. İlk olarak 1–3 numaralı yüzeyler yeterli. Karakter üretimi yok.
+
+## Tekrarlanan PBR yüzeyler
+
+Her yüzey için **aynı yüzey örneğinden, piksel hizası birebir aynı üç ayrı PNG**: `_basecolor` (sRGB, gölgesiz), `_normal` (tangent-space OpenGL +Y), `_roughness` (gri, beyaz mat). Albedo, normal ve roughness'ı ayrı ayrı tahmin ettirip deseni değiştirtme. Önizleme ışığı istenirse soldan üstten 45°; bu ışık veri haritalarına pişmeyecek. Kenarları 2×2 döşeyince çizgi görünmemeli. Üretim 2048×2048, oyunda daha küçük türevleri kullanılacak. Tekrarın fark edilmemesi için büyük tek bir leke, bant veya ortada büyük çukur olmasın.
+
+### 1. `sehir_asfalt` | Eski şehir asfaltı
+
+> Photorealistic AAA game texture, physically based PBR, 2048×2048 seamless tileable square. Camera perfectly perpendicular to a flat street, ninety-degree orthographic top-down scan, no lens distortion. Medium-dark charcoal bitumen with restrained blue-gray stone aggregate at realistic 2–9 mm scale; fine hairline wear, slightly polished wheel channels diffused into irregular small patches, matte grit and subtle age, no road marking, oil puddle or trash. Flat neutral diffuse lighting for texture capture; if showing an extra preview only, soft light from upper left at 45 degrees. Return separately aligned unlit base color (no baked shadows/reflection), OpenGL +Y normal (fine aggregate, no exaggerated depth), and grayscale roughness (asphalt mostly matte with slightly smoother compressed aggregate and no glossy black spots). Perfect wrap on all four borders.
+
+### 2. `sehir_beton` | Kent cephesi
+
+> Photorealistic AAA game texture, physically based PBR, 2048×2048 seamless tileable square. Orthographic straight-on scan of warm-gray urban cast concrete, plane perpendicular to camera. Delicate formwork traces and capillary pores, patchy light mineral deposits, restrained dirt in shallow joins, occasional irregular hairline weathering, muted warm gray and sand undertone. No windows, labels, graffiti, cast shadows, repeated large seams, or strong color bands. Flat diffuse lighting on maps; optional upper-left 45-degree light only on a separate preview. Return three pixel-aligned images: unlit sRGB base color, fine OpenGL +Y normal, grayscale roughness. Repeat in both axes without a seam or visible border.
+
+### 3. `pist_asfalt` | Pist zemini
+
+> Photorealistic AAA game texture, physically based PBR, 2048×2048 square, seamless tileable on four borders. Orthographic top-down straight 90° scan of gray racetrack tarmac, tightly packed 2–6 mm gray basalt chips with scattered subtle dark rubber deposits. Keep skid wear low-contrast, broken and diffuse rather than one piece of tire art; no curbs, paint, text, drainage grates, pebbles larger than an inch or baked lighting. Optional preview soft grazing light from top left at 45 degrees separate from the maps. Aligned unlit base color, OpenGL +Y normal and grayscale roughness: rubber traces a little smoother but never wet-plastic. Preserve realistic microstructure and variation at short and long viewing distances.
+
+### 4. `servis_celik` | Boyalı dış mekân çeliği
+
+> Photorealistic AAA game texture, PBR, 2048×2048 seamless square. Orthographic straight-on viewing angle, aged anthracite powder-coated steel, fine micro-dimples with sparse dull silver scuffs and tiny rust freckles; surface is mostly intact, no grid of bolts, no folds or text. Scan under evenly diffuse light; optional extra preview shows a soft upper-left 45-degree grazing light only. Output four pixel-aligned maps separately: unlit base color, tangent-space OpenGL +Y normal, roughness, and metalness (paint dielectric, exposed bare steel conductive, rust dielectric). No baked AO, highlights, or shadows on any map.
+
+## 9 parçalık kent/pist prop sayfası
+
+> A single 3072×3072 PNG containing **nine separate photorealistic AAA game asset references**, a precisely aligned 3×3 layout, one prop per cell with generous even empty margins. Real alpha transparency everywhere outside the objects: no opaque background, checkerboard, platform, drop shadow, writing, branding, people, or text. Keep a consistent orthographic three-quarter front-left view, neutral eye angle slightly elevated (about 20°), and soft daylight from the upper left at 45°. Physically based PBR material response, credible real dimensions and restrained wear, separately readable silhouettes, no cartoon bevels. Row 1: galvanized U-shaped safety bollard (brushed steel, chips at base); compact urban bus-stop post (dark enamel frame, empty glass inset); rubber curb wheel stop (abrasion on top and dusty bolt recesses). Row 2: rectangular cast-iron storm drain (pebbled texture, light rust in slots); park/pit cast-concrete barrier (mineral bleeds, chipped corners and dirty base); gray roadside service cabinet (paint scuffs at hinge and oxidized lock, blank face). Row 3: unbranded stacked black racing tires with simple steel base (rubber grime, nuanced sidewall); anodized aluminum pit-wall post (painted blank insert, rubbed edges); roadside folded-metal lamp arm and fixture (aged matte alloy and slightly opaque glass). No object touches another or its cell border. Use full-frame cutouts, not objects on stylistic icon plates. These are art references, not 3D meshes.
+
+**Bağlama:** Yüzey setlerini aynı isimle ver. Uygun yüzeyde tek ortak malzeme olarak `cevre.js` / `kaplama.js` üzerinden bağlanacak. Sayfa referansında önce alfa ve kesim payı, PBR'de önce harita hizası ve 2×2 döşeme doğrulanır. PBR veri haritalarında alfa gerekmiyor; yalnız nesne sayfasında gerçek alfa şart.

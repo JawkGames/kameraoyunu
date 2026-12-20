@@ -417,6 +417,7 @@
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import atmosferKur from "./atmosfer.js";
+import { kareButcesiKur, dokuButcesiKur } from "./grafik-kalite.js";
 import { hdrYukle, gercekCimDoku, gercekZeminDoku, govdeOr } from "./gercekci.js";
 import { nesneKur } from "./nesne.js";
 import oyunlariKur from "./oyunlar.js";
@@ -477,7 +478,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.12";
+const SURUM = "0.13";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -935,6 +936,7 @@ const SES_YOL = {
   ipTakil: "assets/ses/oyunlar/ipTakil.mp3", nakavt: "assets/ses/oyunlar/nakavt.mp3", boksHazir: "assets/ses/oyunlar/boksHazir.mp3",
   davulKick: "assets/ses/oyunlar/davulKick.mp3", davulTom: "assets/ses/oyunlar/davulTom.mp3", metronom: "assets/ses/oyunlar/metronom.mp3",
   // döngü sesleri (sesDongu ile çalar)
+  taksiMotor: "assets/ses/oyunlar/taksiMotor.ogg",
   arabaMotor: "assets/ses/oyunlar/arabaMotor.ogg", motorMotor: "assets/ses/oyunlar/motorMotor.ogg", ruzgar: "assets/ses/oyunlar/ruzgar.ogg",
   kosuZipla: "assets/ses/oyunlar/kosuZipla.mp3",      // Oyuncak Koşusu zıplama
   patlama: "assets/ses/oyunlar/patlama.mp3",      // Kır Geç: bomba patlaması
@@ -1014,15 +1016,29 @@ const SES_YOL = {
   agAt: "assets/ses/oyunlar/agAt.mp3",
   balikTut: ["assets/ses/oyunlar/balikTut1.mp3", "assets/ses/oyunlar/balikTut2.mp3"]
 };
-let sesCtx = null, sesAna = null, sesAcik = true;      // sesAcik: tüm sesler (efekt + müzik), ana sayfadaki 🔊 düğmesi
-try { sesAcik = localStorage.getItem("ig_ses") !== "0"; } catch (e) {}
+const SES_MODLARI = ["all", "effects", "mute"], SES_MOD_ANAHTAR = "ig_audio_mode";
+let sesModu = SES_MODLARI[0];
+try {
+  const kayit = localStorage.getItem(SES_MOD_ANAHTAR);
+  // Önceki sürümler iki ayrı anahtar kullanıyordu; genel sessizlik her zaman öncelikli.
+  sesModu = SES_MODLARI.includes(kayit) ? kayit : localStorage.getItem("ig_ses") === "0" ? "mute" :
+    localStorage.getItem("ig_muzik") === "0" ? "effects" : "all";
+  if (kayit !== sesModu) localStorage.setItem(SES_MOD_ANAHTAR, sesModu);
+} catch (e) {}
+const sesAcik = () => sesModu !== "mute", muzikAcik = () => sesModu === "all";
+let sesCtx = null, sesAna = null, sesMuzik = null, sesSessizNesli = 0;
+const sesTekler = new Set();      // susturulunca eskiden tetiklenen efektler geri dönmez
+function tekSesBaslat(k) {
+  k.onended = () => sesTekler.delete(k); k.start(); sesTekler.add(k);
+}
 const SES_ANA = 0.9;
 const sesTampon = {}, sesSonCal = {}, sesTorba = {};
 function sesleriYukle() {
   if (sesCtx) { sesCtx.resume && sesCtx.resume(); return; }
   try {
     sesCtx = new (window.AudioContext || window.webkitAudioContext)();
-    sesAna = sesCtx.createGain(); sesAna.gain.value = sesAcik ? SES_ANA : 0; sesAna.connect(sesCtx.destination);
+    sesAna = sesCtx.createGain(); sesAna.gain.value = sesAcik() ? SES_ANA : 0; sesAna.connect(sesCtx.destination);
+    sesMuzik = sesCtx.createGain(); sesMuzik.gain.value = muzikAcik() ? 1 : 0; sesMuzik.connect(sesAna);
   } catch (e) { sesCtx = null; }
 }
 // Sesler açılışta topluca çözülmez (bellek + açılış hızı): dosyalar ana sayfa açılınca arkada sırayla indirilir (sesOnYukle),
@@ -1075,8 +1091,7 @@ const OYUN_MUZIK = {
 const MENU_LISTE = ["menu", "acikHava"];
 let menuSira = 0;
 try { menuSira = (parseInt(localStorage.getItem("ig_menuSira")) || 0) % MENU_LISTE.length; } catch (e) {}
-let muzikAcik = true; const muzikParca = {};      // ad → { tampon, kaynak, kazanc, yukleniyor }
-try { muzikAcik = localStorage.getItem("ig_muzik") !== "0"; } catch (e) {}
+const muzikParca = {};      // ad → { tampon, kaynak, kazanc, yukleniyor }
 let muzikSon = "";
 const menuMuzigi = () => durum === "menu" || durum === "bitti";
 function muzikIstenen() {
@@ -1087,10 +1102,10 @@ function muzikIstenen() {
 function menuSiradaki() { menuSira = (menuSira + 1) % MENU_LISTE.length; try { localStorage.setItem("ig_menuSira", String(menuSira)); } catch (e) {} }
 function muzikGuncelle() {
   if (!sesCtx) return;
-  const istenen = muzikAcik ? muzikIstenen() : null, z = sesCtx.currentTime, menude = menuMuzigi();
+  const istenen = muzikAcik() ? muzikIstenen() : null, z = sesCtx.currentTime, menude = menuMuzigi();
   for (const ad in MUZIK) {
     const m = muzikParca[ad] || (muzikParca[ad] = {});
-    if (!m.kazanc) { m.kazanc = sesCtx.createGain(); m.kazanc.gain.value = 0; m.kazanc.connect(sesAna); }
+    if (!m.kazanc) { m.kazanc = sesCtx.createGain(); m.kazanc.gain.value = 0; m.kazanc.connect(sesMuzik); }
     if (ad === istenen && !m.tampon && !m.yukleniyor) {
       m.yukleniyor = true;
       fetch(MUZIK[ad]).then(r => r.arrayBuffer()).then(b => new Promise((tamam, hata) => sesCtx.decodeAudioData(b, tamam, hata)))
@@ -1113,26 +1128,70 @@ function muzikSure() { const ad = muzikIstenen(), m = ad && muzikParca[ad]; retu
 for (const olay of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(olay, () => {
   sesleriYukle(); if (sesCtx && sesCtx.state !== "running") sesCtx.resume().then(muzikGuncelle).catch(() => {}); else muzikGuncelle();
 }, true);
-// Hoparlör düğmesi 3 adımlı: 1. basış müziği kapatır, 2. basış bütün sesleri kapatır, 3. basış hepsini açar
+// Hoparlör iki ekranda da aynı durumu paylaşır: hepsi → yalnız efekt → sessiz → hepsi.
 function sesDugmesiYaz() {
+  const i = SES_MODLARI.indexOf(sesModu);
+  const ad = (dil === "tr" ? [
+    "Müzik ve efektler açık. Müziği kapat.",
+    "Yalnız efektler açık. Tüm sesi kapat.",
+    "Tüm ses kapalı. Müzik ve efektleri aç."
+  ] : [
+    "Music and effects on. Turn off music.",
+    "Effects only. Mute all audio.",
+    "All audio muted. Turn on music and effects."
+  ])[i];
   for (const id of ["sesAc", "sesBtn"]) {
     const b = document.getElementById(id); if (!b) continue;
-    b.textContent = !sesAcik ? "🔇" : !muzikAcik ? "🎵" : "🔊";
-    b.classList.toggle("kapali", !sesAcik); b.classList.toggle("muzikKapali", sesAcik && !muzikAcik);
+    if (b.dataset.sesModu !== sesModu) b.textContent = ["🔊", "🎵", "🔇"][i];
+    b.dataset.sesModu = sesModu;
+    b.classList.toggle("kapali", sesModu === "mute"); b.classList.toggle("muzikKapali", sesModu === "effects");
+    b.setAttribute("aria-label", ad); b.title = ad;
+  }
+  const ay = document.getElementById("ayMuzik");
+  if (ay) {
+    ay.textContent = "🎵 " + t("Müzik") + ": " + (muzikAcik() ? t("Evet") : t("Hayır"));
+    ay.classList.toggle("secili", muzikAcik()); ay.setAttribute("aria-pressed", String(muzikAcik()));
+    ay.disabled = !sesAcik();
   }
 }
-function sesAcKapa() {
-  if (sesAcik && muzikAcik) muzikAcik = false;
-  else if (sesAcik) sesAcik = false;
-  else sesAcik = muzikAcik = true;
-  try { localStorage.setItem("ig_ses", sesAcik ? "1" : "0"); localStorage.setItem("ig_muzik", muzikAcik ? "1" : "0"); } catch (e) {}
-  sesleriYukle(); if (sesAna) { const z = sesCtx.currentTime; sesAna.gain.cancelScheduledValues(z); sesAna.gain.setTargetAtTime(sesAcik ? SES_ANA : 0, z, 0.08); }
-  muzikGuncelle(); sesDugmesiYaz(); if (typeof dilUygula === "function") dilUygula(); if (sesAcik) cal("tikla", 0.7);
+function sesModunuDegistir(yeni) {
+  if (!SES_MODLARI.includes(yeni) || yeni === sesModu) return;
+  sesModu = yeni;
+  if (!sesAcik()) sesSessizNesli++;
+  try {
+    localStorage.setItem(SES_MOD_ANAHTAR, sesModu);
+    // Eski sürüme dönülürse de tercih korunsun.
+    localStorage.setItem("ig_ses", sesAcik() ? "1" : "0");
+    localStorage.setItem("ig_muzik", muzikAcik() ? "1" : "0");
+  } catch (e) {}
+  sesleriYukle();
+  if (sesCtx && sesAna && sesMuzik) {
+    const z = sesCtx.currentTime;
+    const yaklastir = (p, v) => {
+      if (p.cancelAndHoldAtTime) p.cancelAndHoldAtTime(z);
+      else { const once = p.value; p.cancelScheduledValues(z); p.setValueAtTime(once, z); }
+      p.linearRampToValueAtTime(v, z + 0.032);
+    };
+    yaklastir(sesAna.gain, sesAcik() ? SES_ANA : 0);
+    yaklastir(sesMuzik.gain, muzikAcik() ? 1 : 0);
+    if (!sesAcik()) {
+      for (const k of sesTekler) { try { k.stop(z + 0.034); } catch (e) {} }
+      for (const ad in sesDonguler) {
+        const d = sesDonguler[ad]; delete sesDonguler[ad];
+        try { d.k.stop(z + 0.034); } catch (e) {}
+      }
+    }
+  }
+  muzikGuncelle(); sesDugmesiYaz(); if (sesAcik()) cal("tikla", 0.7);
 }
+function sesAcKapa() { sesModunuDegistir(SES_MODLARI[(SES_MODLARI.indexOf(sesModu) + 1) % SES_MODLARI.length]); }
 function cal(ad, siddet = 1, perde = 1) {
   const l = sesTampon[ad];
-  if (!sesCtx) return;
-  if (!l || !l.length) { const t0 = performance.now(); sesIste(ad, () => { if (performance.now() - t0 < 350) cal(ad, siddet, perde); }); return; }
+  if (!sesCtx || !sesAcik()) return;
+  if (!l || !l.length) {
+    const t0 = performance.now(), nesil = sesSessizNesli;
+    sesIste(ad, () => { if (sesSessizNesli === nesil && performance.now() - t0 < 350) cal(ad, siddet, perde); }); return;
+  }
   const simdi = performance.now(); if (simdi - (sesSonCal[ad] || 0) < 60) return; sesSonCal[ad] = simdi;      // aynı ses aynı anda iki kez çalmasın
   let t;
   if (l.length === 1) t = l[0];
@@ -1149,16 +1208,20 @@ function cal(ad, siddet = 1, perde = 1) {
   try {
     const k = sesCtx.createBufferSource(); k.buffer = t; k.playbackRate.value = perde;
     const g = sesCtx.createGain(); g.gain.value = siddet;
-    k.connect(g); g.connect(sesAna); k.start();
+    k.connect(g); g.connect(sesAna); tekSesBaslat(k);
   } catch (e) {}
 }
 // Durdurulabilir tek seferlik ses (ör. Dur-Kalk şarkısı kırmızı ışıkta veya çıkışta anında susar)
 function sesOynat(ad, siddet = 1, perde = 1, hedefSure = 0) {
-  const l = sesTampon[ad]; if (!sesCtx) return null; if (!l || !l.length) { sesIste(ad); return null; }
+  // Dur-Kalk şarkısı oyun zamanlamasına bağlı; zamanlamayı koru, sesini müzik yolunda kapat.
+  const sarki = ad === "durKalkSarki", l = sesTampon[ad];
+  if (!sesCtx || (!sarki && !sesAcik())) return null;
+  if (!l || !l.length) { sesIste(ad); return null; }
   try {
     const k = sesCtx.createBufferSource(); k.buffer = l[0]; k.playbackRate.value = hedefSure > 0 ? k.buffer.duration / hedefSure : perde;
     const g = sesCtx.createGain(); g.gain.value = siddet;
-    k.connect(g); g.connect(sesAna); k.start();
+    k.connect(g); g.connect(sarki ? sesMuzik : sesAna);
+    if (sarki) k.start(); else tekSesBaslat(k);
     return { dur() { try { g.gain.setTargetAtTime(0, sesCtx.currentTime, 0.025); setTimeout(() => { try { k.stop(); } catch (e) {} }, 100); } catch (e) {} },
       kis(sure = 0.5) { try { g.gain.setTargetAtTime(0, sesCtx.currentTime, sure / 4); setTimeout(() => { try { k.stop(); } catch (e) {} }, sure * 1000 + 100); } catch (e) {} } };      // yavaşça kısarak bitir
   } catch (e) { return null; }
@@ -1166,10 +1229,11 @@ function sesOynat(ad, siddet = 1, perde = 1, hedefSure = 0) {
 // Döngü sesi (motor, rüzgâr): oyun her karede çağırır; çağrılmayı bırakınca (oyun bitti/durdu/çıkıldı) kendiliğinden kısılıp durur.
 const sesDonguler = {};
 function sesDongu(ad, siddet = 1, perde = 1) {
-  if (!sesCtx) return;
-  const l = sesTampon[ad]; if (!l || !l.length) { sesIste(ad); return; }
+  if (!sesCtx || !sesAcik()) return;
+  const l = sesTampon[ad]; if (!l || !l.length) { if (siddet > 0) sesIste(ad); return; }
   const z = sesCtx.currentTime; let d = sesDonguler[ad];
   if (!d) {
+    if (siddet <= 0) return;
     try {
       const k = sesCtx.createBufferSource(); k.buffer = l[0]; k.loop = true;
       const g = sesCtx.createGain(); g.gain.value = 0; k.connect(g); g.connect(sesAna); k.start();
@@ -1183,12 +1247,16 @@ setInterval(() => {
   const simdi = performance.now();
   for (const ad in sesDonguler) {
     const d = sesDonguler[ad]; if (simdi - d.son < 200) continue;
-    delete sesDonguler[ad]; d.g.gain.setTargetAtTime(0, sesCtx.currentTime, 0.12);
-    setTimeout(() => { try { d.k.stop(); } catch (e) {} }, 700);
+    delete sesDonguler[ad]; const z = sesCtx.currentTime;
+    d.g.gain.setTargetAtTime(0, z, 0.12);
+    try { d.k.stop(z + 0.7); } catch (e) {}
   }
 }, 100);
 // Tüm düğmeler aynı tık sesini çalar
-addEventListener("click", e => { if (e.target.closest && e.target.closest("button, .dugme, [data-m]")) cal("tikla", 0.7); }, true);
+addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("button, .dugme, [data-m]");
+  if (b && !["sesAc", "sesBtn", "ayMuzik"].includes(b.id)) cal("tikla", 0.7);
+}, true);
 
 // =====================================================================================================
 //  ÇİZİCİ, SAHNE, IŞIK
@@ -1318,6 +1386,12 @@ const mGoz = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.0
   clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.45 });
 // Üstten gelen yansıma silueti arka plandan ayırır. Ek ışık ya da ekran geçişi yok.
 const grafikDuzeyi = { value: 1 };
+const dokuButcesi = dokuButcesiKur((kaynak, en, boy) => {
+  const tuval = document.createElement("canvas"); tuval.width = en; tuval.height = boy;
+  const c = tuval.getContext("2d"); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+  c.drawImage(kaynak, 0, 0, en, boy);
+  return tuval;
+});
 for (const m of [mTen, mDokuma, mKumas]) {
   m.onBeforeCompile = shader => {
     shader.uniforms.grafikDuzeyi = grafikDuzeyi;
@@ -3791,8 +3865,10 @@ const kaliteSabit = new URLSearchParams(location.search).get("kalite");
 let tercih = "auto";
 try { tercih = localStorage.getItem("ig_grafik") || "auto"; } catch {}
 if (!["auto","0","1","2"].includes(tercih)) tercih = "auto";
+const mobilDenge = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
 const ilkKalite = () => tercih !== "auto" ? Number(tercih) :
-  (devicePixelRatio >= 2.5 || (navigator.hardwareConcurrency || 8) <= 4 || dokunmatik) ? 1 : 0;
+  dokunmatik && mobilDenge ? 2 : (devicePixelRatio >= 2.5 || mobilDenge || dokunmatik) ? 1 : 0;
+const kareButcesi = kareButcesiKur({ enIyi: dokunmatik || mobilDenge ? 1 : 0, enDusuk: KALITE.length - 1 });
 let kalite = kaliteSabit === null ? ilkKalite() : sinirla(parseInt(kaliteSabit) || 0, 0, 3);
 function grafikYaz() {
   $("grafikBaslik").textContent = dil === "tr" ? "Grafik kalitesi" : "Graphics";
@@ -3807,10 +3883,10 @@ $("grafikSec").addEventListener("click", e => {
   if (!e.target.dataset.q || kaliteSabit !== null) return;
   tercih = e.target.dataset.q;
   try { localStorage.setItem("ig_grafik", tercih); } catch {}
-  kalite = ilkKalite(); fpsSure = fpsSay = 0;
+  kalite = ilkKalite(); kareButcesi.sifirla(1);
   kaliteUygula(); grafikYaz();
 });
-let dar = false, fpsSay = 0, fpsSure = 0;
+let dar = false;
 let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun üstüne çizilir
 // Sahneyi tek kamerayla ya da (2 kişilik oyunda oyuncular açılınca) ikiye bölünmüş iki kamerayla çizer.
 // 2 kişilikte: yakınken tek ortak kamera (ikisini de kadraja sığdırmak için biraz geri çekilir); çok uzaklaşıp BOL_SURE saniye uzak kalırlarsa
@@ -3892,6 +3968,7 @@ function boyutla() {
 function kaliteUygula() {
   const k = KALITE[kalite];
   grafikDuzeyi.value = kalite;
+  dokuButcesi.ayarla(kalite);
   gunes.shadow.normalBias = kalite === 0 ? 0.021 : 0.04;
   gunes.shadow.bias = kalite === 0 ? -0.00028 : -0.0006;
   gunes.castShadow = k.golge > 0;
@@ -4263,7 +4340,7 @@ const oyuncuAdlari = {
   get 0() { return cocukMeta(cocukId[0]).ad; },
   get 1() { return cocukMeta(cocukId[1]).ad; }
 };
-const O = { PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
+const O = { PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, kaliteDokuKaydet: dokuButcesi.kaydet, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
@@ -4340,7 +4417,7 @@ function dilUygula() {
   $("kilitDugme").textContent = t("Tam ekran yap"); $("ayBaslik").textContent = t("Ayarlar"); $("ayZorluk").textContent = t("Zorluk");
   document.documentElement.dir = SAGDAN_SOLA.has(dil) ? "rtl" : "ltr";
   $("ayDil").textContent = "🌐 " + (dil === "tr" ? "Dil / Language" : "Language / Dil"); $("ayKapat").textContent = t("Tamam");
-  $("ayMuzik").textContent = "🎵 " + t("Müzik") + ": " + (muzikAcik ? t("Evet") : t("Hayır")); $("ayMuzik").classList.toggle("secili", muzikAcik);
+  sesDugmesiYaz();
   $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️";
   zYaz();
   for (const b of document.querySelectorAll("#ayarPanel [data-d]")) b.classList.toggle("secili", b.dataset.d === dil);
@@ -4424,7 +4501,7 @@ function hubKur() {
   $("ayarAc").addEventListener("click", () => { $("ayarPanel").style.display = "flex"; });
   $("ayKapat").addEventListener("click", () => { $("ayarPanel").style.display = "none"; menuGoster(); });
   $("sesAc").addEventListener("click", sesAcKapa); $("sesBtn").addEventListener("click", sesAcKapa); sesDugmesiYaz();
-  $("ayMuzik").addEventListener("click", () => { muzikAcik = !muzikAcik; try { localStorage.setItem("ig_muzik", muzikAcik ? "1" : "0"); } catch (e) {} sesleriYukle(); muzikGuncelle(); dilUygula(); sesDugmesiYaz(); });
+  $("ayMuzik").addEventListener("click", () => { if (sesAcik()) sesModunuDegistir(muzikAcik() ? "effects" : "all"); });
   $("ayGeri").addEventListener("click", () => geriYukle(false)); $("ayGuvenlik").addEventListener("click", () => { $("ayarPanel").style.display = "none"; guvenlikGoster(); }); $("ayHata").addEventListener("click", sorunBildir);
   $("ayPuan").addEventListener("click", () => { window.location.href = PLAY_URL; });      // oyunun Play sayfası (puan / yorum)
   for (const b of document.querySelectorAll("#zPanel [data-z]")) b.addEventListener("click", () => { zorlukAd = b.dataset.z; try { localStorage.setItem("igZorluk", zorlukAd); } catch (e) {} lsYaz("ig_zSec","1"); $("zPanel").close(); dilUygula(); menuGoster(); ogreticiGoster(t("Menü hareketleri"), MENU_OG, { amac: MENU_AMAC, otoKapat: true }); });      // zorluk seçilince menü hareketleri kendiliğinden gelir, son sayfadan sonra kapanır
@@ -4742,10 +4819,11 @@ function dongu(damga) {
   const gecen = damga - sonKare;
   if (gecen < KARE_ARA - KARE_PAY) return;
   sonKare = gecen > KARE_ARA * 3 ? damga : damga - gecen % KARE_ARA;
-  const dt = Math.min((damga - sonZamanDamga) / 1000 || 0.016, 0.05);
+  const gercekAralik = sonZamanDamga ? (damga - sonZamanDamga) / 1000 : 0;
+  const dt = Math.min(gercekAralik || 0.016, 0.05);
   sonZamanDamga = damga;
-  if (secimAcik() && !document.hidden) { secimCiz(dt); return; }      // karakter seçim ekranı: sadece oda sahnesi çizilir
-  if (engel || document.hidden || durum === "menu") return;      // ana ekranda ana sahne çizilmez (pil)
+  if (secimAcik() && !document.hidden) { kareButcesi.sifirla(); secimCiz(dt); return; }      // karakter seçim ekranı: sadece oda sahnesi çizilir
+  if (engel || document.hidden || durum === "menu") { kareButcesi.sifirla(); return; }      // ana ekranda ana sahne çizilmez (pil)
   zaman += dt;
 
   let adim = 0;
@@ -4783,12 +4861,9 @@ function dongu(damga) {
   if (Math.abs(kamera.fov - hFov) > 0.05) { kamera.fov = yaklas(kamera.fov, hFov, kk); kamera.updateProjectionMatrix(); }
   ekranCiz(dt, kk);
 
-  // Kare hızı düşükse kaliteyi bir kademe indir
-  fpsSay++; fpsSure += dt;
-  if (fpsSure >= 2.5) {
-    const fps = fpsSay / fpsSure; fpsSay = 0; fpsSure = 0;
-    if (kaliteSabit === null && tercih === "auto" && durum === "oyun" && !duraklat && fps < 45 && kalite < KALITE.length - 1) { kalite += fps < 28 && kalite < KALITE.length - 2 ? 2 : 1; kaliteUygula(); }
-  }
+  const oyunOlculur = kaliteSabit === null && tercih === "auto" && durum === "oyun" && geriSayT <= 0 && !duraklat && !durdu();
+  const sonrakiKalite = kareButcesi.olc(gercekAralik, kalite, oyunOlculur);
+  if (sonrakiKalite !== kalite) { kalite = sonrakiKalite; kaliteUygula(); }
 }
 
 // Geliştirici: adres ?ikonCek ile açılırsa oyun kartı resimleri oyunun kendi sahnesinden çekilir (normal açılışı etkilemez)

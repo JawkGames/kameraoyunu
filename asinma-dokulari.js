@@ -1,4 +1,4 @@
-// Aşınma, yalnız Denizaltı ve Tank sahneleri tarafından yüklenir.
+// Paylaşılan, yalnız çağıran sahne tarafından etkinleştirilen yüzey aşınması.
 // sRGB renk + doğrusal yükseklik (R) / pürüzlülük (G): iki küçük, döşenebilir doku.
 const BOY = 256;
 const tarifler = {
@@ -6,6 +6,7 @@ const tarifler = {
   tankGovde: { seed: 7129, base: [224,223,205], stain: [127,112,91], edge: [177,139,103], core: [93,84,64], wear: [255,247,218], limit:.57, rough: 191, type: 1 },
   tankPalet: { seed: 1151, base: [175,172,152], stain: [137,114,84], edge: [198,170,123], core: [116,87,57], wear: [242,231,192], limit:.52, rough: 210, type: 2 },
   tankTas: { seed: 637, base: [225,221,204], stain: [157,151,132], edge: [153,151,136], core: [117,111,99], wear: [248,243,223], limit:.58, rough: 225, type: 3 },
+  sehirCephe: { seed: 39341, base: [249,245,236], stain: [211,204,192], edge: [221,213,200], core: [183,178,166], wear: [249,246,230], limit:.72, rough: 234, type: 4 },
 };
 const clamp = n => Math.max(0, Math.min(1,n));
 const mix = (a,b,f) => a + (b-a)*f;
@@ -35,16 +36,18 @@ export function asinmaPikselleri(tur) {
     const streak=noise(u+(mid-.5)*.027,v,39,7,s+5);
     const warp=noise(u+(grit-.5)*.035,v+(mid-.5)*.08,14,10,s+9);
     const flake=coarse*.42+warp*.40+grit*.18;
-    const wetness=t.type===0 ? .23 : t.type===2 ? .77 : .45;
+    const wetness=t.type===0 ? .23 : t.type===2 ? .77 : t.type===4 ? .26 : .45;
     const stain=clamp(smooth(.36,.83,coarse*.49+mid*.20+streak*.31)*(.49+wetness) + (mid-.5)*.10);
     const rim=smooth(t.limit-.027,t.limit+.028,flake);
     const chip=smooth(t.limit+.013,t.limit+.067,flake);
     const scratch=noise(u+.05*Math.sin(6.2831853*v),v,7,89,s+13);
     const cut=smooth(.82,.96,scratch)*smooth(.40,.79,mid)*(.42+grit*.32);
     const salt=t.type===0 ? smooth(.55,.87,mid*.40+streak*.38+grit*.22)*smooth(.26,.74,1-coarse)*.44 : 0;
+    // Dış cephede yağmur akıntısı düşey ilerler. Renk farkı tortudan gelir, gölge dokuda yok.
+    const akinti=t.type===4?smooth(.50,.83,streak*.58+mid*.26+coarse*.16)*.16:0;
     const fleck=(grit-.5)*10+(grain-.5)*5;
     for(let c=0;c<3;c++){
-      let a=mix(t.base[c]+fleck,t.stain[c]+fleck,stain);
+      let a=mix(t.base[c]+fleck,t.stain[c]+fleck,clamp(stain+akinti));
       a=mix(a,t.edge[c]+fleck,rim*.82);
       a=mix(a,t.core[c]+fleck,chip*.91);
       color[i+c]=mix(a,t.wear[c]+fleck,clamp(cut*(1-chip*.6)+salt));
