@@ -33,3 +33,17 @@ Her yüzey için **aynı yüzey örneğinden, piksel hizası birebir aynı üç 
 - **Prosedürel geçici doku olarak bağlananlar (`asinma-dokulari.js` -> `pbrSeti`):** `pistAsfalt` (sRGB albedo + OpenGL +Y normal + doğrusal roughness), `pistBeton` (sRGB albedo + OpenGL +Y normal + doğrusal roughness), `servisCelik` (sRGB albedo + OpenGL +Y normal + doğrusal roughness + metalness). Üçü de dikişsiz 256×256 piksel hizalı geçici setlerdir.
 - **Henüz üretilmeyen (eksik) harici PNG dosyaları:** `pist_asfalt_{basecolor,normal,roughness}.png`, `sehir_beton_{basecolor,normal,roughness}.png`, `servis_celik_{basecolor,normal,roughness,metalness}.png` (2048×2048) ve 9 parçalık gerçek alfa şeffaflıklı kent/pist prop sayfası (3072×3072 PNG). Yukarıdaki promptlar bu eksikler için geçerlidir.
 
+## v0.16 sonrası: hâlâ prosedürel kalan yüzeyler
+
+Aşağıdaki satırları yukarıdaki PBR teslim şartlarıyla birlikte kullan. Her biri **photorealistic, AAA game texture, PBR**, 2048×2048, ortografik 90° poz, eşit difüz tarama, soldan üstten 45° ışık yalnız ayrı önizlemede. Dikişsiz ve piksel hizalı basecolor, +Y normal, roughness; metal yüzeyde metalness ayrıca.
+
+| Dosya kökü | Üretim ayrıntısı |
+| --- | --- |
+| `denizaltı_govde` | Used deep-sea research submersible exterior coating, diffuse graphite green enamel over pressure-hull steel. Fine longitudinal abrasion, pin-sized pitting and restrained brown oxidation at exposed chips; no rivet grid, labels, glare, shadows or large centered stain. |
+| `iskele_beton` | Salt-worn dock concrete with gray shell aggregate, hairline fractures, darkened capillaries and subtle off-white mineral bloom; no large shapes, horizon, water reflection or signs. |
+| `kayalik_katman` | Dull cold shale with thin irregular bent strata, chipped laminae and sparse embedded pale granules; normal depth restrained, sections cross tile edges without jumps. No directional cast shadow, snow, moss or repeating major cracks. |
+| `endustri_zemin` | Worn hangar utility floor, mottled cast concrete with shallow dust, polished traffic patches, scuffed aggregate, chalky repairs and no paint markings, floodwater or baking; microsurface varies without repeated large oil stains. |
+| `spor_kaucuk` | Dark indoor athletic rubber with realistic fine granules, subdued compressed areas and scattered abrasion, no line markings, shoe print, hard shadow or speckle in neon colors. |
+
+### Derin deniz servis nesneleri: 9 parçalı başvuru sayfası
+> Photorealistic AAA game asset references, physically based PBR materials, one 3072×3072 PNG sheet, 3×3 equal cells with generous margins. True transparent alpha outside and between each isolated object; no backing color, no checkerboard, no letter, no platform, no person, no baked contact shadow. Consistent orthographic front-left three-quarter view from 20 degrees above and soft upper-left 45-degree lighting. Real-world proportions, restrained wear, non-cartoon silhouettes. Row 1: silt-dusted steel mooring ring, dented graphite utility case, chipped cast-iron drain flange. Row 2: weathered pressure-lamp housing with opaque gasket, oxidized bronze service elbow, faded oxide-red navigation float with chipped enamel. Row 3: dark gray basalt fragment with layered break, black corrugated rubber hose with chafed ridges, scuffed stainless utility crate with blank side plates. Separate every silhouette. No toy finish, saturated yellow, neon edges, trademarks or decorative sparkle. Reference for mesh production, not a substitute for an in-game 3D model.

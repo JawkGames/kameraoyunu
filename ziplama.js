@@ -2,6 +2,7 @@
 // Oyuncağın bulutlara değdikçe kendiliğinden zıplar. Gövdenle sağa sola yönlendir. Ellerini kaldır: süper zıplama (ara ara).
 // Kırmızı yaylı bulut seni fırlatır, gri bulut ezilince kaybolur. Düşersen aşağıdaki bulutlara inebilirsin. 2 kişi: daha yükseğe çıkan kazanır.
 import ortakKur from "./yeniOrtak.js";
+import { sporAg, sporMat } from "./spor-dokulari.js";
 export default function ziplamaKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
@@ -11,11 +12,92 @@ export default function ziplamaKur(O) {
   const BOY = 0.72 * 1.15, AYAK_Y = 0.15, INIS = 0.24;      // v5.171: çocuk %15 büyük, ayakları bulutun içine az gömülü; INIS: zıplarken çömelme süresi (sn)
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
-  function bulutYap(renk) { const l = []; kureL(l, renk, 0, 0.15, 0, 1.1, 0.32, 0.7, 10); kureL(l, renk, -0.7, 0.25, 0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.7, 0.25, -0.05, 0.6, 0.34, 0.5, 8); kureL(l, renk, 0.0, 0.42, 0.1, 0.55, 0.3, 0.45, 8); return l; }
+  // Aynı fizik ölçüleriyle üç farklı işlev: normal ağ, akülü kırmızı itiş ve düşen bakım ızgarası.
+  // Geometri yalnız bir kere hazırlanır; havuzdaki tüm temas yüzeyleri aynı modeli paylaşır.
+  let koridorMat, panelGeo;
   function slotYap() {
-    const g = new THREE.Group(), a = bulutYap(0xffffff), b = bulutYap(0xffffff), c = bulutYap(0x9aa3ad);
-    silL(b, R.kirmizi, 0, 0.55, 0, 0.16, 0.5, 0, 0, 8); kureL(b, R.sari, 0, 0.88, 0, 0.3, 0.12, 0.3, 8); kutu(c, 0x5d6672, -0.3, 0.45, 0.2, 0.7, 0.06, 0.06); kutu(c, 0x5d6672, 0.4, 0.4, -0.2, 0.06, 0.06, 0.7);
-    const ms = [a, b, c].map(q => { const m = ag(q, false, O.mPlastik); m.visible = false; g.add(m); return m; }); g.userData.ms = ms; return g;
+    if (!panelGeo) {
+      koridorMat=sporMat(O,"metal",{metalness:.34,roughness:.68,bumpScale:.013});
+      panelGeo=[0,1,2].map(tip=>{
+        const l=[], tint=[0x687778,0x9b4d3b,0x667078][tip];
+        l.push(p(O.yKutu(2.29,.155,1.37,.052),0x555e61,0,.176,0));
+        kutu(l,tip===1?0x854839:0x686d66,0,.263,0,2.14,.04,1.18);
+        for(const yan of [-1,1]){
+          kutu(l,tint,0,.253,yan*.645,2.2,.114,.121);
+          kutu(l,tint,yan*1.092,.25,0,.127,.11,1.19);
+          for(let j=-2;j<=2;j++){
+            const x=j*.405;
+            silL(l,0xa1a59d,x,.33,yan*.614,.036,.023,0,0,12);
+            if(tip===1)kutu(l,0xca9874,x,.272,yan*.713,.263,.048,.02);
+          }
+          K.cevre.boruL(l,0x525b5d,yan*1.02,.11,.54,yan*.44,-.098,0,.036);
+          K.cevre.boruL(l,0x525b5d,yan*1.02,.11,-.54,yan*.44,-.098,0,.036);
+          if(tip===1){
+            silL(l,0x554b45,yan*.48,-.183,0,.17,.16,0,0,22);
+            l.push(p(O.simit(.13,.017,PI*2,28),0x9a5947,yan*.48,-.272,0,PI/2));
+          }
+          if(tip===2){
+            kutu(l,0x323c40,yan*.985,.295,0,.036,.019,1.04);
+            kutu(l,0xa38d64,yan*.94,.301,-.56,.072,.024,.23,yan*.14);
+          }
+        }
+        const renk=tip===2?0x9e9f91:tip===1?0xbd765d:0x8b9b95;
+        for(let x=-1;x<=1;x+=.16)kutu(l,renk,x,.294,0,.026,.022,1.058);
+        for(const z of [-.44,-.22,0,.22,.44])kutu(l,0x75817d,0,.296,z,2.07,.022,.02);
+        return O.birlestir(l,true);
+      });
+    }
+    const g=new THREE.Group(), ms=panelGeo.map(geo=>{const m=new THREE.Mesh(geo,koridorMat);m.visible=false;m.receiveShadow=true;g.add(m); return m;});
+    g.userData.ms=ms;return g;
+  }
+
+  let sisDoku,kutleGeo;
+  function pusYap(){
+    if(sisDoku)return sisDoku;
+    sisDoku=O.dokuYap(256,128,(c,w,h)=>{
+      const im=c.createImageData(w,h), cekirdek=[];
+      for(let i=0;i<22;i++){
+        const u=i/21,x=(.12+.76*u+Math.sin(i*41)*.037)*w,y=(.59+Math.sin(i*1.93)*.11)*h;
+        cekirdek.push([x,y,w*(.078+i%5*.011),h*(.19+i%4*.037)]);
+      }
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        let alpha=0;
+        for(const [a,b,rx,ry] of cekirdek){
+          const d=((x-a)/rx)**2+((y-b)/ry)**2;
+          if(d<2.6)alpha=1-(1-alpha)*(1-Math.exp(-d*2.8)*.25);
+        }
+        const yumu=(.5+.5*Math.sin(x*.083+y*.082)*Math.sin(y*.125-x*.151))*.075+.9;
+        const ind=(y*w+x)*4, t=1-y/h;
+        im.data[ind]=209+t*35; im.data[ind+1]=219+t*28; im.data[ind+2]=224+t*25;
+        im.data[ind+3]=alpha*yumu*225;
+      }
+      c.putImageData(im,0,0);
+    });
+    O.kaliteDokuKaydet?.(sisDoku);
+    return sisDoku;
+  }
+  function yamacGeo(){
+    if(kutleGeo)return kutleGeo;
+    const r=new THREE.PlaneGeometry(253,156,122,48);
+    r.rotateX(-PI/2);r.translate(0,0,-110);
+    const pos=r.attributes.position;
+    for(let j=0;j<pos.count;j++){
+      const x=pos.getX(j),z=pos.getZ(j);
+      const ileri=THREE.MathUtils.smoothstep(-z,37,71);
+      const bosluk=Math.min(1,Math.abs(x+7*Math.sin(z*.04))/48);
+      const sirt=.9+.20*Math.sin(x*.145-z*.077)+.10*Math.cos(x*.31+z*.215);
+      const yatak=Math.exp(-Math.pow((z+104)/64,2));
+      const dalga=(2.6*Math.sin(x*.119+z*.212)+1.18*Math.cos(z*.59+Math.sin(x*.68)*.66)+.52*Math.sin(x*1.73+z*.73))*bosluk;
+      const dag=ileri*yatak*(Math.pow(bosluk,1.52)*(31+sirt*13+dalga)+4*Math.sin(z*.15)*.38);
+      pos.setY(j,Math.max(-.032,dag-.027));
+    }
+    r.computeVertexNormals();
+    kutleGeo=O.N.tonla(r,(x,y,z,nx,ny)=>{
+      const bitki=THREE.MathUtils.smoothstep(ny,.32,.75)*(1-THREE.MathUtils.smoothstep(y,13,25));
+      const tabaka=(.92+.068*Math.sin(y*2.9+x*.19+z*.07))*(.9+.16*O.N.gurultu(x*.13,y*.18,z*.15));
+      return [tabaka*(.91-bitki*.18),tabaka*(.87-bitki*.083),tabaka*(.79-bitki*.147)];
+    });
+    return kutleGeo;
   }
 
   // Zıplayan çocuk duruşu: bulut / yerden sekerken önce çömelir (inisT), yükselirken kollar yukarı dizler toplanır,
@@ -37,25 +119,51 @@ export default function ziplamaKur(O) {
   function oyun(iki) {
     let grup, ks = [], kuslar = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
     function dunya(g) {
-      const yer = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), K.cevre.yuzey("cim", 220, 160, 0xb2be9b)); yer.rotation.x = -PI / 2; yer.position.set(0, -0.2, 6); g.add(yer);
-      const o = [];
-      for (let i = 0; i < 14; i++) bulutL(o, -45 + i * 7 + (i % 3) * 2, 12 + (i * 29 % 26), -30 - (i % 4) * 6, 1.8 + (i % 2) * 0.5);
-      for (let i = 0; i < 12; i++) { const tx = -36 + i * 6.5; agacL(o, tx, -12 - (i % 3) * 4, 1.2); if (i % 2 === 0) caliL(o, tx + 2, -8, 1.0); }
-      kutu(o, 0xb0a084, 0, -0.16, -11, 82, 0.08, 2.4);
-      for (let i = 0; i < 9; i++) {
-        const x = -34 + i * 8.5, z = -16 - i % 3 * 3;
-        K.cevre.evL(o, x, z, 3.4 + i % 2, 2.5, 3.3, [0xd0b995, 0xbdb2a5, 0xc1bfaa][i % 3], i % 3 ? 0x9b624b : 0x788275);
-        if (i % 2) {
-          K.cevre.bankL(o, x - 2, -9, PI);
-          K.cevre.lambaL(o, x + 1.6, -11.5, 3.1);
+      const yer = new THREE.Mesh(new THREE.PlaneGeometry(220, 160), K.cevre.yuzey("tas",220,160,0x97978d)); yer.rotation.x = -PI / 2; yer.position.set(0,-.045,6); g.add(yer);
+      const o=[];
+      for(let j=0;j<10;j++){
+        const x=-43+j*9.7+Math.sin(j*6.8)*1.6,z=-20-j%4*3.2+Math.sin(j*4.9)*2.0;
+        if(j%3===1) K.cevre.camAgacParca(o,x,z,.91+j%3*.19);
+        else (K.cevre.uzakCamL||K.cevre.camAgacParca)(o,x,z,.81+j%3*.22,j*.61);
+        if(j%2===0) K.cevre.cayirL(o,x+.41,z+.22,.72);
+      }
+      kutu(o,0x918676,0,-.036,-12,94,.045,2.9);
+      for(const yan of [-1,1]){
+        const x=yan*17.8;
+        kutu(o,0x777b73,x,1.22,-13.8,6,2.37,4.8);
+        kutu(o,0x53605d,x,2.45,-13.8,6.25,.15,5.02);
+        for(let j=0;j<8;j++)kutu(o,0x58635e,x-2.68+j*.76,1.29,-11.355,.041,2.04,.038);
+        K.cevre.kasaL(o,x-yan*3.77,-12.4,.75,-.28*yan);
+        for(let j=0;j<5;j++)K.cevre.boruL(o,0x716f61,x-yan*5.0,.31,-16.7+j*1.69,x-yan*5.0,1.14,-16.7+j*1.69,.030);
+      }
+      // Dağın ardında katmanlı servis tesisleri; çelik kılavuzları oynanış raylarından geride kalır.
+      const alt=[], yapilar=[];
+      for(const yan of [-1,1]){
+        for(const x of iki?[yan*15.8,yan*1.25]:[yan*8.0]){
+          kutu(alt,0x818478,x,.27,-4,1.54,.54,2.44); kutu(alt,0x6e7772,x-.61,.2,-2.8,.2,.4,.44);
+          for(const z of [-4.47,-3.35]) kutu(yapilar,0x657170,x,61,z,.16,122,.16);
+          for(let y=2.4;y<122;y+=4.2){
+            kutu(yapilar,0x76807a,x,y,-3.91,.15,.127,1.19);
+            K.cevre.boruL(yapilar,0x65716e,x,y,-4.47,x,y+4.2,-3.35,.045);
+          }
         }
       }
-      // Alt vadiden stratosfere uzanan, oyun platformlarından ayrı bulut katmanları.
-      for (let kat = 0; kat < 7; kat++) for (let i = 0; i < 10; i++) {
-        const x = (i - 4.5) * 13 + Math.sin(kat * 1.4 + i) * 8;
-        bulutL(o, x, 26 + kat * 10 + i % 3 * 3, -24 - (i % 5) * 9, 2.2 + (i % 4) * 0.47);
+      for(let y=4;y<122;y+=8.4){
+        const en=iki?33:16;
+        kutu(yapilar,0x67746f,0,y,-5.16,en,.13,.17);
+        for(let x=-en/2+2;x<en/2-1;x+=2.3) K.cevre.boruL(yapilar,0x78847b,x,y-.04,-5.16,x+2.15,y+.63,-5.16,.029);
       }
-      g.add(ag(o, false));
+      // Yumuşak siluetli bulutlar yalnız ufuk dokusudur: üçgen bulut modelleri ve zıplama nesneleri yok.
+      const pusMat=new THREE.SpriteMaterial({map:pusYap(),color:0xffffff,transparent:true,depthWrite:false,opacity:.76});
+      for(let kat=0;kat<3;kat++)for(let j=0;j<5;j++){
+        const m=new THREE.Sprite(pusMat);
+        m.position.set((j-2)*25+7*Math.sin(kat*2+j),24+kat*29+j%3*4,-72-j%4*10);
+        m.scale.set(15+j%3*4.5,5.5+j%3*1.3,1);g.add(m);
+      }
+      const kayaMat=K.cevre.dogal.clone();kayaMat.color.setHex(0x969285);
+      K.cevre.kaplama.uygula(kayaMat,"kaya","xy");
+      const yamac=new THREE.Mesh(yamacGeo(),kayaMat);yamac.receiveShadow=true;g.add(yamac);
+      g.add(ag(o,false),sporAg(O,alt,"beton"),sporAg(O,yapilar,"metal",{},false));
       kuslar = [0, 1, 2].map(i => {
         const kus = K.cevre.kusYap(i === 1 ? 0x6a7187 : 0xa9a8ad, 0xf0e8d6);
         kus.scale.setScalar(0.8 + i * 0.14); g.add(kus); return kus;

@@ -12,3 +12,7 @@ Hedef: 25–55 yaş yetişkin için daha inandırıcı kamera kontrollü mini oy
 2. Gokart: doygun takoz/tribün ve oyuncak gibi tekrarlanan bariyerler; tek pist malzemesi. Yol yüzeyi ve pist mobilyası bir sonraki görünür öncelik. Rakip/oyuncu karakterleri bu tur değişmeyecek.
 3. Zıplama, sıcak hava balonu, koşu ve yumuşak darbe efektleri: `trambolin` / `yayZiplama` yay sesi, `balonPatla` pop ve bazı abartılı darbeler hâlâ var; gerçekçi karşılığını geliştirirken oyunun işitsel geri bildirimini kaybetme.
 4. Ortak grafik ayarı başlangıçta gölge ve piksel sayısını azaltıyordu; düşük FPS ölçümü sınırlandırılmış simülasyon süresinden geliyordu. Fiziksel Android cihazda 30 FPS doğrulanmadı. Yağmur/ıslak yol, kontrollü ışık taşması, vignette ve ek optik ayarlar bu tur kapsamı dışında.
+
+## v0.16 tam portföy turu
+
+Son GitHub tabanı v0.15 `f1fa084`: Gokart'ın v0.14 ıslak pist/PBR revizyonu ve v0.15 sürücü kararı bu turda korunur. [Her oyun ve mod için revizyon notu](revizyon-v016.md). Bu tur görsel/folyo yenilemesi; avatar model değişimi, yeni motor, oynanış tasarımı veya mağaza sürümü değil.

@@ -1,5 +1,5 @@
 // Interactive Game — PARK USTASI (1 kişi) ve PARK KAPIŞMASI (2 kişi)
-// Dik dur: oyuncak araba gider, bir ayağını kaldırınca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur.
+// Dik dur: araba gider, bir ayağını kaldırınca yavaşlar. Yumruklarınla direksiyonu çevir. Yeşil park yerine düzgün hizalayıp dur.
 // Konilere çarpma! 1 kişi: süre bitmeden olabildiğince çok park et. 2 kişi: aynı park yeri için yarışın, önce park eden puanı alır.
 import ortakKur from "./yeniOrtak.js";
 export default function parkKur(O) {
@@ -27,9 +27,9 @@ export default function parkKur(O) {
           const t = (i-7.5)*2, e = yan*(SINIR+1.23);
           const x = dikey?e:t, z = dikey?t:e;
           const aci = dikey?PI/2:0;
-          o.push(p(O.yKutu(1.96,0.61,0.52,0.085), i%2 ? 0xff2949 : 0xfff5db,x,0.316,z,0,aci));
-          kutu(o,0x313651,x,0.095,z,1.99,0.19,0.62,aci);
-          kutu(o,0xffc42a,x,0.635,z,0.47,0.021,0.132,aci);
+          o.push(p(O.yKutu(1.96,0.61,0.52,0.085), i%2 ? 0x8d8478 : 0xa6a49a,x,0.316,z,0,aci));
+          kutu(o,0x373a3a,x,0.095,z,1.99,0.19,0.62,aci);
+          kutu(o,0xc99955,x,0.635,z,0.47,0.021,0.132,aci);
         }
       }
       for (let i = 0; i < 14; i++) { const a = i / 14 * 6.28; agacL(o, Math.cos(a) * (SINIR + 7), Math.sin(a) * (SINIR + 7), 1.3); if (i % 2 === 0) caliL(o, Math.cos(a + 0.15) * (SINIR + 4.5), Math.sin(a + 0.15) * (SINIR + 4.5), 1.1); }
@@ -39,17 +39,38 @@ export default function parkKur(O) {
         kutu(o, 0xaaa69a, i * 3.55, 0.08, yan * 17.5, 3.52, 0.16, 1.55);
         kutu(o, 0xc3ba9d, yan * 17.5, 0.08, i * 3.55, 1.55, 0.16, 3.52);
       }
-      K.cevre.evL(o, 5, -20.8, 4.9, 2.6, 3.3, 0xfcb633, 0x225b97);
+      K.cevre.evL(o, 5, -20.8, 4.9, 2.6, 3.3, 0xa2977f, 0x474f4f);
       for (const x of [-9, 1, 10]) K.cevre.bankL(o, x, -18.15, 0, 0.88);
       for (let i = 0; i < 16; i++) K.cevre.cayirL(o, (i % 2 ? -1 : 1) * (18.8 + i % 3 * 0.3), -13 + i * 1.8, 0.73);
       g.add(ag(o)); ufukDekor(g, SINIR + 8, "park");
-      bayrak = new THREE.Group(); const b = []; kutu(b, R.beyaz, 0, 0.03, 0, SW * 2, 0.04, SL * 2); const bm = ag(b, false, O.mParlak); bayrak.add(bm); const cc = []; kutu(cc, 0xffd23f, 0, 3.0, 0, 0.1, 6, 0.1); kureL(cc, 0x2bdc6a, 0, 6.2, 0, 0.5, 0.5, 0.5, 8); bayrak.add(ag(cc)); bayrak.add(new THREE.Mesh(new THREE.PlaneGeometry(SW * 2, SL * 2), new THREE.MeshBasicMaterial({ color: 0x2bdc6a, transparent: true, opacity: 0.42 }))); bayrak.children[2].rotation.x = -PI / 2; bayrak.children[2].position.y = 0.057;
-      const cerceve = [];
-      for (const yan of [-1,1]) {
-        kutu(cerceve,0x00cc69,yan*SW,0.068,0,0.12,0.026,SL*2);
-        for (const u of [-1,1]) kutu(cerceve,0x00cc69,yan*(SW-0.37),0.068,u*SL,0.86,0.026,0.13);
+      // Hizalanma açıklığıyla aynı yerde: gerçek yol boyası ve yerdeki P simgesi.
+      const boyaDoku = O.dokuYap(128, 192, (c, w, h) => {
+        c.fillStyle = "#343b3a"; c.fillRect(0, 0, w, h);
+        c.strokeStyle = "#a5d0bb"; c.lineWidth = 4; c.lineCap = "square";
+        for (const x of [9, w - 9]) {
+          c.beginPath(); c.moveTo(x, 10); c.lineTo(x, h - 10); c.stroke();
+          for (const y of [10, h - 10]) { c.beginPath(); c.moveTo(x, y); c.lineTo(x + (x < w / 2 ? 22 : -22), y); c.stroke(); }
+        }
+        // İki geçerli park yönü için uygun okunabilir çift şablon.
+        c.strokeStyle = "#bacdc0"; c.lineWidth = 5;
+        for (const [y, a] of [[h * 0.35, 0], [h * 0.65, PI]]) {
+          c.save(); c.translate(w / 2, y); c.rotate(a);
+          c.beginPath(); c.moveTo(-8, 13); c.lineTo(-8, -13); c.lineTo(3, -13);
+          c.quadraticCurveTo(14, -13, 14, -6); c.quadraticCurveTo(14, 0, 3, 0); c.lineTo(-8, 0);
+          c.stroke(); c.restore();
+        }
+        c.fillStyle = "rgba(156,177,173,.18)";
+        for (let i = 0; i < 200; i++) c.fillRect(i * 27 % w, i * 67 % h, 1 + i % 3, 1);
+      });
+      bayrak = new THREE.Group();
+      const alan = new THREE.Mesh(new THREE.PlaneGeometry(SW * 2, SL * 2), new THREE.MeshStandardMaterial({ map: boyaDoku, roughness: 0.94, envMapIntensity: 0.14 }));
+      alan.rotation.x = -PI / 2; alan.position.y = 0.022; alan.receiveShadow = true; bayrak.add(alan);
+      const sabit = [];
+      for (const yan of [-1, 1]) {
+        kutu(sabit, 0x222a2b, yan * (SW + 0.16), 0.25, -SL + 0.1, 0.11, 0.5, 0.12);
+        kutu(sabit, 0x9abfaa, yan * (SW + 0.16), 0.39, -SL + 0.167, 0.09, 0.12, 0.012);
       }
-      bayrak.add(ag(cerceve,false,O.mParlak)); g.add(bayrak);
+      bayrak.add(ag(sabit, false)); g.add(bayrak);
     }
     function yeniYer(ilk) {
       let tr = 0; do { yer = { x: (rng() - 0.5) * 2 * (SINIR - 5), z: (rng() - 0.5) * 2 * (SINIR - 5), th: Math.floor(rng() * 4) * PI / 2 + (rng() - 0.5) * 0.5 }; tr++; } while (tr < 20 && ks.some(s => Math.hypot(s.x - yer.x, s.z - yer.z) < 7));
@@ -77,7 +98,6 @@ export default function parkKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       ks.forEach((s, i) => { s.g.position.set(s.x, 0, s.z); s.g.rotation.y = s.a; K.cevre.tekerDondur(s.g.children[0], -s.v * dt); });
-      bayrak.children[1].position.y = Math.sin(zm * 3) * 0.2;
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].carp > 0 ? 1 : 0));
       if (!iki) { kamAyarla(kamB[0], ks[0], 8, 7.5, 6, 0.6); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 8, 7.5, 6, 0.6)); O.hPoz.set(0, 32, -20); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 7.5, geri: 8, ileri: 6, hep: true, bol: true, kameralar: kamB }); }

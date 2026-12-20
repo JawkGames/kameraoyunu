@@ -75,6 +75,7 @@ export default function kaplamaKur(O) {
     const doku = desen(tur);
     kaplanan.set(m, { tur, eksen, taban, program });
     m.customProgramCacheKey = () => program + "|yuzey:" + tur + ":" + eksen;
+    const mimari = eksen === "mimari";
     m.onBeforeCompile = function (shader, renderer) {
       taban.call(this, shader, renderer);
       shader.uniforms.grafikDuzeyi = O.grafikDuzeyi;
@@ -82,7 +83,11 @@ export default function kaplamaKur(O) {
       shader.vertexShader = shader.vertexShader
         .replace("#include <common>", "#include <common>\nvarying vec2 yuzeyKonumu;")
         .replace("#include <project_vertex>", `#include <project_vertex>
-          yuzeyKonumu = (modelMatrix * vec4(transformed, 1.0)).${eksen} / ${boy.toFixed(2)};`);
+          ${mimari ? `vec3 yu=(modelMatrix * vec4(transformed, 1.0)).xyz;
+            vec3 no=abs(mat3(modelMatrix)*objectNormal);
+            vec2 koordinat=no.y>max(no.z,no.x) ? yu.xz : no.x>no.z ? yu.zy : yu.xy;
+            yuzeyKonumu=koordinat / ${boy.toFixed(2)};` :
+            `yuzeyKonumu = (modelMatrix * vec4(transformed,1.0)).${eksen} / ${boy.toFixed(2)};`}`);
       shader.fragmentShader = shader.fragmentShader
         .replace("#include <common>", "#include <common>\nvarying vec2 yuzeyKonumu;\nuniform sampler2D yuzeyDetay; uniform float grafikDuzeyi;")
         .replace("#include <map_fragment>", `#include <map_fragment>

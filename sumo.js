@@ -1,5 +1,5 @@
 // Interactive Game — SUMO DOZER (1 kişi: robot dozerlere karşı • 2 kişi: düello)
-// Yuvarlak sahnede oyuncak dozerler birbirini sahneden itmeye çalışır. Dik dur: dozer gider. Yumruklar direksiyondur.
+// Yuvarlak sahnede dozerler birbirini sahneden itmeye çalışır. Dik dur: dozer gider. Yumruklar direksiyondur.
 // Kollarını yukarı kaldır: hamle atarsın (kısa süre çok hızlı ve çok güçlü, sonra biraz beklersin). Küreğini rakibe çevir, yandan ya da arkadan itene dikkat!
 // 1 kişi: robotları sahneden düşür, tur tur ilerle (3 canın var). 2 kişi: 3 turluk düello, önce 2 tur kazanan galip.
 import ortakKur from "./yeniOrtak.js";
@@ -9,7 +9,7 @@ export default function sumoKur(O) {
   const { us, kutu, silL, kureL, koniL, ag, grupYap, ufukDekor, zeminYap, oyuncuYeni, surus, girdiOku, kamYeni, kamAyarla, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const SAHNE_R = 16, YUK = 1.3, RAD = 1.95, AD = O.oyuncuAdlari;
-  const RENKLER = [R.sari, R.kirmizi, R.yesil, R.mor];
+  const RENKLER = [0xb1892e, 0x94352e, 0x567153, 0x675377];
 
   const PALET_UC = 1.50, PALET_R = 0.437;
   const PALET_BOY = PALET_UC * 4 + 2 * PI * PALET_R, PALET_N = 32;
@@ -53,14 +53,15 @@ export default function sumoKur(O) {
       g.add(palet); g.userData.palet.push(palet);
     }
     paletDondur(g, 0);
-    kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); l.push(p(O.govde([{ z: 0.12, w: 0.84, h: 0.3, y: 1.55 }, { z: 0.5, w: 0.86, h: 0.32, y: 1.56 }, { z: 1.1, w: 0.82, h: 0.3, y: 1.52 }, { z: 1.3, w: 0.75, h: 0.24, y: 1.47 }], { n: 4.5, adim: 12, seg: 28 }), renk, 0, 0, 0));      // yuvarlatılmış motor kaputu kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
+    kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); l.push(p(O.govde([{ z: 0.12, w: 0.84, h: 0.3, y: 1.55 }, { z: 0.5, w: 0.86, h: 0.32, y: 1.56 }, { z: 1.1, w: 0.82, h: 0.3, y: 1.52 }, { z: 1.3, w: 0.75, h: 0.24, y: 1.47 }], { n: 4.5, adim: 12, seg: 28 }), renk, 0, 0, 0));      // yuvarlatılmış motor kaputu
+    kutu(l, 0x333737, 0, 1.45, 1.277, 1.31, 0.42, 0.05);
     kutu(l, R.siyah, 0, 1.2, -1.36, 1.7, 0.4, 0.1); silL(l, R.gri, 0.55, 2.1, 0.45, 0.07, 0.8, 0, 0, 8); silL(l, R.siyah, 0.55, 2.52, 0.45, 0.1, 0.08, 0, 0, 8);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(l, R.siyah, sx * 0.72, 2.0, -0.9 + (sz > 0 ? 0 : -0.1) - 0.1 + sz * 0.5 + 0.5, 0.07, 1.0, 0.07);      // kabin direkleri
     l.push(p(O.yKutu(1.76, 0.19, 1.51, 0.08), renk, 0, 2.55, -0.85)); kutu(l, R.siyah, 0, 1.45, -0.9, 0.7, 0.3, 0.5);
     for (const sx of [-1, 1]) { kutu(l, renk, sx * 0.86, 1.0, 1.55, 0.14, 0.14, 1.5); kutu(l, R.gri, sx * 0.86, 1.0, 1.7, 0.08, 0.08, 1.2); }
-    // kürek: ön tarafta geniş, hafif eğik
-    l.push(p(O.yKutu(3.30, 1.35, 0.32, 0.12), renk, 0, 0.96, 2.45, -0.12));
-    kutu(l, 0x3a3c3e, 0, 0.79, 2.62, 3.08, 0.56, 0.058, 0, -0.12); kutu(l, renk, 0, 1.65, 2.52, 3.3, 0.14, 0.34); kutu(l, R.siyah, 0, 0.32, 2.58, 3.3, 0.14, 0.34);
+    // Kürek: boyası sıyrılmış çelik, takım rengi taşıyıcı gövdede kalır.
+    l.push(p(O.yKutu(3.30, 1.35, 0.32, 0.12), 0x545759, 0, 0.96, 2.45, -0.12));
+    kutu(l, 0x3a3c3e, 0, 0.79, 2.62, 3.08, 0.56, 0.058, 0, -0.12); kutu(l, 0x737875, 0, 1.65, 2.52, 3.3, 0.14, 0.34); kutu(l, R.siyah, 0, 0.32, 2.58, 3.3, 0.14, 0.34);
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.62, 0.95, 2.1, 0.18, 1.1, 0.8); kutu(l, R.siyah, sx * 1.55, 0.85, 2.35, 0.1, 0.12, 0.4); }
     for (let i = 0; i < 7; i++) kutu(l, i % 2 ? 0xc39221 : 0x1d1e20, (i - 3) * 0.435, 0.92, 2.675, 0.25, 0.40, 0.045, 0, -0.12, -0.47);
     for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.5, 1.34, 0.15, 0.15, 0.06, 8);
@@ -82,39 +83,43 @@ export default function sumoKur(O) {
       K.cevre.boruL(l, 0xb5c5cd, yan * 1.06, 1.21, 1.42, yan * 1.29, 0.91, 2.23, 0.052);
       for (let j = 0; j < 4; j++) kureL(l, 0x55585b, yan * (0.35 + j * 0.29), 1.37, 2.66, 0.038, 0.038, 0.025, 9);
     }
-    K.cevre.arkaDonanim(l, 0, 1.13, -1.415, 1.63, 0xffa621);
+    kutu(l, 0x343738, 0, 1.13, -1.438, 1.4, .29, .035);
+    for (let i = 0; i < 8; i++) kutu(l, 0x686961, 0, 1.025 + i * .032, -1.464, 1.31, .009, .018);
+    K.cevre.arkaDonanim(l, 0, 1.13, -1.415, 1.63, 0xb58429);
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(par, false, O.mParlak)); return g;
   }
   function sahneYap(g) {
-    g.add(zeminYap(260, (c, w, h) => {      // oyuncak odası halısı: büyük kareler
-      const n = 16, k = w / n; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { c.fillStyle = (x + y) % 2 ? "#7ec8e3" : "#a9dff0"; c.fillRect(x * k, y * k, k, k); }
-      for (let i = 0; i < 5000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.1)" : "rgba(0,60,90,.08)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    }, 8, 512));
+    // Atölye-arena: döküm beton, derzler ve araçların kirlettiği çalışma hatları.
+    const disZemin = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), K.cevre.yuzey("tas", 260, 260, 0xb4aea1));
+    disZemin.rotation.x = -PI / 2; disZemin.receiveShadow = true; g.add(disZemin);
     const l = [], dis = [];
-    silL(l, R.krem, 0, YUK / 2 - 0.2, 0, SAHNE_R + 0.9, YUK + 0.4, 0, 0, 40); silL(l, R.kirmizi, 0, YUK - 0.35, 0, SAHNE_R + 1.05, 0.5, 0, 0, 40);
-    for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; kutu(l, i % 2 ? R.beyaz : R.kirmizi, Math.sin(a) * (SAHNE_R + 1.07), YUK - 0.35, Math.cos(a) * (SAHNE_R + 1.07), 1.6, 0.52, 0.4, a); }
+    silL(l, 0x6a6154, 0, YUK / 2 - 0.2, 0, SAHNE_R + 0.9, YUK + 0.4, 0, 0, 40); silL(l, 0x615a4e, 0, YUK - 0.35, 0, SAHNE_R + 1.05, 0.5, 0, 0, 40);
+    for (let i = 0; i < 24; i++) { const a = i / 24 * PI * 2; kutu(l, i % 2 ? 0xa38c62 : 0x403b35, Math.sin(a) * (SAHNE_R + 1.07), YUK - 0.35, Math.cos(a) * (SAHNE_R + 1.07), 1.6, 0.52, 0.4, a); }
     g.add(ag(l));
     const top = O.dokuYap(512, 512, (c, w, h) => {
       const cx = w / 2, cy = h / 2;
-      for (let j = 0; j < 16; j++) {
-        const y = j * h / 16, boy = h / 16;
-        c.fillStyle = ["#cfa06d", "#dab47d", "#c49561", "#dfb985"][(j * 7) % 4];
-        c.fillRect(0, y, w, boy);
-        c.fillStyle = "#815644"; c.fillRect(0, y, w, 1.4);
-        for (let x = (j % 3) * 37; x < w; x += 151) c.fillRect(x, y, 1.4, boy);
+      c.fillStyle = "#69645a"; c.fillRect(0,0,w,h);
+      let seed = 811;
+      const rast = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+      for (let i = 0; i < 44; i++) {
+        const x = rast() * w, y = rast() * h;
+        c.fillStyle = i % 2 ? "rgba(43,37,31,.12)" : "rgba(204,183,147,.09)";
+        c.beginPath(); c.ellipse(x,y,12+rast()*38,4+rast()*18,rast()*PI,0,PI*2); c.fill();
       }
-      for (let i = 0; i < 420; i++) {
-        const x = Math.random() * w, y = Math.random() * h;
-        c.strokeStyle = i % 2 ? "#6a423231" : "#ffeecc45"; c.lineWidth = 0.8;
-        c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 18, y - 3, x + 28, y); c.stroke();
+      c.strokeStyle = "#453f37"; c.lineWidth = 1.25;
+      for (let j = 1; j < 5; j++) { c.beginPath(); c.moveTo(w * j / 5,0); c.lineTo(w * j / 5,h); c.stroke(); }
+      for (let j = 1; j < 4; j++) { c.beginPath(); c.moveTo(0,h * j / 4); c.lineTo(w,h * j / 4); c.stroke(); }
+      for (let i = 0; i < 6800; i++) {
+        c.fillStyle = i % 3 ? "rgba(205,180,145,.11)" : "rgba(18,17,16,.18)";
+        c.fillRect(rast()*w,rast()*h,1.1+rast()*1.8,1.1+rast());
       }
-      c.strokeStyle = "#d4503c"; c.lineWidth = 10; c.beginPath(); c.arc(cx, cy, w * 0.47, 0, 7); c.stroke(); c.strokeStyle = "#c9a85c"; c.lineWidth = 5; c.beginPath(); c.arc(cx, cy, w * 0.2, 0, 7); c.stroke();
-      for (let i = 0; i < 9000; i++) { c.fillStyle = `rgba(120,90,40,${Math.random() * 0.12})`; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-      c.fillStyle = "#3a3340"; c.fillRect(cx - 40, cy - 3, 80, 6);
+      c.lineWidth = 6; c.strokeStyle = "#c0a477"; c.beginPath(); c.arc(cx,cy,w * 0.464,0,PI*2); c.stroke();
+      c.lineWidth = 2; c.strokeStyle = "#b8ae96"; c.beginPath(); c.arc(cx,cy,w * 0.198,0,PI*2); c.stroke();
+      c.fillStyle = "#c1b89f"; c.fillRect(cx - 14,cy - 1.2,28,2.4); c.fillRect(cx - 1.2,cy - 14,2.4,28);
     });
-    const ust_ = new THREE.Mesh(new THREE.CircleGeometry(SAHNE_R, 48), new THREE.MeshStandardMaterial({ map: top, roughness: 0.85 })); ust_.rotation.x = -PI / 2; ust_.position.y = YUK + 0.011; ust_.receiveShadow = true; K.cevre.kaplama.uygula(ust_.material, "tahta"); g.add(ust_);
+    const ust_ = new THREE.Mesh(new THREE.CircleGeometry(SAHNE_R, 48), new THREE.MeshStandardMaterial({ map: top, roughness: 0.85 })); ust_.rotation.x = -PI / 2; ust_.position.y = YUK + 0.011; ust_.receiveShadow = true; K.cevre.kaplama.uygula(ust_.material, "tas"); g.add(ust_);
     // Arena dışındaki basamaklı oturma sıraları ve çevre ışıkları.
-    const harf = [0xdc3835, 0x1874c7, 0xf8a81a, 0x1aab5d, 0x884acf, 0xe87422];
+    const harf = [0x665c4e, 0x4d5d62, 0x716454, 0x555b54, 0x61554e, 0x6b6d67];
     for (let i = 0; i < 28; i++) {
       const a = i * PI * 2 / 28, cs = Math.cos(a), sn = Math.sin(a);
       for (let kat = 0; kat < 3; kat++) {
@@ -129,8 +134,15 @@ export default function sumoKur(O) {
       if (i % 4 === 0) K.cevre.lambaL(dis, sn * (SAHNE_R + 15.4), cs * (SAHNE_R + 15.4), 7.5);
     }
     g.add(ag(dis, false));
-    const bay = []; for (let i = 0; i < 28; i++) { const a = i / 28 * PI * 2, r = SAHNE_R + 5.5; kutu(bay, harf[i % 6], Math.sin(a) * r, 5.4 - Math.sin(i * 1.7) * 0.2, Math.cos(a) * r, 1.2, 0.8, 0.05, a + PI / 2); } silL(bay, R.gri, 0, 1, 0, 0.0, 0.0); g.add(ag(bay, false));
-    ufukDekor(g, 36, "park");
+    const bariyer = [];
+    for (let i = 0; i < 28; i++) {
+      if (i % 7 === 0) continue; // erişim kapıları açık kalır
+      const a = i * PI * 2 / 28, r = SAHNE_R + 5.5, x = Math.sin(a) * r, z = Math.cos(a) * r;
+      kutu(bariyer, 0x5c5e58, x, 0.25, z, 1.75, 0.5, 0.36, a);
+      for (const y of [0.66, 1.02]) kutu(bariyer, 0x71746c, x, y, z, 1.75, 0.055, 0.05, a);
+      silL(bariyer, 0x3d413d, x, 0.72, z, 0.048, 0.86, 0, 0, 8);
+    }
+    g.add(ag(bariyer, false));
   }
   function oyun(iki) {
     let grup, araclar = [], kam = [], bitti, bitisT, bitirildi, tur, kalp, skor, evre, evreT, mesaj, galibiyet = [0, 0], sonKaz, cNo, geriN, kutla, mesajT;

@@ -5,6 +5,7 @@
 // 1 kişi: bölümler, her bölümde ip daha uzun. 2 kişi: iki ip yan yana, önce ulaşan kazanır.
 // Denge sopası tahta görünümlü, uçlarında metal boncuklar.
 import ortakKur from "./yeniOrtak.js";
+import { sporAg, sporMat, sporKayalik } from "./spor-dokulari.js";
 export default function ipKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
@@ -13,62 +14,100 @@ export default function ipKur(O) {
   const AD = O.oyuncuAdlari, KP = 18, LEN_MAX = 120, LEN2 = 60;
 
   // denge sopası: tahta (damarlı doku), uçlarda metal boncuk
-  const tahta = (() => { const c = document.createElement("canvas"); c.width = 256; c.height = 32; const x = c.getContext("2d"); x.fillStyle = "#a8743f"; x.fillRect(0, 0, 256, 32);
-    for (let i = 0; i < 40; i++) { x.strokeStyle = `rgba(${Math.random() > 0.5 ? "90,52,24" : "196,146,92"},${0.25 + Math.random() * 0.3})`; x.lineWidth = 1 + Math.random() * 2; x.beginPath(); const y = Math.random() * 32; x.moveTo(0, y); for (let k = 0; k <= 8; k++) x.lineTo(k * 32, y + Math.sin(k + i) * 2); x.stroke(); }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); return t; })();
-  const tahtaMat = new THREE.MeshStandardMaterial({ map: tahta, roughness: 0.65 }), metalMat = new THREE.MeshStandardMaterial({ color: 0xcfd3da, metalness: 0.9, roughness: 0.22 });
+  const tahtaMat=sporMat(O,"ceviz",{vertexColors:false,color:0xaf916b,roughness:.69}),
+        kaucukMat=sporMat(O,"kaucuk",{vertexColors:false,color:0x505454});
   function direkYap() {
-    const g = new THREE.Group(), sopa = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 6.6, 12), tahtaMat); sopa.rotation.z = PI / 2; sopa.castShadow = true; g.add(sopa);
-    for (const yan of [-1, 1]) {
-      const b = new THREE.Mesh(new THREE.SphereGeometry(0.17, 16, 12), metalMat); b.position.x = yan * 3.42; b.castShadow = true; g.add(b);
-      const b2 = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), metalMat); b2.position.x = yan * 3.18; g.add(b2);
-      const h = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.12, 12), metalMat); h.rotation.z = PI / 2; h.position.x = yan * 3.05; g.add(h);
+    const g = new THREE.Group(), sopa = new THREE.Mesh(new THREE.CylinderGeometry(.052,.057,6.60,20),tahtaMat), aparat=[];
+    sopa.rotation.z=PI/2;sopa.castShadow=true;g.add(sopa);
+    for(const yan of [-1,1]){
+      silL(aparat,0x89928a,yan*3.32,0,0,.076,.24,0,PI/2,24);
+      silL(aparat,0x464740,yan*3.456,0,0,.064,.033,0,PI/2,24);
+      silL(aparat,0x666f67,yan*3.17,0,0,.063,.11,0,PI/2,20);
+      const kavrama=new THREE.Mesh(new THREE.CylinderGeometry(.062,.062,.42,18),kaucukMat);
+      kavrama.rotation.z=PI/2;kavrama.position.x=yan*.45;g.add(kavrama);
     }
-    return g;
+    g.add(sporAg(O,aparat,"metal"));return g;
   }
+
+  const yamac=sporKayalik(O,25,17), yamacUzak=sporKayalik(O,16,10);
   const sar = a => Math.atan2(Math.sin(a), Math.cos(a));
 
   function oyun(iki) {
     let grup, ks = [], kuslar = [], kamB = [kamYeni(), kamYeni()], bitti, bitisT, bitirildi, sonuc, mesaj, mesajT, LEN = 40, bolum = 1, can = 3, kule, ipler = [], toplam = 0, araT = 0;
     function dunya(g) {
-      const o = [], kayalar = [], dokular = [0x746857, 0x88806f, 0x959184, 0x768164];
+      const o = [], kayalar = [], agaclar=[], tesis=[], dokular = [0x746857, 0x88806f, 0x959184, 0x768164];
       // İki kuleyi ayıran geçidin tabanı ve derinliği görünen kaya sırtları.
       const taban = new THREE.Mesh(new THREE.PlaneGeometry(270, 320), K.cevre.yuzey("tas", 270, 320, 0xa49983));
       taban.rotation.x = -PI / 2; taban.position.set(0, -39, LEN_MAX / 2); g.add(taban);
+      const jitter=i=>(Math.sin(i*41.72)+1)/2;
       for (const yan of [-1, 1]) for (let i = 0; i < 31; i++) {
         const z = -19 + i * 5.0, x = yan * (20 + Math.sin(i * 0.58) * 5 + i % 4);
         const yuk = 20 + 8 * (1 + Math.sin(i * 0.63)) + (i % 3) * 4.7;
-        kayalar.push(p(K.cevre.tasGeo, dokular[i % 4], x, -39 + yuk * 0.39, z, i * 0.13, i * 0.29, yan * 0.16, 10 + i % 3 * 2, yuk * 0.73, 7.8 + i % 5));
-        if (i % 2 === 0) {
+        kayalar.push(p((i>18 ? yamacUzak : yamac), dokular[i % 4], x, -39 + yuk * 0.39, z, i * 0.13, i * 0.29, yan * 0.16, 10 + i % 3 * 2, yuk * 0.73, 7.8 + i % 5));
+        if (i % 3 !== 1) {
+          kayalar.push(p(yamacUzak,dokular[(i+2)%4],x-yan*4.6,-35+yuk*.36,z+.34,
+            .2+i*.3,i*.31,-yan*.22,9.4+jitter(i)*2.1,yuk*.26,7+jitter(i)*2.1));
+        }
+        if (i % 3 === 0) {
           const kx = x + yan * 6, y = -9 + i % 4 * 2;
-          kayalar.push(p(K.cevre.tasGeo, 0x718064, kx, y, z, 0.24, i, 0.12, 7, 7, 8));
-          const agaclar = [];
-          K.cevre.camAgacParca(agaclar, kx - yan, z + 1.8, 0.92);
-          K.cevre.camAgacParca(agaclar, kx + yan * 4.2, z + 0.7, 1.14);
-          const yosun = ag(agaclar, false, K.cevre.dogal);
-          yosun.position.y = y + 4.15; g.add(yosun);
+          kayalar.push(p(yamacUzak, 0x788070, kx, y, z, 0.24, i, 0.12, 7, 7, 8));
+          const dal=[];
+          (K.cevre.uzakCamL||K.cevre.camAgacParca)(dal,kx-yan,z+1.8,.92+jitter(i)*.15,i*.54);
+          (K.cevre.uzakCamL||K.cevre.camAgacParca)(dal,kx+yan*4.2,z+.7,1.14,i*.51);
+          for(const parca of dal){parca.y+=y+4.15;agaclar.push(parca);}
         }
       }
-      for (let i = 0; i < 9; i++) { const y = -10.5 - i * 3.5; kayalar.push(p(K.cevre.tasGeo, dokular[i % 4], 0, y, -4.8, i * 0.13, i * 0.12, 0.08, 9 + i * 0.53, 4.55, 4.5 + i * 0.55)); }
+      for (let i = 0; i < 9; i++) { const y = -10.5 - i * 3.5; kayalar.push(p(yamac, dokular[i % 4], 0, y, -4.8, i * 0.13, i * 0.12, 0.08, 9 + i * 0.53, 4.55, 4.5 + i * 0.55)); }
       const kayaMalzeme = K.cevre.dogal.clone();
-      // (v5.154) taş dokusu kaldırıldı: uzakta tozlu görünüp titreşiyordu; düz, gölgeli alçak poli kaya
-      g.add(ag(kayalar, false, kayaMalzeme));
-      const dere = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 260), K.cevre.suMalzeme(K.cevre.suDoku(1, 14)));
-      dere.rotation.x = -PI / 2; dere.rotation.z = 0.12; dere.position.set(0, -38.94, 50); g.add(dere);
-      for (let i = 0; i < 16; i++) bulutL(o, (i % 2 ? 1 : -1) * (22 + i % 5 * 4.7), -15 - i % 3 * 3, i * 7.7, 1.5);
+      K.cevre.kaplama.uygula(kayaMalzeme,"kaya","zy");
+      g.add(ag(kayalar,false,kayaMalzeme),ag(agaclar,false,K.cevre.dogal));
+      const yatak=new THREE.PlaneGeometry(1,260,1,44);yatak.rotateX(-PI/2);
+      const pv=yatak.attributes.position;
+      for(let j=0;j<pv.count;j++){
+        const z=pv.getZ(j);
+        pv.setX(j,pv.getX(j)*(7.4+Math.sin(z*.072)*2.2)+Math.sin(z*.061)*3.4+Math.sin(z*.109+1)*1.2);
+      }
+      yatak.computeVertexNormals();
+      const dere = new THREE.Mesh(yatak,K.cevre.suMalzeme(K.cevre.suDoku(1,14)));
+      dere.position.set(0,-38.94,50);g.add(dere);
+
       const zemin = []; kutu(zemin, 0x88806f, 0, -2.5, -2.5, iki ? 16 : 10, 5, 6); g.add(ag(zemin, false, kayaMalzeme));
-      g.add(ag(o));
+      for(const yan of [-1,1]){
+        const x=yan*(iki?7.66:4.68);
+        for(let z=-5.4;z<=-.15;z+=1.71) kutu(tesis,0x626b66,x,.53,z,.078,1.08,.078);
+        for(const y of [.39,.95]) K.cevre.boruL(tesis,0x626b66,x,y,-5.4,x,y,-.27,.035);
+        for(let j=0;j<3;j++) kutu(tesis,0x626965,x,.043,-4.8+j*1.7,.163,.092,.093);
+      }
+      g.add(ag(o),sporAg(O,tesis,"metal"));
       // karşı kule: bölüme göre ipin ucuna taşınır
       kule = new THREE.Group(); const kz = [], kk = [];
-      kutu(kz, 0x88806f, 0, -2.5, 0, iki ? 16 : 10, 5, 6); for (let i = 0; i < 9; i++) kutu(kz, dokular[i % 4], 0, -6 - i * 3.5, 0.5, 9 + i * 0.5, 3.6, 5 + i * 0.5);
+      kutu(kz,0x888277,0,-2.5,0,iki?16:10,5,6);
+      for(const yan of [-1,1]) {
+        const x=yan*(iki?5.9:3.12);
+        kutu(kz,0x77746c,x,-13.68,.48,1.37,22.5,3.44,0,0,-yan*.137);
+        kutu(kz,0x726d64,x,-22.05,.51,3.01,10.4,4.35,0,0,-yan*.095);
+        for(let j=0;j<5;j++){
+          const y=-4.16-j*4.25;
+          kutu(kz,0x827d72,x+yan*j*.32,y,.46,1.65,.38,3.43);
+          kutu(kk,0x454b4a,x+yan*j*.32,y+.004,2.22,.35,.16,.076);
+        }
+      }
+      kutu(kz,0x77736b,0,-14,.42,iki?8.24:3.91,1.33,2.92);
+      kutu(kz,0x77736b,0,-21.1,.42,iki?10.1:6.32,1.12,3.45);
       kutu(kk, 0x4e5257, iki ? -4.5 : -2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, 0x4e5257, iki ? 4.5 : 2, 2.2, -1.8, 0.3, 4.4, 0.3); kutu(kk, 0x4e5257, 0, 4.3, -1.8, iki ? 9.3 : 4.3, 0.5, 0.3);      // çelik kapı çerçevesi
-      kule.add(ag(kz, false, kayaMalzeme)); kule.add(ag(kk)); g.add(kule);
+      for(const yan of [-1,1]){
+        const x=yan*(iki?7.66:4.66);
+        for(let z=-2.26;z<2.5;z+=1.55)kutu(kk,0x727b75,x,.53,z,.077,1.075,.077);
+        for(const y of [.39,.95])K.cevre.boruL(kk,0x777c72,x,y,-2.3,x,y,2.4,.037);
+      }
+      kule.add(ag(kz,false,kayaMalzeme),sporAg(O,kk,"metal")); g.add(kule);
       kuslar = [0, 1, 2].map(i => { const kus = K.cevre.kusYap(0x8b7968, 0xddd1b4); kus.scale.setScalar(0.78 + i * 0.11); g.add(kus); return kus; });
     }
     function ipKur(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 3.4 : -3.4) : 0;
-      const ip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 1), new THREE.MeshStandardMaterial({ color: 0x6b4a2b, roughness: 0.9 })); ip.position.set(s.cx, -0.05, 0); grup.add(ip); s.ip = ip;
-      s.direkler = []; for (let k = 0; k * KP <= LEN_MAX; k++) { const l = []; kutu(l, 0x6e737a, 0, -0.9, 0, 0.18, 1.8, 0.18); kutu(l, 0x4e5257, 0, -0.05, 0, 0.5, 0.06, 0.5); const m = ag(l); m.position.set(s.cx, 0, k * KP); grup.add(m); s.direkler.push(m); }
+      const ipGeo=new THREE.CylinderGeometry(.045,.045,1,14,1);ipGeo.rotateX(PI/2);
+      const ip=new THREE.Mesh(ipGeo,sporMat(O,"metal",{vertexColors:false,color:0x777468,metalness:.58,roughness:.82})); ip.position.set(s.cx, -0.05, 0); grup.add(ip); s.ip = ip;
+      s.direkler = []; for (let k = 0; k * KP <= LEN_MAX; k++) { const l = []; kutu(l, 0x6e737a, 0, -0.9, 0, 0.18, 1.8, 0.18); kutu(l, 0x4e5257, 0, -0.05, 0, 0.5, 0.06, 0.5); const m = sporAg(O,l,"metal"); m.position.set(s.cx, 0, k * KP); grup.add(m); s.direkler.push(m); }
       s.g = new THREE.Group(); s.direk = direkYap(); s.direk.position.set(0, 0.58, 0.14); s.g.add(s.direk); grup.add(s.g); s.dus = null; return s;
     }
     function ipBoy() {      // ip, direkler ve karşı kule şimdiki boya göre

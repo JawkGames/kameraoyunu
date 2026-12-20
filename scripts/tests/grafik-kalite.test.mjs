@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { CanvasTexture } from "three";
+import { CanvasTexture, DataTexture, SRGBColorSpace } from "three";
 
 const root = new URL("../../", import.meta.url);
 const kod = await readFile(new URL("grafik-kalite.js", root), "utf8");
-const { kareButcesiKur, dokuButcesiKur } = await import("data:text/javascript;base64,"+Buffer.from(kod).toString("base64"));
+const { kareButcesiKur, dokuButcesiKur, veriDokuKucult } = await import("data:text/javascript;base64,"+Buffer.from(kod).toString("base64"));
 const sur = (butce, kademe, fps, sn, etkin=true) => {
   for (let i=0; i< Math.floor(sn*fps); i++) kademe=butce.olc(1/fps,kademe,etkin);
   return kademe;
@@ -47,4 +47,15 @@ test("Ortak dokular Low'da küçülür, geri yükseltilirken aynı doku kimliği
 });
 test("Mobil paketlemede kalite modülü unutulmaz", async () => {
   assert.match(await readFile(new URL("scripts/hazirla.js",root),"utf8"),/"grafik-kalite\.js"/);
+});
+
+test("Üretim pistinin DataTexture haritaları Canvas gerektirmeden küçülür",()=>{
+  const bytes=new Uint8Array([0,0,0,255,255,255,255,255,0,0,0,255,255,255,255,255]);
+  const t=new DataTexture(bytes,2,2);t.colorSpace=SRGBColorSpace;
+  const k=dokuButcesiKur(()=>{throw Error("Canvas resizer called for DataTexture");});
+  k.ayarla(2);k.kaydet(t);
+  assert.deepEqual([t.image.width,t.image.height,...t.image.data],[1,1,188,188,188,255]);
+  k.ayarla(0);assert.equal(t.image.width,2);assert.equal(t.image.data,bytes);
+  const n=veriDokuKucult({data:new Uint8Array([63,128,238,255,192,128,238,255]),width:2,height:1},1,1,{normal:true});
+  assert.deepEqual([...n.data],[128,128,255,255]);
 });

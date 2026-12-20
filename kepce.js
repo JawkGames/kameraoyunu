@@ -1,7 +1,7 @@
 // Interactive Game — KEPÇE YÜKLEYİCİ (1 kişi) ve KEPÇE & KAMYON (2 kişi)
-// Şantiyede sarı oyuncak kepçe: ayaklarla gider (bacak açma gazı), yumruklar direksiyondur, BAŞIN kepçedir (v5.151):
+// Şantiyede sarı kepçe: ayaklarla gider (bacak açma gazı), yumruklar direksiyondur, BAŞIN kepçedir (v5.151):
 // v5.154: baş hareketi yok. Kepçe kum tepesine değince kendiliğinden iner, kum alır; dolu kepçe kamyonun yanına (2 kişide kendi köşesine) gelince
-// kum topak topak (sümük gibi) kendiliğinden dökülür. 3 kepçe dolunca kamyon gider.
+// kum parçalı akışla kendiliğinden dökülür. 3 kepçe dolunca kamyon gider.
 // Boş kepçenin ağzı kollarına bakar (eller yukarı: ağız yukarı); doluyken ağız kapalı tutulur.
 // v5.153 1 kişi: bölümler — 1. bölümde 1 kamyon, 2. bölümde 2 kamyon... doldur. Dolan kamyon döküm alanına gidip kasasını yatırır, sonra geri gelir.
 // v5.153 2 kişi: iki kepçe. Kum tepesi karşı duvarın ortasında; herkes kumu kendi köşesine (arkada sol / sağ) taşır. Ok gideceği yeri gösterir.
@@ -18,15 +18,15 @@ export default function kepceKur(O) {
   // ---------------- modeller ----------------
   function kepceYap(tavan = R.beyaz) {
     const g = new THREE.Group(), b = [], cam = [], par = [], SARI = 0xc39221, CELIK = 0x55585a;      // gerçek iş makinesi sarısı, aşınmış çelik
-    kutu(b, SARI, 0, 0.85, 0.1, 1.75, 0.7, 2.7); b.push(p(O.govde([{ z: -1.78, w: 0.7, h: 0.32, y: 1.3 }, { z: -1.4, w: 0.74, h: 0.42, y: 1.38 }, { z: -0.7, w: 0.74, h: 0.44, y: 1.4 }, { z: -0.45, w: 0.7, h: 0.4, y: 1.38 }], { n: 4.5, adim: 14, seg: 28 }), SARI, 0, 0, 0));      // yuvarlatılmış motor kaputu kutu(b, R.gri, 0, 1.1, -1.55, 1.75, 0.6, 0.45);
+    kutu(b, SARI, 0, 0.85, 0.1, 1.75, 0.7, 2.7); b.push(p(O.govde([{ z: -1.78, w: 0.7, h: 0.32, y: 1.3 }, { z: -1.4, w: 0.74, h: 0.42, y: 1.38 }, { z: -0.7, w: 0.74, h: 0.44, y: 1.4 }, { z: -0.45, w: 0.7, h: 0.4, y: 1.38 }], { n: 4.5, adim: 14, seg: 28 }), SARI, 0, 0, 0));      // yuvarlatılmış motor kaputu
     for (let i = 0; i < 4; i++) kutu(b, i % 2 ? R.siyah : SARI, -0.65 + i * 0.43, 0.85, -1.79, 0.22, 0.5, 0.04);      // arka karşı ağırlık şeritleri
     for (const sx of [-1, 1]) { kutu(b, R.siyah, sx * 0.97, 1.0, 0.1, 0.06, 0.12, 2.0); silL(b, R.gri, sx * 0.55, 1.78, -1.0, 0.1, 0.5, 0, 0, 8); }      // yan şerit, egzoz
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.58, sz * 0.95, 0.58, 0.42, 0xffab05, "arazi"); kutu(b, SARI, sx * 0.95, 1.18, sz * 0.95, 0.5, 0.1, 1.15); }
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.58, sz * 0.95, 0.58, 0.42, 0x866420, "arazi"); kutu(b, SARI, sx * 0.95, 1.18, sz * 0.95, 0.5, 0.1, 1.15); }
     kutu(b, 0x2a2b2d, 0, 1.12, 1.34, 1.2, 0.3, 0.08);      // ön ızgara
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(b, R.siyah, sx * 0.62, 1.7 + 0.5, -0.1 + sz * 0.62, 0.07, 1.0, 0.07);      // kabin direkleri
     kutu(b, tavan, 0, 2.7, -0.1, 1.5, 0.09, 1.45); kutu(b, R.siyah, 0, 1.45, -0.25, 0.6, 0.28, 0.5); kutu(b, 0x1d1e20, 0, 1.62, -0.45, 0.6, 0.3, 0.1);      // tavan, koltuk
     silL(par, R.turuncu, 0.4, 2.85, -0.5, 0.11, 0.2, 0, 0, 10); for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.15, 1.37, 0.14, 0.14, 0.06, 8);
-    kutu(cam, 0x6e8590, 0, 2.05, 0.52, 1.2, 1.15, 0.04); for (const sx of [-1, 1]) kutu(cam, 0x6e8590, sx * 0.62, 2.1, -0.1, 0.04, 1.05, 1.18); kutu(cam, 0x6e8590, 0, 2.15, -0.72, 1.18, 0.95, 0.04);      // kapalı kabin camları
+    kutu(cam, 0x557380, 0, 2.05, 0.52, 1.2, 1.15, 0.04); for (const sx of [-1, 1]) kutu(cam, 0x557380, sx * 0.62, 2.1, -0.1, 0.04, 1.05, 1.18); kutu(cam, 0x557380, 0, 2.15, -0.72, 1.18, 0.95, 0.04);      // kapalı kabin camları
     for (const yan of [-1, 1]) {
       b.push(p(O.yKutu(0.18, 0.36, 1.52, 0.07), SARI, yan * 0.85, 1.33, -0.34));
       kutu(b, 0x243449, yan * 0.95, 1.36, -0.74, 0.051, 0.25, 0.53);
@@ -34,7 +34,11 @@ export default function kepceKur(O) {
       kutu(b, 0x344966, yan * 0.88, 0.91, 0.1, 0.25, 0.1, 0.71);
       kutu(par, 0xb32a1c, yan * 0.59, 1.01, -1.8, 0.23, 0.15, 0.06);
     }
-    kutu(b, SARI, 0, 2.72, -0.08, 1.52, 0.12, 1.51);
+    // Cab-top insert retains the player color without repainting the whole vehicle.
+    kutu(b, 0x454746, 0, 2.72, -0.08, 1.52, 0.12, 1.51);
+    kutu(b, tavan === R.beyaz ? SARI : tavan, 0, 2.789, -0.08, 1.25, 0.03, 1.23);
+    for (const yan of [-1, 1]) kutu(b, 0x727477, yan * 0.646, 2.32, 0.35, 0.03, 0.055, 0.19);
+    for (let i = 0; i < 7; i++) kutu(b, 0x474949, (i - 3) * 0.177, 1.46, -1.76, 0.102, 0.13, 0.035);
     K.cevre.arkaDonanim(b, 0, 0.91, -1.79, 1.64, 0xb0751c);
     g.add(K.cevre.kaportaAg(b), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     const kol = new THREE.Group(); kol.position.set(0, 1.05, 0.55); g.add(kol);
@@ -56,17 +60,19 @@ export default function kepceKur(O) {
       silL(kv, 0x6d7072, yan * 1.055, -0.1, 0.14, 0.10, 0.055, 0, PI / 2, 16);
     }
     kova.add(ag(kv));
-    const kum = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: KUM, roughness: 1 })); kum.scale.set(0.85, 0.5, 0.5); kum.position.set(0, -0.28, 0.4); kum.castShadow = true; kova.add(kum);
+    const kum = kumYap(0.85, 0.50, 0.50); kum.position.set(0, -0.28, 0.4); kum.castShadow = true; kova.add(kum);
     return { g, kol, kova, kum };
   }
   function kamyonYap(renk) {
     const g = new THREE.Group(), b = [], cam = [];
     kutu(b, R.gri, 0, 0.78, 0, 1.9, 0.26, 5.6); kutu(b, R.siyah, 0, 0.55, -0.6, 1.5, 0.2, 3.6);
-    kutu(b, renk, 0, 1.0, 2.15, 1.95, 0.6, 1.5); b.push(p(O.govde([{ z: 1.62, w: 0.97, h: 0.52, y: 1.75 }, { z: 2.0, w: 0.98, h: 0.55, y: 1.78 }, { z: 2.75, w: 0.97, h: 0.53, y: 1.76 }, { z: 2.98, w: 0.93, h: 0.45, y: 1.68 }], { n: 5, adim: 12, seg: 28 }), renk, 0, 0, 0));      // yuvarlatılmış kamyon kabini kutu(b, 0x2a2b2d, 0, 1.12, 2.93, 1.5, 0.3, 0.08);
+    kutu(b, renk, 0, 1.0, 2.15, 1.95, 0.6, 1.5); b.push(p(O.govde([{ z: 1.62, w: 0.97, h: 0.52, y: 1.75 }, { z: 2.0, w: 0.98, h: 0.55, y: 1.78 }, { z: 2.75, w: 0.97, h: 0.53, y: 1.76 }, { z: 2.98, w: 0.93, h: 0.45, y: 1.68 }], { n: 5, adim: 12, seg: 28 }), renk, 0, 0, 0));      // yuvarlatılmış kamyon kabini
+    kutu(b, 0x27282a, 0, 1.12, 2.955, 1.44, 0.30, 0.08);
+    for (let i = 0; i < 6; i++) kutu(b, 0x858682, 0, 1.015 + i * .041, 3.0, 1.35, .012, .018);
     for (const sx of [-1, 1]) { kutu(b, renk, sx * 0.93, 1.55, 1.95, 0.1, 0.55, 1.15); kutu(b, R.siyah, sx * 1.0, 1.0, 2.5, 0.05, 0.2, 0.7); kureL(b, 0xfff6c0, sx * 0.7, 1.0, 2.96, 0.16, 0.16, 0.06, 8); }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(b, R.siyah, sx * 0.8, 2.1, 1.75 + sz * 0.52, 0.07, 0.8, 0.07);
     kutu(b, renk, 0, 2.52, 2.05, 1.9, 0.09, 1.3); kutu(b, 0xb0751c, 0, 2.62, 2.0, 1.2, 0.1, 0.25);
-    for (const z of [2.2, -1.05, -2.05]) for (const sx of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.65, z, 0.65, 0.45, 0xf7c55a, "arazi"); kutu(b, renk, sx * 0.95, 1.4, z, 0.5, 0.08, 1.2); }
+    for (const z of [2.2, -1.05, -2.05]) for (const sx of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.65, z, 0.65, 0.45, 0x7c7a70, "arazi"); kutu(b, renk, sx * 0.95, 1.4, z, 0.5, 0.08, 1.2); }
     kutu(cam, 0x6e8590, 0, 1.95, 2.985, 1.6, 0.5, 0.04); for (const sx of [-1, 1]) kutu(cam, 0x6e8590, sx * 0.985, 1.98, 2.35, 0.03, 0.42, 0.7);
     K.cevre.arkaDonanim(b, 0, 0.61, -2.83, 1.83, 0xb0751c);
     g.add(K.cevre.kaportaAg(b), ag(cam, false, O.mCam));
@@ -81,7 +87,7 @@ export default function kepceKur(O) {
     kutu(k, 0x46494b, 0, 0.46, -0.137, 1.86, 0.57, 0.051);
     for (let j = 0; j < 9; j++) kutu(k, j % 2 ? 0xc9c9c4 : 0xa8261e, (j - 4) * 0.195, 0.46, -0.18, 0.118, 0.48, 0.033, 0, 0, -0.42);
     kasa.add(ag(k));
-    const yuk = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), new THREE.MeshStandardMaterial({ color: KUM, roughness: 1 })); yuk.scale.set(0.95, 0.7, 1.6); yuk.position.set(0, 0.1, 1.7); yuk.castShadow = true; kasa.add(yuk);
+    const yuk = kumYap(0.95, 0.7, 1.6); yuk.position.set(0, 0.1, 1.7); yuk.castShadow = true; kasa.add(yuk);
     return { g, kasa, yukM: yuk };
   }
 
@@ -93,26 +99,62 @@ export default function kepceKur(O) {
     const e = sinirla((s.basTab - hb) / Math.max(0.2, s.basTab * 0.45), 0, 1);
     s.basE = e; if (!s.basAsagi && e > 0.5) s.basAsagi = true; else if (s.basAsagi && e < 0.25) s.basAsagi = false;
   }
-  // Sümük gibi akan kum topakları: kovadan kasaya düşer, düşerken uzar, inince yayılıp kasaya karışır
-  const blopMat = new THREE.MeshStandardMaterial({ color: KUM, roughness: 0.35, metalness: 0.05 });
-  const blopGeo = new THREE.SphereGeometry(0.42, 14, 10);
-  // yumuşak parıltı dokusu (düz daire yerine): alanlar ve oklar için
-  const tuvalDoku = (w, h, ciz) => { const c = document.createElement("canvas"); c.width = w; c.height = h; ciz(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
-  const parilti = renk => tuvalDoku(128, 128, (c, w, h) => { const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, `rgba(${renk},.85)`); g.addColorStop(0.55, `rgba(${renk},.38)`); g.addColorStop(1, `rgba(${renk},0)`); c.fillStyle = g; c.fillRect(0, 0, w, h); });
-  const isikMat = map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  function alanYap(g, x, z, renk, r) {      // yerde yumuşak parlayan alan + üstünde büyüyen kum yığını
+  // Akan kum parçaları: kovadan kasaya düşer, düşerken uzar, inince yayılıp kasaya karışır
+  const blopMat = new THREE.MeshStandardMaterial({ color: KUM, roughness: 0.96, metalness: 0 });
+  const blopGeo = O.N.kayaGeo.clone().scale(0.42, 0.42, 0.42);
+  // Tek parça, kenarlarda dağılan eğimli mineral yığını; içbükey gölgeler geometriyle oluşur.
+  const heapGeo = (() => {
+    const n = 36, k = 8, pos = [], color = [], index = [];
+    for (let ring = 0; ring <= k; ring++) for (let seg = 0; seg < n; seg++) {
+      const a = seg / n * PI * 2, r = ring / k;
+      const kenar = 1 + 0.10 * Math.sin(a * 3 + 0.7) + 0.045 * Math.cos(a * 7 + 0.2);
+      const x = Math.cos(a) * r * kenar, z = Math.sin(a) * r * (0.95 + (kenar - 1) * 0.81);
+      const asim = 0.09 * Math.cos(a - 1.7) * Math.sin(r * PI);
+      const y = Math.max(0, ((1 - r) ** 1.34 + asim) * (1 - 0.06 * Math.sin(a * 11 + ring * 1.5) * (r > 0 ? 1 : 0)));
+      pos.push(x, y, z);
+      const v = .82 + .12 * (1 - r) + .028 * Math.sin(a * 19 + ring * 1.73);
+      color.push(v, v * .985, v * .96);
+      if (ring < k) {
+        const i = ring * n + seg, j = ring * n + (seg + 1) % n;
+        index.push(i, j, i + n, j, j + n, i + n);
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(color, 3)); g.setIndex(index);
+    g.computeVertexNormals();
+    return g;
+  })();
+  const kumMat = new THREE.MeshStandardMaterial({ color: 0xc39f6a, vertexColors: true, roughness: 0.96, envMapIntensity: 0.17 });
+  K.cevre.kaplama.uygula(kumMat, "kum");
+  function kumYap(r, h, rz) { const m = new THREE.Mesh(heapGeo, kumMat); m.scale.set(r, h, rz); m.receiveShadow = true; return m; }
+  function alanYap(g, x, z, renk, r) {
     const a = new THREE.Group(); a.position.set(x, 0, z); g.add(a);
-    const d = new THREE.Mesh(new THREE.PlaneGeometry(r * 2.4, r * 2.4), isikMat(parilti(renk))); d.rotation.x = -PI / 2; d.position.y = 0.06; a.add(d);
-    const l = []; kureL(l, KUM, 0, 0, 0, 3.0, 1.6, 3.0, 12); kureL(l, 0xd9b46c, 1.2, 0, 0.8, 1.4, 1.0, 1.4, 10); const y = ag(l); y.scale.setScalar(0.01); a.add(y);
+    // Boyanmış bantlar, zemin seviyesinde. Geometrik alan aynı ama çevresinin tamamı dolu neon değil.
+    const rgb = renk.split(",").map(Number), col = new THREE.Color("rgb(" + rgb.map(v => Math.round(.74 * v + 36)).join(",") + ")");
+    const mat = new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.9, toneMapped: false, depthWrite: false });
+    const d = new THREE.Mesh(new THREE.RingGeometry(r - 0.12, r + 0.04, 44), mat);
+    d.rotation.x = -PI / 2; d.position.y = 0.056; a.add(d);
+    const tas = [], yan = r * 0.72;
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 1]) {
+        kutu(tas, 0x444441, sx * yan, .115, sz * yan, .57, .22, .64);
+        kutu(tas, col.getHex(), sx * yan, .234, sz * yan, .43, .026, .51);
+      }
+    }
+    const y = new THREE.Group(); y.add(kumYap(3.00, 1.40, 2.96)); y.scale.setScalar(0.01);
+    a.add(ag(tas, false), y);
     return { g: a, isik: d, yigin: y, x, z, r, yuk: 0, yuk_: 0 };
   }
-  function okYap(renk) {      // kepçenin üstünde gideceği yeri gösteren ok
-    // v5.154: yatay düz ok (➡ gibi): gövde oyuncunun renginde, ucu parlak sarı üçgen; +z yönünü gösterir
-    const sek = new THREE.Shape(); sek.moveTo(-0.85, 0); sek.lineTo(0.85, 0); sek.lineTo(0, 1.15); sek.closePath();
-    const uc = new THREE.ExtrudeGeometry(sek, { depth: 0.22, bevelEnabled: false }); uc.translate(0, 0, -0.11);
-    const l = [p(uc, 0xffe14d, 0, 0, 0.45, PI / 2, 0, 0)]; kutu(l, renk, 0, 0, -0.5, 0.5, 0.2, 1.9);
-    kutu(l, 0xffffff, 0, 0.11, -0.5, 0.2, 0.03, 1.7);      // gövdenin ortasında ince beyaz çizgi
-    const g = new THREE.Group(); g.add(ag(l, false, O.mParlak)); return g;
+  function okYap(renk) {
+    const sek = new THREE.Shape();
+    sek.moveTo(-0.92,0.52); sek.lineTo(0,1.41); sek.lineTo(0.92,0.52);
+    sek.lineTo(0.54,0.52); sek.lineTo(0,1.05); sek.lineTo(-0.54,0.52); sek.closePath();
+    const geo = new THREE.ShapeGeometry(sek); geo.rotateX(PI/2);
+    const g = new THREE.Group();
+    const cer = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x272620, toneMapped: false, side: THREE.DoubleSide }));
+    cer.scale.setScalar(1.14);
+    const yuz = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: renk, toneMapped: false, side: THREE.DoubleSide }));
+    yuz.position.y = 0.012; g.add(cer, yuz); return g;
   }
   function oyunYap(iki) {
     const bloplar = [];
@@ -122,12 +164,12 @@ export default function kepceKur(O) {
     const SURE1 = () => { const z = O.Z(); return z.kolay ? 220 : z.zor ? 150 : 180; };      // bölüm süresi (eskinin 2 katı)
     const VKEP = 9.5 * 0.75;      // kepçe en yüksek hızı: diğer araçlardan %25 yavaş
     function dunya(g) {
-      g.add(zeminYap(YARI * 4, (c, w, h) => {
+      const taban = zeminYap(YARI * 4, (c, w, h) => {
         c.fillStyle = "#a37645"; c.fillRect(0, 0, w, h);
         for (let i = 0; i < 400; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "225,195,140" : "120,88,52"},${0.06 + Math.random() * 0.1})`; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 14 + Math.random() * 50, 8 + Math.random() * 30, Math.random() * 3, 0, 7); c.fill(); }
         for (let i = 0; i < 26000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "240,215,165" : "100,72,42"},${0.1 + Math.random() * 0.2})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5 + Math.random() * 2, 1.5 + Math.random() * 2); }
         c.strokeStyle = "rgba(80,56,32,.22)"; c.lineWidth = 9; for (let i = 0; i < 7; i++) { c.beginPath(); let x = Math.random() * w, y = 0; c.moveTo(x, y); for (let j = 0; j < 8; j++) { x += (Math.random() - 0.5) * 80; y += h / 8; c.lineTo(x, y); } c.stroke(); }
-      }, 6));
+      }, 6); K.cevre.kaplama.uygula(taban.material, "toprak"); g.add(taban);
       g.add(citYap(YARI + 1, R.beyaz, R.turuncu));
       const d = [], yesil = [];
       for (let i = 0; i < 26; i++) { const a = i / 26 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(yesil, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); }
@@ -135,8 +177,15 @@ export default function kepceKur(O) {
       for (const [x, z] of [[-26, 24], [26, 24], [-28, -4], [27, -24]]) if (!iki || z < 20) konL(d, x, z);
       for (const [x, z] of [[-10, 26], [-8.2, 27.2], [24, 14]]) if (!iki) K.cevre.varilL(d, x, z, 0x287a9c);
       // konteyner ofisi + vinç
-      kutu(d, R.mavi, 28, 1.1, -6, 3.2, 2.2, 7.5); kutu(d, R.beyaz, 26.35, 1.4, -6, 0.06, 0.7, 1.6); kutu(d, R.beyaz, 26.35, 1.4, -3.3, 0.06, 0.7, 1.2);
-      kutu(d, R.sari, -29, 6, -24, 0.7, 12, 0.7); kutu(d, R.sari, -23, 12.2, -24, 14, 0.5, 0.5); kutu(d, R.gri, -29, 12.8, -24, 1.4, 1.2, 1.4); silL(d, R.siyah, -17.5, 10, -24, 0.05, 4.3, 0, 0, 6); kutu(d, R.turuncu, -17.5, 7.7, -24, 1.4, 0.6, 1.2);
+      kutu(d, 0x657579, 28, 1.1, -6, 3.2, 2.2, 7.5); kutu(d, 0x3c4e52, 26.267, 1.4, -6, 0.07, 0.7, 1.6); kutu(d, 0x35484a, 26.267, 1.4, -3.3, 0.07, 0.7, 1.2);
+      for (const y of [0.12, 2.12]) kutu(d, 0x827d6e, 26.26, y, -6, 0.16, 0.105, 7.5);
+      for (const z of [-9.55, -2.45]) kutu(d, 0x777468, 26.27, 1.1, z, 0.11, 2.11, 0.18);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(d, 0xa58c58, -29 + sx * .37, 6, -24 + sz * .37, .14, 12, .14);
+      for (const z of [-24.31, -23.69]) {
+        kutu(d, 0xa18a57, -23, 12.46, z, 14, .14, .14);
+        kutu(d, 0x8e794e, -23, 11.89, z, 14, .14, .14);
+        for (let i = 0; i < 12; i++) K.cevre.boruL(d, 0x928156, -29.4 + i * 1.04, 11.89 + (i%2?.57:0), z, -28.36 + i * 1.04, 11.89 + (i%2?0:.57), z, 0.053);
+      } kutu(d, R.gri, -29, 12.8, -24, 1.4, 1.2, 1.4); silL(d, R.siyah, -17.5, 10, -24, 0.05, 4.3, 0, 0, 6); kutu(d, R.turuncu, -17.5, 7.7, -24, 1.4, 0.6, 1.2);
       for (let i = 0; i < 17; i++) kutu(d, i % 2 ? 0x4e6972 : 0x64808a, 26.34, 1.1, -9.45 + i * 0.43, 0.12, 2.12, 0.09);
       for (const [x, z, s] of (iki ? [[23, -11, 1.15], [23, -13, 1.28]] : [[23, -11, 1.15], [23, -13, 1.28], [-29, 21, 1.3], [-27, 21, 0.94]])) { K.cevre.kasaL(d, x, z, s, z * 0.1); K.cevre.cayirL(d, x + 1.8, z, 0.8); }
       for (let j = 0; j < 8; j++) {
@@ -147,13 +196,15 @@ export default function kepceKur(O) {
       // kum yığınları: 1 kişide üç yığın, 2 kişide karşı duvarın ortasında tek büyük kum tepesi
       const yer = iki ? [[0, -YARI + 9, 1.6]] : YIGIN.map(([x, z]) => [x, z, 1]);
       yiginlar = yer.map(([x, z, b]) => {
-        const l = []; kureL(l, KUM, 0, 0, 0, 4.2, 3.4, 4.2, 14); for (let i = 0; i < 6; i++) kureL(l, i % 2 ? 0xd9b46c : 0xedcf8e, Math.cos(i * 1.1) * 3.1, 0, Math.sin(i * 1.1) * 3.1, 1.5 + (i % 3) * 0.3, 1.0, 1.5 + (i % 2) * 0.3, 10);
-        const m = ag(l); m.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }); m.position.set(x, 0, z); g.add(m);
+        const m = new THREE.Group();
+        m.add(kumYap(4.2, 3.45, 4.2));
+        const etek = kumYap(2.2, 0.91, 2.55); etek.position.set(1.95, 0, 1.05); etek.rotation.y = 0.27; m.add(etek);
+        m.position.set(x, 0, z); g.add(m);
         return { x, z, r: 4.2 * b, b, kum: 1, m };
       });
       if (iki) {      // köşeler: soldaki oyuncunun alanı sol arka, sağdakinin sağ arka
         alanlar = [alanYap(g, -YARI + 8, YARI - 8, "255,90,90", 5.5), alanYap(g, YARI - 8, YARI - 8, "80,150,255", 5.5)];
-        oklar = [okYap(0xff4a4a), okYap(0x3d8bff)]; oklar.forEach(o => g.add(o));
+        oklar = [okYap(0xd39787), okYap(0x8eb8d0)]; oklar.forEach(o => g.add(o));
       } else dokum = alanYap(g, DOKUM.x, DOKUM.z, "255,210,90", 5);
     }
     const yakin = (a, b, d) => Math.hypot(a.x - b.x, a.z - b.z) < d;
@@ -188,7 +239,7 @@ export default function kepceKur(O) {
         t.g.position.set(t.x, Math.abs(t.v || 0) > 0.5 ? Math.sin(zm * 20) * 0.01 : 0, t.z); t.g.rotation.y = t.a; K.cevre.tekerDondur(t.g, t.v * dt);
         t.kasa.rotation.x = -(t.kaldir || 0) * 0.95; t.yukM.visible = t.yuk_ > 0.03; t.yukM.scale.set(0.95, 0.12 + 0.62 * Math.min(1, t.yuk_ / KAPASITE), 1.6); t.yukM.position.y = -0.1 + 0.3 * Math.min(1, t.yuk_ / KAPASITE);
       }
-      for (const a of alanlar.concat(dokum ? [dokum] : [])) { a.isik.material.opacity = 0.75 + 0.25 * Math.sin(zm * 3 + a.x); const sc = Math.min(1.25, 0.01 + Math.sqrt(a.yuk_) * 0.32); a.yigin.scale.set(sc, sc, sc); }
+      for (const a of alanlar.concat(dokum ? [dokum] : [])) { const sc = Math.min(1.25, 0.01 + Math.sqrt(a.yuk_) * 0.32); a.yigin.scale.set(sc, sc, sc); }
       ozel.forEach(f => f(dt));
       for (const b of bloplar) {
         if (!b.a) { b.m.visible = false; continue; }
@@ -307,7 +358,7 @@ export default function kepceKur(O) {
         grup = grupYap(); dunya(grup);
         pl = (iki ? [0, 1] : [0]).map(i => oyuncuYeni(i)); kam = pl.map(() => kamYeni());
         kep = pl.map((s, i) => { const k = kepceYap(iki ? O.boya(i) : R.beyaz); grup.add(k.g); return k; });
-        if (!iki) { const t = kamyonYap(0xe92b3f); grup.add(t.g); t.g.visible = false; Object.assign(t, { x: 0, z: 0, a: 0, yuk: 0, v: 0, yuk_: 0, kaldir: 0, durum: "bekle", sinir: KAPASITE }); kamyon = [t]; kamyon.teslim = 0; }
+        if (!iki) { const t = kamyonYap(0x9a312a); grup.add(t.g); t.g.visible = false; Object.assign(t, { x: 0, z: 0, a: 0, yuk: 0, v: 0, yuk_: 0, kaldir: 0, durum: "bekle", sinir: KAPASITE }); kamyon = [t]; kamyon.teslim = 0; }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();

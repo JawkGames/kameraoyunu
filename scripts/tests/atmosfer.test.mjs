@@ -29,7 +29,7 @@ test("deep-water fog is the same in 1P and 2P and doesn't persist", () => {
   a.sec("denizalti2");
   assert.deepEqual(fog(),deep);
   a.sec("kosu");
-  assert.equal(changes.at(-1),"kir");
+  assert.equal(changes.at(-1),"orman");
   assert.deepEqual(fog(),before);
 });
 

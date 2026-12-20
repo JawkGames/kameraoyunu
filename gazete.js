@@ -17,7 +17,7 @@ export default function gazeteKur(O) {
     const geo = {};
     function bisikletYap() {
       const g = new THREE.Group(), boya = [], celik = [], kaucuk = [], aksesuar = [], isik = [];
-      const C = K.cevre, kirmizi = 0xd81d39, sari = 0xffb827, koyu = 0x202b40;
+      const C = K.cevre, kirmizi = 0x9d5349, sari = 0xbd9959, koyu = 0x2c383c;
       const tekerler = [], on = new THREE.Group(), gidon = new THREE.Group();
       on.position.set(0, 0.98, 0.80); gidon.position.copy(on.position);
       const boru = (l, r, a, b, cap) => C.boruL(l, r, ...a, ...b, cap);
@@ -173,7 +173,7 @@ export default function gazeteKur(O) {
           c.fillStyle = "#657071";
           for (let i = 0; i < 7; i++) c.fillRect(x + 0.2, h * 0.231 + i * 3, 1.2, 1.15);
         }
-        c.fillStyle = "#f4d03f"; c.fillRect(px(-0.15), h * 0.1, px(0.15) - px(-0.15), h * 0.45);
+        c.fillStyle = "#c6ad77"; c.fillRect(px(-0.15), h * 0.1, px(0.15) - px(-0.15), h * 0.45);
       }, 1, 512);
       zemin.material.map.repeat.set(1, 400 / ARA); zemin.geometry.dispose(); zemin.geometry = new THREE.PlaneGeometry(120, 400);
       g.add(zemin);
@@ -182,23 +182,43 @@ export default function gazeteKur(O) {
       const e = { taraf, g: new THREE.Group(), geoI: 0, abone: false, teslim: false, z: 0 };
       e.m = new THREE.Mesh(geo.ev[0], K.cevre.dogal); e.m.castShadow = e.m.receiveShadow = true; e.cam = new THREE.Mesh(geo.ev[1], O.mCam);
       e.g.add(e.m, e.cam); e.m.position.x = 0; e.g.rotation.y = taraf > 0 ? 0 : PI;
-      e.halka = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 1.9, 0.05, 24), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.8 })); e.halka.position.set(-8.7, 0.08, 0); e.g.add(e.halka);
-      e.bayrak = new THREE.Mesh(BOX1, new THREE.MeshBasicMaterial({ color: 0xff3040 })); e.bayrak.scale.set(0.05, 0.8, 0.5); e.bayrak.position.set(-7.4, 1.5, 2.6); e.g.add(e.bayrak);
+      // Abone işareti: yol üstünde dolu bir altın disk yerine kenar boyası.
+      e.halka = new THREE.Mesh(HALKA, new THREE.MeshBasicMaterial({ color: ABONE, toneMapped: false, depthWrite: false }));
+      e.halka.rotation.x = -PI / 2; e.halka.position.set(-8.7, 0.065, 0); e.g.add(e.halka);
+      const posta = [];
+      kutu(posta, 0x5a5a53, -7.4, 0.54, 2.6, 0.11, 1.08, 0.12);
+      kutu(posta, 0x3a5153, -7.4, 1.13, 2.6, 0.44, 0.33, 0.58);
+      kutu(posta, 0x252c2e, -7.632, 1.19, 2.6, 0.031, 0.034, 0.38);
+      kutu(posta, 0xa09984, -7.632, 1.075, 2.6, 0.028, 0.052, 0.26);
+      e.g.add(ag(posta, false, K.cevre.dogal));
+      e.bayrak = new THREE.Mesh(BOX1, new THREE.MeshBasicMaterial({ color: ABONE, toneMapped: false }));
+      e.bayrak.scale.set(0.042, 0.41, 0.165); e.bayrak.position.set(-7.62, 1.5, 2.86); e.g.add(e.bayrak);
       e.dir = new THREE.Mesh(BOX1, O.mPlastik); e.g.add(e.dir);
       e.ag = new THREE.Group(); e.g.add(e.ag); g.add(e.g);
       e.g.position.x = taraf * 15.5; evler.push(e); return e;
     }
     const BOX1 = new THREE.BoxGeometry(1, 1, 1);
+    const HALKA = new THREE.RingGeometry(1.66, 1.91, 36);
+    const ABONE = 0xdeb97b, TESLIM = 0x8abca3;
     function slotDoldur(e, z) {
       e.z = z; e.g.position.z = z; const v = Math.floor(Math.random() * RENK.length); e.m.geometry = geo.ev[v * 2]; e.cam.geometry = geo.ev[v * 2 + 1];
-      e.abone = Math.random() < 0.6; e.teslim = false; e.halka.visible = e.abone; e.halka.material.color.setHex(0xffd23f); e.bayrak.visible = e.abone; e.bayrak.material.color.setHex(0xff3040);
+      e.abone = Math.random() < 0.6; e.teslim = false; e.halka.visible = e.abone; e.halka.material.color.setHex(ABONE); e.bayrak.visible = e.abone; e.bayrak.material.color.setHex(ABONE); e.bayrak.position.y = 1.5;
       e.kirik = false; e.cam.visible = true; e.dir.visible = false;
     }
     function ortam(g) {
       geo.ev = []; for (const [r, c] of RENK) { const [a, b] = evGeo(r, c); geo.ev.push(a, b); }
       for (let k = 0; k < SLOT_N; k++) for (const t of [1, -1]) { const e = slotYap(g, t, k); slotDoldur(e, k * ARA + (t > 0 ? 0 : ARA / 2) - 18); }
-      geo.sokak = (() => { const l = []; for (const sx of [-1, 1]) { silL(l, R.siyah, sx * 5.6, 2.2, 0, 0.09, 4.4, 0, 0, 8); kutu(l, R.siyah, sx * 5.0, 4.35, 0, 1.1, 0.1, 0.2); kureL(l, 0xfff0b0, sx * 4.5, 4.25, 0, 0.22, 0.12, 0.22, 8); agacL(l, sx * 5.6, ARA / 2, 0.85); caliL(l, sx * 8.2, ARA / 4, 0.9); } return ag(l).geometry; })();
-      geo.sokakM = []; for (let k = 0; k < SLOT_N; k++) { const m = new THREE.Mesh(geo.sokak, O.mPlastik); m.castShadow = true; m.userData.k = k; g.add(m); geo.sokakM.push(m); m.position.z = k * ARA - 9; }
+      geo.sokak = (() => {
+        const l = [];
+        for (const sx of [-1, 1]) {
+          K.cevre.lambaL(l, sx * 5.6, 0, 4.4);
+          agacL(l, sx * 5.6, ARA / 2, 0.85); caliL(l, sx * 8.2, ARA / 4, 0.9);
+          kutu(l, 0x666961, sx * 6.12, 0.116, ARA / 2, 0.52, 0.082, 1.75);
+          for (let i = -3; i <= 3; i++) kutu(l, 0x3c4140, sx * 6.12, 0.161, ARA / 2 + i * 0.19, 0.42, 0.011, 0.035);
+        }
+        return ag(l).geometry;
+      })();
+      geo.sokakM = []; for (let k = 0; k < SLOT_N; k++) { const m = new THREE.Mesh(geo.sokak, K.cevre.dogal); m.castShadow = true; m.userData.k = k; g.add(m); geo.sokakM.push(m); m.position.z = k * ARA - 9; }
       ufukDekor(g, 56, "park");
       geo.eng = engelGeo();
     }
@@ -245,7 +265,7 @@ export default function gazeteKur(O) {
           continue;
         }
         if (ev.abone && !ev.teslim && ax >= 6.8) {      // abone: bahçeye düşmesi de evin kendisine değmesi de teslimdir
-          ev.teslim = true; teslim++; kombo++; const puan = 10 + Math.min(10, kombo - 1) * 2; skor += puan; ev.halka.material.color.setHex(0x57d36a); ev.bayrak.material.color.setHex(0x57d36a); ev.bayrak.position.y = 1.9;
+          ev.teslim = true; teslim++; kombo++; const puan = 10 + Math.min(10, kombo - 1) * 2; skor += puan; ev.halka.material.color.setHex(TESLIM); ev.bayrak.material.color.setHex(TESLIM); ev.bayrak.position.y = 1.63;
           O.cal("gazeteTeslim", 0.75, 0.96 + Math.min(0.45, kombo * 0.045)); O.parAt(q.x, 1, q.z, 14, 0xffe066, 5, 0.12); uyar("📰 +" + puan + (kombo > 2 ? "  🔥 x" + kombo : ""));
         } else O.parAt(q.x, 0.2, q.z, 3, 0xe8e0c8, 2, 0.07);
       }

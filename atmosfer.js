@@ -1,6 +1,9 @@
 // Ortak gökyüzü, görüş mesafesi ve uzak manzara. Oyun nesneleri dünya koordinatlarında kalır.
 const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu açık ufuk; sırtlar uzak, sisli orman ve kaya tonlarında
   kir: { sis: 0xb9c6cc, uzak: [78, 176], gok: ["#4a76a8", "#8fb0cb", "#c4d0d4"], sirt: [0x445a46, 0x6e7e86] },
+  orman: { sis:0xaab9b1, uzak:[41,147], gok:["#577176","#93a8a6","#b3c0b8"], sirt:[0x374d43,0x697d78], relief:32, bulut:.7 },
+  hangar: { sis:0x89908c, uzak:[42,123], gok:["#4e5d63","#78898b","#9da6a1"], sirt:[0x515e56,0x687876], relief:18, bulut:.62 },
+  atolye: { sis:0x686967, uzak:[27,84], gok:["#303738","#5a625f","#686967"] },
   sehir: { sis: 0xbcc5ca, uzak: [78, 175], gok: ["#4d76a3", "#93b1c9", "#c6ced2"], sirt: [0x4d5b52, 0x737f8a] },
   dag: { sis: 0xc3ccd4, uzak: [87, 206], gok: ["#4373a9", "#8fb0cf", "#c9d2da"], sirt: [0x4f5e66, 0x7f8f9c] },
   col: { sis: 0xd2c1a7, uzak: [67, 175], gok: ["#5a7fa8", "#a3b8c6", "#dccbb0"], sirt: [0x8a6a52, 0xa08a74] },
@@ -16,10 +19,13 @@ const OYUN_TEMALARI = {
   dag: "kano kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
   col: "kovboy kepce",
   savas: "tank",
+  orman: "kosu durkalk saklambac yilan",
+  hangar: "dusman sumo kule",
+  atolye: "pence hafiza kirma",
   deniz: "sorf yuzme tekne",
   sualti: "denizalti",
   uzay: "ay uzay",
-  salon: "boks dans davul hokey bowling pence hafiza duvar ip kirma"
+  salon: "boks dans davul hokey bowling duvar ip"
 };
 
 export default function atmosferKur(THREE, sahne, dokuYap) {
@@ -141,7 +147,7 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
       c.fillStyle = hale; c.fillRect(-180,-180,360,360);
       c.restore();
       c.save();
-      c.globalAlpha = tema === TEMALAR.col ? 0.35 : 0.86;
+      c.globalAlpha = tema.bulut ?? (tema === TEMALAR.col ? 0.35 : 0.86);
       c.drawImage(bulutKatmani(), 0, 0);
       c.restore();
     });
@@ -153,7 +159,7 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
       const a = i * Math.PI * 2 / dilim;
       const sirti = Math.sin(a * 4.0) + 0.48 * Math.cos(a * 11 + 0.8) + 0.21 * Math.sin(a * 27) + 0.08 * Math.cos(a * 59) + 0.12 * Math.sin(a * 83);
       const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz;
-      const yuk = kar ? 42 : sahil ? 15 : 27;
+      const yuk = tema.relief ?? (kar ? 42 : sahil ? 15 : 27);
       const yaricap = [108, 127, 149, 170, 202, 229, 249, 278];
       const yarik = Math.sin(a * 19 + 1.2) * 0.95 + Math.cos(a * 33) * 0.26;
       const yukseklik = [-2, yuk * (0.25 + sirti * 0.11 + yarik * 0.07), yuk * (0.51 + sirti * 0.19), -3,

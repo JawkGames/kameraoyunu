@@ -70,7 +70,7 @@ export default function gokartKur(O) {
       const b = document.createElement("button");
       b.type = "button";
       b.id = "gokart-islak-btn";
-      b.style.cssText = "position:fixed;top:64px;right:12px;z-index:25;padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.28);color:#f0f4f8;font:600 13px/1.1 sans-serif;cursor:pointer;backdrop-filter:blur(4px);touch-action:manipulation;";
+      b.style.cssText = "position:fixed;top:calc(64px + env(safe-area-inset-top, 0px));right:calc(66px + env(safe-area-inset-right, 0px));z-index:25;min-height:44px;padding:6px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.28);color:#f0f4f8;font:600 13px/1.1 sans-serif;cursor:pointer;backdrop-filter:blur(4px);touch-action:manipulation;";
       b.onclick = () => islakAyarla(!islak);
       document.body.appendChild(b);
       islakBtn = b;

@@ -2,6 +2,7 @@
 // Vadinin üstünde balonla uç, havadaki altın halkalardan geç. Dik dur: balon ilerler. Yumruklar yönü çevirir.
 // Ellerini yukarı kaldır: ocak yanar, balon yükselir. Ellerini indir: alçalır. Dağlara ve kuşlara çarpma!
 // 2 kişi: halkaları paylaşırsınız, süre bitince çok halka geçen kazanır.
+import { kiyisalSu } from "./tekne.js";
 import ortakKur from "./yeniOrtak.js";
 export default function balonKur(O) {
   const K = ortakKur(O);
@@ -15,16 +16,28 @@ export default function balonKur(O) {
 
   const ZARF = [[0.5, 2.5], [0.95, 2.95], [1.5, 3.55], [1.98, 4.25], [2.28, 5.0], [2.38, 5.75], [2.26, 6.45], [1.92, 7.05], [1.34, 7.5], [0.64, 7.75], [0.001, 7.82]].map(([r, y]) => new THREE.Vector2(r, y));
   function balonYap(renk, renk2) {
-    const g = new THREE.Group(), l = [], par = [];
+    const g = new THREE.Group(), l = [], par = [], kumas=[];
     // Kapadokya balonu: geniş yuvarlak tepe, ağza doğru daralan armut gövde; 12 dilim iki renk şeritli
-    for (let i = 0; i < 12; i++) l.push(p(new THREE.LatheGeometry(ZARF, 4, i / 12 * PI * 2, PI / 6), i % 2 ? renk2 : renk));
+    const canvas=O.dokuYap(64,128,(c,w,h)=>{
+      c.fillStyle="#d7d3c5";c.fillRect(0,0,w,h);
+      for(let i=0;i<1800;i++){const x=i*13.71%w,y=i*i*2.131%h;c.fillStyle=i%3?"#46433218":"#fff8e444";c.fillRect(x,y,1,1+(i%3));}
+      c.strokeStyle="#847e6a66";for(let i=16;i<h;i+=16){c.beginPath();c.moveTo(0,i);c.bezierCurveTo(22,i+2,42,i+2,w,i);c.stroke();}
+      c.fillStyle="#6f685a88";c.fillRect(1,0,2,h);c.fillRect(w-3,0,2,h);
+    });
+    const muted = v=>v?.oyuncu!=null?v:new THREE.Color(v).lerp(new THREE.Color(0x987e68),.49).getHex();
+    for (let i = 0; i < 12; i++) kumas.push(p(new THREE.LatheGeometry(ZARF, 5, i / 12 * PI * 2, PI / 6), muted(i % 2 ? renk2 : renk)));
+    const fabric=O.mKumas.clone();fabric.map=canvas;
+    for(let i=-5;i<=5;i++){const h=.36+i*.056;kutu(l,i%2?0x8c6745:0x755338,0,h,.584,1.13,.023,.012);kutu(l,i%2?0x8c6745:0x755338,0,h,-.584,1.13,.023,.012);for(const side of [-1,1])kutu(l,0x806044,side*.583,h,0,.012,.023,1.13);}
+    for(const x of [-.48,.48])for(const z of [-.48,.48]) silL(l,0x4f4538,x,.405,z,.035,.69,0,0,7);
     l.push(p(sil(12), 0x3a2a2a, 0, 2.52, 0, 0, 0, 0, 0.5, 0.02, 0.5)); koniL(l, renk2, 0, 2.0, 0, 0.45, 0.6, 8);
     kutu(l, R.ahsap, 0, 0.4, 0, 1.15, 0.7, 1.15); kutu(l, R.koyuAhsap, 0, 0.77, 0, 1.25, 0.08, 1.25); for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
     silL(l, R.gri, 0, 1.9, 0, 0.12, 0.3, 0, 0, 6);
     const alev = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.9, 7), new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, fog: false })); alev.position.y = 2.65; g.userData.alev = alev;
-    g.add(ag(l, true, O.mKumas), alev); return g;      // balon kumaşı mat (araç boyası değil)
+    const zarf=ag(kumas,true,fabric);
+    zarf.geometry.setAttribute("uv",new THREE.Float32BufferAttribute(kumas.flatMap(q=>Array.from(q.geo.attributes.uv.array)),2));
+    g.add(ag(l, true, K.cevre.dogal),zarf, alev); return g;      // balon kumaşı mat (araç boyası değil)
   }
-  function halkaYap() { const m = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.26, 8, 22), new THREE.MeshStandardMaterial({ color: 0xffc83a, emissive: 0xc88a00, emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.5 })); return m; }
+  function halkaYap() { const m = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.26, 8, 22), new THREE.MeshStandardMaterial({ color: 0xe6c58d, emissive: 0x986a28, emissiveIntensity: 0.38, roughness: 0.60, metalness: 0.33 })); return m; }
   const kusYap = () => K.cevre.kusYap(0xaab1bd, 0xf1eee1);
 
   function oyun(iki) {
@@ -40,23 +53,24 @@ export default function balonKur(O) {
         for (let i = 0; i < pos.count; i++) {
           const dx = pos.getX(i), dz = pos.getZ(i), k = Math.max(0, 1 - Math.hypot(dx, dz) / r);
           const dalga = 0.92 + 0.08 * Math.cos(dx * 0.75 + Math.sin(dz * 0.33)) * Math.cos(dz * 0.46);
-          const yuk = h * k * dalga;
+          const cizgi=.84+.095*Math.sin(dx*.22+dz*.31)+.035*Math.sin(dx*.75-dz*.64)+.028*Math.cos(Math.atan2(dz,dx)*4+x)*Math.min(1,Math.hypot(dx,dz)*.22);
+          const yuk = h * k * Math.min(1,dalga*cizgi);
           pos.setY(i, yuk - 0.06);
           const damar = Math.sin(dx * 0.38 + dz * 0.51 + yuk * 0.83);
-          renk.set(tur === 0 ? (damar > 0.1 ? 0x58864a : 0x47764b)
-            : yuk > h * (0.62 + damar * 0.10) ? 0xc2d9ec : damar > 0.24 ? 0x8d8890 : 0x677c83);
+          renk.set(tur === 0 ? (damar > 0.1 ? 0x778267 : 0x596a52)
+            : yuk > h * (0.62 + damar * 0.10) ? 0xc1c5c4 : damar > 0.24 ? 0x8e877e : 0x6b716c);
           renk.multiplyScalar(0.89 + 0.11 * dalga).toArray(renkler, renkler.length);
         }
         tepe.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3)); tepe.computeVertexNormals();
         const m = new THREE.Mesh(tepe, K.cevre.dogal); m.position.set(x, 0, z); m.receiveShadow = true; g.add(m);
       }
-      silL(o, 0x4aa8e8, -2, 0.03, -2, 9, 0.05, 0, 0, 24); // göl
+      const gol=new THREE.Mesh(new THREE.CircleGeometry(9,48),kiyisalSu(O,2,2,{color:0x779b97,bumpScale:.035}));gol.rotation.x=-PI/2;gol.position.set(-2,.036,-2);g.add(gol);
       for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xd8cfc0, 0xc9b48f, 0x9fb1bd][i % 3], [0x6b3a2e, 0x4a4f55, 0x7a4b35][i % 3], (i % 2) * 0.4); }
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.4, Math.sin(a) * (SINIR + 3), 0.4, 0.8, 0, 0, 6); }
       // Havadan okunabilecek tarlalar, bahçeler ve köy patikaları.
       for (let i = 0; i < 11; i++) {
         const x = -40 + i % 4 * 25, z = -4 + Math.floor(i / 4) * 18, ry = (i % 4 - 1.5) * 0.14;
-        for (let j = -4; j <= 4; j++) kutu(o, [0xa89539, 0x55863a, 0xa46b3a][i % 3], x + Math.cos(ry) * j * 1.45, 0.036,
+        for (let j = -4; j <= 4; j++) kutu(o, [0x968759, 0x637e51, 0xa46b3a][i % 3], x + Math.cos(ry) * j * 1.45, 0.036,
           z - Math.sin(ry) * j * 1.45, 1.22, 0.069, 10.8, ry);
         K.cevre.evL(o, x + 8, z - 6.2, 3.9, 2.8, 3.3, 0xc3ab8b, 0xa45e41, -ry);
         for (let j = 0; j < 4; j++) agacL(o, x - 7, z - 4.2 + j * 2.2, 0.83);

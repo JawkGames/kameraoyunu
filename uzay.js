@@ -1,6 +1,7 @@
 // Interactive Game — GÖKTAŞI VUR (1 kişi) ve UZAY DÜELLOSU (2 kişi), v5.154: dikey nişancı
 // Gemi kendi yukarı uçar ve kendi ateş eder. Gövde yatışı = yana kayma (yatış oranında; dik durunca olduğu yerde kalır).
 // Düşmanlar yukarıdan gelir; vurulanlardan güç çıkar: ikili atış, çapraz atış, hızlı atış, can. Can bitince oyun biter. Sonsuz, bölüm yok.
+import { yuzeyDokulari } from "./asinma-dokulari.js";
 import ortakKur from "./yeniOrtak.js";
 export default function uzayKur(O) {
   const K = ortakKur(O);
@@ -12,6 +13,7 @@ export default function uzayKur(O) {
   // v5.155: daha ayrıntılı, doygun renkli gemi (burun +z)
   function gemiYap(renk) {
     const g = new THREE.Group(), l = [], isik = [], cam = [], tahrik = new THREE.Group();
+    if(renk?.oyuncu==null)renk=new THREE.Color(renk).lerp(new THREE.Color(0x787d82),.52).getHex();
     const BEYAZ = 0x8b9096, LACI = 0x3a3e44, KOYU = 0x1c1e21, ALTIN = 0x7f7150;      // gerçekçi: açık gri zırh, koyu panel, mat pirinç
     // Gövde: örülmüş savaş uçağı tipi füzelaj + renkli sırt omurgası + kabarcık kokpit (govdeOr)
     l.push(p(O.govde([{ z: -1.95, w: 0.34, h: 0.24, y: 0.3 }, { z: -1.0, w: 0.62, h: 0.38, y: 0.3 }, { z: 0.5, w: 0.56, h: 0.4, y: 0.34 }, { z: 1.6, w: 0.36, h: 0.28, y: 0.32 }, { z: 2.5, w: 0.12, h: 0.1, y: 0.3 }, { z: 2.9, w: 0.02, h: 0.02, y: 0.3 }], { n: 2.7 }), BEYAZ, 0, 0, 0));
@@ -49,21 +51,25 @@ export default function uzayKur(O) {
       al.position.set(sn * 0.7, 0.24, -2.65); al.rotation.x = -PI / 2; tahrik.add(al);
     }
     g.userData.alev = tahrik;
-    g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), tahrik);
+    const panel=K.cevre.dogal.clone();Object.assign(panel,yuzeyDokulari(THREE,"denizCelik"),{roughness:.63,metalness:.46,bumpScale:.012});
+    const shell=new THREE.Mesh(birlestir(l,true),panel);shell.castShadow=true;shell.receiveShadow=true;
+    const uv=shell.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/24,uv.getY(i)/24);
+    g.add(shell, ag(cam, false, O.mCam), ag(isik, false, O.mParlak), tahrik);
     return g;
   }
   // Uçan daire düşman
   function ufoYap() {
     const g = new THREE.Group(), l = [], cam = [], isik = [];
+    for(let j=0;j<9;j++){const a=j*PI*2/9;kutu(l,j%2?0x686b70:0x464951,Math.sin(a)*1.06,.12,Math.cos(a)*1.06,.42,.12,.23,a);}
     l.push(p(kure(20), 0x5a5e66, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
     l.push(p(kure(16), 0x24262b, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
-    cam.push(p(kure(16), 0x0095e9, 0, 0.2, 0, 0, 0, 0, 0.58, 0.42, 0.58));
+    cam.push(p(kure(16), 0x43616b, 0, 0.2, 0, 0, 0, 0, 0.58, 0.42, 0.58));
     for (const r of [0.62,1.18]) l.push(p(O.simit(r,0.055,PI*2,32),0x3b3e45,0,0.15,0,PI/2));
     for (let j=0; j<12; j++) {
       const a = j * PI / 6;
-      kureL(isik, j%2 ? 0x28ffdd : 0xe72fff, Math.sin(a)*0.86,0.238,Math.cos(a)*0.86,0.09,0.061,0.09);
+      kureL(isik, j%2 ? 0xbcc7c3 : 0x737e84, Math.sin(a)*0.86,0.238,Math.cos(a)*0.86,0.09,0.061,0.09);
     }
-    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; kureL(isik, k % 2 ? 0xff5a7a : 0xffe14d, Math.cos(a) * 1.02, 0.02, Math.sin(a) * 1.02, 0.11, 0.09, 0.11, 8); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; kureL(isik, k % 2 ? 0xac6040 : 0xb3ac8f, Math.cos(a) * 1.02, 0.02, Math.sin(a) * 1.02, 0.11, 0.09, 0.11, 8); }
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(isik, false, O.mParlak));
     return g;
   }
@@ -91,7 +97,7 @@ export default function uzayKur(O) {
   let bulutsu, meteorlar;
   function uzayFonu() {
     if (!bulutsu) bulutsu = O.dokuYap(1024,1024,(c,w,h) => {
-      c.fillStyle = "#060824";
+      c.fillStyle = "#060910";
       c.fillRect(0,0,w,h);
       c.globalCompositeOperation = "lighter";
       for (let i=0; i<220; i++) {
@@ -99,7 +105,7 @@ export default function uzayKur(O) {
         const y = 280 + t*400 + Math.sin(12*t)*108 + Math.cos(i*17)*64;
         const r = 40 + (i*79)%142;
         const g = c.createRadialGradient(x,y,0,x,y,r);
-        g.addColorStop(0, i%3 ? "#37168122" : "#0b699a28");
+        g.addColorStop(0, i%3 ? "#646e9012" : "#415d6b19");
         g.addColorStop(1,"#00000000");
         c.fillStyle=g;
         c.fillRect(x-r,y-r,2*r,2*r);
@@ -108,13 +114,10 @@ export default function uzayKur(O) {
         const x = i*731.39%w, y = i*i*8.732%h;
         c.fillStyle=i%4 ? "#bddcff66" : "#fff0cb99";
         c.fillRect(x,y,1,1);
-        if (i%47 === 0) {
-          c.fillRect(x-2,y,5,0.7);
-          c.fillRect(x,y-3,0.7,7);
-        }
+        if (i%67 === 0) {c.fillStyle="#d9e4ef99";c.fillRect(x,y,1.8,1.8);}
       }
     });
-    const fon = new THREE.Mesh(new THREE.PlaneGeometry(380,290),
+    const fon = new THREE.Mesh(new THREE.PlaneGeometry(485,360),
       new THREE.MeshBasicMaterial({map:bulutsu,toneMapped:false,fog:false}));
     fon.position.set(0,-86,132);
     fon.lookAt(0,18,-12);
@@ -148,15 +151,15 @@ export default function uzayKur(O) {
     let grup, gemiler = [], dusman = [], mermi = [], dMermi = [], guc = [], yildiz, yildizP, enkaz = [], gecen, dogT, bitti, bitisT, bitirildi, mL = null;
     function dunya(g) {
       g.add(uzayFonu());
-      const n = 500, pos = new Float32Array(n * 3);
+      const n = 230, pos = new Float32Array(n * 3);
       for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 90; pos[i * 3 + 1] = -4 - Math.random() * 30; pos[i * 3 + 2] = ALT - 10 + Math.random() * (UST - ALT + 40); }
       yildizP = new THREE.BufferGeometry(); yildizP.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-      yildiz = new THREE.Points(yildizP, new THREE.PointsMaterial({ color: 0xffffff, size: 0.19, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.9 }));
+      yildiz = new THREE.Points(yildizP, new THREE.PointsMaterial({ color: 0xffffff, size: 0.10, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.68 }));
       g.add(yildiz);
       const gz = K.cevre.gezegen("halkali", 14); gz.position.set(-55, -70, 95); g.add(gz);
-      for (const [r,w,renk] of [[16,1.8,0xd58c57],[18.2,2.2,0xe9be8a],[21,0.55,0xffde9a]]) {
+      for (const [r,w,renk] of [[15.8,.44,0x9e866d],[16.32,.33,0xc3a98d],[16.72,.67,0xa18c75],[17.54,1.34,0xbca892],[19.12,.48,0x917c67],[19.73,.94,0xbfaf9b],[20.88,.21,0x9e8d77]]) {
         const halka = new THREE.Mesh(new THREE.RingGeometry(r,r+w,72),
-          new THREE.MeshBasicMaterial({color:renk,side:THREE.DoubleSide,fog:false,transparent:true,opacity:0.72}));
+          new THREE.MeshBasicMaterial({color:renk,side:THREE.DoubleSide,fog:false,transparent:true,opacity:0.46}));
         halka.rotation.set(0.88,0.28,-0.4);
         gz.add(halka);
       }
@@ -168,7 +171,7 @@ export default function uzayKur(O) {
         const b = 1.2 + (i % 5) * 0.7; m.scale.set(b, b * 0.8, b * 1.2); m.position.set((i % 2 ? 1 : -1) * (XL + 10 + (i * 7) % 18), -26 - (i % 4) * 4, ALT + (i * 23) % (UST - ALT + 20));
         m.userData.dn = 0.2 + (i % 3) * 0.15; g.add(m); enkaz.push(m);
       }
-      ufukDekor(g, 90, "uzay");
+
     }
     // Düşman: tur "tas" (küçük göktaşı, 1 vuruş), "buyuk" (büyük göktaşı, 3 vuruş), "ufo" (zikzak + ateş, 2 vuruş)
     function dusmanAt() {

@@ -5,6 +5,7 @@
 // Süre yok: yalnız yanlış yapınca biter. 2 kişi: aynı dizi, aynı anda; yanlış yapan elenir, daha çok tur geçen kazanır.
 // Yön ayna gibidir: "sol" ekranın solundaki kol / ayak (maymunun da ekranda soldaki kolu).
 import ortakKur from "./yeniOrtak.js";
+import { sporAg, sporMat } from "./spor-dokulari.js";
 export default function hafizaKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, kure, koni, sinirla } = O;
@@ -12,7 +13,7 @@ export default function hafizaKur(O) {
   const T = s => O.t(s);
   const AD = O.oyuncuAdlari, MAXTUR = 30, AYAK_TUR = 4;      // AYAK_TUR: bu turdan sonra ayak hareketleri de girer
   // hareketler: 0 sol kol, 1 sağ kol, 2 sol ayak, 3 sağ ayak (ekrana göre)
-  const ISIK = ["90,170,255", "255,210,60", "90,230,130", "255,110,190"], ISIK_HEX = [0x5aaaff, 0xffd23c, 0x5ae682, 0xff6ebe];
+  const ISIK = ["146,194,219", "231,170,99", "133,199,159", "216,129,107"];
   const NOTA = [["hafizaNota1", 1], ["hafizaNota2", 1], ["hafizaNota3", 1], ["hafizaNota1", 1.5]];
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const tuvalDoku = (w, h, ciz) => { const c = document.createElement("canvas"); c.width = w; c.height = h; ciz(c.getContext("2d"), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
@@ -23,6 +24,30 @@ export default function hafizaKur(O) {
   // Hafıza ustası: ortak ahşap insan mankeni (nesne.js). Kol / bacak pivotları maymunun eski API'siyle aynı (rotation.z).
   function maymunYap() {
     const M = O.N.mankenYap(), g = M.g;
+    // Eğitim düzeneği oyun karakteri değil: aynı eklem/pivot geometrisine kalibreli ölçüm yüzeyi.
+    const mankenMat=sporMat(O,"boya",{roughness:.61,bumpScale:.006,envMapIntensity:.37});
+    const yuzler=[];
+    g.traverse(o=>{if(o.isMesh) yuzler.push(o);});
+    for(const o of yuzler) {
+      const geo=o.geometry, pos=geo.attributes.position, normal=geo.attributes.normal, renk=geo.attributes.color;
+      const uv=new Float32Array(pos.count*2);
+      for(let j=0;j<pos.count;j++){
+        const x=Math.abs(normal.getX(j)),y=Math.abs(normal.getY(j)),z=Math.abs(normal.getZ(j));
+        uv[j*2]=(x>y && x>z?pos.getZ(j):pos.getX(j))*3;
+        uv[j*2+1]=(y>x && y>z?pos.getZ(j):pos.getY(j))*3;
+        const acik=THREE.MathUtils.clamp(renk.getX(j)*1.03+.24,0,1);
+        renk.setXYZ(j,acik*.92,acik*.97,acik);
+      }
+      geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));o.material=mankenMat;
+    }
+    const panel=[];
+    kutu(panel,0x393e42,0,2.03,.277,.284,.108,.058);
+    kutu(panel,0x899388,0,2.03,.309,.188,.027,.016);
+    for(const yon of [-1,1]){
+      silL(panel,0x666b68,yon*.55,2.16,.073,.115,.08,PI/2,0,20);
+      silL(panel,0x8b928d,yon*.55,2.16,.117,.067,.023,PI/2,0,20);
+    }
+    g.add(sporAg(O,panel,"metal",{},false));
     g.userData = { kafa: M.kafa, kuyruk: new THREE.Group(), kol: [M.kol.L.s, M.kol.R.s], bac: [M.bacak.L, M.bacak.R], aci: [0, 0, 0, 0] };
     return g;
   }
@@ -41,61 +66,59 @@ export default function hafizaKur(O) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], maymun, isiklar = [], yerIsik = [], dizi, faz, fazT, gi, tur, bitti, bitisT, bitirildi, mesaj, mesajT, rng, gosterilen = -1;
     function dunya(g) {
       const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x2e2f33)); zem.rotation.x = -PI / 2; g.add(zem);
-      const o = [], par = [];
-      for (let i = 0; i < 20; i++) kureL(par, 0xffe2b0, -30 + i * 3.2, 7 + (i * 13 % 9), -10, 0.38, 0.38, 0.38, 8);
-      for (let i = -3; i <= 3; i++) { kutu(o, 0x2b2c30, i * 6.5, 5.5, -12, 0.7, 11, 0.7); kutu(par, 0xffd9a0, i * 6.5, 5.5, -11.6, 0.16, 10.2, 0.08); }
-      // sahne: yuvarlak podyum, arkada perde
-      silL(o, 0x2a2b2e, 0, 0.18, 0, 2.6, 0.36, 0, 0, 32); silL(o, 0xb08d3a, 0, 0.37, 0, 2.62, 0.04, 0, 0, 32);
-      // Kıvrımlı kadife perde, altın kordonlu kulisler ve sahne kemeri.
-      const perde = new THREE.PlaneGeometry(20,10,180,12);
-      const pos = perde.attributes.position;
-      for (let j=0;j<pos.count;j++) {
-        const x=pos.getX(j), y=pos.getY(j);
-        pos.setZ(j,0.17*Math.cos(6*x+0.13*y)+0.075*Math.sin(12*x));
-      }
-      perde.computeVertexNormals();
-      const fon = new THREE.Mesh(perde,new THREE.MeshStandardMaterial({color:0x3a1418,roughness:0.9}));
-      fon.position.set(0,4.9,-4.8); g.add(fon);
-      for (const yan of [-1,1]) {
-        for (let j=0;j<6;j++) {
-          const x = yan*(5.15+j*0.41);
-          kureL(o,j%2 ? 0x5a1a22 : 0x4a141c,x,4.6,-3.74,0.42,6.48,0.42,18);
+      const duvar=[], metal=[], dokuma=[], par=[];
+      // Performans stüdyosu: beton tavan rayı, akustik kumaş panelleri, zeminli ölçüm alanı.
+      kutu(duvar,0x596061,0,3.75,-6.6,25.4,7.5,.39);
+      kutu(duvar,0x60615d,0,.48,-6.31,24,.96,.19);
+      for(const yan of [-1,1]) {
+        kutu(duvar,0x5a5e5d,yan*12.45,3.7,-2.6,.33,7.4,8.2);
+        kutu(metal,0x555b60,yan*5.65,3.17,-6.15,.10,6.3,.15);
+        for(let j=0;j<6;j++) {
+          const x=yan*(.88+j*1.7);
+          kutu(metal,0x353d42,x,3.75,-6.25,1.42,4.9,.22);
+          kutu(dokuma,(j%2)?0x535c5e:0x48545a,x,3.73,-6.117,1.25,4.68,.087);
+          for(let a=0;a<7;a++) kutu(metal,0x30383a,x-.45+a*.15,3.72,-6.063,.023,4.45,.032);
         }
-        for (let j=0;j<3;j++) kutu(o,0xb08d3a,yan*6.19,3.26+j*0.096,-3.24,2.83,0.073,0.15);
-      }
-      for (let j=-2;j<=2;j++) {
-        for (let k=0;k<4;k++) {
-          const yay = O.simit(1.84, k ? 0.155 : 0.056, PI, 30);
-          o.push(p(yay,k ? 0x4a141c : 0xb08d3a,j*3.6,7.31+k*0.203,-3.16-k*0.05,0,0,PI,1,0.64,1));
+        for(let j=0;j<3;j++) {
+          const x=yan*(1.9+j*3.45);
+          kutu(metal,0x4f5559,x,6.31,-4.0,1.02,.24,.95);
+          kutu(par,0xccc6b6,x,6.17,-4.0,.78,.038,.71);
         }
-      }
-      silL(o,0x3a3c40,0,0.392,0,2.46,0.04,0,0,64);
-      for (let j=0;j<36;j++) {
-        const a = j*PI/18;
-        kureL(par,0xffea97,2.593*Math.sin(a),0.193,2.593*Math.cos(a),0.065,0.065,0.065,8);
-      }
-      for (const yan of [-1, 1]) for (let i = 0; i < 7; i++) {
-        const x = yan * (10.2 + i * 2.1);
-        kutu(o, [0x1f2023, 0x26272b, 0x1b1c1f][i % 3], x, 1.1, -9.7, 1.86, 2.2, 0.83);
-        kutu(par, 0xffc98a, x - 0.55, 1.37, -9.18, 0.1, 0.19, 0.04);
-      }
-      for (const yan of [-1,1]) {
-        const x=yan*5.88;
-        for (const y of [0.74,1.98]) {
-          o.push(p(O.yKutu(1.44,1.42,0.87,0.11),0x1d1e21,x,y,-1.38));
-          for (const [r,ton,z] of [[0.55,0x3a3b3e,-0.91],[0.47,0x111214,-0.87],[0.19,0x2a2b2e,-0.83]]) {
-            silL(o,ton,x,y,z,r,0.079,PI/2,0,24);
-          }
-          o.push(p(O.simit(0.509,0.022,PI*2,26),0x8d9297,x,y,-0.854));
+        // Kalibrasyon kabini ve birer telsiz/durum lambası etrafında kablo kanalı.
+        const x=yan*5.45;
+        kutu(metal,0x3f474a,x,.93,-2.35,1.12,1.86,.55);
+        for(let j=0;j<6;j++) {
+          kutu(metal,0x676e6d,x,1.56-j*.22,-2.043,.97,.046,.028);
+          kutu(par,j===1?0x929972:0x676a61,x-.36,1.53-j*.22,-2.016,.068,.026,.015);
         }
+        K.cevre.boruL(metal,0x727777,x,-.002,-2.4,x,-.002,-5.7,.054);
       }
-      g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
+      // Eğitmen merkezi ve oyuncu istasyonları aynı yerinde; markalar hareket ölçüm sınırını gösterir.
+      silL(duvar,0x4b5150,0,.178,0,2.57,.35,0,0,64);
+      silL(dokuma,0x414a4c,0,.374,0,2.49,.039,0,0,64);
+      metal.push(p(O.simit(2.46,.019,PI*2,64),0x909184,0,.396,0,PI/2));
+      const merkezler=iki?[-4.6,4.6]:[3.6];
+      for(const x of merkezler) {
+        for(const [dx,z,sx,sz] of [[0,1.6-1.3,2.58,.024],[0,1.6+1.3,2.58,.024],[-1.28,1.6,.024,2.58],[1.28,1.6,.024,2.58]])
+          kutu(metal,0x87918d,x+dx,.015,z,sx,.019,sz);
+        for(let j=-6;j<=6;j++) kutu(metal,0x737e7b,x+j*.196,.016,2.62,j%3===0?.025:.012,.016,j%3===0?.19:.095);
+      }
+      g.add(sporAg(O,duvar,"beton"),sporAg(O,metal,"metal"),sporAg(O,dokuma,"dokuma"),ag(par,false,O.mParlak));
       maymun = maymunYap(); maymun.position.set(0, 0.36, 0); const mk = new THREE.Group(); mk.position.y = 0.36; mk.add(maymun); maymun.position.y = 0; g.add(mk);
       // işaret ışıkları: kolun / ayağın yanında yumuşak parıltı + yerde ışık halkası (maymun parlamaz)
       const yer = [[-1.75, 3.35], [1.75, 3.35], [-1.25, 0.75], [1.25, 0.75]];
+      const kart=(j)=>tuvalDoku(128,128,(c)=>{
+        c.fillStyle="rgba(20,27,30,.90)"; c.fillRect(19,20,90,88);
+        c.strokeStyle="rgb("+ISIK[j]+")"; c.lineWidth=4;c.strokeRect(19,20,90,88);
+        c.lineWidth=7; c.lineJoin="round"; c.beginPath();
+        if(j<2) { c.moveTo(64,87);c.lineTo(64,43);c.moveTo(50,58);c.lineTo(64,42);c.lineTo(78,58); }
+        else {const y=64, x=j===2?43:85, n=j===2?1:-1;c.moveTo(x+n*42,y);c.lineTo(x,y);c.moveTo(x+n*12,y-14);c.lineTo(x,y);c.lineTo(x+n*12,y+14);}
+        c.stroke();
+      });
+      const kartMat = (n)=>new THREE.MeshBasicMaterial({map:kart(n),transparent:true,depthWrite:false,toneMapped:false,opacity:0});
       for (let k = 0; k < 4; k++) {
-        const m = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), isikMat(parilti(ISIK[k]))); m.position.set(yer[k][0], yer[k][1], 0.7); g.add(m); isiklar.push(m);
-        const y = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.4), isikMat(parilti(ISIK[k]))); y.rotation.x = -PI / 2; y.position.set(yer[k][0] * 0.8, 0.425, 0.4); g.add(y); yerIsik.push(y);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1.34, 1.34), kartMat(k)); m.position.set(yer[k][0], yer[k][1], 0.7); g.add(m); isiklar.push(m);
+        const y = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.2), isikMat(parilti(ISIK[k]))); y.rotation.x = -PI / 2; y.position.set(yer[k][0] * 0.8, 0.425, 0.4); g.add(y); yerIsik.push(y);
       }
     }
     function oyuncuKur(i) {

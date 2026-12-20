@@ -1,5 +1,5 @@
 // Interactive Game — OYUNCAK TREN (1 kişi) ve TREN DÜELLOSU (2 kişi)
-// Oyuncak trenle çimenlikte bekleyen yolcuları topla, vagonların uzasın. Dik dur: tren gider. Yumruklar yönü çevirir.
+// Trenle çimenlikte bekleyen yolcuları topla, vagonların uzasın. Dik dur: tren gider. Yumruklar yönü çevirir.
 // Ellerini kaldır: düdük çal, yolcular sana koşar. Kendi vagonuna çarparsan vagonların kopar!
 // 2 kişi (v5.153): süre yok, topladıkça uzarsınız; lokomotifi (kafası) rakibin vagonuna çarpan kaybeder.
 import ortakKur from "./yeniOrtak.js";
@@ -49,7 +49,7 @@ export default function trenKur(O) {
       for (const z of [-0.64, 0.64]) C.tekerTak(g, sx * 0.58, 0.32, z, 0.32, 0.2, 0x3a3c3e);
       for (const z of [-0.6, 0, 0.6]) {
         kutu(l, r, sx * 0.651, 1.06, z, 0.05, 0.42, 0.48);
-        kutu(camL, 0x489cd4, sx * 0.687, 1.06, z, 0.031, 0.33, 0.39);
+        kutu(camL, 0x536e73, sx * 0.687, 1.06, z, 0.031, 0.33, 0.39);
         kutu(l, 0xc9c1a8, sx * 0.676, 0.68, z, 0.032, 0.06, 0.52);
       }
       kutu(l, 0x1f2022, sx * 0.43, 0.44, 0, 0.22, 0.075, 1.62);
@@ -117,28 +117,37 @@ export default function trenKur(O) {
       yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
       const o = [];
       for (let i = 0; i < 36; i++) { const a = i / 36 * 6.28, r = SINIR + 4 + (i % 3) * 3; agacL(o, Math.cos(a) * r, Math.sin(a) * r, 1.2 + (i % 4) * 0.2); if (i % 4 === 0) caliL(o, Math.cos(a + 0.08) * (SINIR + 2.5), Math.sin(a + 0.08) * (SINIR + 2.5), 1.1); }
-      for (let i = 0; i < 52; i++) { const a = i / 52 * 6.28; kutu(o, i % 2 ? R.beyaz : R.kirmizi, Math.cos(a) * (SINIR + 1), 0.5, Math.sin(a) * (SINIR + 1), 0.25, 1.0, 0.25); }
+      for (let i = 0; i < 52; i++) { const a = i / 52 * 6.28; kutu(o, 0x70675a, Math.cos(a) * (SINIR + 1), 0.47, Math.sin(a) * (SINIR + 1), 0.20, 0.94, 0.21); }
       // Hem yaklaşma yönünden hem üstten okunabilen istasyon ve eski servis hattı.
-      K.cevre.evL(o, 0, -34, 9, 3.2, 4, 0xffbc54, 0xb92736);
+      K.cevre.evL(o, 0, -34, 9, 3.2, 4, 0xa4917e, 0x504f4a);
       kutu(o, 0x948a78, 0, 0.08, -29.8, 13.2, 0.16, 3.7);
       kutu(o, 0xe0c38a, 0, 0.17, -28.08, 13.2, 0.019, 0.16);
-      kutu(o, 0x176097, 0, 3.08, -30.7, 10.4, 0.16, 2.3);
+      kutu(o, 0x48544f, 0, 3.08, -30.7, 10.4, 0.16, 2.3);
       for (const x of [-4.6, -2.6, 2.6, 4.6]) kutu(o, 0x657065, x, 1.6, -29.64, 0.14, 3, 0.14);
       // İstasyon saati ve peron tentesi.
-      for (let j=-12;j<=12;j++) kutu(o,j%2 ? 0xf42a49 : 0xfff4ce,j*0.412,2.973,-29.52,0.408,0.24,0.12);
-      silL(o,0x1a3057,0,3.91,-31.64,0.78,0.28,PI/2,0,32);
-      silL(o,0xffedbe,0,3.91,-31.48,0.67,0.066,PI/2,0,32);
+      for (let j=-12;j<=12;j++) kutu(o,j % 2 ? 0x777161 : 0x8a8574,j*0.412,2.973,-29.52,0.408,0.24,0.12);
+      silL(o,0x38413f,0,3.91,-31.64,0.78,0.28,PI/2,0,32);
+      silL(o,0xd6c7a5,0,3.91,-31.48,0.67,0.066,PI/2,0,32);
       for (let j=0;j<12;j++) {
         const a=j*PI/6;
-        kutu(o,0x192650,Math.sin(a)*0.551,3.91+Math.cos(a)*0.551,-31.433,0.048,0.123,0.04,0,0,-a);
+        kutu(o,0x33332d,Math.sin(a)*0.551,3.91+Math.cos(a)*0.551,-31.433,0.048,0.123,0.04,0,0,-a);
       }
-      K.cevre.boruL(o,0x172954,0,3.91,-31.4,0.38,4.15,-31.4,0.047);
-      K.cevre.boruL(o,0x172954,0,3.91,-31.4,-0.225,4.067,-31.4,0.056);
+      K.cevre.boruL(o,0x33332d,0,3.91,-31.4,0.38,4.15,-31.4,0.047);
+      K.cevre.boruL(o,0x33332d,0,3.91,-31.4,-0.225,4.067,-31.4,0.056);
       K.cevre.bankL(o, -3.1, -31, 0); K.cevre.bankL(o, 3.1, -31, 0);
       lambaL(o, -6.3, -29.6, 4.2); lambaL(o, 6.3, -29.6, 4.2);
-      kutu(o, 0x82766a, 0, 0.018, -25.2, 62, 0.035, 3);
-      for (const dz of [-0.66, 0.66]) kutu(o, 0x7e7970, 0, 0.095, -25.2 + dz, 62, 0.1, 0.08);
-      for (let x = -30; x <= 30; x += 0.74) kutu(o, 0x665547, x, 0.048, -25.2, 0.25, 0.07, 2.25);
+      kutu(o, 0x736e65, 0, 0.018, -25.2, 62, 0.035, 3);
+      for (const dz of [-0.66, 0.66]) kutu(o, 0x5b5c5a, 0, 0.095, -25.2 + dz, 62, 0.1, 0.08);
+      for (let x = -30; x <= 30; x += 0.74) {
+        kutu(o, 0x665547, x, 0.048, -25.2, 0.25, 0.07, 2.25);
+        for (const yan of [-1, 1]) kutu(o, 0x4e4b43, x, 0.086, -25.2 + yan * 0.61, 0.15, 0.034, 0.17);
+      }
+      // Bakım peronunun ray sonları ve yığılmış traversleri, oyun alanının dış kenarında.
+      for (const x of [-26, 26]) {
+        for (const z of [-25.86, -24.54]) kutu(o, 0x624f3f, x, 0.34, z, 0.31, 0.68, 0.22);
+        kutu(o, 0x403c35, x, 0.54, -25.2, 0.32, 0.24, 1.8);
+        for (let i = 0; i < 4; i++) kutu(o, i % 2 ? 0x6b5b4e : 0x77685a, x + i * 0.29, 0.125, -28.1, 0.24, 0.25, 2.1);
+      }
       for (let i = 0; i < 26; i++) {
         const x = (i % 2 ? -1 : 1) * (9 + (i % 12) * 1.91), z = -33 - (i % 3) * 1.15;
         K.cevre.cayirL(o, x, z, 0.85);
@@ -146,7 +155,7 @@ export default function trenKur(O) {
       g.add(ag(o)); ufukDekor(g, SINIR + 10, "park");
     }
     function trenKur(i) {
-      const t = oyuncuYeni(i); t.g = lokoYap(iki ? O.boya(i) : 0xe51127); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(iki ? O.boya(i) : 0xe51127); m.visible = false; grup.add(m); t.vag.push(m); }
+      const t = oyuncuYeni(i); t.g = lokoYap(iki ? O.boya(i) : 0x994c46); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(iki ? O.boya(i) : 0x994c46); m.visible = false; grup.add(m); t.vag.push(m); }
       return t;
     }
     function trenSifirla(t, i) {

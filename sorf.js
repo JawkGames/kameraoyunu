@@ -1,6 +1,7 @@
 // Interactive Game — DALGA SÖRFÜ (1 kişi) ve SÖRF YARIŞI (2 kişi)
 // Sonsuz dalgalarda sörf tahtasıyla kay. Tahta kendi gider; gövdeni sağa sola yatırarak yön ver. Ellerini hızla kaldır: zıpla.
 // Kayaların, köpekbalığı yüzgeçlerinin ve şamandıraların üstünden atla, istiridyeleri topla. 2 kişi: tek ortak geniş pist, ikisi de her yerde serbest, süre bitince çok puan alan kazanır.
+import { kiyisalSu } from "./tekne.js";
 import ortakKur from "./yeniOrtak.js";
 export default function sorfKur(O) {
   const K = ortakKur(O);
@@ -12,21 +13,27 @@ export default function sorfKur(O) {
 
   function tahtaYap(renk) {
     const g = new THREE.Group(), l = [];
-    kureL(l, 0x223651, 0, 0.09, 0, 0.57, 0.095, 1.64, 24);
-    kureL(l, renk, 0, 0.147, 0, 0.53, 0.104, 1.59, 24);
-    for (const x of [-0.16, 0.16]) kureL(l, 0xffebbb, x, 0.235, 0.17, 0.057, 0.015, 1.3, 14);
+    const lay= (y,z,w,h)=>[{z:-1.55,w:w*.37,h:h*.43,y:y+.014},{z:-1.38,w:w*.72,h:h*.7,y},{z:-.65,w:w*.97,h,y},{z:.34,w,h,y},{z:1.09,w:w*.76,h:h*.72,y:y+.05},{z:1.55,w:w*.12,h:h*.38,y:y+.085},{z:1.62,w:.003,h:.004,y:y+.09}].map(q=>({...q,z:q.z+z}));
+    l.push(p(O.govde(lay(.088,0,.57,.072),{n:2.4,seg:24,adim:24}),0x38434a));
+    l.push(p(O.govde(lay(.15,0,.55,.071),{n:2.5,seg:24,adim:24}),renk));
+    for (const x of [-0.16, 0.16]) kureL(l, 0xcdc4ac, x, 0.235, 0.17, 0.057, 0.015, 1.3, 14);
     for (let i = 0; i < 8; i++) kutu(l, i % 2 ? 0x253a50 : 0x32485e, 0, 0.235, -0.81 + i * 0.115, 0.60, 0.024, 0.089);
     for (const x of [-0.21, 0.21]) l.push(p(koni(4), 0x2d3945, x, -0.06, -0.91, PI, 0, 0, 0.09, 0.29, 0.25));
     l.push(p(O.simit(0.12, 0.02, PI, 12), 0xebda91, 0, 0.20, -1.29, PI / 2, 0, PI));
-    g.add(K.cevre.kaportaAg(l)); return g;
+    const board=O.mKumas.clone();board.roughness=.66;
+    for (let i=0;i<15;i++) kutu(l,i%2?0x6a675d:0x7b7568,0,0.251,-.83+i*.057,.56,.012,.014);
+    g.add(ag(l,true,board)); return g;
   }
   function slotYap() {
     const g = new THREE.Group(), a = [], b = [], c = [], d = [];
-    cevre.kayaL(a,0,0,1.15,0,false); kureL(a, 0xdff4ff, 0, 0.02, 0, 1.6, 0.06, 1.6, 10);
-    l_fin(b); silL(c, R.kirmizi, 0, 0.5, 0, 0.4, 0.9, 0, 0, 8); silL(c, R.beyaz, 0, 0.55, 0, 0.42, 0.25, 0, 0, 8); kureL(c, R.sari, 0, 1.05, 0, 0.1, 0.1, 0.1, 5);
+    cevre.kayaL(a,0,0,1.15,0,false);
+    for(let i=0;i<19;i++){const n=i*2.39,r=.91+i%4*.19;kureL(a,0xadbfc0,Math.sin(n)*r,.022,Math.cos(n)*r,.1+i%3*.1,.015,.045,6);}
+    l_fin(b);
+    c.push(p(new THREE.LatheGeometry([[.07,.08],[.29,.11],[.4,.24],[.39,.43],[.27,.62],[.15,.77],[.13,1.02],[.062,1.05]].map(q=>new THREE.Vector2(...q)),18),0xa94b38));
+    silL(c, 0xc7bca4,0,.46,0,.398,.13,0,0,18);silL(c,0x4d5556,0,.83,0,.15,.058,0,0,10);kureL(c,0xd7ad65,0,1.08,0,.074,.07,.074,8);
     
-    const ms = [a, b, c].map(q => { const m = ag(q, false, O.mPlastik); m.visible = false; g.add(m); return m; });
-    const el = O.elmasYap(1.7); el.position.y = 1.2; el.visible = false; g.add(el); ms.push(el);      // toplanan: ortak elmas
+    const ms = [a, b, c].map(q => { const m = ag(q,false,cevre.dogal); m.visible = false; g.add(m); return m; });
+    const el = new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),new THREE.MeshStandardMaterial({color:0xe4c28b,roughness:.41,metalness:.28,emissive:0x926638,emissiveIntensity:.53}));el.scale.set(.78,1.25,.83); el.position.y = 1.2; el.visible = false; g.add(el); ms.push(el);      // toplanan: ortak elmas
     g.userData.ms = ms; return g;
   }
   function l_fin(l) {
@@ -37,24 +44,28 @@ export default function sorfKur(O) {
       v.setXYZ(i,v.getX(i)*0.38,v.getY(i),v.getZ(i)*1.35-0.68*t*t);
     }
     fin.computeVertexNormals();
-    l.push(p(fin,0x284769,0,0.69,0));
-    kureL(l,0x537597,0,0.01,0,0.56,0.19,1.36,20);
-    for(let i=0;i<15;i++) kureL(l,0xdffaff,Math.cos(i*2.4)*0.56,0.04,Math.sin(i*2.4)*1.42,0.14,0.08,0.22,8);
+    l.push(p(fin,0x2c3b42,0,0.69,0));
+    kureL(l,0x60737d,0,0.01,0,0.56,0.19,1.36,20);
+    for(let i=0;i<16;i++) kureL(l,0xa4b9bc,Math.cos(i*2.4)*0.62,0.027,Math.sin(i*2.4)*1.42,0.11,0.018,0.17,6);
   }
-  function palmYap() {
+  function palmYap(i) {
     const g = new THREE.Group(), l = [];
     // Ağacın çevresindeki kumluk, çakıl ve kıyı bitkileri aynı nesneyle kayar.
-    l.push(p(kure(16), 0xbda987, 0, -0.18, 0, 0, 0.4, 0, 2.85, 0.57, 4.1));
+    const rot=.72*Math.sin(i*2.13);
+    l.push(p(kure(16),0x988572,0,-.24,0,0,rot,0,3.25,.51,5.12));
+    l.push(p(kure(16),0xb8a587,-.19,-.17,.33,0,rot+.15,0,2.81,.52,4.66));
     l.push(p(cevre.tasGeo, 0xa19d89, -1.1, 0.16, 0.85, 0.12, 0.47, 0, 0.53, 0.28, 0.61));
     cevre.cayirL(l, 0.76, 1.7, 0.66); cevre.cayirL(l, -0.9, -1.6, 0.56);
     const m = new THREE.Mesh(cevre.palmiyeGeo(), cevre.dogal);
-    m.position.y = 0.33; m.scale.setScalar(1.35); m.castShadow = true;
-    g.add(ag(l, false, cevre.dogal), m);
+    m.position.set(Math.sin(i)*.65,.24,Math.cos(i*.8)*1.7);m.rotation.y=i*2.21;m.scale.setScalar(1.2+(i%3)*.14);m.castShadow=true;
+    cevre.kayaL(l,-.76+Math.sin(i)*.55,-.47,.67+(i%3)*.14,-.16,false);
+    g.add(ag(l,false,cevre.dogal));
+    if(i%3!==1)g.add(m);
     return g;
   }
 
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, doku, ort;
+    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, su, ort;
     // alan (eskisinden %25 dar). 2 kişi (v5.170): tek ortak geniş pist (ALAN), ikisi de her yerde serbest; engeller, elmaslar ve su ortak.
     // Soldaki kişi (Ponçik) ekranın solunda başlar: kamera +z'ye baktığı için sol = +x
     const SERIT = iki ? 8.6 : 6.75, ALAN = iki ? SERIT * 2 : SERIT, SU_EK = 10;
@@ -62,14 +73,14 @@ export default function sorfKur(O) {
     function slotlar(k, n) { k.slots = []; for (let q = 0; q < n; q++) { const sl = slotYap(); grup.add(sl); k.slots.push({ g: sl, tip: -1, x: 0, z: -999 }); } }
     function kaynakSifirla(k) { Object.assign(k, { nz: 25, slot: 0, rng: tohum(7777) }); k.slots.forEach(q => { q.tip = -1; q.g.userData.ms.forEach(m => { m.visible = false; }); }); }
     function dunya(g) {
-      doku = K.cevre.suDoku(4, 6);
-      const taban = new THREE.Mesh(new THREE.PlaneGeometry(740, 1000), K.cevre.suMalzeme(K.cevre.suDoku(23, 31), { bumpScale: 0.035 })); taban.rotation.x = -PI / 2; taban.position.set(0, -0.2, 365); g.add(taban);
+      su = kiyisalSu(O,5,15,{bumpScale:.12});
+      const taban = new THREE.Mesh(new THREE.PlaneGeometry(740, 1000), kiyisalSu(O,40,68,{bumpScale:.06})); taban.rotation.x = -PI / 2; taban.position.set(0, -0.2, 365); g.add(taban);
       const sahil = [];
-      for (const yan of [-1, 1]) for (let i = 0; i < 39; i++) {
-        const x = yan * (44 + i % 3 * 4), z = -12 + i * 21;
+      for (const yan of [-1, 1]) for (let i = 0; i < 23; i++) {
+        const x = yan * (43 + i % 3 * 5), z = -12 + i * 35;
         sahil.push(p(kure(18), 0xd5b587, x, -0.36, z, 0, 0.36, 0, 5.3, 1.1, 8.5));
         cevre.kayaL(sahil, x + yan * 4.6, z, 2.2 + i % 3, -0.38, false);
-        cevre.palmiyeParca(sahil, x, z + 2.5, 1.32);
+        if(i%2===1)cevre.palmiyeParca(sahil, x, z + 2.5, 1.32);
         if (i % 3 === 1) cevre.evL(sahil, x + yan * 2, z + 3, 3, 2.3, 2.75, 0xe2c598, 0xb7573c, yan * PI / 2);
       }
       for (const yan of [-1, 1]) for (let i = 0; i < 11; i++) {
@@ -85,14 +96,20 @@ export default function sorfKur(O) {
           for (const dd of [-2.7, -0.87, 0.87, 2.7]) for (const dz of [-0.81, 0.81]) silL(sahil, 0x714127, x - yan * 11.2 + dd, 0.32, z + dz, 0.13, 1.1);
         }
       }
-      g.add(ag(sahil, false, cevre.dogal));
+      const bloklar=new Map();
+      for(const parca of sahil){
+        const key=Math.floor(parca.z/58)+":"+(parca.x<0?-1:1);
+        if(!bloklar.has(key))bloklar.set(key,[]);
+        bloklar.get(key).push(parca);
+      }
+      for(const blok of bloklar.values())g.add(ag(blok,false,cevre.dogal));
     }
     function yeniSerit(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? -SERIT : SERIT) : 0; s.rng = tohum(7777); s.nz = 25; s.slot = 0; s.mesafe = 0; s.inci = 0;
-      s.g = tahtaYap(iki ? O.boya(i) : 0xe51127); grup.add(s.g);
-      if (!iki || !i) { s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? (ALAN + SU_EK) * 2 : 60, 220), K.cevre.suMalzeme(doku)); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su); s.suMat = s.su.material; }      // 2 kişide tek ortak su
+      s.g = tahtaYap(iki ? O.boya(i) : 0xa54d3a); grup.add(s.g);
+      if (!iki || !i) { s.su = new THREE.Mesh(new THREE.PlaneGeometry(iki ? (ALAN + SU_EK) * 2 : 60, 220), su); s.su.rotation.x = -PI / 2; s.su.position.y = 0; grup.add(s.su); s.suMat = s.su.material; }      // 2 kişide tek ortak su
       if (!iki) slotlar(s, SLOT);
-      s.palm = []; for (let q = 0; q < 10; q++) { const m = palmYap(); grup.add(m); s.palm.push(m); }
+      s.palm = []; for (let q = 0; q < 8; q++) { const m = palmYap(q+i*7); grup.add(m); s.palm.push(m); }
       return s;
     }
     // k: engel kaynağı, z: en öndeki oyuncu. 2 kişide pist iki kat geniş: aynı yoğunluk için engeller iki kat sık dizilir
@@ -113,7 +130,7 @@ export default function sorfKur(O) {
       ks.forEach((s, i) => {
         s.g.position.set(s.x, s.y + Math.sin(zm * 3 + i) * 0.04, s.z); s.g.rotation.set(-s.vy * 0.03, s.dir * -0.35, s.dir * 0.25);
         if (s.su) { const zs = iki ? Math.min(ks[0].z, ks[1].z) : s.z; s.su.position.set(0, 0, zs + 60); s.suMat.map.offset.y = -zs / 36; }      // 2 kişide su geride kalana göre (öndeki de suyun içinde)
-        s.palm.forEach((m, q) => { const base = Math.floor(s.z / 14) * 14 + q * 14 - 28, side = iki ? Math.sign(s.cx) : q % 2 ? 1 : -1; m.position.set(s.cx + side * (SERIT + 3.8 + (q % 3) * 2), 0, base); });      // ağaçlar yalnız dış kenarda
+        s.palm.forEach((m, q) => { const base = Math.floor(s.z / 17) * 17 + q * 17 - 34 + Math.sin(q*1.23+i*4)*3.1, side = iki ? Math.sign(s.cx) : q % 2 ? 1 : -1; m.position.set(s.cx + side * (SERIT + 4.7 + (q % 3) * 1.5 + Math.sin(q*2.1+i*1.7)*2), 0, base); });      // ağaçlar yalnız dış kenarda
         if (dt > 0 && Math.abs(s.v) > 0.45 && s.y <= 0.22) {
           s.suT = (s.suT || 0) - dt;
           if (s.suT <= 0) {

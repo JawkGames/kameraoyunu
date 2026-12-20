@@ -331,7 +331,7 @@
 <link rel="stylesheet" href="assets/ui/arayuz.css">
 </head>
 <body>
-<div id="yukleme"><div class="kat sb"><img class="arka" src="assets/kapak.webp?v=5.167" alt=""><img src="assets/kapak.webp?v=5.167" alt=""></div><div class="kat renk"><img class="arka" src="assets/kapak.webp?v=5.167" alt=""><img src="assets/kapak.webp?v=5.167" alt=""></div><div class="cizgi"></div></div>
+<div id="yukleme"><div class="cizgi"></div></div>
 <script>
 // Yükleme ekranı: gerçek yükleme adımları ilerletir (yuklemeIlerle), beklerken de yavaşça ilerler; bitince doldurup kapanır
 (function () {
@@ -417,6 +417,8 @@
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import atmosferKur from "./atmosfer.js";
+import { yuzeyDokulari } from "./asinma-dokulari.js";
+import { profilStudyosu } from "./sunum-gorsel.js";
 import { kareButcesiKur, dokuButcesiKur } from "./grafik-kalite.js";
 import { hdrYukle, gercekCimDoku, gercekZeminDoku, govdeOr } from "./gercekci.js";
 import { nesneKur } from "./nesne.js";
@@ -478,7 +480,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.15";
+const SURUM = "0.16";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -834,7 +836,27 @@ try {
   const kayit = localStorage.getItem("igDil"), tel = (navigator.language || "en").toLowerCase().split("-")[0];
   dil = DILLER.some(d => d[0] === kayit) ? kayit : DILLER.some(d => d[0] === tel) ? tel : "en";
 } catch (e) {}
-const t = s => dil === "tr" ? s : SOZ && SOZ[s] ? SOZ[s] : EN[s] !== undefined ? EN[s] : s;
+// Eski çeviri anahtarları ve dizi sırası sabit; güncel mekanik anlatımı TR / EN güvenli geri dönüşüyle göster.
+const SUNUM_SOZ = {
+  "Bulut Zıplama":["Platform Zıplama","Platform Jump"],
+  "Bulutlara değince kendiliğinden zıplar":["Platforma inince tekrar zıplarsın","Landing on a platform makes you jump again"],
+  "Bulutun üstüne in":["Platforma in","Land on a platform"],
+  "Gri bulut ezilince kaybolur":["Gri platform bir basıştan sonra çöker","Gray platforms collapse after one landing"],
+  "Yana eğilerek bulutlara inin. Ellerinizi kaldırarak süper zıplayın. 60 saniye sonunda daha yüksekte olan kazanır.":["Yana eğilerek platformlara inin. Kollarınızı kaldırarak daha yükseğe sıçrayın. 60 saniye sonunda yüksekte olan kazanır.","Lean to land on platforms. Raise both arms for a boost. Highest at 60 seconds wins."],
+  "Karakterin bulutlara değince kendiliğinden zıplar: gövdeni sağa sola yatırarak yönlendir, ellerini kaldırıp süper zıpla. Kırmızı yaylı bulut fırlatır, gri bulut ezilince kaybolur":["Yana eğilerek platforma in. Kırmızı platform sıçrama gücünü artırır, gri platform bir basış sonra çöker. İki kolunu kaldırarak güç sıçraması yap.","Lean to land on platforms. Red platforms boost your jump; gray platforms collapse after a landing. Raise both arms for a power jump."],
+  "60 saniye sonunda bulunduğun yükseklik puanın olur. Düşersen alttaki buluttan devam et.":["60 saniye sonunda yüksekliğin puandır. Düşersen alttaki platformdan devam et.","Your altitude at 60 seconds is your score. Catch a lower platform if you fall."],
+  "Düşerseniz alttaki buluta inin. 60 saniye sonunda daha yüksekte olan kazanır.":["Düşerseniz alttaki platforma inin. 60 saniye sonunda daha yüksekte olan kazanır.","Catch a lower platform if you fall. Highest at 60 seconds wins."],
+  "Bebek arkasını dönünce koşun, size baktığında donun. Bitişe ilk varan kazanır":["Yeşilde ilerleyin, kırmızıda durun. Bitiş çizgisini ilk geçen kazanır.","Move on green, hold on red. First across the finish line wins."],
+  "Bebek arkasını dönünce yerinde koş. Sana döndüğünde kıpırdama!":["Yeşilde yerinde koş; kırmızıda kıpırdama.","Run in place on green. Hold still on red."],
+  "Oyuncağı kovaya bırak":["Ödülü teslim gözüne bırak","Drop the prize into the chute"],
+  "Pençeyi oyuncakların üstüne getirip yakalayın: çok puan toplayan kazanır.":["Pençeyi ödüllerin üzerine hizalayıp alın. En çok puanı toplayan kazanır.","Align the claw above the prizes and collect them. Highest score wins."],
+  "Pençeyi oyuncakların üstüne getirip yakalayın: turdaki oyuncakları ilk toplayan turu alır.":["Ödülleri pençeyle alın. Turun hedefini ilk tamamlayan kazanır.","Collect prizes with the claw. The first to meet the round target wins."],
+  "Sağa sola adım atarak pençeyi götürün (ileri geri kendiliğinden gider). Ödülün tam üstündeyken kollarınızı yana açın: pençe iner ve tutar. Turda 3 oyuncağı ilk toplayan turu alır, 3 tur":["Yana adımlarla pençeyi hizalayın. Ödülün üstünde kollarınızı yana açıp alın. Üç ödülü ilk toplayan turu kazanır.","Step sideways to align the claw. Spread both arms above a prize to grab it. First to three prizes takes the round."],
+  "Sağa sola adım atarak pençeyi götür (ileri geri kendiliğinden gider). Ödülün tam üstündeyken kollarını yana aç: pençe iner ve tutar. Her turda istenen sayıda oyuncağı süre bitmeden topla":["Yana adımlarla pençeyi hizala. Ödülün üstünde kollarını yana aç. Turun hedefini süre dolmadan tamamla.","Step sideways to align the claw, then spread both arms over a prize. Meet the round target before time expires."],
+  "Turda 3 oyuncağı ilk toplayan turu alır":["Üç ödülü ilk toplayan turu kazanır","First to three prizes takes the round"],
+  "Yolcu Treni":["Yolcu Treni","Passenger Train"]
+};
+const t = s => Object.hasOwn(SUNUM_SOZ,s) ? SUNUM_SOZ[s][dil === "tr" ? 0 : 1] : dil === "tr" ? s : SOZ && SOZ[s] ? SOZ[s] : EN[s] !== undefined ? EN[s] : s;
 async function dilYukle(k) {
   SOZ = null; if (k === "tr" || k === "en") return;
   try { const m = await import("./dil/" + k + ".js"), an = Object.keys(EN); SOZ = {}; m.default.forEach((v, i) => { if (v) SOZ[an[i]] = v; }); } catch (e) { SOZ = null; }
@@ -1346,6 +1368,9 @@ sahne.add(gunes, gunes.target);
 // Aynı iki ışıkla temaya özgü ana ışık ve zeminden yansıyan renk.
 const isikRenkleri = {      // gerçekçi gün ışığı: güneş beyaza yakın sıcak, gök dolgusu soğuk mavi-gri, yerden yansıyan toprak/çim tonu
   kir:    [0xfff1de, 2.4, 0xb4c6d8, 0x6b6448, 0.62],
+  orman:  [0xf2e7ca, 1.72, 0xa6baba, 0x5c5b48, 0.68],
+  hangar: [0xe4dfd0, 1.57, 0xa7b6bd, 0x6e675b, 0.66],
+  atolye: [0xe7e1ce, 1.83, 0xc6d2d2, 0x655d51, 0.65],
   sehir:  [0xffeedb, 2.4, 0xb8c6d4, 0x77716a, 0.66],
   dag:    [0xfff4e4, 2.3, 0xb6c7da, 0x8c939a, 0.68],
   col:    [0xffe4c2, 2.6, 0xb4c4d2, 0xa88d6c, 0.7],
@@ -1409,8 +1434,9 @@ for (const m of [mTen, mDokuma, mKumas]) {
 const mParlak = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });      // kendi ışığıyla parlayan (robot gözü, lambalar)
 const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.22, metalness: 1, envMapIntensity: 1.35 });
 const mCelik = new THREE.MeshStandardMaterial({ color: 0xcbd3e0, roughness: 0.28, metalness: 0.88, envMapIntensity: 1.15 });
-const mElmas = new THREE.MeshPhysicalMaterial({ color: 0x3cc6ff, roughness: 0.04, metalness: 0.1, flatShading: true, iridescence: 0.6, iridescenceIOR: 1.6,
-  clearcoat: 1, clearcoatRoughness: 0.02, emissive: 0x0a78f0, emissiveIntensity: 0.75, envMapIntensity: 2.0, specularIntensity: 1, sheen: 0.4, sheenColor: 0xbff4ff, side: THREE.DoubleSide });
+const mElmas = new THREE.MeshPhysicalMaterial({ color: 0x86b9c6, roughness: 0.22, metalness: 0.07, flatShading: true,
+  clearcoat: 0.62, clearcoatRoughness: 0.13, emissive: 0x245d70, emissiveIntensity: 0.33,
+  envMapIntensity: 0.85, specularIntensity: 0.85, side: THREE.DoubleSide });
 
 // =====================================================================================================
 //  ŞEKİL YARDIMCILARI: parçaları tek geometride birleştirir (her oyuncak = 1 çizim çağrısı)
@@ -1528,6 +1554,7 @@ const G = {
   kutuk: N.GEO.kutuk(), tasDuvar: N.GEO.tasDuvar(), kemer: N.GEO.kemer(),      // boydan boya: zıpla (kütük, taş duvar), eğil (taş ayaklı devrik ağaç)
   sandik: N.GEO.sandik(), varil: N.GEO.varil(), kaya: N.GEO.kaya(), sutun: N.GEO.sutun()      // şerit kapatan
 };
+for(const [id,geo] of Object.entries(G)) geo.userData.kosuEngel=id;
 const BLOK_ENGEL = ["sandik", "varil", "kaya", "sutun"];
 // Kenar süsleri: orman tabanı (ağaçlar ortak cevre kurulunca eklenir, bkz. TUM_OYUNLAR sonrası)
 const SUS = [N.GEO.kayaGrup(), N.GEO.egrelti(), N.GEO.devrikKutuk(), N.GEO.harabe(), N.GEO.egrelti(), N.GEO.kayaGrup()];
@@ -1585,6 +1612,13 @@ let kenarAg;
 }
 
 // Kenar süsleri: sabit sayıda yuva, geçen süs ileride başka bir oyuncak olarak geri gelir
+// Kütük, varil ve taş aynı oyuncak malzemesini paylaşmaz. İki Koşu modu bu kütüphaneyi kullanır.
+const kosuYuzeyleri = {
+  odun: new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94,bumpScale:.016,envMapIntensity:.16,...yuzeyDokulari(THREE,"patikaOdun",.096)}),
+  tas: new THREE.MeshStandardMaterial({vertexColors:true,roughness:.99,bumpScale:.022,envMapIntensity:.15,...yuzeyDokulari(THREE,"tankTas",.083)}),
+  metal: new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:.25,bumpScale:.013,envMapIntensity:.18,...yuzeyDokulari(THREE,"tankGovde",.077)})
+};
+const kosuEngelMat = (id) => kosuYuzeyleri[id === "varil" ? "metal" : id === "kutuk" || id === "sandik" ? "odun" : "tas"];
 const susler = [], SUS_ADET = 26, SUS_ARALIK = 4.6, SUS_TUR = SUS_ADET * SUS_ARALIK;
 let susListe = SUS;
 let susEkX = 0;      // geniş yollu oyunlarda (2 kişilik yarış) kenar süsleri yoldan bu kadar dışarı itilir
@@ -2510,7 +2544,7 @@ const havuz = {};
 function engelAl(geoAd) {
   const h = havuz[geoAd] || (havuz[geoAd] = []);
   let m = h.pop();
-  if (!m) { m = new THREE.Mesh(G[geoAd], mPlastik); m.castShadow = true; m.receiveShadow = true; sahne.add(m); }
+  if (!m) { m = new THREE.Mesh(G[geoAd], kosuEngelMat(geoAd)); m.castShadow = true; m.receiveShadow = true; sahne.add(m); }
   m.visible = true; return m;
 }
 let nesneler = [];
@@ -2526,7 +2560,15 @@ for (const ad in G) engelBirak({ ag: engelAl(ad), geoAd: ad });      // ilk kull
 // ORTAK ELMAS — pırlanta kesim (16 yüzlü taç + tabla + kuşak + yıldız / alt faset), bütün oyunlar aynı elması kullanır.
 // Merkez kuşaktadır; yarıçap 0.36, tabla üstü +0.16, sivri uç -0.44 (s ile ölçeklenir).
 function elmasGeoYap(s = 1) {
-  const N = 16, v = [], hal = (r, y, k) => { const a = []; for (let i = 0; i < N; i++) { const t = (i + k) / N * PI * 2; a.push([Math.cos(t) * r * s, y * s, Math.sin(t) * r * s]); } return a; };
+  const N = 16, v = [], hal = (r, y, k) => {
+    const a=[];
+    for(let i=0;i<N;i++){
+      const t=(i+k)/N*PI*2;
+      const kesit=1+.13*Math.sin(t*3+.91)+.067*Math.cos(t*7+.28);
+      a.push([Math.cos(t)*r*s*kesit,(y+.034*Math.sin(t*5+y*2))*s,Math.sin(t)*r*s*kesit*.81]);
+    }
+    return a;
+  };
   const tabla = hal(0.2, 0.16, 0.5), tac = hal(0.3, 0.1, 0), kusUst = hal(0.36, 0.025, 0.5), kusAlt = hal(0.36, -0.025, 0.5), alt = hal(0.2, -0.24, 0), uc = [0, -0.44 * s, 0], ust = [0, 0.16 * s, 0];
   const u = (a, b, c) => v.push(...a, ...b, ...c);
   for (let i = 0; i < N; i++) {
@@ -2541,19 +2583,22 @@ function elmasGeoYap(s = 1) {
   }
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
 }
-// parıltı: yumuşak hale + dört kollu yıldız (toplanan elmasların etrafında)
-const elmasIsikDoku = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d");
-  const gr = x.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, "rgba(190,240,255,.9)"); gr.addColorStop(0.25, "rgba(90,200,255,.35)"); gr.addColorStop(1, "rgba(40,150,255,0)"); x.fillStyle = gr; x.fillRect(0, 0, 128, 128);
-  x.fillStyle = "rgba(255,255,255,.95)"; for (const [w, h] of [[3, 60], [60, 3]]) { x.beginPath(); x.ellipse(64, 64, w, h, 0, 0, PI * 2); x.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
-const mElmasIsik = new THREE.SpriteMaterial({ map: elmasIsikDoku, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-// elmasYap(boy): tek başına elmas (dönen taş + parıltı); kendi kendine döner ve yanıp söner. Ay gezgini, sörf vb. kullanır.
+// Merkezde okunur, kısa ve çok hafif ışık; beyaz yıldız veya strobe yok.
+const elmasIsikDoku = dokuYap(64,64,c=>{
+  const gr=c.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,"rgba(148,206,218,.30)");
+  gr.addColorStop(.35,"rgba(113,183,203,.18)");
+  gr.addColorStop(1,"rgba(90,153,168,0)");
+  c.fillStyle=gr;c.fillRect(0,0,64,64);
+});
+const mElmasIsik = new THREE.SpriteMaterial({ map: elmasIsikDoku, transparent:true, opacity:.47, depthWrite:false, blending:THREE.AdditiveBlending });
 const elmasGeo1 = elmasGeoYap(1);
 function elmasYap(boy = 1) {
-  const g = new THREE.Group(), m = new THREE.Mesh(elmasGeo1, mElmas); m.scale.setScalar(boy); m.castShadow = true; g.add(m);
-  const isik = new THREE.Sprite(mElmasIsik); isik.scale.setScalar(boy * 1.5); isik.position.y = boy * 0.02; g.add(isik);
-  const faz = Math.random() * 6.28;
-  m.onBeforeRender = () => { m.rotation.y = zaman * 1.8 + faz; m.rotation.z = Math.sin(zaman * 1.3 + faz) * 0.12; const p_ = 0.5 + 0.5 * Math.sin(zaman * 4.2 + faz); isik.scale.setScalar(boy * (1.25 + p_ * 0.55)); isik.material.rotation = zaman * 0.6; };
+  const g=new THREE.Group(),m=new THREE.Mesh(elmasGeo1,mElmas);
+  m.scale.setScalar(boy);m.castShadow=true;g.add(m);
+  const isik=new THREE.Sprite(mElmasIsik);isik.scale.setScalar(boy*1.38);g.add(isik);
+  const faz=Math.random()*6.28;
+  m.onBeforeRender=()=>{m.rotation.y=zaman*1.45+faz;m.rotation.z=Math.sin(zaman*1.15+faz)*.10;isik.visible=grafikDuzeyi.value<2;};
   return g;
 }
 const ELMAS_N = 120;
@@ -4207,7 +4252,7 @@ function kosuGoster(b, n = 3) {      // n: şerit sayısı (3 ya da 5); geniş y
   yol.visible = kenarAg.visible = b; susGoster(b, null, (k - 1) * 3.4);
 }
 // Havuzlanan engel/araç kopyası: kaynak hazır bir nesneyse (gerçekçi trafik arabası) kopyalanır, geometriyse ortak malzemeyle ağ yapılır.
-function nesneKopya(k) { if (k.isObject3D) return k.clone(); const m = new THREE.Mesh(k, mPlastik); m.castShadow = m.receiveShadow = true; return m; }
+function nesneKopya(k) { if (k.isObject3D) return k.clone(); const m = new THREE.Mesh(k, k.userData.kosuEngel ? kosuEngelMat(k.userData.kosuEngel) : mPlastik); m.castShadow = m.receiveShadow = true; return m; }
 // Kapalı gerçekçi arabaya (gercekci.js, userData.kapaliArac) binen sürücü koyu camın arkasında kalır: gösterilmez (başı tavandan taşmasın).
 function kapaliAracMi(e) { let v = false; e.traverse(n => { if (n.userData.kapaliArac) v = true; }); return v; }
 function karakterTak(k, ebeveyn, x, y, z, olcek, yon) { ebeveyn.add(k.kok); k.kok.position.set(x, y, z); k.kok.scale.setScalar(olcek); k.kok.rotation.set(0, yon || 0, 0); k.kok.visible = !kapaliAracMi(ebeveyn); }
@@ -4350,7 +4395,7 @@ const O = { PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDu
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...yilan(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
 // Koşu patikasının kenarına ortak ağaçlar (cevre.js) eklenir: kaya, eğrelti, kütük ve harabelerle birlikte orman
-{ const C = O.cevre; SUS.push(C.yaprakAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.palmiyeGeo(), C.yaprakAgacGeo(), C.camAgacGeo()); }
+{ const C = O.cevre; SUS.push(C.yaprakAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.camAgacGeo()); }
 const teklerMenu = TUM_OYUNLAR.filter(o=>!o.ikiKisi && !o.gizli);
 const ikilerMenu = TUM_OYUNLAR.filter(o=>o.ikiKisi && !o.gizli);
 const esler = new Map(teklerMenu.map(o=>[o,ikilerMenu.find(k=>k.esi ? k.esi===o.id : k.id===o.id+"2")]).filter(([,k])=>k));
@@ -4537,47 +4582,9 @@ SEC = { acik: false, paneller: [], sahne: null, kam: new THREE.PerspectiveCamera
 const SEC_ARA = 1.3;      // yan yana çocukların arası
 const secimAcik = () => !!(SEC && SEC.acik);
 const secSar = (n, m) => ((n % m) + m) % m;
-// Çocuk odası: ahşap zemin, yuvarlak halı, desenli duvar kâğıdı, pencere ve perdeler, raf ve kitaplar, yatak, oyuncak kutusu, sıcak ışık
+// Profil stüdyosu: karakter seçimi, model, poz, hitbox ve kayıtlara dokunulmaz.
 function secimOdaKur() {
-  if (SEC.sahne) return SEC.sahne;
-  const S = new THREE.Scene(); S.background = new THREE.Color(0xffe7cf);
-  const ag = (l, m = mPlastik) => { const a = new THREE.Mesh(birlestir(l), m); S.add(a); return a; };
-  const zemin = new THREE.MeshStandardMaterial({ roughness: 0.62, metalness: 0, envMapIntensity: 0.35, map: dokuYap(256, 256, (c, w, h) => {
-    for (let i = 0; i < 8; i++) { c.fillStyle = ["#d9a46b", "#cf9860", "#e0ad75", "#d39c63"][i % 4]; c.fillRect(0, i * h / 8, w, h / 8); c.fillStyle = "rgba(120,70,30,.35)"; c.fillRect(0, i * h / 8, w, 2); c.fillRect(((i * 97) % 200) + 20, i * h / 8, 2, h / 8); }
-  }, 4, 3) });
-  const f = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), zemin); f.rotation.x = -PI / 2; f.position.set(0, 0, 0.5); S.add(f);
-  const duvar = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, envMapIntensity: 0.3, map: dokuYap(256, 256, (c, w, h) => {
-    c.fillStyle = "#ffe3ec"; c.fillRect(0, 0, w, h);
-    for (let i = 0; i < 4; i++) { c.fillStyle = "#ffd3e1"; c.fillRect(i * w / 4, 0, w / 8, h); }
-    const renk = ["#ffffff", "#ffd23f", "#8fd3ff"]; let k = 0;
-    for (let y = 24; y < h; y += 64) for (let x = 24 + (y % 128 ? 32 : 0); x < w; x += 64) { c.fillStyle = renk[k++ % 3]; c.beginPath(); c.arc(x, y, 7, 0, PI * 2); c.fill(); }
-  }, 6, 2) });
-  const arka = new THREE.Mesh(new THREE.PlaneGeometry(18, 6), duvar); arka.position.set(0, 3, 3.2); arka.rotation.y = PI; S.add(arka);
-  for (const sx of [-1, 1]) { const y = new THREE.Mesh(new THREE.PlaneGeometry(12, 6), duvar); y.position.set(sx * 7, 3, -1.5); y.rotation.y = -sx * PI / 2; S.add(y); }
-  // süpürgelik, pencere (çerçeve, cam, perde), raf ve kitaplar, yatak, oyuncak kutusu ve oyuncaklar
-  const l = [p(yKutu(18, 0.22, 0.08, 0.03), 0xffffff, 0, 0.11, 3.16)];
-  l.push(p(yKutu(2.5, 1.9, 0.12, 0.05), 0xffffff, -3, 2.55, 3.12), p(yKutu(2.6, 0.14, 0.32, 0.05), 0xffffff, -3, 1.55, 3.0));
-  for (const sx of [-1, 1]) l.push(p(kapsul(0.24, 1.9), sx < 0 ? 0xff7fae : 0xff7fae, -3 + sx * 1.45, 2.45, 3.0, 0, 0, sx * 0.05, 1, 1, 0.5));
-  l.push(p(yKutu(3.3, 0.16, 0.1, 0.05), 0xff4f9a, -3, 3.62, 3.0));
-  l.push(p(yKutu(2.6, 0.1, 0.42, 0.03), 0xffffff, 3, 2.15, 3.0), p(yKutu(2.6, 0.1, 0.42, 0.03), 0xffffff, 3, 3.05, 3.0));
-  const kitap = [0xef3f5d, 0x3aa0ff, 0xffd23f, 0x3fdc6a, 0x9b6bff, 0xff9f1a];
-  for (let i = 0; i < 9; i++) l.push(p(yKutu(0.14, 0.5 + (i % 3) * 0.08, 0.32, 0.02), kitap[i % 6], 1.95 + i * 0.17, 2.45 + (i % 3) * 0.04, 3.0, 0, 0, i === 8 ? 0.3 : 0));
-  l.push(p(kure(18), 0xef3f5d, 3.9, 2.44, 3.0, 0, 0, 0, 0.19), p(yKutu(0.3, 0.3, 0.3, 0.05), 0x3aa0ff, 2.3, 3.25, 3.0), p(yKutu(0.26, 0.26, 0.26, 0.05), 0xffd23f, 2.75, 3.23, 3.0, 0, 0.4, 0));
-  l.push(p(yKutu(2.2, 0.5, 3.0, 0.08), 0xb8875a, -4.7, 0.25, 1.4), p(yKutu(2.1, 0.32, 2.9, 0.14), 0xffffff, -4.7, 0.62, 1.4), p(yKutu(2.15, 0.2, 2.1, 0.12), 0x7cc8ff, -4.7, 0.82, 1.0),
-    p(yKutu(1.4, 0.24, 0.6, 0.14), 0xfff4d0, -4.7, 0.88, 2.5), p(yKutu(2.3, 1.3, 0.14, 0.06), 0xb8875a, -4.7, 0.65, 2.9));
-  l.push(p(yKutu(1.6, 0.9, 1.0, 0.08), 0xff9f1a, 4.4, 0.45, 2.1), p(yKutu(1.7, 0.12, 1.1, 0.05), 0xffd23f, 4.4, 0.95, 2.6, -1.1, 0, 0),
-    p(kure(18), 0x3aa0ff, 4.1, 1.05, 2.0, 0, 0, 0, 0.26), p(yKutu(0.3, 0.3, 0.3, 0.05), 0x3fdc6a, 4.75, 1.0, 2.0, 0, 0.5, 0.3), p(kure(14), 0xef3f5d, 3.4, 0.22, 1.2, 0, 0, 0, 0.22));
-  ag(l);
-  // halı: iç içe renkli halkalar
-  const h = [];
-  [[2.7, 0xffb4cf], [2.3, 0xfff1c2], [1.85, 0x9ad8ff], [1.35, 0xfff1c2], [0.9, 0xffb4cf]].forEach(([r, c], i) => h.push(p(sil(48), c, 0, 0.012 + i * 0.003, -0.2, 0, 0, 0, r, 0.012, r * 0.62)));
-  ag(h, mKumas);
-  const cam = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.6), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, toneMapped: false })); cam.position.set(-3, 2.55, 3.05); cam.rotation.y = PI; S.add(cam);
-  S.add(new THREE.HemisphereLight(0xfff3e0, 0xd2a77c, 1.25));
-  const gun = new THREE.DirectionalLight(0xffe0b8, 1.9); gun.position.set(-3, 6, -5); S.add(gun);
-  const dolgu = new THREE.DirectionalLight(0xcfe6ff, 0.55); dolgu.position.set(4, 3, -2); S.add(dolgu);
-  const pencere = new THREE.PointLight(0xfff0d0, 6, 9, 1.6); pencere.position.set(-3, 2.6, 2.2); S.add(pencere);
-  SEC.sahne = S; return S;
+  return SEC.sahne ||= profilStudyosu({THREE,p,birlestir,dokuYap});
 }
 // Seçim ekranındaki çocuk kopyası (oyundaki K'ler değil): ilk istekte yapılır, altında yumuşak gölge
 const secGolgeMat = new THREE.MeshBasicMaterial({ color: 0x5a3010, transparent: true, opacity: 0.22, depthWrite: false });

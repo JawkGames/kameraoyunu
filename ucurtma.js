@@ -10,24 +10,28 @@ export default function ucurtmaKur(O) {
   const AD = O.oyuncuAdlari, N = 26, ADIM = 9, YMIN = 1.5, YMAX = 11, XMAX = 6;
 
   function ucurtmaYap(renk) {
-    const g=new THREE.Group(),l=[], kenar=[[0,3.54],[1.27,2.42],[0,1],[-1.27,2.42]];
+    const g=new THREE.Group(),l=[], kumas=[], kenar=[[0,3.54],[1.27,2.42],[0,1],[-1.27,2.42]];
     for(let i=0;i<4;i++){
       const [x,y]=kenar[i], [u,v]=kenar[(i+1)%4];
       const geo=new THREE.BufferGeometry();
       geo.setAttribute("position",new THREE.Float32BufferAttribute([x,y,0,u,v,0,0,2.42,-0.19,x,y,0,0,2.42,-0.19,u,v,0],3));
-      geo.computeVertexNormals(); l.push(p(geo,i%2?0xffb309:renk));
+      geo.setAttribute("uv",new THREE.Float32BufferAttribute([0,0,1,0,.5,1,0,0,.5,1,1,0],2));
+      geo.computeVertexNormals(); kumas.push(p(geo,i%2?0xc8b08a:renk));
       K.cevre.boruL(l,0xfff3bb,x,y,0,u,v,0,0.026);
       K.cevre.boruL(l,0x813919,x,y,0,0,2.42,-0.19,0.02);
       kureL(l,0xff512b,x,y,0,0.066,0.07,0.065,12);
     }
     for(const j of [-1,1]) K.cevre.boruL(l,0xfff4d9,j*0.9,2.42,0,j*0.14,0.42,0,0.013);
-    for(const j of [-1,1]) kureL(l,0xffffff,0,2.42,j*0.22,0.16,0.16,0.09,16);
-    g.add(ag(l,true,O.mBoya));
+    const d=O.dokuYap(64,64,(c,w,h)=>{c.fillStyle="#dad7ce";c.fillRect(0,0,w,h);for(let i=0;i<64;i+=2){c.fillStyle="#99968f55";c.fillRect(i,0,1,h);c.fillRect(0,i,w,1);}c.strokeStyle="#8d8a80";c.lineWidth=2;c.strokeRect(1,1,62,62);});
+    const sail=O.mKumas.clone(); sail.map=d; sail.side=THREE.DoubleSide; sail.emissive.setHex(0x97816a);sail.emissiveIntensity=.18;
+    const model=new THREE.Group(),cloth=ag(kumas,true,sail);
+    cloth.geometry.setAttribute("uv",new THREE.Float32BufferAttribute(kumas.flatMap(q=>Array.from(q.geo.attributes.uv.array)),2));
+    model.add(ag(l,false,K.cevre.dogal),cloth);g.add(model);
     let parent=g;
     for(let i=0;i<6;i++){
       const a=[],k=new THREE.Group();
       K.cevre.boruL(a,0xffedd9,0,0,0,0,-0.35,0,0.018);
-      for(const j of [-1,1]) a.push(p(koni(12),i%2?0xff3a55:0x00cfc1,j*0.105,-0.32,0,0,0,j*1.35,0.104,0.23,0.045));
+      for(const j of [-1,1]) a.push(p(koni(12),i%2?0x9b4639:0x887a62,j*0.105,-0.32,0,0,0,j*1.35,0.104,0.23,0.045));
       k.add(ag(a));k.position.y=i?-0.35:1;parent.add(k);parent=k;
     }
     g.userData.kuyruk=g.children[1];return g;
@@ -46,7 +50,7 @@ export default function ucurtmaKur(O) {
         kutu(patika, i % 3 ? 0xad9878 : 0xb5a183, x, 0.022, z + ADIM / 2, 2.4, 0.039, ADIM + 0.35, (Math.sin((i + 1) * 0.29) - Math.sin(i * 0.29)) * 4.5 / ADIM);
         if (i % 3 === 0) {
           const tx = i % 2 ? -21 : 24;
-          K.cevre.evL(o, tx, z, 4.3 + i % 2, 2.65, 3.8, i % 2 ? 0xebad4e : 0x64a59b, 0x99432f, tx > 0 ? -PI / 2 : PI / 2);
+          K.cevre.evL(o, tx, z, 4.3 + i % 2, 2.65, 3.8, i % 2 ? 0xc1a180 : 0x768479, 0x675347, tx > 0 ? -PI / 2 : PI / 2);
           K.cevre.kasaL(o, tx * 0.86, z + 1.7, 0.67);
         }
         if (i % 2 === 0) for (const yan of [-1, 1]) {
@@ -57,14 +61,16 @@ export default function ucurtmaKur(O) {
       const yol = ag(patika, false, K.cevre.dogal.clone());
       K.cevre.kaplama.uygula(yol.material, "toprak"); g.add(yol);
       for (let i = 0; i < 40; i++) { const sx = i % 2 ? 1 : -1, tx = sx * (10 + (i * 5 % 11)), tz = i * 6.5; agacL(o, tx, tz, 1.15 + (i % 3) * 0.25); if (i % 3 === 0) caliL(o, sx * 7.5, tz + 2, 1.0); }
-      for (let i = 0; i < 18; i++) bulutL(o, (i % 2 ? 1 : -1) * (9 + (i * 7 % 16)), 14 + (i % 4) * 2.2, i * 13, 1.35 + (i % 2) * 0.3);
-      kutu(o, R.kirmizi, 0, 0.1, N * ADIM + 6, 14, 0.2, 2);
-      g.add(ag(o));
+      for (let i=0;i<19;i++){const side=i%2?1:-1;
+        for(let j=0;j<4;j++) o.push(p(K.cevre.tasGeo,[0x727363,0x7c7a66,0x6d7466,0x83816d][j],side*(31+j*6+Math.sin(i*4)*4),-1.8+j*1.25,i*17+j*2,0,i*0.7+j*1.2,0,8+j*3,3+j*1.4,13+j*3));
+      }
+      for(let i=-6;i<=6;i++) kutu(o,i%2?0x756c58:0xb2a58f,i*1.1,0.075,N*ADIM+6,1.11,.15,1.9);
+      g.add(ag(o,false,K.cevre.dogal));
     }
     function nesneler() {
       halk = []; kus = [];
       const sk = []; for (let i = 0; i < (iki ? 2 : 1); i++) sk.push(i);
-      const yap = s => { const g = new THREE.Group(); const l = []; for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; kureL(l, R.sari, Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0, 0.28, 0.28, 0.28, 6); } g.add(ag(l)); return g; };
+      const yap = s => { const g = new THREE.Group(); const l = [p(O.simit(1.4,0.055,PI*2,36),0xbba581,0,0,0)]; for (let k = 0; k < 4; k++) { const a = k * PI/2; l.push(p(O.simit(1.4,0.074,0.23,8),0xf2d194,0,0,0,0,0,a)); } g.add(ag(l,false,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.61,emissive:0xb79050,emissiveIntensity:.29}))); return g; };
       for (let i = 1; i <= N; i++) for (let s = 0; s < (iki ? 2 : 1); s++) {
         const g = yap(); grup.add(g); const rx = ((i * 37 + s * 11) % 100) / 100 * 2 - 1, ry = ((i * 53 + s * 29) % 100) / 100;
         halk.push({ s, g, z: i * ADIM, x: rx * (XMAX - 1.5), y: 2.5 + ry * (YMAX - 4.5), al: false });
@@ -100,7 +106,7 @@ export default function ucurtmaKur(O) {
         { tr: "Ellerini kaldır: yüksel", a: PZ.yukari, b: PZ.onde, efekt: "🪁⬆️", sonuc: "Eller aşağıda alçalırsın" },
         { tr: "Altın halkalardan geç", a: PZ.onde, b: PZ.onde, efekt: "⭕✨", sonuc: "Kuşlara çarpma" }
       ],
-      kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = new THREE.Group(); s.g.add(ucurtmaYap(iki?O.boya(i):0xed1651)); grup.add(s.g); ks.push(s); } nesneler(); },
+      kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = new THREE.Group(); s.g.add(ucurtmaYap(iki?O.boya(i):0xbb5946)); grup.add(s.g); ks.push(s); } nesneler(); },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla(); const z = O.Z();
         ks.forEach((s, i) => Object.assign(s, { x: iki ? (i ? 2.5 : -2.5) : 0, y: 5, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0.5, dir: 0, kamT: 0, pu: 0, egim: 0, vur: 0, hiz: 0 }));

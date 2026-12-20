@@ -6,6 +6,7 @@ const tarifler = {
   tankGovde: { seed: 7129, base: [224,223,205], stain: [127,112,91], edge: [177,139,103], core: [93,84,64], wear: [255,247,218], limit:.57, rough: 191, type: 1 },
   tankPalet: { seed: 1151, base: [175,172,152], stain: [137,114,84], edge: [198,170,123], core: [116,87,57], wear: [242,231,192], limit:.52, rough: 210, type: 2 },
   tankTas: { seed: 637, base: [225,221,204], stain: [157,151,132], edge: [153,151,136], core: [117,111,99], wear: [248,243,223], limit:.58, rough: 225, type: 3 },
+  patikaOdun: { seed: 22037, base: [228,220,200], stain: [162,148,122], edge: [179,164,137], core: [137,112,78], wear: [246,232,198], limit:.68, rough: 228, type: 8 },
   sehirCephe: { seed: 39341, base: [249,245,236], stain: [211,204,192], edge: [221,213,200], core: [183,178,166], wear: [249,246,230], limit:.72, rough: 234, type: 4 },
   pistAsfalt: { seed: 51823, base: [74,77,82], stain: [52,54,58], edge: [92,94,98], core: [44,45,48], wear: [110,113,118], limit:.66, rough: 214, type: 5 },
   pistBeton: { seed: 28109, base: [176,172,165], stain: [132,128,120], edge: [152,148,140], core: [112,108,101], wear: [194,190,183], limit:.68, rough: 222, type: 6 },
@@ -48,14 +49,15 @@ export function asinmaPikselleri(tur) {
     const salt=t.type===0 ? smooth(.55,.87,mid*.40+streak*.38+grit*.22)*smooth(.26,.74,1-coarse)*.44 : 0;
     // Dış cephede yağmur akıntısı düşey ilerler. Renk farkı tortudan gelir, gölge dokuda yok.
     const akinti=t.type===4?smooth(.50,.83,streak*.58+mid*.26+coarse*.16)*.16:0;
-    const fleck=(grit-.5)*10+(grain-.5)*5;
+    const lif=t.type===8 ? (noise(u+(mid-.5)*.049,v,13,88,s+17)-.5)*18 + (streak-.5)*26 : 0;
+    const fleck=(grit-.5)*10+(grain-.5)*5+lif;
     for(let c=0;c<3;c++){
       let a=mix(t.base[c]+fleck,t.stain[c]+fleck,clamp(stain+akinti));
       a=mix(a,t.edge[c]+fleck,rim*.82);
       a=mix(a,t.core[c]+fleck,chip*.91);
       color[i+c]=mix(a,t.wear[c]+fleck,clamp(cut*(1-chip*.6)+salt));
     }
-    const relief=128+(mid-.5)*(t.type===3?51:17)+(grit-.5)*17+(grain-.5)*9-rim*10-chip*24-cut*15;
+    const relief=128+lif*.31+(mid-.5)*(t.type===3?51:17)+(grit-.5)*17+(grain-.5)*9-rim*10-chip*24-cut*15;
     data[i]=relief; data[i+1]=t.rough+stain*31+chip*22+(grit-.5)*13-cut*17;
     data[i+2]=0; color[i+3]=data[i+3]=255;
   }
@@ -169,6 +171,7 @@ export function pbrSeti(THREE, tur, tekrarX=1, tekrarY=tekrarX) {
   const makeTex=(buf,name,srgb=false)=>{
     const tex=new THREE.DataTexture(new Uint8Array(buf.buffer),N,N);
     tex.name=name;
+    if(buf===normal)tex.userData.normalHaritasi=true;
     if(srgb) tex.colorSpace=THREE.SRGBColorSpace;
     tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
     tex.minFilter=THREE.LinearMipmapLinearFilter; tex.magFilter=THREE.LinearFilter;

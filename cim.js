@@ -1,5 +1,5 @@
 // Interactive Game — ÇİM BİÇME (1 kişi) ve ÇİM SAVAŞI (2 kişi)
-// Bahçedeki uzun çimleri oyuncak çim biçme traktörüyle biç. Dik dur: traktör gider. Yumruklar direksiyondur.
+// Bahçedeki uzun çimleri çim biçme traktörüyle biç. Dik dur: traktör gider. Yumruklar direksiyondur.
 // 1 kişi: süre dolmadan bahçenin mümkün olduğunca çoğunu biç. 2 kişi: kendi renginle biçtiğin yer senin olur, rakibin biçtiği yeri yeniden biçip geri alabilirsin; süre bitince çok yer biçen kazanır.
 import ortakKur from "./yeniOrtak.js";
 export default function cimKur(O) {
@@ -75,7 +75,12 @@ export default function cimKur(O) {
       // dış zemin + taş yol çerçevesi + çalı çiti
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const c = []; for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 3, 1.4], [0, 1, YARI * 2 + 3, 1.4], [-1, 0, 1.4, YARI * 2 + 3], [1, 0, 1.4, YARI * 2 + 3]]) kutu(c, 0xd8cdb7, ax * (YARI + 0.75), 0.06, az * (YARI + 0.75), w, 0.12, d);
-      for (const [ax, az, w, d] of [[0, -1, YARI * 2 + 6, 1.2], [0, 1, YARI * 2 + 6, 1.2], [-1, 0, 1.2, YARI * 2 + 6], [1, 0, 1.2, YARI * 2 + 6]]) { kutu(c, 0x2f8f43, ax * (YARI + 2), 0.7, az * (YARI + 2), w, 1.4, d); for (let i = 0; i < 18; i++) { const t = -YARI - 2 + i * 2.4; kureL(c, i % 2 ? 0x3da251 : 0x2b8a40, ax ? ax * (YARI + 2) : t, 1.45, az ? az * (YARI + 2) : t, 0.85, 0.5, 0.85, 8); } }
+      for (const [ax, az] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) for (let i = 0; i < 16; i++) {
+        const boy = -YARI - 1 + i * 2.62;
+        const x = ax ? ax * (YARI + 2.45) : boy, z = az ? az * (YARI + 2.45) : boy;
+        caliL(c, x, z, 0.94 + (i % 3) * 0.15);
+        if (i % 3 === 1) K.cevre.cayirL(c, x - ax * 0.64, z - az * 0.64, 0.68);
+      }
       g.add(ag(c, false));
       const t = []; for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(t, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); if (i % 3 === 0) caliL(t, Math.cos(a + 0.1) * (YARI + 5), Math.sin(a + 0.1) * (YARI + 5), 1.1); } g.add(ag(t, false));
       ufukDekor(g, YARI + 12, "park");
@@ -84,10 +89,19 @@ export default function cimKur(O) {
       K.cevre.evL(e, 0, -YARI - 14, 15, 5.7, 8.5, 0xd7bd9a, 0x9d624b);
       g.add(ag(e, true, K.cevre.dogal));
       // engeller
-      const o = [], gg = [];
+      const o = [], suKap = [];
       for (const [x, z, r, tip] of ENGEL) {
         if (tip === "agac") { agacL(o, x, z, 1.1); }
-        else if (tip === "havuz") { silL(o, 0xd8cdb7, x, 0.3, z, 2.1, 0.6, 0, 0, 22); silL(o, 0x57b7ff, x, 0.61, z, 1.8, 0.05, 0, 0, 22); silL(o, R.gri, x, 0.9, z, 0.3, 1.3, 0, 0, 10); silL(o, 0x9fdcff, x, 1.6, z, 0.9, 0.12, 0, 0, 12); }
+        else if (tip === "havuz") {
+          silL(o, 0x969389, x, 0.207, z, 2.1, 0.414, 0, 0, 32);
+          o.push(p(O.simit(1.91, 0.125, PI * 2, 32), 0xb5ac98, x, 0.439, z, PI / 2, 0, 0));
+          silL(o, 0x82786b, x, 0.64, z, 0.285, 1.28, 0, 0, 14);
+          silL(o, 0x596764, x, 1.29, z, 0.62, 0.105, 0, 0, 20);
+          silL(o, 0x897853, x, 1.4, z, 0.085, 0.16, 0, 0, 10);
+          const su = new THREE.Mesh(new THREE.CircleGeometry(1.79, 32), new THREE.MeshStandardMaterial({ color: 0x527e78, roughness: 0.25, metalness: 0.14, envMapIntensity: 0.52 }));
+          su.rotation.x = -PI / 2; su.position.set(x, 0.424, z); suKap.push(su);
+          for (let j = 1; j <= 5; j++) o.push(p(O.simit(j * 0.265, 0.013, PI * 2, 24), j % 2 ? 0x769a91 : 0x6c8e86, x, 0.432, z, PI / 2, 0, 0));
+        }
         else if (tip === "cicek") {
           silL(o, 0x785642, x, 0.16, z, 1.67, 0.32, 0, 0, 24);
           silL(o, 0x463d2d, x, 0.332, z, 1.53, 0.056, 0, 0, 24);
@@ -99,31 +113,22 @@ export default function cimKur(O) {
             for (const yan of [-1, 1]) o.push(p(kure(9), 0x66914d, dx + yan * 0.105, 0.36 + h * 0.44, dz, 0.35, a, yan * 0.42, 0.15, 0.037, 0.079));
             for (let j = 0; j < 6; j++) {
               const aci = j * PI / 3;
-              o.push(p(kure(9), [0xec6c56, 0xf0c341, 0xd86599, 0xa176b9][i % 4], dx + Math.cos(aci) * 0.097, 0.34 + h, dz + Math.sin(aci) * 0.097, 0, -aci, 0, 0.098, 0.034, 0.05));
+              o.push(p(kure(9), [0xb47751, 0xc6a35f, 0x986a76, 0x767584][i % 4], dx + Math.cos(aci) * 0.097, 0.34 + h, dz + Math.sin(aci) * 0.097, 0, -aci, 0, 0.098, 0.034, 0.05));
             }
             kureL(o, 0xafa046, dx, 0.38 + h, dz, 0.068, 0.045, 0.068, 10);
           }
-        } else if (tip === "cuce") {
-          kutu(o, 0x73736d, x, 0.08, z, 0.79, 0.16, 0.58);
-          for (const yan of [-1, 1]) {
-            kureL(o, 0x29292d, x + yan * 0.15, 0.22, z + 0.11, 0.137, 0.12, 0.23, 12);
-            silL(o, 0x48556c, x + yan * 0.135, 0.38, z, 0.104, 0.32, 0, 0, 12);
-            kureL(o, 0x3c6c9a, x + yan * 0.3, 0.66, z + 0.02, 0.12, 0.22, 0.12, 12);
-            kureL(o, 0xe4ab7b, x + yan * 0.307, 0.52, z + 0.08, 0.074, 0.09, 0.08, 12);
-          }
-          kureL(o, 0x4479a8, x, 0.64, z, 0.29, 0.29, 0.24, 16);
-          kutu(o, 0x473a34, x, 0.52, z + 0.184, 0.47, 0.09, 0.12);
-          kutu(o, 0xd3a958, x, 0.53, z + 0.257, 0.115, 0.105, 0.04);
-          kureL(o, 0xe8ac82, x, 1.03, z, 0.215, 0.23, 0.221, 18);
-          kureL(o, 0xe3e2d6, x, 0.86, z + 0.135, 0.194, 0.221, 0.113, 17);
-          kureL(o, 0xeeb48a, x, 0.998, z + 0.205, 0.071, 0.075, 0.079, 12);
-          for (const yan of [-1, 1]) kureL(o, 0x42352c, x + yan * 0.087, 1.063, z + 0.193, 0.033, 0.035, 0.025, 10);
-          koniL(o, 0xb53532, x, 1.403, z, 0.243, 0.53, 20);
-          o.push(p(O.simit(0.229, 0.021, PI * 2, 22), 0xe15842, x, 1.15, z, PI / 2, 0, 0));
+        } else if (tip === "cuce") { // Eski dekor yuvası; aynı çarpışma alanındaki taş bahçe feneri.
+          kutu(o, 0x76736a, x, 0.085, z, 0.79, 0.17, 0.58);
+          kutu(o, 0x88867b, x, 0.42, z, 0.32, 0.62, 0.32);
+          kutu(o, 0xa49d8c, x, 0.744, z, 0.51, 0.092, 0.47);
+          for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(o, 0x454742, x + sx * 0.172, 0.949, z + sz * 0.153, 0.06, 0.36, 0.063);
+          kutu(o, 0xc3ad79, x, 0.935, z, 0.23, 0.26, 0.21);
+          kutu(o, 0x969083, x, 1.164, z, 0.55, 0.115, 0.51);
+          koniL(o, 0x686860, x, 1.34, z, 0.28, 0.29, 4);
         }
-        else if (tip === "bank") { kutu(o, R.ahsap, x, 0.55, z, 0.6, 0.12, 2.4); kutu(o, R.ahsap, x + (x > 0 ? 0.28 : -0.28), 0.95, z, 0.1, 0.7, 2.4); for (const dz of [-1, 1]) kutu(o, R.siyah, x, 0.28, z + dz * 1.0, 0.5, 0.56, 0.1); }
+        else if (tip === "bank") K.cevre.bankL(o, x, z, x > 0 ? -PI / 2 : PI / 2, 0.98);
       }
-      g.add(ag(o));
+      g.add(ag(o), ...suKap);
     }
     function bic(s, k) {
       const mx = s.x + Math.sin(s.a) * 1.7, mz = s.z + Math.cos(s.a) * 1.7, r = O.Z().kolay?1.72:O.Z().zor?1.09:1.35, rc = Math.ceil(r / HUCRE), c0 = Math.floor((mx + YARI) / HUCRE), r0 = Math.floor((mz + YARI) / HUCRE); let degisti = 0;

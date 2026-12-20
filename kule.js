@@ -2,6 +2,7 @@
 // Vinçteki blok sağa sola kayar. Ellerini kaldırınca blok düşer: kulenin tam üstüne oturt, taşan kısım kesilir.
 // Mükemmel oturtursan blok büyür. Blok tamamen kaçarsa kule biter. 2 kişi: iki kule yarışır, daha yüksek olan kazanır.
 import ortakKur from "./yeniOrtak.js";
+import { sporAg, sporMat } from "./spor-dokulari.js";
 export default function kuleKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
@@ -13,22 +14,33 @@ export default function kuleKur(O) {
     kutu(kasa,0x55585c,0,-0.34,yan*0.497,0.896,0.052,0.009);      // döşeme kirişi
     for (const x of [-0.411,0.411]) {
       kutu(kasa,0x2f3a44,x,0.015,yan*0.494,0.2,0.5,0.027);      // pencere
+      kutu(kasa,0x626d70,x,0.018,yan*0.513,0.025,0.488,0.009);
       for (const y of [-0.231,0.26]) kutu(kasa,0x8d9093,x,y,yan*0.507,0.22,0.02,0.012);
     }
   }
-  const kutuG = birlestir(kasa);
+  for(const yan of [-1,1]) for(const z of [-.34,.34]){
+    kutu(kasa,0x777773,yan*.493,-.29,z,.015,.063,.174);
+    kutu(kasa,0x3e494d,yan*.502,0.032,z,.013,.39,.185);
+  }
+  const kutuG = birlestir(kasa,true);
+  const blokMat=sporMat(O,"beton",{roughness:.98,bumpScale:.014});
 
   function vincYap() {
     const l = [];
-    l.push(p(O.yKutu(1.39,0.34,1.13,0.08),0xffac10,0,0.128,0));
+    l.push(p(O.yKutu(1.39,0.34,1.13,0.08),0xa68a48,0,0.128,0));
     for (const yan of [-1,1]) {
       K.cevre.boruL(l,0x283557,yan*0.53,0.26,0,yan*0.11,1.14,0,0.037);
       K.cevre.boruL(l,0x2f3b54,yan*0.11,1.16,0,yan*0.11,3.1,0,0.032);
       for (let j=-2;j<=2;j++) kutu(l,0x2d2840,j*0.25,0.134,yan*0.568,0.095,0.266,0.018,0,0,-0.45);
-      silL(l,0xf8a622,0,1.16,yan*0.06,0.215,0.085,PI/2);
+      silL(l,0x847047,0,1.16,yan*0.06,0.215,0.085,PI/2);
       silL(l,0x323860,0,1.16,yan*0.121,0.097,0.06,PI/2);
     }
-    return K.cevre.kaportaAg(l);
+    for(const yan of [-1,1]){
+      silL(l,0x737a76,yan*.56,.13,.572,.097,.026,PI/2);
+      kutu(l,0x57534a,yan*.557,.235,-.21,.18,.035,.48);
+      K.cevre.boruL(l,0x646c6f,yan*.55,.13,.26,yan*.55,.81,-.13,.032);
+    }
+    return sporAg(O,l,"metal");
   }
 
   function oyun(iki) {
@@ -37,7 +49,7 @@ export default function kuleKur(O) {
     const renkAl = n => new THREE.Color(palet[n % palet.length]);
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
-      const o = [];
+      const o = [], sahaMetal=[], kaba=[];
       for (let i = 0; i < 18; i++) {
         const x = -60 + i * 7.2, h = 8 + (i * 37 % 19);
         K.cevre.binaL(o, x, -26 - (i % 3) * 6, 5, h, 5, [0x8a8f94, 0xb7ad9c, 0x6f6a64, 0x9c8f80][i % 4]);
@@ -56,14 +68,31 @@ export default function kuleKur(O) {
           for (const dz of [-1.45, 1.45]) kutu(o, 0x737b7b, x, y + 0.78, -15 + dz, 4.48, 0.105, 0.1);
         }
       }
-      g.add(ag(o));
+      // Şantiye çevresi: eşik babaları, oluklu sac saha sınırı ve istiflenmiş çıplak beton borular.
+      for(const yan of [-1,1]){
+        for(let j=0;j<12;j++){
+          const x=yan*(4.9+j*1.44);
+          kutu(sahaMetal,j%4===0?0x707e79:0x687570,x,1.19,-17.98,1.43,2.31,.063);
+          for(let a=0;a<5;a++) kutu(sahaMetal,0x89918a,x-.57+a*.28,1.18,-17.93,.029,2.27,.021);
+          if(j%3===0)kutu(kaba,0x8c8678,x,.51,5.34,.55,1.02,.68);
+        }
+        for(let j=0;j<4;j++){
+          const x=yan*(15.4+j*1.81);
+          const boru=O.simit(.68,.12,PI*2,28);
+          kaba.push(p(boru,0xaaa495,x,.84,-4.9,0,0,0));
+          kaba.push(p(boru,0x9d9a8a,x,.84,-7.05,0,0,0));
+          const g0=new THREE.CylinderGeometry(.72,.77,2.13,22,1,true);
+          kaba.push(p(g0,0xa19c8e,x,.84,-5.97,PI/2));
+        }
+      }
+      g.add(ag(o),sporAg(O,sahaMetal,"metal"),sporAg(O,kaba,"beton"));
     }
     function kuleYap(i) {
       const s = oyuncuYeni(i); s.cx = iki ? (i ? 7 : -7) : 0; s.g = vincYap(); grup.add(s.g);
-      const zem = []; kutu(zem, 0x264175, 0, 0.2, 0, W0 + 2, 0.4, BD + 1.5);
-      for (const yan of [-1, 1]) kutu(zem, 0xffa614, 0, 0.26, yan * (BD / 2 + 0.76), W0 + 2, 0.12, 0.064); s.zem = ag(zem); s.zem.position.set(s.cx, 0, 0); grup.add(s.zem);
-      s.havuz = []; for (let k = 0; k < HAVUZ; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.32 })); m.visible = false; m.castShadow = true; grup.add(m); s.havuz.push(m); }
-      s.dus = []; for (let k = 0; k < 12; k++) { const m = new THREE.Mesh(kutuG, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.5 })); m.visible = false; grup.add(m); s.dus.push({ m, vy: 0, vx: 0 }); }
+      const zem = []; kutu(zem, 0x555e5c, 0, 0.2, 0, W0 + 2, 0.4, BD + 1.5);
+      for (const yan of [-1, 1]) kutu(zem, 0xab8e4d, 0, 0.26, yan * (BD / 2 + 0.76), W0 + 2, 0.12, 0.064); s.zem = ag(zem); s.zem.position.set(s.cx, 0, 0); grup.add(s.zem);
+      s.havuz = []; for (let k = 0; k < HAVUZ; k++) { const m = new THREE.Mesh(kutuG, blokMat.clone()); m.visible = false; m.castShadow = true; grup.add(m); s.havuz.push(m); }
+      s.dus = []; for (let k = 0; k < 12; k++) { const m = new THREE.Mesh(kutuG, blokMat.clone()); m.visible = false; grup.add(m); s.dus.push({ m, vy: 0, vx: 0 }); }
       return s;
     }
     function blokKoy(s, x, w, y, renk) { const m = s.havuz[s.n % HAVUZ]; m.visible = true; m.position.set(s.cx + x, y, 0); m.scale.set(w, BY, BD); m.material.color.copy(renk); return m; }

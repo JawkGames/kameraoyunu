@@ -7,6 +7,7 @@
 //  • Disk tokmağın neresine değerse o yöne seker (sağ kenarından vurursan sağa doğru gider).
 // 5 golü ilk atan ya da süre bitince önde olan kazanır. 2 kişide ekran ikiye bölünür, herkes kendi ucundan bakar.
 import ortakKur from "./yeniOrtak.js";
+import { sporAg } from "./spor-dokulari.js";
 export default function hokeyKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, sinirla } = O;
@@ -16,45 +17,53 @@ export default function hokeyKur(O) {
   // GX / GZ: oyun alanının yarı eni / yarı boyu • SR tokmak, PR disk yarıçapı • ILERI: tokmağın atılınca gittiği yol • YER: salon zemini
 
   function tokmakYap(renk) {
-    const g = new THREE.Group(), l = [];
-    silL(l, renk, 0, 0.06, 0, SR, 0.12, 0, 0, 24); silL(l, new THREE.Color(renk).multiplyScalar(0.8).getHex(), 0, 0.13, 0, SR * 0.8, 0.04, 0, 0, 22);
+    const g = new THREE.Group(), l = [], taban=[];
+    silL(taban, 0x38383a, 0, 0.025, 0, SR, 0.047, 0, 0, 40);
+    silL(l, renk, 0, 0.081, 0, SR*.979, 0.092, 0, 0, 40); silL(l, new THREE.Color(renk).multiplyScalar(0.8).getHex(), 0, 0.13, 0, SR * 0.8, 0.04, 0, 0, 22);
     silL(l, renk, 0, 0.26, 0, 0.15, 0.26, 0, 0, 14); kureL(l, renk, 0, 0.42, 0, 0.19, 0.13, 0.19, 12);
-    for (const [y,r,ton] of [[0.049,0.403,0x162043],[0.124,0.35,0xfaf9ff],[0.17,0.188,0x253971],[0.48,0.146,0xffffff]]) {
+    for (const [y,r,ton] of [[0.049,0.403,0x162043],[0.124,0.35,0x9caaa9],[0.17,0.188,0x253971],[0.48,0.146,0xffffff]]) {
       l.push(O.p(O.simit(r,0.016,PI*2,32),ton,0,y,0,PI/2));
     }
     for (let j=0;j<16;j++) {
       const a=j*PI/8;
       kutu(l,0x1e243d,0.15*Math.sin(a),0.25,0.15*Math.cos(a),0.016,0.122,0.015,a);
     }
-    silL(l,0xffffff,0,0.543,0,0.074,0.015);
-    g.add(K.cevre.kaportaAg(l)); return g;
+    silL(l,0xbab8af,0,0.543,0,0.074,0.015);
+    g.add(sporAg(O,l,"boya"),sporAg(O,taban,"kaucuk")); return g;
   }
   function diskYap() {
     const l = [];
-    silL(l,0x7a1616,0,0.05,0,PR,0.10,0,0,36);
-    silL(l,0x9c1d1d,0,0.11,0,PR*0.89,0.03,0,0,36);
-    l.push(O.p(O.simit(0.17,0.023,PI*2,32),0x6e1414,0,0.12,0,PI/2));
-    silL(l,0x7a1818,0,0.129,0,0.08,0.012);
-    return ag(l,true,O.mBoya);
+    silL(l,0x343637,0,0.05,0,PR,0.10,0,0,36);
+    silL(l,0x854d48,0,0.11,0,PR*0.89,0.03,0,0,36);
+    l.push(O.p(O.simit(0.17,0.023,PI*2,32),0x744640,0,0.12,0,PI/2));
+    silL(l,0x6f4740,0,0.129,0,0.08,0.012);
+    return sporAg(O,l,"kaucuk",{bumpScale:0.009});
   }
   function masaDoku() {      // fotoğraftaki gibi: beyaz, kırmızı orta çizgi ve daireler, hava delikleri
     return O.dokuYap(512, 896, (c, w, h) => {
       const buz = c.createLinearGradient(0,0,0,h);
-      buz.addColorStop(0,"#ffa7ac"); buz.addColorStop(0.21,"#e8efff");
-      buz.addColorStop(0.79,"#e8efff"); buz.addColorStop(1,"#74caff");
+      buz.addColorStop(0,"#cabfba"); buz.addColorStop(.18,"#d5d9d7");
+      buz.addColorStop(.8,"#dbdeda"); buz.addColorStop(1,"#b9c7cb");
       c.fillStyle=buz; c.fillRect(0,0,w,h);
+      // Sızdırmaz akrilik üzerindeki solmuş geçiş izleri ve kenarlardaki tezgâh sürtünmesi.
+      for (let i=0;i<225;i++) {
+        const x=7+i*131.73%(w-14), y=6+i*i*77.17%(h-12);
+        c.strokeStyle=i%3 ? "#64777813" : "#eceeea55"; c.lineWidth=.45+i%4*.22;
+        c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+7*Math.sin(i),y+(i%9),x+Math.cos(i)*19,y+(i%4)*11); c.stroke();
+      }
+      c.strokeStyle="#3b4b524b"; c.lineWidth=4; c.strokeRect(4,4,w-8,h-8);
       for (const y of [0,h]) {
-        c.strokeStyle = y ? "#1264b2" : "#d82548"; c.lineWidth=3;
+        c.strokeStyle = y ? "#405c71" : "#953f40"; c.lineWidth=3;
         for (let j=-2;j<=2;j++) {
           const x = w/2+j*21, dy = y ? -1 : 1;
           c.beginPath(); c.moveTo(x-7,y+dy*62); c.lineTo(x,y+dy*72); c.lineTo(x+7,y+dy*62); c.stroke();
         }
       }
       c.fillStyle = "rgba(48,73,126,.56)"; for (let y = 14; y < h; y += 16) for (let x = 14; x < w; x += 16) { c.beginPath(); c.arc(x, y, 1.6, 0, 6.28); c.fill(); }
-      c.strokeStyle = "#d8283a"; c.lineWidth = 6;
+      c.strokeStyle = "#a04f49"; c.lineWidth = 6;
       c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke();
-      c.beginPath(); c.arc(w / 2, h / 2, 58, 0, 6.28); c.stroke(); c.fillStyle = "#d8283a"; c.beginPath(); c.arc(w / 2, h / 2, 20, 0, 6.28); c.fill();
-      c.strokeStyle = "#1774bb"; c.lineWidth = 4;
+      c.beginPath(); c.arc(w / 2, h / 2, 58, 0, 6.28); c.stroke(); c.fillStyle = "#a04f49"; c.beginPath(); c.arc(w / 2, h / 2, 20, 0, 6.28); c.fill();
+      c.strokeStyle = "#526d7e"; c.lineWidth = 4;
       c.beginPath(); c.arc(w/2,h/2,68,0,PI*2); c.stroke();
       for (const y of [h * 0.3, h * 0.7]) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
       for (const [x, y] of [[w * 0.28, h * 0.17], [w * 0.72, h * 0.17], [w * 0.28, h * 0.83], [w * 0.72, h * 0.83]]) { c.beginPath(); c.arc(x, y, 42, 0, 6.28); c.stroke(); }
@@ -62,8 +71,8 @@ export default function hokeyKur(O) {
     });
   }
   function masaSahne(g) {
-    const masa = new THREE.Mesh(new THREE.PlaneGeometry(GX * 2, GZ * 2), new THREE.MeshStandardMaterial({ map: masaDoku(), roughness: 0.35 })); masa.rotation.x = -PI / 2; masa.receiveShadow = true; g.add(masa);
-    const o = [], kara = [];
+    const masa = new THREE.Mesh(new THREE.PlaneGeometry(GX * 2, GZ * 2), new THREE.MeshStandardMaterial({ map: masaDoku(), roughness: 0.30, envMapIntensity:.46 })); masa.rotation.x = -PI / 2; masa.receiveShadow = true; g.add(masa);
+    const o = [], kara = [], aksesuar=[];
     // ışıklı kenarlar (kalenin önü açık), siyah köşe parçaları, skor sayacı
     for (const yan of [-1, 1]) kutu(o, 0x1f2124, yan * (GX + 0.18), 0.14, 0, 0.36, 0.5, GZ * 2 + 0.72);
     for (const sz of [-1, 1]) for (const yan of [-1, 1]) kutu(o, 0x1f2124, yan * (GX + KALE) / 2, 0.14, sz * (GZ + 0.18), GX - KALE, 0.5, 0.36);
@@ -72,9 +81,24 @@ export default function hokeyKur(O) {
     for (const sz of [-1, 1]) { kutu(kara, 0x1d1f24, 0, -0.1, sz * (GZ + 0.62), KALE * 2 + 0.4, 0.5, 0.5); kutu(kara, 0x1d1f24, GX * 0.55, 0.32, sz * (GZ + 0.25), 1.5, 0.3, 0.3); kutu(o, R.kirmizi, GX * 0.55, 0.5, sz * (GZ + 0.25), 0.22, 0.08, 0.22); }
     // sehpa ve salon
     kutu(o, 0x2b2420, 0, -0.75, 0, GX * 2 + 3.4, 0.22, GZ * 2 + 2.6); for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(o, 0x1e1f22, sx * (GX + 1.3), (YER - 0.75) / 2 - 0.1, sz * (GZ + 0.9), 0.3, -YER - 0.85, 0.3);
+    // Arka buz haznesi, gömülü hedef ağzı, çelik cıvata ve koruyucu köşe levhaları.
+    for(const yan of [-1,1]){
+      const z=yan*(GZ+.61);
+      kutu(aksesuar,0x4b5358,0,.03,z,KALE*2+.35,.60,.09);
+      kutu(kara,0x1f2327,0,.12,z-.01*yan,KALE*2-.08,.30,.08);
+      for(const x of [-KALE-.13,KALE+.13]) {
+        kutu(aksesuar,0x596166,x,.19,z,.11,.55,.18);
+        for(const y of [.08,.37]) silL(aksesuar,0x9da0a0,x,y,z+yan*.101,.038,.024,PI/2);
+      }
+      for(const sx of [-1,1]) for(let j=0;j<10;j++){
+        const xx=sx*(GX+.362), zz=-4.72+j*1.01;
+        kutu(aksesuar,0x7c8789,xx,.073,zz,.013,.018,.33);
+        silL(aksesuar,0x737b7d,xx,.24,zz,.033,.021,0,PI/2,10);
+      }
+    }
     const led = [], lambalar = [[],[]];
     for (const yan of [-1,1]) {
-      const ton = yan<0 ? 0xff2853 : 0x029fff;
+      const ton = yan<0 ? 0xc57c69 : 0x7baac1;
       for (const sx of [-1,1]) {
         const x = sx*(GX+0.18);
         kutu(led,ton,x,0.402,yan*2.6,0.125,0.027,5.09);
@@ -95,16 +119,20 @@ export default function hokeyKur(O) {
         g.add(lampe); lambalar[yan<0?0:1].push(lampe);
       }
     }
-    g.add(K.cevre.kaportaAg(o),ag(kara,true,O.mBoya),ag(led,false,O.mParlak));
+    g.add(sporAg(O,o,"boya"),sporAg(O,kara,"kaucuk"),sporAg(O,aksesuar,"metal"),ag(led,false,O.mParlak));
     const hali = O.dokuYap(256,256,(c,w,h) => {
-      c.fillStyle="#26262a"; c.fillRect(0,0,w,h);      // koyu antrasit halı
-      for (let i=0;i<28;i++) {
-        const x=14+i*117%224, y=18+i*i*33%219;
-        c.strokeStyle=["#33333a","#2c3036","#3a3530"][i%3]; c.lineWidth=3;
-        c.beginPath(); c.arc(x,y,4+i%7,0,PI*(i%2?2:1)); c.stroke();
+      c.fillStyle="#252826"; c.fillRect(0,0,w,h);
+      for(let j=0;j<5200;j++){
+        const x=j*97.73%w,y=j*j*139.16%h, kenar=j%3;
+        c.fillStyle=["#6c6e6042","#111b2055","#9d967022"][kenar];
+        c.fillRect(x,y,.35+j%4*.41,1+j%3*.36);
+        if(x>w-2)c.fillRect(x-w,y,.37+j%4*.41,1+j%3*.36);
+        if(y>h-2)c.fillRect(x,y-h,.37+j%4*.41,1+j%3*.36);
       }
-    },22,22);
-    const zem = new THREE.Mesh(new THREE.PlaneGeometry(100,100), new THREE.MeshStandardMaterial({map:hali,roughness:0.9}));
+      c.fillStyle="#1e24233c";c.fillRect(0,0,1.5,h);c.fillRect(0,0,w,1.5);
+    },20,20);
+    O.kaliteDokuKaydet?.(hali);
+    const zem = new THREE.Mesh(new THREE.PlaneGeometry(100,100), new THREE.MeshStandardMaterial({map:hali,roughness:0.96,envMapIntensity:.12}));
     zem.rotation.x=-PI/2; zem.position.y=YER; zem.receiveShadow=true; g.add(zem);
     const d=[], par=[];
     for (const yon of [-1,1]) {
@@ -118,10 +146,10 @@ export default function hokeyKur(O) {
         const x=j*3.1;
         kutu(d,0x2a2420,x,-1.57,yon*11,2.94,1.33,2.4);
         kutu(d,0x5a2f2a,x,-0.17,yon*12,2.94,1.5,0.47);      // deri koltuk sırtı
-        kutu(par,0xffc98a,x,-0.91,yon*9.76,2.87,0.08,0.07);
+        kutu(par,0x9d7957,x,-0.91,yon*9.76,2.87,0.08,0.07);
       }
     }
-    g.add(ag(d),ag(par,false,O.mParlak));
+    g.add(sporAg(O,d,"ceviz"),ag(par,false,O.mParlak));
     return lambalar;
   }
 

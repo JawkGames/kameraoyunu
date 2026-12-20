@@ -6,3 +6,4 @@ cikti/
 *.jks
 *.keystore
 model/
+__pycache__/

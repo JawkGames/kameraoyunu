@@ -7,7 +7,7 @@ import efektYap from "./efekt.js";
 import vucutKur from "./vucut.js";
 export default function dusmanKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mCam, rast, sinirla, yaklas, D } = O;
-  const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp } = Y;
+  const { kolAci, kolYumusat, kolYaz, Pz, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
   const AD = O.oyuncuAdlari;
   const UZAT = 1.3, DERIN = 0.7;      // DERIN: vuruşta derinlik (z) toleransı;      // kollar biraz uzun: havadakilere uzanmak kolay olsun
@@ -139,7 +139,7 @@ export default function dusmanKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function dusmanSavar(iki) {
-    let grup, toprakM, can, sure, sayac, ilk, bitti, dusmanlar = [], oy = [], durT = 0;
+    let grup, can, sure, sayac, ilk, bitti, dusmanlar = [], oy = [], durT = 0;
     const tmp = new THREE.Vector3(), ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), duzlem = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0), kesis = new THREE.Vector3();
     const oyuncuYap = (k, x, S) => V.oyuncuYap(k, x, S, { kayMax: iki ? 6 : 2.5 }), vucutOku = V.vucutOku, oyuncuCiz = V.oyuncuCiz;
     // ---------------- düşmanlar ----------------
@@ -281,50 +281,44 @@ export default function dusmanKur(O, Y) {
     }
     function sahneKur() {
       grup = grupYap(); fxKur(grup);
-      const gen = iki ? 13 : 8;
-      const toprakDk = O.dokuYap(512, 512, (c, w, h) => {
-        c.fillStyle = "#c9a26a"; c.fillRect(0, 0, w, h);
-        for (let i = 0; i < 5200; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "236,206,150" : "120,84,44"},${0.1 + Math.random() * 0.18})`; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); }
-        for (const x of [0.22, 0.38, 0.62, 0.78]) { c.fillStyle = "rgba(110,76,40,.28)"; for (let y = 0; y < h; y += 10) c.fillRect(x * w - 9, y, 18, 6); }      // palet izleri
-        for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 14; c.fillStyle = "rgba(96,70,40,.3)"; c.beginPath(); c.ellipse(x, y, r, r * 0.7, 0, 0, 7); c.fill(); }
-      }, 1, 7);
-      toprakM = new THREE.Mesh(new THREE.PlaneGeometry(gen, 70), new THREE.MeshStandardMaterial({ map: toprakDk, roughness: 0.95 }));
-      toprakM.rotation.x = -PI / 2; toprakM.position.set(0, 0.012, -27); toprakM.receiveShadow = true; grup.add(toprakM);
-      const l = [], kaba = [];
-      const kum = (x, z, ry) => O.N.siperL(l, x, z, ry, 5, 2);
-      const kirpi = (x, z, r) => { for (let i = 0; i < 3; i++) l.push(p(yKutu(0.09, 1.15, 0.09, 0.02), 0x6b6f7a, x, 0.4, z, i === 0 ? 0.8 : i === 1 ? -0.8 : 0, r + i * 1.05, i === 2 ? 0.8 : 0)); };
-      const varil = (x, z, renk) => O.N.varilL(l, x, 0, z, renk, 0.86);
-      for (const s of [-1, 1]) {
-        kum(s * (gen / 2 + 1.2), -2.5, s * 0.25); kum(s * (gen / 2 + 1.6), -14, -s * 0.2);
-        for (let z = -6; z > -48; z -= 9 + Math.random() * 4) kirpi(s * (gen / 2 + 0.6 + Math.random() * 1.5), z, Math.random());
-        varil(s * (gen / 2 + 2.6), -6.5, 0x6b3a2a); varil(s * (gen / 2 + 3.1), -7.2, 0x4b5627);
-        for (let z = 6; z > -70; z -= 3.5 + Math.random() * 3) {
-          const x = s * (gen / 2 + 4 + Math.random() * 14), m = new THREE.Mesh(Math.random() < 0.5 ? agacGeo : camGeo, mPlastik);
-          m.position.set(x, 0, z); m.scale.setScalar(0.8 + Math.random() * 0.5); m.rotation.y = Math.random() * 6; m.castShadow = true; grup.add(m);
-          if (Math.random() < 0.3) { const k = new THREE.Mesh(kayaGeo, mPlastik); k.position.set(s * (gen / 2 + 2 + Math.random() * 3), 0, z - 1.5); k.scale.setScalar(0.4 + Math.random() * 0.4); grup.add(k); }
+      const gen = iki ? 13 : 8, C=O.cevre;
+      // Kurgusal hangar çevresi. Bu dekor fizik, düşman modelleri ve oyun alanını değiştirmez.
+      const zemin = new THREE.Mesh(new THREE.PlaneGeometry(155,180),C.yuzey("tas",155,180,0x9b9284));
+      zemin.rotation.x=-PI/2;zemin.position.set(0,-.021,-37);zemin.receiveShadow=true;grup.add(zemin);
+      const saha = new THREE.Mesh(new THREE.PlaneGeometry(gen,80),C.yuzey("asfalt",gen,80,0x938d82));
+      saha.rotation.x=-PI/2;saha.position.set(0,.017,-31);saha.receiveShadow=true;grup.add(saha);
+      const l=[],tek=[],duvar=[];
+      for(const s of [-1,1]){
+        const kenar=gen/2+.45;
+        for(let i=0;i<10;i++){
+          const z=-5-i*5.25;
+          C.kutu(l,0xa69c88,s*(gen/2-.2),.021,z,.11,.014,2.5);
+          if(i%3===0){
+            C.kutu(duvar,0x827c6f,s*(kenar+1.1),.43,z-.4,1.16,.84,2.22,s*.06);
+            C.kutu(tek,0x4d5250,s*(kenar+1.1),.83,z-.4,1.09,.089,2.15,s*.06);
+            O.N.varilL(l,s*(kenar+3.1),0,z-2.7,i%2?0x615343:0x4b544b,.8,false,s*.35);
+            C.lambaL(tek,s*(kenar+5),z+1.8,4.5);
+          }
+          const x=s*(gen/2+5+(i%4)*2.2);
+          O.N.kayaL(l,x,0,z+1.4,.68+i%3*.24,.52,1.07,0x77736b,i%3===0,s*.41);
+          if(i%2===0) C.camAgacParca(l,x+s*6.5,z-1.65,.95+i%4*.23);
+          else if (i%3===1) C.caliL(l,x+s*.9,z-2.5,.69);
+        }
+        // Büyük kapılı servis hangarları (pencereler ve oluklu paneller ortak bileşenlerle).
+        for(let i=0;i<3;i++){
+          const x=s*(14+i*12.2),z=-58-i*6.3;
+          C.binaL(tek,x,z,10.7,5.4+i%2*1.9,11.8,[0x777c77,0x756c61,0x687477][i],s*.14,0,true,duvar);
+          C.kutu(tek,0x353d3d,x,.0+1.92,z+6,4.26,3.75,.115,s*.14);
+          for(let q=0;q<9;q++)C.kutu(tek,0x535d5c,x,.33+q*.37,z+6.1,4.2,.044,.069,s*.14);
         }
       }
-      // Uzakta düşman kalesi: sur, kuleler, koyu bayraklar
-      const KZ = -58;
-      kaba.push(p(yKutu(18, 2.2, 1.4, 0.1), 0x7b7f8e, 0, 1.1, KZ));
-      for (let i = -8; i <= 8; i += 1.4) kaba.push(p(yKutu(0.7, 0.5, 1.45, 0.06), 0x7b7f8e, i, 2.45, KZ));
-      for (const x of [-9, -3.2, 3.2, 9]) kaba.push(p(sil(16), 0x6a6e7c, x, 2, KZ, 0, 0, 0, 1.1, 4, 1.1), p(koni(16), 0x3e3b55, x, 4.7, KZ, 0, 0, 0, 1.35, 1.4, 1.35), p(sil(6), 0x2b2833, x, 5.9, KZ, 0, 0, 0, 0.04, 1.2, 0.04), p(yKutu(0.8, 0.5, 0.04, 0.02), 0x3a2850, x + 0.42, 6.25, KZ));
-      O.cevre.surIsle(kaba, 0, KZ + 0.72, 17.9, 2.2, 0x7b7f8e, 0x5a5d74);
-      for (const x of [-9, -3.2, 3.2, 9]) {
-        O.cevre.kuleIsle(kaba, x, KZ, 1.1, 4, 0x6a6e7c, 0x8b8fa3);
-        for (let i = 0; i < 5; i++) {
-          const r = 1.32 - i * 0.206;
-          kaba.push(p(simit(r, 0.034, PI * 2, 24), 0x595570, x, 4.04 + i * 0.214, KZ, PI / 2));
-        }
-      }
-      kaba.push(p(yKutu(4.28, 2.0, 0.3, 0.39), 0x5d6072, 0, 1, KZ + 0.79),
-        p(yKutu(3.67, 1.79, 0.3, 0.35), 0x2b2833, 0, 0.895, KZ + 0.93));
-      for (let i = -4; i <= 4; i++) kaba.push(p(yKutu(0.09, 1.49, 0.06, 0.012), 0x777889, i * 0.365, 0.79, KZ + 1.09));
-      for (let i = 0; i < 9; i++) kaba.push(p(kure(14), [0x5fae58, 0x6cbd62, 0x52a04e][i % 3], -40 + i * 10 + Math.random() * 4, -2, -80 - Math.random() * 10, 0, 0, 0, 9 + Math.random() * 5, 6 + Math.random() * 3, 6));
-      for (let i = 0; i < 7; i++) { const x = -30 + i * 10 + Math.random() * 5, y = 13 + Math.random() * 6, z = -50 - Math.random() * 30; for (let k = 0; k < 4; k++) kaba.push(p(kure(12), 0xffffff, x + k * 1.3 - 2, y + Math.sin(k * 2) * 0.4, z, 0, 0, 0, 1.3 + Math.random(), 0.9 + Math.random() * 0.5, 1.2)); }
-      grup.add(ag(l), ag(kaba, false));
+      const mDuvar=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94,envMapIntensity:.16});
+      C.kaplama.uygula(mDuvar,"tas","mimari");
+      const facade=new THREE.Mesh(O.birlestir(duvar),mDuvar);facade.receiveShadow=true;
+      const sac=new THREE.Mesh(O.birlestir(tek),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.22,envMapIntensity:.25}));
+      sac.receiveShadow=true;
+      grup.add(ag(l,false),facade,sac);
     }
-    let agacGeo, camGeo, kayaGeo;
     return {
       id: iki ? "dusman2" : "dusman", esi: iki ? "dusman" : undefined, ikiKisi: iki, ad: "Üs Savunması", elSerbest: true, elGerek: true, ayakGerek: !iki,
       ipucu: iki ? "İkiniz birlikte üssü koruyun: kollarla uçakları, ayaklarla tankları vurun!" : "Kollarınla uçak ve helikopterleri, ayaklarınla tankları vur! Tankı ezmek için ayağını kaldırıp üstüne bas",
@@ -334,9 +328,9 @@ export default function dusmanKur(O, Y) {
         { tr: "Tekme de atabilirsin: tank 2 vuruşta, helikopter ve uçak 1 vuruşta düşer", a: { yan: true, kol: 0.3 }, b: { yan: true, kol: -0.4, bacak: 1.4, egim: -0.15 }, efekt: "🦵", sonuc: "İlk vuruşta geri savrulur, sonra tekrar gelir" },
         { tr: "Düşman yanından geçerse can gider", a: Pz("onde"), b: Pz("onde"), efekt: "❤", sonuc: "" }
       ],
-      kur() { agacGeo = agac(); camGeo = cam(); kayaGeo = kaya(1); sahneKur(); },
+      kur() { sahneKur(); },
       ac() {
-        grup.visible = true; O.zeminHarita(cimDoku(), 0.95); fxSifirla();
+        grup.visible = true; O.zeminGoster(false); fxSifirla();
         const ks = iki ? O.oyuncular() : [O.karakter()], S = iki ? 1.35 : 1.5;
         oy = ks.map((k, i) => { const o = oyuncuYap(k, iki ? (i ? 2.1 : -2.1) : 0, S); O.karakterTak(k, grup, o.x0, 0, 0, S, 0); k.solOmuz.scale.setScalar(UZAT); k.sagOmuz.scale.setScalar(UZAT); return o; });
         dusmanlar.forEach(kapatD);
@@ -345,7 +339,7 @@ export default function dusmanKur(O, Y) {
       },
       kapat() {
         O.ortaYaz("");
-        grup.visible = false; O.zeminHarita(null); dusmanlar.forEach(sesSus);
+        grup.visible = false; O.zeminGoster(true); dusmanlar.forEach(sesSus);
         for (const o of oy) V.sifirla(o.k);
       },
       bekle(dt) { sahne_(dt); },

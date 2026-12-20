@@ -2,6 +2,7 @@
 // Ay yüzeyinde oyuncak keşif aracıyla parlayan kristalleri topla. Sağ ayağını sağa aç: araç gider. Yumruklar direksiyondur.
 // Ellerini hızla yukarı kaldır: araç zıplar (Ay'da yerçekimi az!). Kraterlere düşme, meteor gölgelerinden kaç.
 // 2 kişi: aynı kristalleri paylaşırsınız, süre bitince çok kristal toplayan kazanır.
+import { yuzeyDokulari } from "./asinma-dokulari.js";
 import ortakKur from "./yeniOrtak.js";
 export default function ayKur(O) {
   const K = ortakKur(O);
@@ -13,11 +14,12 @@ export default function ayKur(O) {
 
   function aracYap(renk) {
     const g = new THREE.Group(), l = [], par = [];
+    if(renk?.oyuncu==null)renk=new THREE.Color(renk).lerp(new THREE.Color(0xbcb8ab),.70).getHex();
     l.push(p(O.yKutu(1.58, 0.52, 2.76, 0.14), renk, 0, 0.9, 0)); kutu(l, renk, 0, 1.18, -0.2, 1.4, 0.16, 1.8); kutu(l, R.gri, 0, 0.7, 0, 1.2, 0.2, 3.0);
     kutu(l, 0x26324a, -1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, 0.35); kutu(l, 0x26324a, 1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, -0.35); silL(l, R.gri, -0.8, 1.2, -0.5, 0.04, 0.7, 0, PI / 2 - 0.35, 5); silL(l, R.gri, 0.8, 1.2, -0.5, 0.04, 0.7, 0, -PI / 2 + 0.35, 5);
     silL(l, R.gri, 0.5, 1.6, -1.0, 0.04, 0.9, 0, 0, 5); kureL(l, R.beyaz, 0.5, 2.1, -1.0, 0.35, 0.12, 0.35, 8);
     silL(l, R.gri, -0.5, 1.5, 0.9, 0.03, 1.0, 0, 0, 5); kutu(l, renk, -0.35, 1.9, 0.9, 0.5, 0.3, 0.04);
-    for (const sx of [-1, 1]) for (const z of [-1.1, 0, 1.1]) { K.cevre.tekerTak(g, sx * 0.95, 0.4, z, 0.4, 0.34, 0xffac15, "arazi"); kutu(l, R.gri, sx * 0.7, 0.55, z, 0.4, 0.08, 0.1); }
+    for (const sx of [-1, 1]) for (const z of [-1.1, 0, 1.1]) { K.cevre.tekerTak(g, sx * 0.95, 0.4, z, 0.4, 0.34, 0x8e8f89, "arazi"); kutu(l, R.gri, sx * 0.7, 0.55, z, 0.4, 0.08, 0.1); }
     kureL(par, 0xfff6c0, -0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8); kureL(par, 0xfff6c0, 0.4, 0.95, 1.4, 0.12, 0.12, 0.06, 8);
     for (const yan of [-1, 1]) {
       const egim = yan * -0.35;
@@ -40,36 +42,49 @@ export default function ayKur(O) {
       for (let j = 0; j < 5; j++) kutu(l, 0xa8894a, yan * 0.954, 1.058, -1.065 + j * 0.109, 0.034, 0.23, 0.049);
     }
     K.cevre.arkaDonanim(l, 0, 0.96, -1.37, 1.43, 0x9c3a2a);
-    g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak)); return g;
+    const metal=K.cevre.dogal.clone();Object.assign(metal,yuzeyDokulari(THREE,"denizCelik"),{roughness:.84,metalness:.42,bumpScale:.014});
+    const shell=new THREE.Mesh(birlestir(l,true),metal);shell.castShadow=true;shell.receiveShadow=true;
+    const uv=shell.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/24,uv.getY(i)/24);
+    g.add(shell, ag(par, false, O.mParlak)); return g;
   }
-  function kristalYap() { const g = new THREE.Group(), e = O.elmasYap(2.0); e.position.y = 1.0; g.add(e); return g; }      // ortak elmas
+  function kristalYap() { const g=new THREE.Group(),picks=[];
+    const rock=new THREE.IcosahedronGeometry(1,0);
+    for(let j=0;j<4;j++){let a=j*2.4,r=j*.16;picks.push(p(rock,[0x81bbca,0xb1ccce,0x618eab,0x8aafb9][j],Math.sin(a)*r,.46+j*.12,Math.cos(a)*r,.1,a,.19+j*.08,.18+j*.043,.46+j*.10,.22));}
+    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.19,emissive:0x416979,emissiveIntensity:.62});
+    g.add(ag(picks,false,mat));return g; }      // ortak elmas
   function oyun(iki) {
     let grup, araclar = [], kamB = [kamYeni(), kamYeni()], kris = [], met = [], puan = [0, 0], sure, bitti, bitisT, bitirildi, metT, nokta = [];
     const rastgele = () => { for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, r = 8 + Math.random() * (SINIR - 12), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.8)) return [x, z]; } return [5, 5]; };
     function dunya(g) {
       const doku = O.dokuYap(512, 512, (c, w, h) => {
-        c.fillStyle = "#9a9ca3"; c.fillRect(0, 0, w, h);
+        c.fillStyle = "#8b8784"; c.fillRect(0, 0, w, h);
         for (let i = 0; i < 2600; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(60,62,70,.22)" : "rgba(220,222,230,.2)"; c.fillRect(Math.random() * w, Math.random() * h, 2 + Math.random() * 4, 2 + Math.random() * 4); }
-        for (let i = 0; i < 26; i++) { const x = Math.random() * w, y = Math.random() * h, r = 6 + Math.random() * 18; c.strokeStyle = "rgba(60,62,70,.35)"; c.lineWidth = 2; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.fillStyle = "rgba(60,62,70,.12)"; c.fill(); }
+        for(let i=0;i<2400;i++){const x=i*43.173%w,y=i*i*7.177%h,r=.54+i%7*.27;c.fillStyle=i%3?"#524d4b44":"#c4bab255";c.fillRect(x,y,r,1.2*r);}
       });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(12, 12);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshStandardMaterial({ map: doku, roughness: 1 })); m.rotation.x = -PI / 2; m.receiveShadow = true; g.add(m);
+      const ground=new THREE.PlaneGeometry(136,136,144,144).rotateX(-PI/2),v=ground.attributes.position,colors=[],c=new THREE.Color();
+      for(let i=0;i<v.count;i++){
+        const x=v.getX(i),z=v.getZ(i);let y=0,shade=1;
+        const n=Math.sin(x*.36+z*.12)*Math.cos(z*.27-x*.21)+.28*Math.sin(x*1.9+z*1.6);
+        for(const [cx,cz,r] of KRATER){const dx=x-cx,dz=z-cz,d=Math.hypot(dx,dz)/r*(1+.06*Math.sin(Math.atan2(dz,dx)*3+cx));if(d>1.62)continue;
+          y+=-.82*Math.max(0,1-d*d)+.32*Math.exp(-((d-.97)**2)/.036);
+          shade=Math.min(shade,.48+d*.43);
+        }
+        v.setY(i,y+.036*n);c.setRGB(shade+.067*n,shade*.98+.05*n,shade*.96+.041*n).toArray(colors,colors.length);
+      }
+      ground.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));ground.computeVertexNormals();
+      const m=new THREE.Mesh(ground,new THREE.MeshStandardMaterial({map:doku,vertexColors:true,roughness:1}));m.receiveShadow=true;g.add(m);
+      const out=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-PI/2),new THREE.MeshStandardMaterial({color:0x7c7671,roughness:1}));out.position.y=-1.13;g.add(out);
       const dn = K.cevre.gezegen("dunya", 22);
-      dn.position.set(-120, 90, -170); dn.rotation.y = 1.4; g.add(dn);
+      dn.position.set(-68, 44, 142); dn.rotation.y = 1.4; g.add(dn);
       const o = [];
-      // Krater: çanak biçimli çukur. Dışta yükselen açık renk kenar, içe doğru inen koyu yamaç, dipte gölgeli zemin (ışık yamaçlara vurunca çukur derin görünür).
-      // Lathe noktaları dıştan içe sıralı: normaller yukarı bakar.
-      const kraterGeo = nk => new THREE.LatheGeometry(nk.map(([x, y]) => new THREE.Vector2(x, y)), 28);
-      const KR_KENAR = kraterGeo([[1.6, 0.0], [1.38, 0.16], [1.2, 0.42], [1.08, 0.56], [1.0, 0.58]]);
-      const KR_YAMAC = kraterGeo([[1.0, 0.58], [0.93, 0.46], [0.8, 0.26], [0.64, 0.12], [0.48, 0.06]]);
-      const KR_DIP = kraterGeo([[0.48, 0.06], [0.24, 0.05], [0, 0.05]]);
+      // Çarpma havzasının çevresindeki püskürük kaya parçaları.
       for (const [x, z, r] of KRATER) {
-        o.push(p(KR_KENAR, 0xadafb7, x, 0, z, 0, 0, 0, r, 0.65, r), p(KR_YAMAC, 0x6c6e77, x, 0, z, 0, 0, 0, r, 0.65, r), p(KR_DIP, 0x4a4c54, x, 0, z, 0, 0, 0, r, 0.65, r));
         for (let i = 0; i < 7; i++) { const a = i / 7 * 6.28 + x; o.push(p(K.cevre.tasGeo, i%2?0x73768c:0xb4b6be,x+Math.cos(a)*r*1.18,0.18,z+Math.sin(a)*r*1.18,a,x,0,0.38,0.29,0.43)); }      // kenarda birkaç taş
       }
       for (let i = 0; i < 70; i++) { const a = i * 2.39, r = 8 + (i * 7.31 % 1) * (SINIR + 20); const x = Math.cos(a) * r, z = Math.sin(a) * r; if (KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.5)) continue; K.cevre.kayaL(o,x,z,0.6+i%4*0.23,-0.08,false); }
       // Ay istasyonu: bağlantı tüneli, basınç kapağı, anten ve güneş paneli dizisi.
-      const ux = -4, uz = -50;
+      const ux = -26, uz = -54;
       for (const x of [ux - 5.6, ux + 5.6]) {
         silL(o, 0xd0ccc1, x, 1.65, uz, 1.65, 5.8, 0, PI / 2, 20);
         for (const dx of [-1.8, 1.8]) silL(o, 0x849093, x + dx, 1.65, uz, 1.68, 0.21, 0, PI / 2, 20);
@@ -86,7 +101,10 @@ export default function ayKur(O) {
       silL(o, 0xb3b7ba, ux - 5.6, 4.5, uz, 0.08, 2.75, 0, 0, 8);
       kureL(o, 0xcacac2, ux - 5.6, 5.62, uz, 0.85, 0.16, 0.85, 16);
 
-      g.add(ag(o)); ufukDekor(g, SINIR + 14, "uzay");
+      for(let i=0;i<19;i++){const a=i*PI*2/19,r=102+(i%4)*9;
+        for(let j=0;j<3;j++)o.push(p(K.cevre.tasGeo,[0x6b6864,0x79716a,0x676668][j],Math.sin(a)*r+j*6,-3-j*.7,Math.cos(a)*r+j*4,.03,a-j*.42,0,17+j*5,4+i%5+j,21+j*3));
+      }
+      g.add(ag(o,false,K.cevre.dogal));
     }
     function yaz() {
       const sn = Math.max(0, Math.ceil(sure));

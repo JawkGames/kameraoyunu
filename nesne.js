@@ -36,11 +36,34 @@ export function nesneKur(A) {
     geo.computeVertexNormals();
     return geo;
   }
+  // Icosphere faces are initially duplicated. Weld normals (not vertices/UVs) by matching
+  // positions: rough rock silhouettes can keep their contours without a flat triangle mosaic.
+  function normalYumusat(geo,oran=1) {
+    const poz=geo.attributes.position,norm=geo.attributes.normal;
+    const idx=geo.index, count=idx?.count??poz.count, alan=new Map(), keys=[];
+    const a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),d=new THREE.Vector3();
+    const anahtar=(i)=>keys[i]??(keys[i]=[poz.getX(i),poz.getY(i),poz.getZ(i)].map(x=>Math.round(x*1e5)).join("/"));
+    for(let i=0;i<count;i+=3){
+      const j=idx?idx.getX(i):i,k=idx?idx.getX(i+1):i+1,m=idx?idx.getX(i+2):i+2;
+      a.fromBufferAttribute(poz,j);b.fromBufferAttribute(poz,k).sub(a);c.fromBufferAttribute(poz,m).sub(a);d.crossVectors(b,c);
+      for(const v of [j,k,m]) {
+        const key=anahtar(v);let n=alan.get(key);
+        if(!n){n=new THREE.Vector3();alan.set(key,n);}
+        n.add(d);
+      }
+    }
+    for(let i=0;i<poz.count;i++){
+      const n=alan.get(anahtar(i));if(!n||n.lengthSq()<1e-10)continue;
+      a.fromBufferAttribute(norm,i).lerp(b.copy(n).normalize(),oran).normalize();
+      norm.setXYZ(i,a.x,a.y,a.z);
+    }
+    norm.needsUpdate=true;return geo;
+  }
   const gri = v => [v, v, v];
 
   // ---- Temel ortak geometriler (bir kez kurulur) ----
   // Kaya: kırık yassı yüzler, çatlaklarda koyu, liken benekli
-  const kayaGeo = tonla(puruzle(new THREE.IcosahedronGeometry(1, 2), [[0.16, 3.1], [0.08, 7.3], [0.03, 19]]), (x, y, z, nx, ny) => {
+  const kayaGeo = tonla(normalYumusat(puruzle(new THREE.IcosahedronGeometry(1, 2), [[0.15,3.1],[0.073,7.3],[0.028,19]]),.86), (x, y, z, nx, ny) => {
     const g = gurultu(x * 1.7, y * 1.7, z * 1.7), v = (0.66 + 0.42 * g) * (0.88 + 0.12 * Math.max(0, ny)), liken = g > 0.82 ? 1 : 0;
     return [v * (1 + 0.05 * liken), v * (1 + 0.1 * liken), v * (0.97 - 0.05 * liken)];
   });
@@ -62,7 +85,7 @@ export function nesneKur(A) {
   // Ahşap tahta: liflere boyuna ton
   const tahtaGeo = tonla(new THREE.BoxGeometry(1, 1, 1, 1, 1, 6), (x, y, z) => { const v = 0.78 + 0.16 * Math.sin(z * 9 + x * 31) * Math.sin(z * 3.3) + 0.08 * gurultu(x * 5, y * 5, z * 2); return [v, v * 0.96, v * 0.9]; });
   // Yosun / toprak tutamı
-  const yosunGeo = tonla(puruzle(new THREE.IcosahedronGeometry(1, 1), [[0.18, 6], [0.08, 15]]), (x, y, z) => gri(0.7 + 0.4 * gurultu(x * 4, y * 4, z * 4)));
+  const yosunGeo = tonla(normalYumusat(puruzle(new THREE.IcosahedronGeometry(1, 2), [[0.15,6],[0.074,15]]),.91), (x, y, z) => gri(0.7 + 0.4 * gurultu(x * 4, y * 4, z * 4)));
 
   // Döndürülmüş koordinat yardımcısı
   const don = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)];
@@ -266,7 +289,7 @@ export function nesneKur(A) {
 
   // ---- Hazır engel / süs geometrileri (önbellekli) ----
   const onbellek = new Map();
-  const hazir = (ad, f) => { if (!onbellek.has(ad)) { const l = []; f(l); onbellek.set(ad, birlestir(l)); } return onbellek.get(ad); };
+  const hazir = (ad, f) => { if (!onbellek.has(ad)) { const l = []; f(l); onbellek.set(ad, birlestir(l, ["sandik","varil","kaya","sutun","kutuk","tasDuvar","kemer"].includes(ad))); } return onbellek.get(ad); };
   const GEO = {
     // Koşu yolu: şerit kapatan engeller (yaklaşık 1.6 en, 1.5-2 boy)
     sandik: () => hazir("sandik", l => { sandikL(l, -0.05, 0, 0, 1.25, 0.12); sandikL(l, 0.08, 1.25, 0.05, 0.85, -0.35, 0x7a5d3e); }),
@@ -300,5 +323,5 @@ export function nesneKur(A) {
     sandikYigin: () => hazir("sandikYigin", l => { sandikL(l, 0, 0, 0, 1.2, 0.2); sandikL(l, 1.3, 0, 0.1, 1.2, -0.1, 0x7a5d3e); sandikL(l, 0.6, 1.2, 0.05, 1.1, 0.4); varilL(l, -1.0, 0, 0.6, 0x3d5a35); })
   };
 
-  return { GEO, tonla, puruzle, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL, ficiL, kaktusL, siperL, plyoL, mankenYap };
+  return { GEO, tonla, puruzle, normalYumusat, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL, ficiL, kaktusL, siperL, plyoL, mankenYap };
 }

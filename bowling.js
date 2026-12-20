@@ -2,6 +2,7 @@
 // Yumruklarını sağa sola çevirerek nişan al. Güç çubuğu gidip gelir: ellerini kaldırınca topu fırlatırsın. Ortada bırakmak en iyisi.
 // 5 tur, her turda 2 atış. Strike ve spare bonus verir. 2 kişi: sırayla oynanır, toplamı yüksek olan kazanır.
 import ortakKur from "./yeniOrtak.js";
+import { sporAg, sporMat } from "./spor-dokulari.js";
 export default function bowlingKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
@@ -11,6 +12,7 @@ export default function bowlingKur(O) {
 
   // Profil boyunca kesintisiz lobut ve boyuna oturan iki kırmızı şerit.
   let pinGeo;
+  const pinMat=sporMat(O,"boya",{roughness:.51,bumpScale:.004});
   function pinYap() {
     if (!pinGeo) {
       const profil = [[0,0],[0.15,0],[0.185,0.02],[0.208,0.11],[0.25,0.26],[0.256,0.37],
@@ -19,11 +21,11 @@ export default function bowlingKur(O) {
       const forme = new THREE.LatheGeometry(profil.map(([x,y]) => new THREE.Vector2(x,y)),32);
       const l = [p(forme,0xfff9ef)];
       for (const [y,r] of [[0.722,0.126],[0.819,0.113]]) {
-        l.push(p(O.simit(r,0.013,PI*2,30),0xe01232,0,y,0,PI/2,0,0,1,1,2.35));
+        l.push(p(O.simit(r,0.013,PI*2,30),0xa5443e,0,y,0,PI/2,0,0,1,1,2.35));
       }
-      pinGeo = birlestir(l);
+      pinGeo = birlestir(l,true);
     }
-    const pin = new THREE.Mesh(pinGeo,O.mBoya);
+    const pin = new THREE.Mesh(pinGeo,pinMat);
     pin.castShadow = true;
     return pin;
   }
@@ -31,17 +33,17 @@ export default function bowlingKur(O) {
   function topYap(renk) {
     const top = new THREE.Group(), yuzey = new THREE.SphereGeometry(TR,80,56);
     const pos = yuzey.attributes.position, renkler = [], ton = new THREE.Color();
-    const baz = new THREE.Color(renk), mor = new THREE.Color(0x341587), acik = new THREE.Color(0x28deff);
+    const baz = new THREE.Color(renk).lerp(new THREE.Color(0x2c3a40),.68), mor = new THREE.Color(0x182a37), acik = new THREE.Color(0x9aa19b);
     const delikler = [[-0.11,0.30,-0.315],[0.11,0.30,-0.315],[0,0.13,-0.43]].map(a => new THREE.Vector3(...a).normalize());
     const v = new THREE.Vector3();
     for (let i=0; i<pos.count; i++) {
       v.fromBufferAttribute(pos,i).normalize();
-      const t = Math.sin(11*v.y+6*v.x+3*Math.sin(4*v.z+v.y));
-      ton.copy(baz).lerp(mor,0.5+0.5*t).lerp(acik,Math.pow(Math.abs(t),10)*0.52);
+      const t = Math.sin(8*v.y+3*v.x+3*Math.sin(5*v.z+2*v.y));
+      ton.copy(baz).lerp(mor,0.36+0.36*t).lerp(acik,Math.pow(Math.abs(t),15)*0.10);
       for (const n of delikler) {
         const d = n.distanceTo(v);
         if (d<0.165) {
-          ton.set(0x080623);
+          ton.set(0x161a19);
           v.multiplyScalar(TR*(0.83+d));
           pos.setXYZ(i,v.x,v.y,v.z);
           break;
@@ -51,10 +53,10 @@ export default function bowlingKur(O) {
     }
     yuzey.setAttribute("color", new THREE.Float32BufferAttribute(renkler,3));
     yuzey.computeVertexNormals();
-    const m = new THREE.Mesh(yuzey,O.mBoya);
-    m.position.y = TR; m.castShadow = true; top.add(m);
+    const m = new THREE.Mesh(yuzey,sporMat(O,"boya",{roughness:.32,bumpScale:.003,envMapIntensity:.55}));
+    m.scale.setScalar(.76); m.position.y = TR*.76; m.castShadow = true; top.add(m);
     const delik = new THREE.CircleGeometry(0.064,24);
-    const mat = new THREE.MeshBasicMaterial({ color:0x110c32 });
+    const mat = new THREE.MeshBasicMaterial({ color:0x282c2b });
     for (const n of delikler) {
       const ic = new THREE.Mesh(delik,mat);
       ic.position.copy(n).multiplyScalar(TR-0.003);
@@ -74,7 +76,7 @@ export default function bowlingKur(O) {
           const x = i*w/20;
           for (let j=-1;j<6;j++) {
             const y = j*370 + i*133%370;
-            c.fillStyle = ["#ca8345","#e7ae66","#d89b59","#efbb76"][(i*3+j+4)%4];
+            c.fillStyle = ["#a6815b","#c8a774","#bc9a70","#d2b17c"][(i*3+j+4)%4];
             c.fillRect(x,y,w/20-0.65,369);
             c.strokeStyle = "#72371527";
             for (let k=1;k<10;k++) {
@@ -84,7 +86,13 @@ export default function bowlingKur(O) {
             }
           }
         }
-        c.fillStyle = "#49243a";
+        // Tekerlekli bakım ve yağlama izleri, bir yana yığılmayan meşe damarları.
+        for(let j=0;j<190;j++){
+          const x=(15+j*179.3)%(w-20), y=130+j*j*149%(h-170);
+          c.strokeStyle=j%6===0 ? "#71492a25" : "#fff4d317"; c.lineWidth=.38+j%4*.32;
+          c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+Math.sin(j)*1.4,y+21,x+Math.sin(j*2)*4,y+14+j%33); c.stroke();
+        }
+        c.fillStyle = "#443b35";
         for (let i=-3; i<=3; i++) {
           const x=w/2+i*58,y=h*0.32-Math.abs(i)*33;
           c.beginPath(); c.moveTo(x,y+34); c.lineTo(x-10,y); c.lineTo(x+10,y); c.fill();
@@ -92,25 +100,25 @@ export default function bowlingKur(O) {
         }
         c.fillRect(0,h*0.068,w,9);
       });
-      const pist = new THREE.Mesh(new THREE.PlaneGeometry(GENIS * 2, 30), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.22, metalness: 0.12 })); pist.rotation.x = -PI / 2; pist.position.set(0, 0.01, 10); K.cevre.kaplama.uygula(pist.material, "tahta"); g.add(pist);
+      const pist = new THREE.Mesh(new THREE.PlaneGeometry(GENIS * 2, 30), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.29, metalness: 0.02 })); pist.rotation.x = -PI / 2; pist.position.set(0, 0.01, 10); K.cevre.kaplama.uygula(pist.material, "tahta"); g.add(pist);
       const o = [], par = [];
-      kutu(o, 0x1e1928, -GENIS - 0.5, 0.0, 10, 0.9, 0.2, 30); kutu(o, 0x1e1928, GENIS + 0.5, 0.0, 10, 0.9, 0.2, 30);
-      kutu(o, 0x3b2d52, -GENIS - 1.15, 0.35, 10, 0.45, 0.7, 30); kutu(o, 0x3b2d52, GENIS + 1.15, 0.35, 10, 0.45, 0.7, 30);
-      kutu(par, 0x8fd3ff, -GENIS - 1.15, 0.74, 10, 0.14, 0.08, 30); kutu(par, 0x8fd3ff, GENIS + 1.15, 0.74, 10, 0.14, 0.08, 30);
-      kutu(o, 0x261d36, 0, 1.8, 26, 10.5, 3.6, 0.8); kutu(o, 0x3c2e54, 0, 3.85, 25.5, 9.6, 0.9, 0.5);
-      kutu(par, 0xffd23f, 0, 3.85, 25.2, 8.6, 0.32, 0.12);
+      kutu(o, 0x282b2d, -GENIS - 0.5, 0.0, 10, 0.9, 0.2, 30); kutu(o, 0x282b2d, GENIS + 0.5, 0.0, 10, 0.9, 0.2, 30);
+      kutu(o, 0x524b3c, -GENIS - 1.15, 0.35, 10, 0.45, 0.7, 30); kutu(o, 0x524b3c, GENIS + 1.15, 0.35, 10, 0.45, 0.7, 30);
+      kutu(par, 0x9f9a81, -GENIS - 1.15, 0.74, 10, 0.14, 0.08, 30); kutu(par, 0x9f9a81, GENIS + 1.15, 0.74, 10, 0.14, 0.08, 30);
+      kutu(o, 0x303638, 0, 1.8, 26, 10.5, 3.6, 0.8); kutu(o, 0x505355, 0, 3.85, 25.5, 9.6, 0.9, 0.5);
+      kutu(par, 0xbca570, 0, 3.85, 25.2, 8.6, 0.32, 0.12);
       kutu(o, R.kirmizi, -3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4); kutu(o, R.kirmizi, 3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4);
       // Sabit lobutları dört kulvar için tek seferde çiz.
-      const sabit = new THREE.InstancedMesh(pinYap().geometry, O.mBoya, 40);
+      const sabit = new THREE.InstancedMesh(pinYap().geometry, pinMat, 40);
       const matris = new THREE.Matrix4();
       let no = 0;
       // Komşu kulvarlar, tavan kemerleri ve lobut makinesinin ışıklı alınlığı.
       for (const yan of [-1,1]) {
-        const neon = yan<0 ? 0x22dfff : 0xff318e;
+        const neon = yan<0 ? 0xb8bfba : 0xc9b895;
         for (const dx of [10.2,16.7]) {
           const komsu = pist.clone(); komsu.position.x = yan*dx; g.add(komsu);
           for (const k of [-1,1]) {
-            kutu(o,0x162047,yan*dx+k*2.45,0.1,10,0.62,0.2,30);
+            kutu(o,0x363d3b,yan*dx+k*2.45,0.1,10,0.62,0.2,30);
             kutu(par,neon,yan*dx+k*2.45,0.23,10,0.09,0.04,30);
           }
           for (const [x,z] of pinDiz()) {
@@ -119,11 +127,11 @@ export default function bowlingKur(O) {
         }
         for (let i=0;i<6;i++) {
           const z = 1+i*4.6;
-          kutu(o,0x282058,yan*5.3,4.65,z,0.25,9.3,0.3);
+          kutu(o,0x525a5a,yan*5.3,4.65,z,0.25,9.3,0.3);
           kutu(par,neon,yan*5.13,4.2,z,0.09,8.4,0.14);
-          kutu(o,0x2f2660,yan*4.33,7.38,z,0.35,3.22,0.35,0,0,-yan*0.63);
+          kutu(o,0x59615e,yan*4.33,7.38,z,0.35,3.22,0.35,0,0,-yan*0.63);
           kutu(par,neon,yan*4.28,7.35,z-0.19,0.13,3.22,0.1,0,0,-yan*0.63);
-          kutu(o,0x241840,yan*1.7,8.65,z,3.45,0.3,0.32);
+          kutu(o,0x434748,yan*1.7,8.65,z,3.45,0.3,0.32);
           kutu(par,0xffde89,yan*1.7,8.48,z,2.65,0.06,0.22);
         }
         for (let i=0;i<4;i++) {
@@ -139,14 +147,29 @@ export default function bowlingKur(O) {
         const x = yan * (GENIS + 4.3);
         for (const y of [0.33, 0.83]) {
           kutu(o, 0x586076, x, y, 6.6, 1.18, 0.12, 3.7);
-          for (let i = 0; i < 5; i++) kureL(o, [0x107fef, 0xe92753, 0xffb516, 0x09b586, 0x9825df][i],
+          for (let i = 0; i < 5; i++) kureL(o, [0x3d5963, 0x74494c, 0x746146, 0x3f5c55, 0x585667][i],
             x, y + 0.33, 5.15 + i * 0.69, 0.28, 0.28, 0.28, 12);
         }
         for (const z of [4.77, 8.42]) kutu(o, 0x3c4254, x, 0.64, z, 1.2, 1.28, 0.11);
         for (let j = 0; j < 7; j++) kutu(o, 0x586279, yan * 3.36, 1.36 + j * 0.23, 25.54, 2.06, 0.07, 0.09);
       }
-      g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));
-      ok = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 22), new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0.55 })); ok.rotation.x = -PI / 2; ok.position.set(0, 0.04, 6.8); g.add(ok);
+      const tesis = [];
+      for (const yan of [-1,1]) {
+        const x=yan*(GENIS+.52);
+        for(let j=0;j<18;j++) {
+          const z=-3.9+j*1.53;
+          kutu(tesis,0x686867,x,.107,z,.68,.022,.041);
+          silL(tesis,0x858782,x-.23,.126,z,.022,.018,0,0,8);
+          silL(tesis,0x858782,x+.23,.126,z,.022,.018,0,0,8);
+        }
+        K.cevre.boruL(tesis,0x7d817b,yan*5.32,1.1,24.9,yan*5.32,7.74,24.9,.045);
+        K.cevre.boruL(tesis,0x7d817b,yan*5.32,7.74,24.9,yan*5.32,7.74,-3.4,.045);
+      }
+      kutu(tesis,0x4b5252,0,.77,24.59,8.2,1.52,.36);
+      kutu(tesis,0x292c2e,0,.24,24.36,6.7,.54,.09);
+      for(let j=-13;j<=13;j++) kutu(tesis,0x525955,j*.27,1.11,24.34,.028,.63,.043);
+      g.add(sporAg(O,o,"boya"),sporAg(O,tesis,"metal"),ag(par,false,O.mParlak));
+      ok = new THREE.Mesh(new THREE.PlaneGeometry(0.125, 22), new THREE.MeshBasicMaterial({ color: 0xbca570, transparent: true, opacity: 0.46 })); ok.rotation.x = -PI / 2; ok.position.set(0, 0.04, 6.8); g.add(ok);
     }
     function pinDiz() { const k = []; for (let r = 0; r < 4; r++) for (let c = 0; c <= r; c++) k.push([(c - r / 2) * 0.78, ZP + r * 0.9]); return k; }
     function pinSifirla(hepsi) {

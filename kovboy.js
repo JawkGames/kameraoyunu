@@ -1,3 +1,4 @@
+import { dekorRast, dekorMalzeme, sirtlar } from "./manzara-dekoru.js";
 // Interactive Game — KOVBOY DÜELLOSU
 // Vahşi Batı kasabası: pencerelerden ve fıçıların arkasından haydut tabelaları fırlar, fıçıların üstünde şişe ve teneke durur.
 // İki el iki tabanca: elin kamera görüntüsünde nerede ise nişangâh ekranda tam orada (ayna). Ateş: eli hızla yukarı sektirmek
@@ -8,6 +9,7 @@ export default function kovboyKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mCam, mCelik, rast, sinirla, yaklas } = O;
   const { Pz, us, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
+  let sokakDoku;
   const FX = efektYap(O);
   const KUM = 0xb89a72, TAHTA = 0x7a5436, TAHTA_A = 0x93704c, TAHTA_K = 0x5a3d28;      // kuru toprak, eskimiş tahta
 
@@ -335,9 +337,10 @@ export default function kovboyKur(O, Y) {
       grup = grupYap(); FX.kur(grup, { duman: 40, parca: 90 });
       geo.sise = [sise(0x3fa34d), sise(0x8a4b1f), sise(0x3b7fd1)]; geo.teneke = [teneke(R.kirmizi), teneke(R.mavi), teneke(R.yesil)];
       geo.haydut = haydutGeo(); geo.dost = dostGeo();
-      const l = [], kaba = [];
+      const l = [], kaba = [], kerpic = [];
+      const dekor = dekorRast(8814);
       // Ahşap kaldırımlar, cepheler, saçaklar, pencereler, yazılı tabelalar
-      const binaRenk = [0x7e3b2c, 0xa98546, 0x5d7f78, 0x7a5a3e, 0x8f5d44, 0x6c7d8a];      // eskimiş boyalı ahşap
+      const binaRenk = [0x8a5a42, 0x9b7950, 0x62776e, 0x876b50, 0x8a6652, 0x727e7b];      // eskimiş boyalı ahşap
       const yazi = ["SALOON", "SHERIFF", "BANK", "HOTEL", "STORE", "BARBER", "POST", "SALOON"];
       let yi = 0;
       for (const s of [-1, 1]) {
@@ -348,7 +351,13 @@ export default function kovboyKur(O, Y) {
         for (let b = 0; b < 6; b++) {
           const gen = 5.2 + Math.random() * 1.2, h = 3.6 + Math.random() * 1.6, zc = z0 - gen / 2, renk = binaRenk[(b * 2 + (s > 0 ? 1 : 0)) % binaRenk.length];
           l.push(p(yKutu(0.3, h, gen - 0.15, 0.04), renk, fx, h / 2, zc), p(yKutu(0.32, 0.18, gen - 0.1, 0.03), 0xcfc3a8, fx, h, zc));
-          const golge = new THREE.Color(renk).multiplyScalar(0.7).getHex();
+          const golge = new THREE.Color(renk).multiplyScalar(0.78).getHex();
+          // Çatının arkasında kerpiç baca, ön cephede yamalı ahşap tahtalar.
+          if (b % 3 !== 1) kerpic.push(p(yKutu(.58, .85 + dekor()*.34, .64, .035), b % 2 ? 0x796554 : 0x87705f, fx+s*2.15, h+.05, zc-gen*.28));
+          for (let j = 0; j < 7; j++) {
+            const y = .24 + dekor()*(h-.6), z = zc + (dekor()-.5)*(gen-1);
+            l.push(p(yKutu(.016,.031+dekor()*.05,.15+dekor()*.31,.003), golge, fx-s*.159,y,z));
+          }
           for (let yy = 0.22; yy < h - 0.2; yy += 0.22) l.push(p(yKutu(0.02, 0.03, gen - 0.18, 0.004), golge, fx - s * 0.155, yy, zc));      // bindirme tahta (siding) gölgeleri
           kaba.push(p(yKutu(3.5, h - 0.4, gen - 0.3, 0.05), renk, fx + s * 1.9, (h - 0.4) / 2, zc));      // binanın gövdesi (arkası)
           // saçak + direkler
@@ -368,8 +377,13 @@ export default function kovboyKur(O, Y) {
           }
           // yazılı tabela
           const tab = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.55), new THREE.MeshStandardMaterial({ map: O.dokuYap(512, 108, (c, w, hh) => {
-            c.fillStyle = "#f6e7c8"; c.fillRect(0, 0, w, hh); c.strokeStyle = "#6e4426"; c.lineWidth = 10; c.strokeRect(5, 5, w - 10, hh - 10);
-            c.fillStyle = "#7a2a1e"; c.font = "bold 72px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yazi[yi++ % yazi.length], w / 2, hh / 2 + 4);
+            c.fillStyle = "#c6ad83"; c.fillRect(0, 0, w, hh);
+            c.strokeStyle = "#695038"; c.lineWidth = 6; c.strokeRect(8, 6, w - 16, hh - 12);
+            c.fillStyle = "#593629"; c.font = "bold 67px Georgia, serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(yazi[yi++ % yazi.length], w / 2, hh / 2 + 4);
+            for (let j = 0; j < 280; j++) {
+              c.fillStyle = j%3 ? "rgba(204,182,145,.24)" : "rgba(104,82,56,.22)";
+              c.fillRect(dekor()*w, dekor()*hh, 2+dekor()*26, 1+dekor()*2);
+            }
           }), roughness: 0.8 }));
           tab.position.set(fx - s * 0.18, h - 0.32, zc); tab.rotation.y = -s * PI / 2; grup.add(tab);
           z0 -= gen;
@@ -390,13 +404,27 @@ export default function kovboyKur(O, Y) {
       for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kaba.push(p(sil(8), TAHTA_K, 3.5 + dx * 1.1, 2.6, KZ + dz * 1.1, 0, 0, 0, 0.1, 5.2, 0.1));
       kaba.push(p(sil(8), 0x9aa0ab, -3.8, 4, KZ + 2, 0, 0, 0, 0.12, 8, 0.12));
       for (let i = 0; i < 8; i++) kaba.push(p(yKutu(0.3, 1.6, 0.05, 0.02), R.beyaz, -3.8 + Math.cos(i * PI / 4) * 0.8, 8 + Math.sin(i * PI / 4) * 0.8, KZ + 2.15, 0, 0, i * PI / 4 + PI / 2));
-      for (let i = 0; i < 7; i++) O.N.kayaL(kaba, -36 + i * 12 + Math.random() * 3, -0.5, -78 - Math.random() * 14, 6 + Math.random() * 3, 4 + Math.random() * 3.5, 4.5, [0x9a5a3c, 0xa8694a, 0x8a4e34][i % 3], false, i);      // kızıl kaya tepeler (mesa)
+      sirtlar(THREE, grup, [
+        { z:-136,en:205,tepe:33,renk:0x9c8b81,faz:.12,mesa:true },
+        { z:-96,en:154,tepe:25,renk:0x967361,faz:.54,mesa:true },
+        { z:-68,en:118,tepe:15,renk:0x87634e,faz:1.27,mesa:true }
+      ], 131704);
+      // Tabakalı yol kenarı: taş, kuru çalı ve ince çakıl açık yolu kapatmaz.
+      for (let j = 0; j < 42; j++) {
+        const x = (j % 2 ? -1 : 1) * (3.8+dekor()*.36), z = 2-dekor()*41;
+        const b = .08+dekor()*.15;
+        kerpic.push(p(O.N.kayaGeo, [0x9b7c63,0xae8a66,0x716354][j%3],x,.055,z,0,j,0,b,.061+dekor()*.058,b*.7));
+      }
       const kaktus = (x, z, b) => O.N.kaktusL(l, x, z, b, 0x4d6b3a, x * 1.7);
       for (const [x, z, b] of [[-2.4, -30, 1.1], [2.8, -33, 0.9], [-12, -6, 1.3], [12.5, -12, 1.2], [-11, -24, 1.4], [11, -30, 1.1], [0.5, -35, 0.8]]) kaktus(x, z, b);
       for (let z = -27; z > -37; z -= 1.6) l.push(p(sil(8), TAHTA, -1.6, 0.5, z, 0, 0, 0, 0.07, 1, 0.07), p(yKutu(0.06, 0.09, 1.6, 0.02), TAHTA_A, -1.6, 0.75, z - 0.8), p(yKutu(0.06, 0.09, 1.6, 0.02), TAHTA_A, -1.6, 0.4, z - 0.8));
       for (const s of [-1, 1]) for (const z of [-2, -15]) l.push(p(sil(8), TAHTA_K, s * 3.9, 0.55, z, 0, 0, 0, 0.07, 1.1, 0.07), p(sil(8), TAHTA_K, s * 3.9, 0.55, z - 1.4, 0, 0, 0, 0.07, 1.1, 0.07), p(sil(8), TAHTA_A, s * 3.9, 1.0, z - 0.7, PI / 2, 0, 0, 0.05, 1.5, 0.05));
       l.push(p(simit(0.55, 0.06, PI * 2, 18), TAHTA_K, 4.6, 0.6, -6.8, 0, PI / 2, 0.2), p(sil(10), 0xe0c36a, -4.6, 0.35, -19.5, PI / 2, 0, 0, 0.45, 0.7, 0.45));
-      grup.add(ag(l), ag(kaba, false));
+      const cephe = new THREE.Mesh(O.birlestir(l, true), dekorMalzeme(O, "tahta", .027));
+      cephe.castShadow = cephe.receiveShadow = true;
+      const tas = new THREE.Mesh(O.birlestir(kerpic, true), dekorMalzeme(O, "tas", .055));
+      tas.receiveShadow = true;
+      grup.add(cephe, tas, ag(kaba, false));
       // çalı topu, mermi izi, nişangâh
       tumbleweed.m = new THREE.Mesh(O.birlestir([p(simit(0.3, 0.035, PI * 2, 12), 0xb08a52, 0, 0, 0), p(simit(0.28, 0.03, PI * 2, 12), 0xa07a42, 0, 0, 0, PI / 2, 0, 0), p(simit(0.29, 0.03, PI * 2, 12), 0xc09a62, 0, 0, 0, 0, PI / 2, 0), p(simit(0.26, 0.03, PI * 2, 12), 0xa07a42, 0, 0, 0, PI / 4, PI / 4, 0)]), mPlastik);
       tumbleweed.m.castShadow = true; grup.add(tumbleweed.m);
@@ -428,12 +456,24 @@ export default function kovboyKur(O, Y) {
       ],
       kur() { sahneKur(); kotu = O.kotu(); kotuD = O.yeniDurus(); },
       ac() {
-        grup.visible = true; O.zeminHarita(O.dokuYap(512, 512, (c, w, h) => {
-          c.fillStyle = "#d9ad6c"; c.fillRect(0, 0, w, h);
-          for (let i = 0; i < 6000; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "245,214,160" : "150,104,58"},${0.1 + Math.random() * 0.2})`; c.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5); }
-          for (const x of [0.4, 0.6]) { c.fillStyle = "rgba(130,90,50,.22)"; c.fillRect(x * w - 7, 0, 14, h); }      // tekerlek izleri
-          for (let i = 0; i < 30; i++) { c.fillStyle = "rgba(120,84,44,.25)"; c.beginPath(); c.ellipse(Math.random() * w, Math.random() * h, 4 + Math.random() * 8, 3 + Math.random() * 5, 0, 0, 7); c.fill(); }
-        }, 1, 4), 0.95);
+        grup.visible = true; O.zeminHarita(sokakDoku ||= O.dokuYap(512, 512, (c, w, h) => {
+          const dekor = dekorRast(39622);
+          c.fillStyle = "#ac8663"; c.fillRect(0, 0, w, h);
+          for (let i = 0; i < 85; i++) {
+            const x=dekor()*w, y=dekor()*h, r=10+dekor()*42;
+            const grad=c.createRadialGradient(x,y,0,x,y,r);
+            grad.addColorStop(0,i%3 ? "rgba(87,62,41,.26)" : "rgba(236,199,148,.28)");
+            grad.addColorStop(1,"rgba(122,94,69,0)"); c.fillStyle=grad; c.fillRect(x-r,y-r,2*r,2*r);
+          }
+          for (const x of [.38,.62]) for (let i = 0; i < 98; i++) {
+            c.fillStyle = `rgba(69,49,36,${.04+dekor()*.16})`;
+            c.fillRect(x*w-6+Math.sin(i*.17)*3, i*h/98, 7+dekor()*8, 2+dekor()*5);
+          }
+          for (let i = 0; i < 4600; i++) {
+            c.fillStyle=i%3?"rgba(63,48,37,.18)":"rgba(235,207,165,.20)";
+            c.fillRect(dekor()*w,dekor()*h,1+dekor()*3,1+dekor()*2);
+          }
+        }, 1, 3), .98);
         FX.sifirla();
         const k = O.karakter(); O.karakterTak(k, grup, PX, 0, PZ, 1, 0); k.bas.add(sapka);
         if (k.kep) k.kep.forEach(m => { m.visible = false; });      // oğlanın beyzbol şapkası çıkar, yerine kovboy şapkası

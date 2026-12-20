@@ -3,6 +3,7 @@
 // öndeki öne, geride kalan kameraya doğru kayar. Kamera ikisini de kadrajda tutar (aradaki mesafe açıldıkça yükselir ve geri çekilir).
 // Çarpan araç birkaç saniye yavaşlar (can yok). Bitişe ilk varan kazanır.
 // c.comelHiz verilirse çömelme var (v5.169): girdi(H, s) s.hedefComel'i (0..1) yazar, çömelen (1 + comelHiz × çömelme) kat hızlı gider; s.comel durus'a gelir.
+import { eskiSahneDekoru } from "./legacy-dekor.js";
 export default function yarisIkili(O, c) {
   const { THREE, sahne, PI, sinirla, rast, Z } = O;
   const T = s => O.t(s), us = (dt, k) => 1 - Math.exp(-dt * k);
@@ -32,14 +33,7 @@ export default function yarisIkili(O, c) {
       c.kur(grup);
       araclar = [0, 1].map(i => { const g = new THREE.Group(); c.aracYap(g, i); grup.add(g); return g; });
       pl[1].D = O.yeniDurus();
-      bitisG = new THREE.Group(); grup.add(bitisG);
-      const l = [], kareN = Math.max(10, Math.round(c.yari * 2.2)), kw = (c.yari * 2) / kareN;
-      for (let i = 0; i < kareN; i++) l.push(O.p(O.yKutu(kw, 0.035, 0.85, 0.01), i % 2 ? O.R.beyaz : O.R.siyah, -c.yari + (i + 0.5) * kw, 0.04, 0));
-      for (const sx of [-c.yari - 0.4, c.yari + 0.4]) {
-        l.push(O.p(O.sil(12), O.R.kirmizi, sx, 2.4, 0, 0, 0, 0, 0.24, 4.8, 0.24), O.p(O.sil(12), O.R.beyaz, sx, 2.4, 0, 0, 0, 0, 0.25, 0.7, 0.25));
-      }
-      for (let i = 0; i < 19; i++) { const a = i / 18 * PI; l.push(O.p(O.kure(12), O.CANLI[i % 8], Math.cos(a) * (c.yari + 0.4), 0.7 + Math.sin(a) * (c.yari * 0.68 + 1.2), 0, 0, 0, 0, 0.52, 0.62, 0.52)); }
-      const m = new THREE.Mesh(O.birlestir(l), O.mPlastik); m.castShadow = true; bitisG.add(m);
+      bitisG = eskiSahneDekoru(O).yarisBitis(c.yari); grup.add(bitisG);
     },
     ac() {
       grup.visible = true; c.ac && c.ac();
@@ -56,7 +50,7 @@ export default function yarisIkili(O, c) {
       const zr = Z();
       if (bitti) {
         kutlaT += dt; const s = pl[kazanan];
-        if (Math.random() < 0.5) O.parAt(s.x, 2.2, s.z, 3, O.CANLI[rast(8)], 5, 0.12);
+        if (Math.random() < 0.5) O.parAt(s.x, 2.2, s.z, 3, [0xc2b190,0xc5cbc6,0x9eb9b5][rast(3)], 5, 0.12);
         if (kutlaT > 2.4) { bitti = false; O.bitir(Math.round(dRef), { baslik: "🏆 " + AD[kazanan] + " " + T("kazandı!"), satir: AD[0] + " " + Math.floor(pl[0].d) + " m  •  " + AD[1] + " " + Math.floor(pl[1].d) + " m" }); kazanan = -1; }
         yerlestir(dt); return 0;
       }

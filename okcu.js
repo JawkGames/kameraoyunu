@@ -1,3 +1,4 @@
+import { dekorRast, dekorMalzeme, sirtlar } from "./manzara-dekoru.js";
 // Kamera Oyunu — OKÇU
 // Taş kale kulesinin tepesinde, bize dönük durur; kolları bizim kollarımızın aynasıdır. İki yandan istilacıların
 // sıcak hava balonları, zeplinleri ve planörleri kaleye doğru gelir. Bir kolunu yaya uzat (nişan: kolun açısı), öbür elinle kirişi
@@ -6,8 +7,9 @@
 import efektYap from "./efekt.js";
 export default function okcuKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mParlak, mCelik, rast, sinirla, yaklas } = O;
-  const { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, us, sar, ag, grupYap, kalp } = Y;
+  const { kolAci, kolYumusat, kolYaz, Pz, agac, cam, us, sar, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
+  let yamacDoku;
   const FX = efektYap(O);
   const G = 9.8, TH = 3.4, S = 1.35, KULE_R = 1.55;      // yerçekimi, kule yüksekliği, oyuncak ölçeği, kulenin vuruş yarıçapı
 
@@ -247,7 +249,7 @@ export default function okcuKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function okcu() {
-    let patSira = 0, grup, dusmanlar = [], oklar = [], kiriklar = [], sokHalkalar = [], bulutlar = [], yanFlamalar = [];
+    let patSira = 0, grup, dusmanlar = [], oklar = [], kiriklar = [], sokHalkalar = [], yanFlamalar = [];
     let can, skor, yok, sure, sayac, ilk, bitti, yay, kiris, kirisP, takili, iz, bayrak, panel, panelTuval, panelDoku, panelYazi = "", kalkanM;
     const ozel = {};      // etkin özellikler: ad → kalan saniye
     let ozelYazT = 0;      // güç yazısı (alındı / süre bitti) küçük çıkar, kısa süre sonra silinir
@@ -645,7 +647,6 @@ export default function okcuKur(O, Y) {
       bayrak.rotation.y = Math.sin(zm * 3.4) * 0.28;
       bayrak.rotation.z = Math.sin(zm * 5.2) * 0.06;
       for (let i = 0; i < yanFlamalar.length; i++) yanFlamalar[i].rotation.y = Math.sin(zm * 3.8 + i * 1.4) * 0.3;
-      for (const b of bulutlar) { b.m.position.x += b.hiz * dt; if (b.m.position.x > 34) b.m.position.x = -34; }
       O.hPoz.set(0, 5.3, 13.5); O.hBak.set(0, 4.9, 0);
     }
     function sahneKur() {
@@ -670,7 +671,8 @@ export default function okcuKur(O, Y) {
         sokHalkalar.push({ m, aktif: false, t: 0, omur: 0.3, boy: 1 });
       }
 
-      const l = [], parlakL = [], kaba = [], TAS = 0xb9bfcc, TAS_K = 0x8a92a4, TAS_A = 0xd2d7e3;
+      const l = [], parlakL = [], TAS = 0x9e9d90, TAS_K = 0x696f67, TAS_A = 0xbab8a6;
+      const dekor = dekorRast(81104);
       // Kule: kaide, taş gövde, taş kabartmaları, mazgallar, kemerli ahşap+demir kapı, fenerler, pencere, bayrak direği
       l.push(
         p(sil(28), TAS_K, 0, 0.18, 0, 0, 0, 0, 1.54, 0.36, 1.54),
@@ -737,16 +739,19 @@ export default function okcuKur(O, Y) {
       // Ön planda sevimli çiçek ve çalı öbekleri
       for (const [cx, cz] of [[-2.4, 0.8], [-3.2, 1.2], [2.5, 0.9], [3.4, 1.1], [-4.8, 0.7], [4.9, 0.8]]) O.N.kayaL(l, cx, 0, cz, 0.28, 0.2, 0.26, 0x7c776e);      // ön planda kaya öbekleri
       for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, x = s * (8.5 + Math.random() * 10), z = -4 - Math.random() * 14, m = new THREE.Mesh(Math.random() < 0.5 ? agacGeo : camGeo, mPlastik); m.position.set(x, 0, z); m.scale.setScalar(0.9 + Math.random() * 0.6); m.castShadow = true; grup.add(m); }
-      for (let i = 0; i < 8; i++) kaba.push(p(O.N.kayaGeo, [0x5d6b4a, 0x55623f, 0x667353][i % 3], -42 + i * 12 + Math.random() * 4, -3, -36 - Math.random() * 10, 0.1, i, 0, 11 + Math.random() * 5, 8 + Math.random() * 4, 7));
-      // Süzülen bulutlar (ayrı mesh'ler ki gökyüzünde yavaşça aksınlar)
-      for (let i = 0; i < 6; i++) {
-        const bp = [];
-        for (let k = 0; k < 4; k++) bp.push(p(kure(12), 0xffffff, k * 1.2 - 1.8, Math.sin(k * 2) * 0.35, 0, 0, 0, 0, 1.2 + (k % 2) * 0.45, 0.85 + (k % 2) * 0.25, 0.95));
-        const bm = new THREE.Mesh(O.birlestir(bp), mPlastik);
-        bm.position.set(-28 + i * 11, 12.2 + (i % 3) * 1.3, -18 - (i % 2) * 6);
-        grup.add(bm); bulutlar.push({ m: bm, hiz: 0.35 + (i % 3) * 0.16 });
+      // Tepelerin arkasında daha soğuk bir sıra, yakın yamaçta dağınık kuru taşlar.
+      sirtlar(THREE, grup, [
+        { z:-124,en:235,tepe:31,renk:0x9baaa9,faz:.24 },
+        { z:-78,en:171,tepe:21,renk:0x788a80,faz:.97 },
+        { z:-44,en:131,tepe:10,renk:0x596d5b,faz:2.11 }
+      ], 493081);
+      for (let j=0; j<58; j++) {
+        const x=(j%2?-1:1)*(6.8+dekor()*7.3), z=-1-dekor()*12, b=.11+dekor()*.22;
+        l.push(p(O.N.kayaGeo,[0x78796a,0x737763,0x8a8979][j%3],x,.09,z,0,j,0,b,b*.68,b*.85));
       }
-      grup.add(ag(l), ag(kaba, false), new THREE.Mesh(O.birlestir(parlakL), mParlak));
+      const kale = new THREE.Mesh(O.birlestir(l,true), dekorMalzeme(O, "tas", .065));
+      kale.castShadow = kale.receiveShadow = true;
+      grup.add(kale, new THREE.Mesh(O.birlestir(parlakL), mParlak));
       bayrak = new THREE.Mesh(O.birlestir([
         p(yKutu(1.05, 0.6, 0.035, 0.012), 0x2a3f5c, 0.52, 0, 0),      // lacivert sancak, pirinç şerit
         p(yKutu(1.06, 0.06, 0.04, 0.008), 0xb08d3a, 0.52, 0.27, 0),
@@ -786,7 +791,25 @@ export default function okcuKur(O, Y) {
       ],
       kur() { agacGeo = agac(); camGeo = cam(); sahneKur(); },
       ac() {
-        grup.visible = true; O.zeminHarita(cimDoku(), 0.95); FX.sifirla(); kirikTemizle();
+        grup.visible = true;
+        O.zeminHarita(yamacDoku ||= O.dokuYap(256,256,(c,w,h)=>{
+          const r=dekorRast(790473);
+          c.fillStyle="#81816a"; c.fillRect(0,0,w,h);
+          for (let j=0;j<83;j++) {
+            const x=r()*w,y=r()*h,b=5+r()*24,col=j%3?"rgba(85,94,58,.62)":"rgba(132,111,83,.57)";
+            for (const a of [-w,0,w]) for (const d of [-h,0,h]) {
+              const g=c.createRadialGradient(x+a,y+d,0,x+a,y+d,b);
+              g.addColorStop(0,col); g.addColorStop(1,"rgba(100,101,76,0)");
+              c.fillStyle=g;c.fillRect(x+a-b,y+d-b,2*b,2*b);
+            }
+          }
+          for (let j=0;j<2550;j++) {
+            const x=r()*w,y=r()*h;
+            c.fillStyle=j%3?"rgba(54,65,40,.28)":"rgba(168,161,130,.38)";
+            c.fillRect(x,y,.6+r()*2.6,.8+r()*3.2);
+          }
+        },6,6), .97);
+        FX.sifirla(); kirikTemizle();
         const k = O.karakter(); O.karakterTak(k, grup, 0, TH + 0.12, 0, S, PI);
         dusmanlar.forEach(kapatD); oklar.forEach(o => { o.aktif = false; o.m.visible = false; });
         Object.assign(A, { var: false, yayKol: 1, yonX: 0.85, yonY: 0.4, guc: 0, gecmis: [], tamT: 0, bekle: 0, fare: !O.kameraKontrol(), gerdi: false });

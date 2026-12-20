@@ -1,3 +1,4 @@
+import { dekorRast, dekorMalzeme, sirtlar } from "./manzara-dekoru.js";
 // Interactive Game — KUNG FU
 // Dojo avlusunda oyuncak, sırtı bize dönük durur; kollarımız VE bacaklarımız ona aynen yansır (vucut.js).
 // Ninja oyuncaklar soldan, sağdan ve önden gelir: zıplayan ninjayı yumrukla (önden geleni kroşe ya da iki kol yukarı), yuvarlanan ninjayı tekmele,
@@ -9,6 +10,7 @@ export default function kungfuKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mParlak, rast, sinirla, yaklas } = O;
   const { Pz, us, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
+  let avluDoku;
   const FX = efektYap(O), V = vucutKur(O, Y);
   const S = 1.5, UZAT = 1.2, DERIN = 0.75;      // oyuncak ölçeği, kol uzatma, vuruşta derinlik toleransı
 
@@ -174,18 +176,18 @@ export default function kungfuKur(O, Y) {
           c.font = "70px sans-serif"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(ISARET[h], w / 2, hh / 2 + 4);
         }), transparent: true, depthWrite: false });
       }
-      const l = [], kaba = [], KIR = 0xd9473a, KOYU = 0x3a2a24;
+      const l = [], kaya = [], KIR = 0x814331, KOYU = 0x382d27;
+      const dekor = dekorRast(401982);
       // Avlu: taş kenarlı ahşap platform, kırmızı direkler, kiremit çatılı arka köşk, torii kapısı, gong
       l.push(p(yKutu(13.2, 0.27, 11.2, 0.07), 0x464454, 0, -0.113, -3.5));
       const tahtalar = [];
       for (let i = 0; i < 18; i++) for (let j = 0; j < 3; j++) {
         const z = 1.72 - i * 0.612;
         tahtalar.push(p(yKutu(4.28, 0.052, 0.596, 0.013),
-          [0xb17a49, 0xc58d53, 0xad7244, 0xca935b][(i + j * 3) % 4], (j - 1) * 4.32, 0.046, z));
+          [0x947555, 0xac8965, 0x876c52, 0x9d7957][(i + j * 3) % 4], (j - 1) * 4.32, 0.046, z));
       }
-      const tahtaMalzeme = O.mBoya.clone();
-      O.cevre.kaplama.uygula(tahtaMalzeme, "tahta");
-      const doseme = new THREE.Mesh(O.birlestir(tahtalar), tahtaMalzeme);
+      const tahtaMalzeme = dekorMalzeme(O,"tahta",.042);
+      const doseme = new THREE.Mesh(O.birlestir(tahtalar,true), tahtaMalzeme);
       doseme.receiveShadow = true; grup.add(doseme);
       for (const x of [-6.54, 6.54]) for (let i = 0; i < 14; i++) {
         l.push(p(yKutu(0.34, 0.14, 0.77, 0.043), i % 2 ? 0x6d7280 : 0x858990, x, 0.025, 1.55 - i * 0.8));
@@ -193,7 +195,7 @@ export default function kungfuKur(O, Y) {
       for (const s of [-1, 1]) for (const z of [1.5, -4, -9.5]) l.push(p(sil(14), KIR, s * 6.2, 1.9, z, 0, 0, 0, 0.22, 3.8, 0.22), p(sil(14), KOYU, s * 6.2, 0.1, z, 0, 0, 0, 0.32, 0.2, 0.32));
       for (const s of [-1, 1]) l.push(p(yKutu(0.3, 0.3, 12, 0.04), KIR, s * 6.2, 3.8, -4), p(yKutu(1.6, 0.12, 12.6, 0.04), KOYU, s * 6.7, 4.0, -4, 0, 0, s * 0.35));
       const KZ = -14;
-      l.push(p(yKutu(10, 2.6, 0.4, 0.05), 0xf3ead8, 0, 1.3, KZ), p(yKutu(10.4, 0.25, 0.5, 0.04), KIR, 0, 2.7, KZ), p(yKutu(12, 0.35, 3.4, 0.08), KOYU, 0, 3.15, KZ + 0.3, 0.12, 0, 0));
+      l.push(p(yKutu(10, 2.6, 0.4, 0.05), 0xbdb29b, 0, 1.3, KZ), p(yKutu(10.4, 0.25, 0.5, 0.04), KIR, 0, 2.7, KZ), p(yKutu(12, 0.35, 3.4, 0.08), KOYU, 0, 3.15, KZ + 0.3, 0.12, 0, 0));
       for (let i = -4; i <= 4; i++) l.push(p(yKutu(0.06, 2.5, 0.42, 0.01), KOYU, i * 1.15, 1.3, KZ + 0.02));
       for (let j = 0; j < 3; j++) l.push(p(yKutu(10, 0.05, 0.42, 0.01), KOYU, 0, 0.4 + j * 0.85, KZ + 0.02));
       l.push(p(sil(14), KIR, -3.6, 2.8, KZ - 6, 0, 0, 0, 0.3, 5.6, 0.3), p(sil(14), KIR, 3.6, 2.8, KZ - 6, 0, 0, 0, 0.3, 5.6, 0.3), p(yKutu(9.6, 0.42, 0.5, 0.08), KIR, 0, 5.5, KZ - 6, 0, 0, 0), p(yKutu(10.6, 0.3, 0.6, 0.08), KOYU, 0, 5.85, KZ - 6), p(yKutu(7.6, 0.28, 0.35, 0.05), KIR, 0, 4.7, KZ - 6));
@@ -202,15 +204,46 @@ export default function kungfuKur(O, Y) {
       // Antrenman kuklaları (dekor), taş fenerler, kiraz ağaçları, dağlar
       for (const [x, z] of [[4.3, -10.2], [5.2, -7.8]]) l.push(p(sil(10), 0x8a5a2a, x, 0.8, z, 0, 0, 0, 0.16, 1.6, 0.16), p(sil(8), 0x8a5a2a, x, 1.3, z, 0, 0, PI / 2, 0.06, 0.9, 0.06), p(sil(8), 0x8a5a2a, x, 1.0, z, PI / 2, 0, 0, 0.06, 0.7, 0.06), p(kure(10), 0x8a5a2a, x, 1.8, z, 0, 0, 0, 0.2));
       for (const s of [-1, 1]) for (const z of [-1.5, -7]) l.push(p(yKutu(0.5, 0.15, 0.5, 0.04), 0xa0a4ae, s * 7.4, 0.08, z), p(sil(8), 0xa0a4ae, s * 7.4, 0.55, z, 0, 0, 0, 0.12, 0.8, 0.12), p(yKutu(0.55, 0.45, 0.55, 0.06), 0xa0a4ae, s * 7.4, 1.15, z), p(koni(4), 0x8a8e98, s * 7.4, 1.6, z, 0, PI / 4, 0, 0.6, 0.4, 0.6), p(yKutu(0.3, 0.22, 0.57, 0.02), 0xfff1a8, s * 7.4, 1.15, z));
-      const kiraz = (x, z, b) => { l.push(p(sil(8), 0x6e4426, x, 1.1 * b, z, 0, 0, 0.1, 0.16 * b, 2.2 * b, 0.16 * b)); for (let i = 0; i < 6; i++) l.push(p(kure(12), [0xffb3cf, 0xff9ec2, 0xffc8dc][i % 3], x + (Math.random() - 0.5) * 2 * b, (2.3 + Math.random() * 1.1) * b, z + (Math.random() - 0.5) * 1.6 * b, 0, 0, 0, (0.7 + Math.random() * 0.4) * b)); };
-      for (const [x, z, b] of [[-9.5, -6, 1.2], [9.8, -9, 1.3], [-10, 2, 1], [10.5, 1.5, 1.1], [-8, -16, 1.4], [8, -17, 1.2]]) kiraz(x, z, b);
-      for (let i = 0; i < 7; i++) kaba.push(p(koni(8), [0x7f93b8, 0x93a6c8, 0x6d82a8][i % 3], -36 + i * 12 + Math.random() * 4, 6, -60 - Math.random() * 10, 0, Math.random(), 0, 9 + Math.random() * 4, 14 + Math.random() * 6, 9), p(koni(8), R.beyaz, -36 + i * 12, 15.5, -60, 0, 0, 0, 2.6, 3, 2.6));
-      grup.add(ag(l), ag(kaba, false));
+      // Eğimli odun çatısına fayans saçakları; açık aralıkta taş, yosun ve orman silüeti.
+      for (let i=0; i<34; i++) {
+        const x=-5.76+i*.35, z=KZ+1.85;
+        l.push(p(sil(7), i%3?0x4c4a43:0x686156, x,3.18,z,PI/2-.08,0,0,.085,.64,.073));
+      }
+      const agaclar = [], cicekTonu = {
+        0x2a4022:0x514e4b, 0x324b27:0x705b5c, 0x3b552b:0x897074,
+        0x44602f:0x9e8283, 0x4f6a34:0xb79a96, 0x4c6633:0xaf908f
+      };
+      for (const [x,z,b] of [[-8.7,-6,1.25],[8.3,-9,1.35],[-7.3,-16,1.45],[8.6,-18,1.47],[-12,-25,1.85],[13,-28,1.83]]) {
+        const l = [];
+        O.cevre.yaprakAgacParca(l,x,z,b);
+        for (const parca of l) {
+          if (cicekTonu[parca.renk] !== undefined) parca.renk = cicekTonu[parca.renk];
+          agaclar.push(parca);
+        }
+      }
+      for (let j=0;j<38;j++) {
+        const x=(j%2?-1:1)*(6.7+dekor()*4.5), z=2-dekor()*21, b=.13+dekor()*.42;
+        kaya.push(p(O.N.kayaGeo,[0x646b58,0x747768,0x555d50][j%3],x,b*.33,z,0,j,0,b,b*.46,b*.81));
+      }
+      sirtlar(THREE,grup,[
+        { z:-104,en:179,tepe:36,renk:0x909d9e,faz:.57 },
+        { z:-67,en:135,tepe:25,renk:0x6e8281,faz:2.14 },
+        { z:-42,en:107,tepe:14,renk:0x42584d,faz:1.19 }
+      ],13901);
+      const cephe = new THREE.Mesh(O.birlestir(l,true),dekorMalzeme(O,"tahta",.06));
+      cephe.castShadow = cephe.receiveShadow = true;
+      const bahce = new THREE.Mesh(O.birlestir(kaya,true),dekorMalzeme(O,"tas",.046));
+      bahce.receiveShadow = true;
+      grup.add(cephe,bahce,ag(agaclar,false,O.cevre.dogal));
       // asılı kâğıt fenerler (kendi ışığıyla parlar, hafifçe sallanır)
       for (const s of [-1, 1]) for (const z of [1.5, -4, -9.5]) {
         const f = new THREE.Group(); f.position.set(s * 5.6, 3.65, z); f.userData.f = z + s;
         f.add(new THREE.Mesh(O.birlestir([p(sil(6), KOYU, 0, -0.2, 0, 0, 0, 0, 0.01, 0.4, 0.01), p(sil(10), KOYU, 0, -0.42, 0, 0, 0, 0, 0.16, 0.05, 0.16), p(sil(10), KOYU, 0, -1.02, 0, 0, 0, 0, 0.16, 0.05, 0.16)]), mPlastik));
-        f.add(new THREE.Mesh(O.birlestir([p(kure(14), 0xff6a4a, 0, -0.72, 0, 0, 0, 0, 0.3, 0.32, 0.3)]), mParlak));
+        f.add(new THREE.Mesh(O.birlestir([p(kure(14), 0xe59e59, 0, -0.72, 0, 0, 0, 0, 0.3, 0.32, 0.3)]), mParlak));
+        if (z < 0 && s > 0) {
+          const sicak = new THREE.PointLight(0xffb472, 7.2, 5.8, 2);
+          sicak.position.y = -.74; f.add(sicak);
+        }
         grup.add(f); fener.push(f);
       }
       band = new THREE.Mesh(bandGeo(), mBoya); band.position.set(0, 0.12, 0);
@@ -228,11 +261,14 @@ export default function kungfuKur(O, Y) {
       kur() { sahneKur(); },
       ac() {
         grup.visible = true; FX.sifirla();
-        O.zeminHarita(O.dokuYap(512, 512, (c, w, h) => {      // ahşap dojo zemini: uzun tahtalar, damarlar, çivi izleri
-          for (let i = 0; i < 8; i++) { c.fillStyle = ["#c99a62", "#d4a76c", "#bf8f58", "#cfa066"][i % 4]; c.fillRect(i * 64, 0, 64, h); c.fillStyle = "rgba(90,60,30,.5)"; c.fillRect(i * 64, 0, 2, h); }
-          for (let i = 0; i < 260; i++) { c.strokeStyle = `rgba(120,80,40,${0.08 + Math.random() * 0.15})`; c.lineWidth = 1 + Math.random() * 2; const x = Math.random() * w; c.beginPath(); c.moveTo(x, Math.random() * h); c.lineTo(x + (Math.random() - 0.5) * 6, Math.random() * h); c.stroke(); }
-          for (let i = 0; i < 8; i++) for (const y of [40, 300]) { c.fillStyle = "rgba(70,50,30,.6)"; c.fillRect(i * 64 + 8, y + i * 13, 3, 3); c.fillRect(i * 64 + 52, y + i * 13, 3, 3); }
-        }, 4, 12), 0.7);
+        O.zeminHarita(avluDoku ||= O.dokuYap(256,256,(c,w,h)=>{
+          const r=dekorRast(66719);
+          c.fillStyle="#686451"; c.fillRect(0,0,w,h);
+          for (let j=0;j<2400;j++) {
+            c.fillStyle=j%3?"rgba(42,47,36,.27)":"rgba(166,153,122,.41)";
+            c.beginPath(); c.ellipse(r()*w,r()*h,.65+r()*2.2,.4+r()*1.4,r()*PI,0,PI*2); c.fill();
+          }
+        },7,10), .97);
         const k = O.karakter(); O.karakterTak(k, grup, 0, 0, 0, S, 0); k.bas.add(band); k.solOmuz.scale.setScalar(UZAT); k.sagOmuz.scale.setScalar(UZAT);
         o = V.oyuncuYap(k, 0, S, { kayMax: 2.4, xMax: 3.6 });
         dusmanlar.forEach(kapatD);
