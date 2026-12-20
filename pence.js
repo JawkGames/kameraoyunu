@@ -1,6 +1,6 @@
 // Interactive Game — PENÇE MAKİNESİ (1 kişi) ve PENÇE DÜELLOSU (2 kişi)
 // Pençe makinesinin üstünde oyuncağın oturuyor. Yumruklarını çevirerek pençeyi sağa sola götür (ileri geri kendiliğinden gider).
-// Tam oyuncağın üstündeyken ellerini kaldır: pençe iner, tutar, kovaya bırakır. Ayı 3, ördek 2, top 1 puan. 2 kişi: iki makine, aynı oyuncaklar.
+// Tam oyuncağın üstündeyken ellerini kaldır: pençe iner, tutar, kovaya bırakır. Kulaklık 3, parfüm 2, telefon kutusu 1 puan. 2 kişi: iki makine, aynı oyuncaklar.
 import ortakKur from "./yeniOrtak.js";
 export default function penceKur(O) {
   const K = ortakKur(O);
@@ -10,39 +10,27 @@ export default function penceKur(O) {
   const AD = O.oyuncuAdlari, BX = 4.0, BZ = 3.0, YUK = 5.2, YDIP = 1.0, CX = 3.3, CZ = 1.9, ADET = 13;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+  // Ödüller (yetişkin ödül makinesi): 0 kulaklık (3 puan), 1 parfüm şişesi (2), 2 kutulu telefon (1)
   function oyuncakGeo(tip) {
     const l = [];
     if (tip === 0) {
-      kureL(l, 0xb87b4a, 0, 0.36, 0, 0.34, 0.37, 0.31, 12); kureL(l, 0xe9c9a0, 0, 0.34, 0.24, 0.18, 0.22, 0.12, 8);
-      kureL(l, 0xb87b4a, 0, 0.82, 0, 0.27, 0.27, 0.26, 12); kureL(l, 0xb87b4a, -0.21, 1.03, 0, 0.1, 0.1, 0.08, 8); kureL(l, 0xb87b4a, 0.21, 1.03, 0, 0.1, 0.1, 0.08, 8);
-      kureL(l, 0xe9c9a0, 0, 0.78, 0.21, 0.12, 0.09, 0.07, 8); kureL(l, R.siyah, 0, 0.81, 0.27, 0.04, 0.03, 0.03, 6);
-      kureL(l, R.siyah, -0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 6); kureL(l, R.siyah, 0.09, 0.9, 0.22, 0.04, 0.04, 0.03, 6);
-      for (const yan of [-1,1]) {
-        kureL(l,0xffad87,yan*0.21,1.035,0.056,0.065,0.067,0.04);
-        kureL(l,0x9f5428,yan*0.31,0.39,0.07,0.104,0.176,0.114);
-        kureL(l,0xb76c32,yan*0.22,0.145,0.18,0.155,0.148,0.16);
-        kureL(l,0xf7c285,yan*0.22,0.145,0.301,0.09,0.086,0.054);
-        kureL(l,0xff2452,yan*0.096,0.58,0.274,0.095,0.079,0.043);
-        kureL(l,0xffffff,yan*0.09+0.012,0.913,0.248,0.012,0.012,0.011,8);
+      for (const yan of [-1, 1]) {
+        silL(l, 0x1e1f22, yan * 0.34, 0.32, 0, 0.27, 0.16, 0, PI / 2, 24);      // kulak yastığı
+        silL(l, 0x34363a, yan * 0.43, 0.32, 0, 0.23, 0.06, 0, PI / 2, 24);      // kap
+        silL(l, 0x9aa0a6, yan * 0.465, 0.32, 0, 0.12, 0.012, 0, PI / 2, 20);     // metal logo halkası
+        kutu(l, 0xb6bbc0, yan * 0.4, 0.58, 0, 0.03, 0.22, 0.05);                 // kaydırma çubuğu
       }
-      kureL(l,0xffbd28,0,0.58,0.32,0.051,0.055,0.035);
+      l.push(p(O.simit(0.42, 0.035, PI, 24), 0x2a2b2e, 0, 0.66, 0));            // kafa bandı
+      l.push(p(O.simit(0.4, 0.02, PI, 24), 0x8d9297, 0, 0.66, 0));
     } else if (tip === 1) {
-      kureL(l, R.sari, 0, 0.3, 0, 0.33, 0.27, 0.39, 12); kureL(l, 0xf2c12e, -0.28, 0.34, 0, 0.09, 0.16, 0.22, 8); kureL(l, 0xf2c12e, 0.28, 0.34, 0, 0.09, 0.16, 0.22, 8);
-      kureL(l, R.sari, 0, 0.72, 0.15, 0.21, 0.21, 0.2, 12); kureL(l,0xf86a14,0,0.684,0.384,0.125,0.047,0.115);
-      kureL(l,0xff9625,0,0.715,0.386,0.124,0.044,0.115);
-      for (const yan of [-1,1]) {
-        kureL(l,0xff8424,yan*0.146,0.07,0.109,0.123,0.054,0.18);
-        kureL(l,0xff9974,yan*0.14,0.721,0.287,0.039,0.023,0.028);
-      }
-      silL(l,0x1263c2,0,0.898,0.133,0.186,0.051);
-      kureL(l,0x159dff,0,0.932,0.114,0.149,0.095,0.139);
-      kureL(l,0xff4054,0,1.028,0.114,0.042,0.04,0.042);
-      kureL(l, R.siyah, -0.07, 0.78, 0.32, 0.035, 0.035, 0.03, 6); kureL(l, R.siyah, 0.07, 0.78, 0.32, 0.035, 0.035, 0.03, 6);
+      kutu(l, 0xb9874a, 0, 0.3, 0, 0.42, 0.56, 0.24);                            // amber cam gövde
+      kutu(l, 0xe2c79a, 0, 0.3, 0.125, 0.3, 0.2, 0.01);                           // etiket
+      silL(l, 0xc9a24a, 0, 0.62, 0, 0.06, 0.08);
+      kutu(l, 0x1f1f21, 0, 0.75, 0, 0.2, 0.2, 0.2);                              // siyah kapak
     } else {
-      kureL(l, 0x156cd8, 0, 0.31, 0, 0.31, 0.31, 0.31, 14); kureL(l, R.beyaz, 0, 0.31, 0, 0.32, 0.07, 0.32, 14); kureL(l, R.sari, 0, 0.31, 0, 0.07, 0.32, 0.32, 12);
-    }
-    if (tip===2) {
-      for (const yan of [-1,1]) K.cevre.yildizL(l,0xff4c62,yan*0.141,0.447,0.247,0.098);
+      kutu(l, 0xe9e8e3, 0, 0.18, 0, 0.42, 0.36, 0.7);                             // beyaz ürün kutusu
+      kutu(l, 0x2a2c30, 0, 0.365, 0, 0.32, 0.01, 0.6);                            // kapakta telefon görseli
+      kutu(l, 0x9aa1a8, 0.1, 0.372, -0.22, 0.07, 0.01, 0.07);                     // kamera adası
     }
     return O.birlestir(l);
   }
@@ -54,14 +42,14 @@ export default function penceKur(O) {
       const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x394c78)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
       const o = [], par = [];
       for (let i = 0; i < 12; i++) {
-        const renk = [0xf84c9b, 0x198eec, 0xffbf12, 0x16ba5d][i % 4], hh = 6 + (i % 3) * 2;
+        const renk = [0xd04a7a, 0x2f86c8, 0xd9a52a, 0x3aa06a][i % 4], hh = 6 + (i % 3) * 2;
         const x = -22 + i * 4;
-        kutu(o, [0x413288, 0x213f85, 0x643882][i % 3], x, hh / 2, -14, 3.05, hh, 1.15);
-        kutu(o, 0x405ba2, x, 0.16, -13.9, 3.18, 0.32, 1.31);
+        kutu(o, [0x26282d, 0x2e3036, 0x23252a][i % 3], x, hh / 2, -14, 3.05, hh, 1.15);      // oyun salonunda arka sıra makineler / koyu dolaplar
+        kutu(o, 0x3a3c42, x, 0.16, -13.9, 3.18, 0.32, 1.31);
         for (let j = 1; j * 1.43 < hh - 0.5; j++) {
           const y = j * 1.43;
-          kutu(o, 0x4578c0, x, y - 0.43, -13.42, 2.74, 0.12, 0.17);
-          for (let k = -2; k <= 2; k++) kutu(o, [0xef593a, 0xf8b827, 0x069d9f, 0x9052d4][(j + k + i + 2) % 4], x + k * 0.5, y,
+          kutu(o, 0x55585f, x, y - 0.43, -13.42, 2.74, 0.12, 0.17);
+          for (let k = -2; k <= 2; k++) kutu(o, [0x7a2f2a, 0xa8873e, 0x2f5d7a, 0x4d4f52][(j + k + i + 2) % 4], x + k * 0.5, y,
             -13.48, 0.42, 0.68, 0.14);
         }
         kutu(par, renk, x, hh + 0.15, -13.4, 2.6, 0.17, 0.11);
@@ -90,7 +78,7 @@ export default function penceKur(O) {
       kasa(ton,0,YUK+1.46,BZ+1.02,9.34,0.69,0.18,0.08);
       kasa(gece,0,0.38,BZ+0.84,9.5,0.73,0.34,0.16);
       kasa(ton,0,0.61,BZ+1.09,5.1,0.31,0.73,0.12);
-      for (let j=-2;j<=2;j++) K.cevre.yildizL(par, j%2 ? 0xffffff : 0xffd83d,s.cx+j*0.68,YUK+1.49,BZ+1.14,j?0.25:0.39,j*0.18);
+      for (let j=-6;j<=6;j++) kureL(par, j%2 ? 0xfff3d6 : 0xffd27a,s.cx+j*0.34,YUK+1.49,BZ+1.14,0.07,0.07,0.04);      // pano LED sırası
       for (const z of [-2.68,2.68]) kutu(l,0x657999,s.cx,YUK+0.8,z,8.98,0.12,0.13);
       for (const yan of [-1,1]) {
         for (let j=0;j<7;j++) {
@@ -102,7 +90,7 @@ export default function penceKur(O) {
         kutu(par,i ? 0x57ffef : 0xffb3db,s.cx+yan*4.59,3.48,BZ+0.935,0.081,5.61,0.05);
         for (let j=0;j<4;j++) {
           const dx=yan*(0.69+j*0.94);
-          K.cevre.yildizL(l, i ? 0x7be5ff : 0xffac72,s.cx+dx,2.62+(j%2)*1.36,-3.49,0.37,j);
+          kutu(l, i ? 0x26476b : 0x5a2a3e,s.cx+dx,2.62+(j%2)*1.36,-3.49,0.6,0.9,0.03);      // arka vitrinde ürün afişleri
         }
       }
       kasa(gece,0,0.79,BZ+1.16,1.48,0.064,0.42,0.023);

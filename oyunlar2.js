@@ -11,7 +11,7 @@ import tankKur from "./tank.js";
 import cevreKur from "./cevre.js";
 import { POZLAR as POZ_ORTAK, bacakYeni, bacakOlc, ayakGordu, bacakHata, pozSec, bacakYumusat, bacakYaz, bacakSifirla } from "./pozlar.js";
 export default function oyunlar2Kur(O) {
-  const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
+  const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mCam, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
   const C = O.cevre || (O.cevre = cevreKur(O));
   const T = s => O.t(s);
   const us = (dt, k) => 1 - Math.exp(-dt * k);
@@ -83,21 +83,7 @@ export default function oyunlar2Kur(O) {
   // Ortak modeller (tüm oyunlarla paylaşılan merkezi cevre.js ağaçları)
   const cam = () => C.camAgacGeo(false);
   const karliCam = () => C.camAgacGeo(true);
-  const kardanAdam = () => birlestir([
-    p(kure(16), 0xf7fbff, 0, 0.72, 0, 0, 0, 0, 0.78, 0.74, 0.78), p(kure(16), 0xf7fbff, 0, 1.66, 0, 0, 0, 0, 0.54), p(kure(14), 0xffffff, 0, 2.38, 0, 0, 0, 0, 0.39),
-    p(koni(12), R.turuncu, 0, 2.36, 0.5, PI / 2, 0, 0, 0.085, 0.38, 0.085),
-    p(kure(8), R.siyah, -0.14, 2.48, 0.34, 0, 0, 0, 0.055), p(kure(8), R.siyah, 0.14, 2.48, 0.34, 0, 0, 0, 0.055),
-    p(kure(6), 0xffffff, -0.12, 2.5, 0.39, 0, 0, 0, 0.02), p(kure(6), 0xffffff, 0.16, 2.5, 0.39, 0, 0, 0, 0.02),
-    p(kure(8), 0xff9aa8, -0.24, 2.34, 0.31, 0, 0, 0, 0.075, 0.05, 0.03), p(kure(8), 0xff9aa8, 0.24, 2.34, 0.31, 0, 0, 0, 0.075, 0.05, 0.03),
-    // Kömür düğmeler + dal kollar + püsküllü atkı + şeritli silindir şapka
-    p(kure(8), R.siyah, 0, 1.82, 0.52, 0, 0, 0, 0.055), p(kure(8), R.siyah, 0, 1.56, 0.53, 0, 0, 0, 0.055), p(kure(8), R.siyah, 0, 1.28, 0.62, 0, 0, 0, 0.055),
-    p(kapsul(0.035, 0.65), R.koyuAhsap, -0.68, 1.72, 0.05, 0, 0, 1.15), p(kapsul(0.035, 0.65), R.koyuAhsap, 0.68, 1.72, 0.05, 0, 0, -1.15),
-    p(simit(0.41, 0.085, PI * 2, 20), R.kirmizi, 0, 2.02, 0, PI / 2, 0, 0),
-    p(yKutu(0.16, 0.44, 0.08, 0.03), R.kirmizi, 0.26, 1.76, 0.38, -0.25, 0, 0.2),
-    p(yKutu(0.17, 0.07, 0.09, 0.02), R.beyaz, 0.29, 1.64, 0.42, -0.25, 0, 0.2),
-    p(sil(16), 0x241e2e, 0, 2.74, 0, 0, 0, 0, 0.36, 0.065, 0.36), p(sil(16), 0x241e2e, 0, 3.0, 0, 0, 0, 0, 0.24, 0.48, 0.24),
-    p(sil(16), R.kirmizi, 0, 2.83, 0, 0, 0, 0, 0.25, 0.1, 0.25)
-  ]);
+  const kardanAdam = () => O.N.GEO.karCiti();      // kardan adam yerine gerçek pist güvenlik çiti (ortak nesne)
   const kaya = C.kayaGeo;
   const agac = () => C.yaprakAgacGeo();
   function topGeo(r) {
@@ -754,9 +740,9 @@ export default function oyunlar2Kur(O) {
         arkaM.position.y = 2.55; grup.add(arkaM);
         const l = [];
         for (const x of [-3.65, 3.65]) {
-          kupEkle(l, 0.92, 0, x < 0 ? R.kirmizi : R.mavi, R.krem, 0.2, x, -2);
-          kupEkle(l, 0.82, 0.92, x < 0 ? R.sari : R.yesil, R.krem, -0.3, x, -2);
-          l.push(p(yKutu(0.2, 0.14, 52, 0.04), R.turkuaz, x, 0.07, -24));
+          O.N.plyoL(l, x, 0, -2, 0.92, 0.2);
+          O.N.plyoL(l, x, 0.92, -2, 0.62, -0.3, 0x9c7a52);
+          l.push(p(yKutu(0.12, 0.01, 52, 0.004), 0xc9a23a, x, 0.006, -24));      // zemin bandı (sarı yer bandı)
         }
         grup.add(ag(l));
       },
@@ -1747,20 +1733,16 @@ export default function oyunlar2Kur(O) {
           p(simit(2.2, 0.065, PI * 2, 32), R.sari, 0, 0.08, 0, PI / 2, 0, 0),
           p(sil(24), 0x5be0d2, 0, 0.082, 0, 0, 0, 0, 1.45, 0.02, 1.45)
         ];
-        kupEkle(l, 1.0, 0, R.kirmizi, R.krem, 0.2, -3.6, 0); kupEkle(l, 0.9, 1.0, R.sari, R.krem, -0.3, -3.6, 0);
-        kupEkle(l, 1.0, 0, R.mavi, R.krem, -0.2, 3.6, 0); kupEkle(l, 0.9, 1.0, R.yesil, R.krem, 0.3, 3.6, 0);
+        O.N.plyoL(l, -3.6, 0, 0, 1.0, 0.2); O.N.plyoL(l, -3.6, 1.0, 0, 0.9, -0.3, 0x9c7a52);      // ipin bağlı olduğu spor kutuları
+        O.N.plyoL(l, 3.6, 0, 0, 1.0, -0.2); O.N.plyoL(l, 3.6, 1.0, 0, 0.9, 0.3, 0x9c7a52);
         grup.add(ag(l), ag([
           p(sil(12), 0, -3.0, 1.45, 0, 0, 0, PI / 2, 0.09, 0.56, 0.09), p(sil(12), 0, 3.0, 1.45, 0, 0, 0, PI / 2, 0.09, 0.56, 0.09),
           p(simit(0.14, 0.03, PI * 2, 14), 0, -3.14, 1.45, 0, 0, PI / 2, 0), p(simit(0.14, 0.03, PI * 2, 14), 0, 3.14, 1.45, 0, 0, PI / 2, 0)
         ], true, mCelik));
         const nok = []; for (let i = 0; i <= 24; i++) { const u = i / 24, a = u * PI; nok.push(new THREE.Vector3(-2.8 + u * 5.6, -Math.sin(a) * 1.4, 0)); }
         ip = new THREE.Group(); ip.position.y = 1.45;
-        const ipAg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(nok), 48, 0.048, 8, false), new THREE.MeshStandardMaterial({ color: 0xff5fa2, roughness: 0.35 }));
+        const ipAg = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(nok), 48, 0.048, 8, false), new THREE.MeshStandardMaterial({ color: 0x9e2227, roughness: 0.45 }));
         ipAg.castShadow = true; ip.add(ipAg);
-        // İpin orta bölümünde renkli oyuncak boncuklar (görünürlüğü artırır)
-        const boncuk = [];
-        for (let i = 7; i <= 17; i++) { const pt = nok[i]; boncuk.push(p(kure(10), i % 2 ? R.sari : R.beyaz, pt.x, pt.y, pt.z, 0, 0, 0, 0.088)); }
-        ip.add(ag(boncuk, true, mBoya));
         grup.add(ip);
       },
       ac() {

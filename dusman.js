@@ -291,13 +291,13 @@ export default function dusmanKur(O, Y) {
       toprakM = new THREE.Mesh(new THREE.PlaneGeometry(gen, 70), new THREE.MeshStandardMaterial({ map: toprakDk, roughness: 0.95 }));
       toprakM.rotation.x = -PI / 2; toprakM.position.set(0, 0.012, -27); toprakM.receiveShadow = true; grup.add(toprakM);
       const l = [], kaba = [];
-      const kum = (x, z, ry) => { for (let i = 0; i < 5; i++) for (let k = 0; k < 2; k++) l.push(p(kapsul(0.13, 0.32), 0xb79a62, x + (i - 2) * 0.5 * Math.cos(ry) + (k ? 0.25 : 0), 0.14 + k * 0.24, z + (i - 2) * 0.5 * Math.sin(ry), 0, ry, PI / 2)); };
+      const kum = (x, z, ry) => O.N.siperL(l, x, z, ry, 5, 2);
       const kirpi = (x, z, r) => { for (let i = 0; i < 3; i++) l.push(p(yKutu(0.09, 1.15, 0.09, 0.02), 0x6b6f7a, x, 0.4, z, i === 0 ? 0.8 : i === 1 ? -0.8 : 0, r + i * 1.05, i === 2 ? 0.8 : 0)); };
-      const varil = (x, z, renk) => l.push(p(sil(14), renk, x, 0.38, z, 0, 0, 0, 0.28, 0.76, 0.28), p(sil(14), 0x3a3a44, x, 0.58, z, 0, 0, 0, 0.29, 0.05, 0.29), p(sil(14), 0x3a3a44, x, 0.18, z, 0, 0, 0, 0.29, 0.05, 0.29));
+      const varil = (x, z, renk) => O.N.varilL(l, x, 0, z, renk, 0.86);
       for (const s of [-1, 1]) {
         kum(s * (gen / 2 + 1.2), -2.5, s * 0.25); kum(s * (gen / 2 + 1.6), -14, -s * 0.2);
         for (let z = -6; z > -48; z -= 9 + Math.random() * 4) kirpi(s * (gen / 2 + 0.6 + Math.random() * 1.5), z, Math.random());
-        varil(s * (gen / 2 + 2.6), -6.5, R.kirmizi); varil(s * (gen / 2 + 3.1), -7.2, 0x4b5627);
+        varil(s * (gen / 2 + 2.6), -6.5, 0x6b3a2a); varil(s * (gen / 2 + 3.1), -7.2, 0x4b5627);
         for (let z = 6; z > -70; z -= 3.5 + Math.random() * 3) {
           const x = s * (gen / 2 + 4 + Math.random() * 14), m = new THREE.Mesh(Math.random() < 0.5 ? agacGeo : camGeo, mPlastik);
           m.position.set(x, 0, z); m.scale.setScalar(0.8 + Math.random() * 0.5); m.rotation.y = Math.random() * 6; m.castShadow = true; grup.add(m);

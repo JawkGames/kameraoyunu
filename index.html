@@ -475,7 +475,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.04";
+const SURUM = "0.05";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1445,32 +1445,6 @@ const R = { kirmizi: 0xc4262b, turuncu: 0xe06a1f, sari: 0xe8b72c, yesil: 0x3f8f3
 const CANLI = [R.kirmizi, R.turuncu, R.sari, R.yesil, R.turkuaz, R.mavi, R.mor, R.pembe];
 
 // --- Oyuncak parçaları ---
-function kupEkle(liste, boyut, y, renk, panel, ry = 0, x = 0, z = 0) {
-  const cy = y + boyut / 2, b = boyut;
-  liste.push(p(yKutu(b, b, b, b * 0.09), renk, x, cy, z, 0, ry, 0));
-  const s = b * 0.66, d = b / 2 + 0.005, cR = b * 0.36;
-  for (let i = 0; i < 4; i++) {
-    const a = ry + i * PI / 2, sn = Math.sin(a), cs = Math.cos(a);
-    liste.push(
-      p(yKutu(s, s, 0.055, 0.02), panel, x + sn * d, cy, z + cs * d, 0, a, 0),
-      p(yKutu(s * 0.82, s * 0.82, 0.025, 0.012), 0xffffff, x + sn * (d + 0.018), cy, z + cs * (d + 0.018), 0, a, 0)
-    );
-    // Yüzlerde renkli kabartma şekil (kare/baklava/daire/üçgen dönüşümlü)
-    const amblem = i % 2 === 0
-      ? p(yKutu(b * 0.26, b * 0.26, 0.03, 0.012), renk, x + sn * (d + 0.03), cy, z + cs * (d + 0.03), 0, a, PI / 4)
-      : p(sil(12), renk, x + sn * (d + 0.03), cy, z + cs * (d + 0.03), PI / 2, 0, -a, b * 0.16, 0.028, b * 0.16);
-    liste.push(amblem);
-  }
-  liste.push(
-    p(yKutu(s, 0.055, s, 0.02), panel, x, y + b + 0.005, z, 0, ry, 0),
-    p(sil(12), renk, x, y + b + 0.03, z, 0, ry, 0, b * 0.17, 0.03, b * 0.17)
-  );
-  // Köşe ahşap perçin noktaları (üst)
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    const rx = sx * cR, rz = sz * cR, wx = rx * Math.cos(ry) + rz * Math.sin(ry), wz = -rx * Math.sin(ry) + rz * Math.cos(ry);
-    liste.push(p(kure(6), R.krem, x + wx, y + b + 0.01, z + wz, 0, 0, 0, b * 0.032));
-  }
-}
 // Koşu engelleri ve kenar süsleri: ortak gerçekçi nesne kütüphanesi (nesne.js). Oyuncak küp, kalem, cetvel, roket, ayıcık yok.
 const N = nesneKur({ THREE, p, birlestir, kure, sil, yKutu });
 const G = {
@@ -4288,7 +4262,7 @@ const oyuncuAdlari = {
 };
 const O = { PZ: OG_PZ, grafikDuzeyi, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
-  oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
+  oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,

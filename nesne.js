@@ -102,6 +102,66 @@ export function nesneKur(A) {
       for (const dy of [-0.46, -0.17, 0.17, 0.46]) { const [ox, oz] = don(h * dy, 0, ry); l.push(p(sil(24), new THREE.Color(renk).multiplyScalar(0.8).getHex(), cx + ox, y + r, cz + oz, 0, ry, PI / 2, r * 1.035, 0.035 * s, r * 1.035)); }
     }
   }
+  // Ahşap fıçı: şişkin gövde, ayrı tahta (çıta) tonları, demir çemberler, kapak tahtaları
+  const ficiGeo = (() => {
+    const g = new THREE.CylinderGeometry(1, 1, 1, 28, 8), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const y = P.getY(i), k = 1 + 0.14 * Math.cos(y * PI); P.setXYZ(i, P.getX(i) * k, y, P.getZ(i) * k); }
+    g.computeVertexNormals();
+    return tonla(g, (x, y, z) => { const a = Math.atan2(z, x), cita = Math.floor((a + PI) / (PI * 2) * 18); const v = 0.8 + 0.2 * ((cita * 0.618) % 1) + 0.06 * gurultu(x * 3, y * 9, z * 3) - (Math.abs(Math.sin(a * 9)) < 0.06 ? 0.25 : 0); return [v, v * 0.94, v * 0.86]; });
+  })();
+  function ficiL(l, x, y, z, boy = 0.9, renk = 0x7a5332, yatik = false, ry = 0) {
+    const r = boy * 0.36, demir = 0x34363a;
+    if (!yatik) {
+      l.push(p(ficiGeo, renk, x, y + boy / 2, z, 0, ry, 0, r, boy, r));
+      for (const [dy, k] of [[0.08, 1.04], [0.3, 1.12], [0.7, 1.12], [0.92, 1.04]]) l.push(p(sil(28), demir, x, y + boy * dy, z, 0, 0, 0, r * k * 1.01, boy * 0.035, r * k * 1.01));
+      for (let i = 0; i < 4; i++) l.push(p(tahtaGeo, new THREE.Color(renk).multiplyScalar(0.85).getHex(), x + (i - 1.5) * r * 0.46, y + boy * 0.985, z, 0, ry, 0, r * 0.44, 0.02, r * 1.75 * Math.sqrt(1 - ((i - 1.5) * 0.46) ** 2)));
+    } else {
+      l.push(p(ficiGeo, renk, x, y + r * 1.14, z, 0, ry, PI / 2, r, boy, r));
+      for (const dy of [-0.42, -0.2, 0.2, 0.42]) { const [ox, oz] = don(boy * dy, 0, ry); l.push(p(sil(28), demir, x + ox, y + r * 1.14, z + oz, 0, ry, PI / 2, r * (Math.abs(dy) > 0.3 ? 1.06 : 1.13), boy * 0.035, r * (Math.abs(dy) > 0.3 ? 1.06 : 1.13))); }
+    }
+    return boy;
+  }
+  // Saguaro kaktüsü: oluklu gövde ve kollar, dikenli ton
+  const kaktusGeo = (() => {
+    const g = new THREE.CylinderGeometry(1, 1, 1, 24, 6), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), z = P.getZ(i), a = Math.atan2(z, x), k = 1 - 0.09 * Math.max(0, Math.cos(a * 12)); P.setXYZ(i, x * k, P.getY(i), z * k); }
+    g.computeVertexNormals();
+    return tonla(g, (x, y, z) => { const a = Math.atan2(z, x), v = 0.86 + 0.18 * Math.cos(a * 12) + 0.05 * gurultu(x * 4, y * 6, z * 4); return [v, v, v * 0.95]; });
+  })();
+  const kaktusUcGeo = tonla(new THREE.SphereGeometry(1, 24, 8, 0, PI * 2, 0, PI / 2), (x, y, z) => { const a = Math.atan2(z, x), v = 0.86 + 0.18 * Math.cos(a * 12); return [v, v, v * 0.95]; });
+  function kaktusL(l, x, z, b = 1, renk = 0x4d6b3a, ry = 0) {
+    const r = 0.22 * b, h = 2.1 * b;
+    l.push(p(kaktusGeo, renk, x, h / 2, z, 0, ry, 0, r, h, r), p(kaktusUcGeo, renk, x, h, z, 0, ry, 0, r, r * 0.9, r));
+    for (const [s, yk, uz] of [[-1, 0.42, 0.62], [1, 0.58, 0.48]]) {
+      const kr = r * 0.68, dx = s * r * 2.1, [ox, oz] = don(dx, 0, ry), [mx, mz] = don(s * r * 1.05, 0, ry);
+      l.push(p(kaktusGeo, renk, x + mx, h * yk, z + mz, 0, ry, PI / 2, kr, r * 2.1, kr));      // yatay dirsek
+      l.push(p(kaktusGeo, renk, x + ox, h * yk + h * uz * 0.5, z + oz, 0, ry, 0, kr, h * uz, kr), p(kaktusUcGeo, renk, x + ox, h * yk + h * uz, z + oz, 0, ry, 0, kr, kr * 0.9, kr));
+      l.push(p(kure(12), renk, x + ox, h * yk, z + oz, 0, 0, 0, kr, kr, kr));
+    }
+  }
+  // Kum torbası: şişkin dikdörtgen çuval, dokuma tonu; siperL ile kaydırmalı sıralar
+  const torbaGeo = (() => {
+    const g = new THREE.SphereGeometry(1, 16, 10), P = g.attributes.position;
+    for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = P.getZ(i), k = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e); P.setXYZ(i, k(x, 0.55), k(y, 0.8) * (1 - 0.08 * Math.abs(x)), k(z, 0.55)); }
+    g.computeVertexNormals();
+    return tonla(g, (x, y, z) => { const v = 0.84 + 0.06 * Math.sin(x * 60) * Math.sin(z * 60) + 0.12 * gurultu(x * 3, y * 3, z * 3); return [v, v * 0.97, v * 0.88]; });
+  })();
+  function siperL(l, x, z, ry = 0, adet = 3, sira = 2, renk = 0xa89670) {
+    for (let r = 0; r < sira; r++) for (let k = 0; k < adet - (r % 2); k++) {
+      const u = (k - (adet - 1 - (r % 2)) / 2) * 0.56, [ox, oz] = don(u, 0, ry), ton = new THREE.Color(renk).multiplyScalar(0.92 + ((k * 7 + r * 3) % 5) * 0.03).getHex();
+      l.push(p(torbaGeo, ton, x + ox, 0.13 + r * 0.24, z + oz, 0, ry + (k % 2 - 0.5) * 0.08, 0, 0.29, 0.13, 0.19));
+    }
+  }
+  // Spor salonu sıçrama kutusu (plyo): kontrplak gövde, koyu kenar bantları, kauçuk üst yüz
+  function plyoL(l, x, y, z, b = 0.9, ry = 0, renk = 0xb08c60) {
+    const ekle = (r, dx, dy, dz, w, h, d) => { const [ox, oz] = don(dx, dz, ry); l.push(p(tahtaGeo, r, x + ox, y + dy, z + oz, 0, ry, 0, w, h, d)); };
+    const kenar = new THREE.Color(renk).multiplyScalar(0.6).getHex();
+    ekle(renk, 0, b * 0.5, 0, b, b * 0.97, b * 0.8);
+    for (const s of [-1, 1]) { ekle(kenar, s * b * 0.495, b * 0.5, 0, b * 0.03, b * 0.97, b * 0.81); ekle(kenar, 0, b * 0.5, s * b * 0.395, b * 1.01, b * 0.97, b * 0.02); }
+    l.push(p(yKutu(b * 0.98, b * 0.04, b * 0.78, b * 0.015), 0x202224, x, y + b * 0.985, z, 0, ry, 0));
+    for (const s of [-1, 1]) { const [ox, oz] = don(0, s * b * 0.405, ry); l.push(p(yKutu(b * 0.3, b * 0.09, 0.02, 0.03), 0x161616, x + ox, y + b * 0.72, z + oz, 0, ry, 0)); }      // tutma deliği
+    return b;
+  }
   // Kaya (tekil): boy, en, derinlik ölçüleri ayrı; üstte isteğe bağlı yosun
   function kayaL(l, x, y, z, sx, sy = sx * 0.7, sz = sx * 0.85, renk = 0x7c776e, yosun = true, ry = 0) {
     l.push(p(kayaGeo, renk, x, y + sy * 0.78, z, 0.2, ry, 0.1, sx, sy, sz));
@@ -185,8 +245,15 @@ export function nesneKur(A) {
     egrelti: () => hazir("egrelti", l => { egreltiL(l, 0, 0, 1.1); egreltiL(l, 0.9, 0.5, 0.8, 0x456632); egreltiL(l, -0.7, 0.6, 0.7); }),
     devrikKutuk: () => hazir("devrikKutuk", l => { kutukL(l, 0, 0, 0, 3.2, 0.42, 0.4); egreltiL(l, 1.2, 0.8, 0.8); }),
     harabe: () => hazir("harabe", l => { sutunL(l, 0, 0, 2.6); tasDuvarL(l, 1.6, 0.4, 2.2, 0.9, 0.3); }),
+    // Kayak pisti güvenlik çiti: ahşap direkler + turuncu plastik ağ, dibinde kar yığını (kardan adam yerine)
+    karCiti: () => hazir("karCiti", l => {
+      for (const s of [-1, 1]) l.push(p(kabukGeo, 0x6b5238, s * 0.95, 0.75, 0, 0, s, 0.04 * s, 0.06, 1.5, 0.06));
+      for (let j = 0; j < 7; j++) l.push(p(sil(6), 0xd25a22, 0, 0.32 + j * 0.15 + Math.sin(j) * 0.01, 0.02, 0, 0, PI / 2, 0.016, 1.9, 0.016));
+      for (let i = 0; i < 13; i++) l.push(p(sil(6), 0xd25a22, -0.9 + i * 0.15, 0.78, 0.02, 0, 0, 0, 0.014, 0.95, 0.014));
+      for (let i = 0; i < 4; i++) l.push(p(kure(10), 0xf1f4f7, -0.9 + i * 0.6, 0.06, 0.05, 0, i, 0, 0.55, 0.22 + (i % 2) * 0.06, 0.4));
+    }),
     sandikYigin: () => hazir("sandikYigin", l => { sandikL(l, 0, 0, 0, 1.2, 0.2); sandikL(l, 1.3, 0, 0.1, 1.2, -0.1, 0x7a5d3e); sandikL(l, 0.6, 1.2, 0.05, 1.1, 0.4); varilL(l, -1.0, 0, 0.6, 0x3d5a35); })
   };
 
-  return { GEO, tonla, puruzle, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL };
+  return { GEO, tonla, puruzle, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL, ficiL, kaktusL, siperL, plyoL };
 }

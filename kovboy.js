@@ -9,7 +9,7 @@ export default function kovboyKur(O, Y) {
   const { Pz, us, ag, grupYap, kalp } = Y;
   const T = s => O.t(s);
   const FX = efektYap(O);
-  const KUM = 0xd9ad6c, TAHTA = 0x9a6236, TAHTA_A = 0xc58a4f, TAHTA_K = 0x6e4426;
+  const KUM = 0xb89a72, TAHTA = 0x7a5436, TAHTA_A = 0x93704c, TAHTA_K = 0x5a3d28;      // kuru toprak, eskimiş tahta
 
   // ---------------------------------- HEDEF TÜRLERİ (tek tablo) ----------------------------------
   //  r: vuruş küresi yarıçapı, puan, cy: kürenin tabandan yüksekliği, yer: hangi noktalara çıkar
@@ -337,7 +337,7 @@ export default function kovboyKur(O, Y) {
       geo.haydut = haydutGeo(); geo.dost = dostGeo();
       const l = [], kaba = [];
       // Ahşap kaldırımlar, cepheler, saçaklar, pencereler, yazılı tabelalar
-      const binaRenk = [0xb5523b, 0xd8a24a, 0x4f9a94, 0x8c5a3c, 0xc96f4a, 0x6f8fb0];
+      const binaRenk = [0x7e3b2c, 0xa98546, 0x5d7f78, 0x7a5a3e, 0x8f5d44, 0x6c7d8a];      // eskimiş boyalı ahşap
       const yazi = ["SALOON", "SHERIFF", "BANK", "HOTEL", "STORE", "BARBER", "POST", "SALOON"];
       let yi = 0;
       for (const s of [-1, 1]) {
@@ -347,7 +347,9 @@ export default function kovboyKur(O, Y) {
         let z0 = 3;
         for (let b = 0; b < 6; b++) {
           const gen = 5.2 + Math.random() * 1.2, h = 3.6 + Math.random() * 1.6, zc = z0 - gen / 2, renk = binaRenk[(b * 2 + (s > 0 ? 1 : 0)) % binaRenk.length];
-          l.push(p(yKutu(0.3, h, gen - 0.15, 0.04), renk, fx, h / 2, zc), p(yKutu(0.32, 0.18, gen - 0.1, 0.03), 0xf3e6cf, fx, h, zc));
+          l.push(p(yKutu(0.3, h, gen - 0.15, 0.04), renk, fx, h / 2, zc), p(yKutu(0.32, 0.18, gen - 0.1, 0.03), 0xcfc3a8, fx, h, zc));
+          const golge = new THREE.Color(renk).multiplyScalar(0.7).getHex();
+          for (let yy = 0.22; yy < h - 0.2; yy += 0.22) l.push(p(yKutu(0.02, 0.03, gen - 0.18, 0.004), golge, fx - s * 0.155, yy, zc));      // bindirme tahta (siding) gölgeleri
           kaba.push(p(yKutu(3.5, h - 0.4, gen - 0.3, 0.05), renk, fx + s * 1.9, (h - 0.4) / 2, zc));      // binanın gövdesi (arkası)
           // saçak + direkler
           l.push(p(yKutu(2.1, 0.08, gen - 0.2, 0.02), TAHTA, s * 5.25, 2.35, zc, 0, 0, s * 0.12));
@@ -374,8 +376,8 @@ export default function kovboyKur(O, Y) {
         }
       }
       // Fıçılar ve sandıklar (üstlerine şişe / teneke konur, arkalarından haydut fırlar)
-      const varil = (x, z) => { l.push(p(sil(16), 0x8a5a2a, x, 0.45, z, 0, 0, 0, 0.36, 0.9, 0.36), p(kure(16), 0x9a6a36, x, 0.45, z, 0, 0, 0, 0.385, 0.32, 0.385), p(simit(0.37, 0.028, PI * 2, 18), 0x3a3a44, x, 0.16, z, PI / 2, 0, 0), p(simit(0.37, 0.028, PI * 2, 18), 0x3a3a44, x, 0.76, z, PI / 2, 0, 0), p(sil(16), 0x7a4a22, x, 0.9, z, 0, 0, 0, 0.33, 0.02, 0.33)); return 0.91; };
-      const sandik = (x, z) => { l.push(p(yKutu(0.8, 0.8, 0.8, 0.04), TAHTA_A, x, 0.4, z), p(yKutu(0.82, 0.08, 0.82, 0.02), TAHTA_K, x, 0.4, z), p(yKutu(0.08, 0.82, 0.82, 0.02), TAHTA_K, x, 0.4, z)); return 0.8; };
+      const varil = (x, z) => O.N.ficiL(l, x, 0, z, 0.9);
+      const sandik = (x, z) => { O.N.sandikL(l, x, 0, z, 0.8, Math.random() * 0.3 - 0.15, 0x8a6a48); return 0.8; };
       for (const s of [-1, 1]) for (const [z, tip] of [[-4.5, 0], [-8.5, 1], [-12.5, 0], [-17, 1], [-22, 0]]) {
         const x = s * (2.75 + Math.random() * 0.5), ust = tip ? sandik(x, z) : varil(x, z);
         yerler.push({ tip: "ust", x: x - 0.12, y: ust, z, dolu: false }, { tip: "ust", x: x + 0.14, y: ust, z: z + 0.05, dolu: false });
@@ -388,8 +390,8 @@ export default function kovboyKur(O, Y) {
       for (const [dx, dz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) kaba.push(p(sil(8), TAHTA_K, 3.5 + dx * 1.1, 2.6, KZ + dz * 1.1, 0, 0, 0, 0.1, 5.2, 0.1));
       kaba.push(p(sil(8), 0x9aa0ab, -3.8, 4, KZ + 2, 0, 0, 0, 0.12, 8, 0.12));
       for (let i = 0; i < 8; i++) kaba.push(p(yKutu(0.3, 1.6, 0.05, 0.02), R.beyaz, -3.8 + Math.cos(i * PI / 4) * 0.8, 8 + Math.sin(i * PI / 4) * 0.8, KZ + 2.15, 0, 0, i * PI / 4 + PI / 2));
-      for (let i = 0; i < 7; i++) kaba.push(p(yKutu(9 + Math.random() * 6, 5 + Math.random() * 6, 6, 1.2), [0xc2643c, 0xd07a48, 0xb5583a][i % 3], -36 + i * 12 + Math.random() * 3, 2.5, -78 - Math.random() * 14));
-      const kaktus = (x, z, b) => { l.push(p(kapsul(0.22 * b, 1.6 * b), 0x4f9a4a, x, 1.0 * b, z), p(kapsul(0.13 * b, 0.6 * b), 0x4f9a4a, x - 0.35 * b, 1.15 * b, z, 0, 0, 0.9), p(kapsul(0.12 * b, 0.5 * b), 0x4f9a4a, x - 0.52 * b, 1.55 * b, z), p(kapsul(0.13 * b, 0.5 * b), 0x4f9a4a, x + 0.33 * b, 1.4 * b, z, 0, 0, -0.9), p(kure(8), R.pembe, x, 2.0 * b, z, 0, 0, 0, 0.12 * b)); };
+      for (let i = 0; i < 7; i++) O.N.kayaL(kaba, -36 + i * 12 + Math.random() * 3, -0.5, -78 - Math.random() * 14, 6 + Math.random() * 3, 4 + Math.random() * 3.5, 4.5, [0x9a5a3c, 0xa8694a, 0x8a4e34][i % 3], false, i);      // kızıl kaya tepeler (mesa)
+      const kaktus = (x, z, b) => O.N.kaktusL(l, x, z, b, 0x4d6b3a, x * 1.7);
       for (const [x, z, b] of [[-2.4, -30, 1.1], [2.8, -33, 0.9], [-12, -6, 1.3], [12.5, -12, 1.2], [-11, -24, 1.4], [11, -30, 1.1], [0.5, -35, 0.8]]) kaktus(x, z, b);
       for (let z = -27; z > -37; z -= 1.6) l.push(p(sil(8), TAHTA, -1.6, 0.5, z, 0, 0, 0, 0.07, 1, 0.07), p(yKutu(0.06, 0.09, 1.6, 0.02), TAHTA_A, -1.6, 0.75, z - 0.8), p(yKutu(0.06, 0.09, 1.6, 0.02), TAHTA_A, -1.6, 0.4, z - 0.8));
       for (const s of [-1, 1]) for (const z of [-2, -15]) l.push(p(sil(8), TAHTA_K, s * 3.9, 0.55, z, 0, 0, 0, 0.07, 1.1, 0.07), p(sil(8), TAHTA_K, s * 3.9, 0.55, z - 1.4, 0, 0, 0, 0.07, 1.1, 0.07), p(sil(8), TAHTA_A, s * 3.9, 1.0, z - 0.7, PI / 2, 0, 0, 0.05, 1.5, 0.05));

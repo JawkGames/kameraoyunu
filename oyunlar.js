@@ -6,7 +6,7 @@ import { gercekCimDoku } from "./gercekci.js";
 import cevreKur from "./cevre.js";
 import { POZ_GORELI as POZLAR, bacakYeni, bacakOlc, ayakGordu, bacakHata, pozSec, bacakYumusat, bacakYaz, bacakSifirla } from "./pozlar.js";
 export default function oyunlariKur(O) {
-  const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, kupEkle, mPlastik, mBoya, mCam, mDokuma, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
+  const { Z, THREE, sahne, R, CANLI, PI, p, birlestir, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mCam, mDokuma, mGoz, mParlak, mMetal, mCelik, rast, sinirla, yaklas, D } = O;
   const C = O.cevre || (O.cevre = cevreKur(O));
   const ag = (parcalar, golge = true, m = mPlastik) => { const a = new THREE.Mesh(birlestir(parcalar), m); a.castShadow = golge; a.receiveShadow = true; return a; };
   const us = (dt, k) => 1 - Math.exp(-dt * k);
@@ -44,28 +44,27 @@ export default function oyunlariKur(O) {
     p(simit(0.2, 0.018, PI * 2, 24), R.sari, 0, -0.33, 0, PI / 2, 0, 0),
     p(kure(10), R.beyaz, 0.02, 0.06, 0.29, 0, 0, 0, 0.07, 0.11, 0.035)      // parlak dikiş yastığı
   ]);
-  const bombaGeo = () => birlestir([
-    p(kure(20), 0x241f30, 0, 0, 0, 0, 0, 0, 0.52),
-    p(sil(14), 0x5c6475, 0, 0.5, 0, 0, 0, 0, 0.15, 0.14, 0.15),
-    p(simit(0.155, 0.026, PI * 2, 16), 0x8b95a8, 0, 0.56, 0, PI / 2, 0, 0),
-    p(kapsul(0.032, 0.16), 0xd4a96a, 0.05, 0.66, 0, 0, 0, -0.35),
-    p(kapsul(0.03, 0.14), 0xc49556, 0.14, 0.78, 0, 0, 0, -0.85),
-    // Kıvılcım yıldızı + parlak beyaz parıltı + tehlike şeridi
-    p(kure(10), 0xff6b00, 0.24, 0.85, 0, 0, 0, 0, 0.11),
-    p(kure(8), 0xfff380, 0.24, 0.85, 0, 0, 0, 0, 0.075),
-    ...[0, 1, 2, 3, 4].map(i => p(koni(4), i % 2 ? 0xffe040 : 0xff5500, 0.24 + Math.cos(i * 1.25) * 0.11, 0.85 + Math.sin(i * 1.25) * 0.11, 0, 0, 0, i * 1.25 - PI / 2, 0.035, 0.12, 0.035)),
-    p(kure(10), 0xffffff, -0.19, 0.22, 0.42, 0, 0, 0, 0.1, 0.14, 0.05),
-    p(yKutu(0.24, 0.06, 0.04, 0.015), R.kirmizi, 0, -0.02, 0.51, 0, 0, 0.75),
-    p(yKutu(0.24, 0.06, 0.04, 0.015), R.kirmizi, 0, -0.02, 0.51, 0, 0, -0.75)
-  ]);
+  // "Dokunma" nesnesi: basınçlı gaz tüpü (kırmızı çelik gövde, vana, sarı-siyah tehlike bandı)
+  const bombaGeo = () => {
+    const l = [
+      p(new THREE.LatheGeometry([[0, -0.5], [0.3, -0.5], [0.34, -0.45], [0.34, 0.25], [0.3, 0.4], [0.16, 0.48], [0.1, 0.5], [0, 0.5]].map(([x, y]) => new THREE.Vector2(x, y)), 28), 0x9c1c1c),
+      p(sil(20), 0x2a2b2d, 0, -0.5, 0, 0, 0, 0, 0.35, 0.05, 0.35),
+      p(sil(12), 0xb08d3a, 0, 0.56, 0, 0, 0, 0, 0.07, 0.14, 0.07),                       // pirinç vana
+      p(simit(0.09, 0.022, PI * 2, 16), 0x2b2c2e, 0, 0.68, 0, PI / 2, 0, 0),             // vana kolu
+      p(sil(8), 0xb08d3a, 0.1, 0.58, 0, 0, 0, PI / 2, 0.025, 0.1, 0.025)
+    ];
+    for (let i = 0; i < 12; i++) l.push(p(yKutu(0.1, 0.12, 0.02, 0.004), i % 2 ? 0x1a1a1a : 0xe0b22a, Math.sin(i * PI / 6) * 0.345, 0.05, Math.cos(i * PI / 6) * 0.345, 0, i * PI / 6, 0.6));
+    return birlestir(l);
+  };
 
-  // Yolda toplanan can kalbi (araba oyunu): parlak dolgun kalp + altın çerçeve
+  // Yolda toplanan can: tamir çantası (kırmızı çelik alet kutusu, krom sap, kilitler, beyaz İngiliz anahtarı işareti)
   const kalpGeo = () => birlestir([
-    p(kure(18), R.kirmizi, -0.23, 0.22, 0, 0, 0, 0, 0.37, 0.37, 0.34),
-    p(kure(18), R.kirmizi, 0.23, 0.22, 0, 0, 0, 0, 0.37, 0.37, 0.34),
-    p(koni(16), R.kirmizi, 0, -0.18, 0, 0, 0, PI, 0.56, 0.8, 0.35),
-    p(kure(10), 0xff8fa3, -0.29, 0.34, 0.26, 0, 0, 0, 0.1, 0.12, 0.06),
-    p(kure(8), R.beyaz, -0.32, 0.37, 0.3, 0, 0, 0, 0.055)
+    p(yKutu(0.9, 0.48, 0.42, 0.05), 0xa81f1f, 0, 0, 0),
+    p(yKutu(0.92, 0.06, 0.44, 0.02), 0x7a1515, 0, 0.12, 0),
+    p(yKutu(0.5, 0.05, 0.08, 0.02), 0xc9ccd0, 0, 0.36, 0), p(yKutu(0.05, 0.12, 0.08, 0.02), 0xc9ccd0, -0.23, 0.3, 0), p(yKutu(0.05, 0.12, 0.08, 0.02), 0xc9ccd0, 0.23, 0.3, 0),
+    p(yKutu(0.08, 0.1, 0.03, 0.01), 0xb7babe, -0.3, 0.12, 0.225), p(yKutu(0.08, 0.1, 0.03, 0.01), 0xb7babe, 0.3, 0.12, 0.225),
+    p(yKutu(0.36, 0.06, 0.02, 0.01), 0xf2f2ee, 0, -0.06, 0.215, 0, 0, 0.6),
+    p(simit(0.07, 0.025, PI * 1.5, 12), 0xf2f2ee, 0.15, 0.05, 0.215, 0, 0, -0.3), p(simit(0.07, 0.025, PI * 1.5, 12), 0xf2f2ee, -0.15, -0.17, 0.215, 0, 0, 2.8)
   ]);
   const KALP_ARALIK = 500, KALP_MAKS = 5;
 
@@ -517,78 +516,46 @@ export default function oyunlariKur(O) {
   //  DANS PİSTİ — öndeki oyuncak bir duruş gösterir, ritim bitmeden aynısını yap
   // ===================================================================================================
   // Pozlar pozlar.js'te (Şekil Duvarı ile ortak, bacaklı pozlar dahil); burada ön kol üst kola göre açıyla: L = ekranın solu (senin sol kolun)
-  // Dans ayıcığı (1 ve 2 kişilik dans): bize dönük, kolları ayrı eklemli (kol.L / kol.R: omuz s, dirsek d)
-  function ayiYap() {
-    const g = new THREE.Group(), kol = {}, kahve = 0xb07a4a, kahveKoyu = 0x8f5f36, acik = 0xe8c49a, burun = 0x3a2418, papKoyu = 0xc42534;
-    const agM = (parcalar, m = mDokuma) => { const a = new THREE.Mesh(birlestir(parcalar, m === mDokuma), m); a.castShadow = true; a.receiveShadow = true; return a; };
-    const bp = [
-      // Gövde, krem karın yaması, yuvarlak kuyruk
-      p(kure(24), kahve, 0, 1.25, 0, 0, 0, 0, 0.75, 0.85, 0.65),
-      p(kure(20), acik, 0, 1.2, 0.43, 0, 0, 0, 0.46, 0.56, 0.28),
-      p(kure(12), kahve, 0, 0.72, -0.62, 0, 0, 0, 0.19, 0.18, 0.18),
-      // Kafa, krem burunluk, yanak allıkları, kaşlar, yuvarlak kulaklar
-      p(kure(26), kahve, 0, 2.35, 0, 0, 0, 0, 0.62, 0.58, 0.58),
-      p(kure(18), acik, 0, 2.22, 0.5, 0, 0, 0, 0.28, 0.21, 0.19),
-      p(kapsul(0.015, 0.08), burun, 0, 2.21, 0.675),
-      p(simit(0.075, 0.018, PI, 14), burun, -0.075, 2.16, 0.645, 0, 0, PI),
-      p(simit(0.075, 0.018, PI, 14), burun, 0.075, 2.16, 0.645, 0, 0, PI),
-      // Kabarık kırmızı papyon: çift kıvrımlı kurdele, düğüm ve uçlar
-      p(kure(14), R.kirmizi, -0.185, 1.85, 0.53, 0, -0.18, 0.15, 0.19, 0.12, 0.08),
-      p(kure(14), R.kirmizi, 0.185, 1.85, 0.53, 0, 0.18, -0.15, 0.19, 0.12, 0.08),
-      p(kure(8), papKoyu, -0.15, 1.85, 0.59, 0, -0.18, 0.15, 0.075, 0.036, 0.03),
-      p(kure(8), papKoyu, 0.15, 1.85, 0.59, 0, 0.18, -0.15, 0.075, 0.036, 0.03),
-      p(yKutu(0.11, 0.115, 0.095, 0.032), R.kirmizi, 0, 1.85, 0.555),
-      p(yKutu(0.085, 0.15, 0.03, 0.01), R.kirmizi, -0.065, 1.72, 0.57, 0.22, 0, -0.26),
-      p(yKutu(0.085, 0.15, 0.03, 0.01), R.kirmizi, 0.065, 1.72, 0.57, 0.22, 0, 0.26)
-    ];
-    for (const s of [-1, 1]) {
-      bp.push(
-        p(kure(14), kahve, s * 0.5, 2.86, 0, 0, 0, 0, 0.245, 0.245, 0.16),
-        p(kure(12), acik, s * 0.5, 2.86, 0.095, 0, 0, 0, 0.14, 0.14, 0.09),
-        p(kure(10), 0xf29ca3, s * 0.34, 2.3, 0.45, 0, s * 0.55, 0, 0.11, 0.075, 0.04),
-        p(kapsul(0.022, 0.095), kahveKoyu, s * 0.21, 2.61, 0.47, 0, 0, PI / 2 - s * 0.2),
-      );
-    }
-    g.add(agM(bp, mDokuma));
-    // Bacaklar ayrı eklemli (kalçadan döner): bacaklı pozlarda açılır, kalkar, çömelir. bacak.L ekranın solundaki
-    const bacak = {};
-    for (const [y, s] of [["L", -1], ["R", 1]]) {
-      const b = new THREE.Group(); b.position.set(s * 0.38, 0.72, 0.05);
-      b.add(agM([      // bacak + öne uzanan ayak + 3 parmak; pati yastığı ayağın altında
-        p(kure(16), kahve, 0, -0.32, 0, 0, 0, 0, 0.28, 0.38, 0.3),
-        p(kure(14), kahve, 0, -0.61, 0.25, 0, 0, 0, 0.22, 0.12, 0.34),
-        p(kure(10), kahve, -0.1, -0.61, 0.55, 0, 0, 0, 0.075, 0.07, 0.085),
-        p(kure(10), kahve, 0, -0.6, 0.58, 0, 0, 0, 0.078, 0.072, 0.088),
-        p(kure(10), kahve, 0.1, -0.61, 0.55, 0, 0, 0, 0.075, 0.07, 0.085),
-        p(kure(12), acik, 0, -0.72, 0.25, 0, 0, 0, 0.17, 0.025, 0.26)
-      ], mDokuma));
-      g.add(b); bacak[y] = b;
-    }
-    // Parlak düğme gözler (çift ışık yansıması) ve parlak çikolata burun
-    const gozP = [
-      p(kure(14), burun, 0, 2.31, 0.67, 0, 0, 0, 0.105, 0.082, 0.072),
-      p(kure(8), 0xffffff, 0.032, 2.34, 0.728, 0, 0, 0, 0.022, 0.015, 0.014)
-    ];
-    for (const s of [-1, 1]) {
-      gozP.push(
-        p(kure(14), 0x1a1422, s * 0.21, 2.48, 0.51, 0, 0, 0, 0.082, 0.086, 0.068),
-        p(kure(8), 0xffffff, s * 0.21 + 0.026, 2.51, 0.568, 0, 0, 0, 0.024),
-        p(kure(6), 0xffffff, s * 0.21 - 0.022, 2.455, 0.564, 0, 0, 0, 0.013)
-      );
-    }
-    g.add(agM(gozP, mGoz));
-
-    for (const y of ["L", "R"]) {
-      const s = new THREE.Group(), d = new THREE.Group(), yon = y === "L" ? -1 : 1; s.position.set(yon * 0.68, 1.75, 0); d.position.y = -0.48;
-      s.add(agM([p(kure(14), kahve, 0, -0.24, 0, 0, 0, 0, 0.21, 0.33, 0.21)], mDokuma));
+  // Dans eğitmeni (1 ve 2 kişilik dans): eklemli, vernikli kayın ahşap insan mankeni; bize dönük.
+  // Kollar ayrı eklemli (kol.L / kol.R: omuz s, dirsek d), bacaklar kalçadan döner (bacak.L / bacak.R). Ekranın solundaki = L.
+  function egitmenYap() {
+    const g = new THREE.Group(), kol = {}, bacak = {}, AHSAP = 0xc9a47c, EKLEM = 0xa47f58, KOYU = 0x6e5238;
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, envMapIntensity: 0.55 });
+    const agM = parcalar => { const a = new THREE.Mesh(birlestir(parcalar), mat); a.castShadow = true; a.receiveShadow = true; return a; };
+    const uzuv = (r1, r2, boy, y) => p(new THREE.CylinderGeometry(r2, r1, boy, 20, 3), AHSAP, 0, y, 0);      // aşağı doğru incelen uzuv
+    // Gövde: göğüs kafesi (V biçimli), bel, kalça; boyun, yumurta kafa; omuz ve kalça yuvaları
+    g.add(agM([
+      p(kure(24), AHSAP, 0, 2.02, 0, 0, 0, 0, 0.5, 0.42, 0.27),
+      p(new THREE.CylinderGeometry(0.47, 0.3, 0.5, 24), AHSAP, 0, 1.78, 0, 0, 0, 0, 1, 1, 0.56),
+      p(kure(16), EKLEM, 0, 1.5, 0, 0, 0, 0, 0.2, 0.15, 0.16),      // bel eklemi
+      p(new THREE.CylinderGeometry(0.28, 0.36, 0.34, 24), AHSAP, 0, 1.3, 0, 0, 0, 0, 1, 1, 0.62),
+      p(kure(20), AHSAP, 0, 1.12, 0, 0, 0, 0, 0.38, 0.17, 0.24),
+      p(sil(16), EKLEM, 0, 2.48, 0, 0, 0, 0, 0.075, 0.2, 0.075),       // boyun
+      p(kure(26), AHSAP, 0, 2.78, 0.02, -0.15, 0, 0, 0.19, 0.27, 0.22),  // kafa
+      ...[-1, 1].map(s => p(kure(14), EKLEM, s * 0.54, 2.16, 0, 0, 0, 0, 0.12)),
+      ...[-1, 1].map(s => p(kure(14), EKLEM, s * 0.21, 1.06, 0, 0, 0, 0, 0.12)),
+      p(sil(12), KOYU, 0, 2.02, 0.262, PI / 2, 0, 0, 0.012, 0.01, 0.012)     // göğüs vida başı
+    ]));
+    for (const [y, yon] of [["L", -1], ["R", 1]]) {
+      const s = new THREE.Group(), d = new THREE.Group(); s.position.set(yon * 0.6, 2.12, 0); d.position.y = -0.56;
+      s.add(agM([uzuv(0.1, 0.085, 0.5, -0.27)]));
       d.add(agM([
-        p(kure(14), kahve, 0, -0.22, 0, 0, 0, 0, 0.19, 0.31, 0.19),
-        p(kure(12), acik, 0, -0.44, 0.055, 0, 0, 0, 0.145, 0.135, 0.115),
-        p(kure(8), acik, -0.075, -0.52, 0.1, 0, 0, 0, 0.042),
-        p(kure(8), acik, 0, -0.54, 0.108, 0, 0, 0, 0.044),
-        p(kure(8), acik, 0.075, -0.52, 0.1, 0, 0, 0, 0.042)
-      ], mDokuma));
+        p(kure(12), EKLEM, 0, 0, 0, 0, 0, 0, 0.085),
+        uzuv(0.08, 0.06, 0.46, -0.26),
+        p(kure(10), EKLEM, 0, -0.51, 0, 0, 0, 0, 0.055),
+        p(kure(14), AHSAP, 0, -0.64, 0.01, 0, 0, 0, 0.075, 0.12, 0.04),       // avuç
+        p(kapsul(0.022, 0.08), AHSAP, yon * -0.07, -0.6, 0.03, 0, 0, yon * -0.6)      // başparmak
+      ]));
       s.add(d); g.add(s); kol[y] = { s, d };
+      const b = new THREE.Group(); b.position.set(yon * 0.21, 1.06, 0);
+      b.add(agM([
+        uzuv(0.14, 0.1, 0.5, -0.29),
+        p(kure(12), EKLEM, 0, -0.56, 0, 0, 0, 0, 0.1),
+        uzuv(0.095, 0.07, 0.42, -0.79),
+        p(kure(10), EKLEM, 0, -1.0, 0, 0, 0, 0, 0.07),
+        p(yKutu(0.13, 0.07, 0.3, 0.03), AHSAP, 0, -1.03, 0.08)       // ayak
+      ]));
+      g.add(b); bacak[y] = b;
     }
     return { g, kol, bacak };
   }
@@ -640,7 +607,7 @@ export default function oyunlariKur(O) {
         const m = new THREE.Matrix4();
         for (let i = 0; i < 30; i++) karo.setMatrixAt(i, m.makeTranslation((i % 6 - 2.5) * 1.55, 0.075, (Math.floor(i / 6) - 2) * 1.55));
         karo.receiveShadow = true; grup.add(karo); karoBoya();
-        ({ g: ayi, kol: ayiKol, bacak: ayiBac } = ayiYap()); ayi.position.set(1.8, 0.12, 0); ayi.scale.setScalar(1.05); grup.add(ayi);      // örnek alınan ayıcık
+        ({ g: ayi, kol: ayiKol, bacak: ayiBac } = egitmenYap()); ayi.position.set(1.8, 0.12, 0); ayi.scale.setScalar(1.05); grup.add(ayi);      // örnek alınan ayıcık
         cubuk = new THREE.Mesh(yKutu(4, 0.22, 0.22, 0.08), new THREE.MeshBasicMaterial({ color: 0xffd23f })); cubuk.position.set(0, 0.25, 3.74); grup.add(cubuk);      // kalan süre çubuğu (pistin önünde)
         ok = ag([p(koni(12), R.sari, 0, 0, 0, 0, 0, PI, 0.3, 0.6, 0.3), p(simit(0.28, 0.045, PI * 2, 16), R.beyaz, 0, 0.32, 0, PI / 2, 0, 0)], false, mBoya); ok.position.set(1.8, 4.45, 0); grup.add(ok);
         // Sahne alt tabanı (karoların altında, Z-çakışması yok), dış çerçeve, ikiz hoparlörler, üst ışık kemeri ve disko topu
@@ -651,8 +618,8 @@ export default function oyunlariKur(O) {
           p(yKutu(0.26, 0.14, 8.2, 0.04), 0x2c2442, -4.82, 0.07, 0.05),
           p(yKutu(0.26, 0.14, 8.2, 0.04), 0x2c2442, 4.82, 0.07, 0.05),
           p(yKutu(4.24, 0.14, 0.16, 0.05), 0x2d2642, 0, 0.14, 3.68),
-          p(simit(0.95, 0.075, PI * 2, 28), R.pembe, -1.8, 0.15, 0, PI / 2, 0, 0),
-          p(simit(0.95, 0.075, PI * 2, 28), R.sari, 1.8, 0.15, 0, PI / 2, 0, 0)
+          p(simit(0.95, 0.04, PI * 2, 28), 0xd8d4cc, -1.8, 0.15, 0, PI / 2, 0, 0),
+          p(simit(0.95, 0.04, PI * 2, 28), 0xd8d4cc, 1.8, 0.15, 0, PI / 2, 0, 0)
         ];
         const hopC = [], spot = [];
         for (const sx of [-4.6, 4.6]) {
@@ -821,9 +788,9 @@ export default function oyunlariKur(O) {
         grup = new THREE.Group(); sahne.add(grup);
         // Alt podyum + halkalı sahne halısı
         grup.add(ag([
-          p(sil(28), 0x8f5bff, 0, 0.05, 0, 0, 0, 0, 2.35, 0.1, 2.35),
-          p(simit(2.35, 0.06, PI * 2, 32), R.sari, 0, 0.1, 0, PI / 2, 0, 0),
-          p(sil(24), 0xa87cff, 0, 0.095, 0, 0, 0, 0, 1.65, 0.03, 1.65)
+          p(sil(28), 0x2a2b2e, 0, 0.05, 0, 0, 0, 0, 2.35, 0.1, 2.35),      // kauçuk antrenman matı
+          p(simit(2.35, 0.05, PI * 2, 32), 0x4a4b4e, 0, 0.1, 0, PI / 2, 0, 0),
+          p(sil(24), 0x333538, 0, 0.095, 0, 0, 0, 0, 1.65, 0.03, 1.65)
         ], false));
 
         // 0) Detaylı çiçekli terracotta saksı: kademeli gövde, krem şerit, toprak+taşlar, damarlı yapraklar ve katmanlı papatya
@@ -1091,7 +1058,7 @@ export default function oyunlariKur(O) {
         karo = new THREE.InstancedMesh(yKutu(1.48, 0.08, 1.48, 0.025), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.04, envMapIntensity: 0.95 }), 42);
         const m = new THREE.Matrix4(); for (let i = 0; i < 42; i++) karo.setMatrixAt(i, m.makeTranslation((i % 7 - 3) * 1.55, 0.075, (Math.floor(i / 7) - 2.5) * 1.55));
         karo.receiveShadow = true; grup.add(karo);
-        ({ g: ayi, kol: ayiKol, bacak: ayiBac } = ayiYap()); ayi.position.set(0, 0.12, -1.3); ayi.scale.setScalar(1.25); grup.add(ayi);
+        ({ g: ayi, kol: ayiKol, bacak: ayiBac } = egitmenYap()); ayi.position.set(0, 0.12, -1.3); ayi.scale.setScalar(1.25); grup.add(ayi);
         const sah = [
           p(yKutu(11.4, 0.05, 9.8, 0.02), 0x241e36, 0, 0.025, 0),
           p(yKutu(11.4, 0.14, 0.26, 0.04), 0x2c2442, 0, 0.07, -4.82),
