@@ -1,4 +1,4 @@
-const { test } = require("node:test");
+const { test, before } = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -6,6 +6,12 @@ const vm = require("node:vm");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const audio = html.slice(html.indexOf("const SES_YOL"), html.indexOf("//  ÇİZİCİ, SAHNE, IŞIK"));
+
+let GERILIM_SES_YOL,yeniGorev;
+before(async () => {
+  ({GERILIM_SES_YOL} = await import("../gerilim-ambiyans.js"));
+  ({yeniGorev} = await import("../yeni-portfoy.js"));
+});
 
 function param(value = 0) {
   return {
@@ -45,7 +51,7 @@ function harness(items = {}, locale = "en") {
     }
   }
   const cx = vm.createContext({
-    localStorage, window: { AudioContext }, document: { getElementById: k => elements.get(k) },
+    GERILIM_SES_YOL, yeniGorev, localStorage, window: { AudioContext }, document: { getElementById: k => elements.get(k) },
     addEventListener() {}, setTimeout() {}, setInterval() {},
     fetch() { return new Promise(() => {}); },
     performance: { now: () => 1500 },
@@ -131,4 +137,17 @@ test("a delayed one-shot does not resurface if sound was muted while its file lo
   assert.equal(h.sources.length, 0);
   h.run('cal("dogru")');
   assert.equal(h.sources.length, 1);
+});
+
+test("new missions use authored ambient effects without the generic game score", () => {
+  const h=harness();
+  h.run(`durum="oyun"; aktif={id:"terkedilmishastane2"};
+    sesTampon.gerilimHastane=[{duration:14}]; sesDongu("gerilimHastane",.3);`);
+  assert.equal(h.run("muzikIstenen()"),null);
+  assert.equal(h.run("SES_YOL.gerilimHastane"),"assets/ses/oyunlar/gerilimHastane.ogg");
+  assert.equal(h.run("sesDonguler.gerilimHastane.k.loop"),true);
+  h.run('sesAcKapa()');
+  assert.ok(h.run("sesDonguler.gerilimHastane"));
+  h.run('sesAcKapa()');
+  assert.equal(h.run("sesDonguler.gerilimHastane"),undefined);
 });

@@ -327,6 +327,20 @@
 @media(max-height:540px) and (min-width:560px){.lig .inen{animation:gerile .85s ease-out}}
 @keyframes gerile{from{transform:translateY(calc(-100% - 2px))}}
 @media(prefers-reduced-motion:reduce){.lig .ben,.lig .inen{animation:none}}
+/* Yalnız bu sürümün yeni görevleri; kontrastı koyu sahne üzerinde de sabit. */
+.yeniGorevRozeti{position:absolute;bottom:47px;left:6px;z-index:2;padding:.16rem .38rem;
+  border:1px solid #c5d0cb73;border-radius:3px;background:#172023ed;color:#e1e8e3;
+  font:600 .59rem/1.15 system-ui, sans-serif;letter-spacing:.085em;text-transform:uppercase;pointer-events:none;}
+body[data-gorev] #durum{top:39px;max-width:min(62vw,540px);padding:6px 11px;border-radius:4px;
+  border:1px solid #859d9c9e;background:#132126ec;color:#eaf0ed;
+  font:620 clamp(12px,2.5vmin,18px)/1.3 system-ui,sans-serif;letter-spacing:.018em;}
+body[data-gorev] #sureBar{top:20px;width:min(39vw,410px);height:7px;}
+body[data-gorev] #skor,body[data-gorev] #elmas{max-inline-size:28vw;
+  padding:5px 9px;font-variant-numeric:tabular-nums;font-size:clamp(11px,2.7vmin,19px);overflow-wrap:anywhere;}
+body[data-gorev] #bolucu{width:2px;margin-left:-1px;background:#bacdce;box-shadow:none;}
+@media(prefers-reduced-motion:reduce){
+  body[data-gorev] #geriSay span.vur{animation:none;}
+}
 </style>
 <link rel="stylesheet" href="assets/ui/arayuz.css">
 </head>
@@ -416,6 +430,12 @@
 </script>
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
+import { yeniGorev, yeniSoz } from "./yeni-portfoy.js";
+import { GERILIM_SES_YOL, gerilimAmbiyans } from "./gerilim-ambiyans.js";
+import geceKorku from "./gece-korku.js";
+import havaOperasyonlari from "./hava-operasyonlari.js";
+import limanAtolye from "./liman-atolye.js";
+import servisGorevleri from "./servis-gorevleri.js";
 import atmosferKur from "./atmosfer.js";
 import { yuzeyDokulari } from "./asinma-dokulari.js";
 import { profilStudyosu } from "./sunum-gorsel.js";
@@ -480,7 +500,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.16";
+const SURUM = "0.17";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -856,7 +876,7 @@ const SUNUM_SOZ = {
   "Turda 3 oyuncağı ilk toplayan turu alır":["Üç ödülü ilk toplayan turu kazanır","First to three prizes takes the round"],
   "Yolcu Treni":["Yolcu Treni","Passenger Train"]
 };
-const t = s => Object.hasOwn(SUNUM_SOZ,s) ? SUNUM_SOZ[s][dil === "tr" ? 0 : 1] : dil === "tr" ? s : SOZ && SOZ[s] ? SOZ[s] : EN[s] !== undefined ? EN[s] : s;
+const t = s => Object.hasOwn(SUNUM_SOZ,s) ? SUNUM_SOZ[s][dil === "tr" ? 0 : 1] : dil === "tr" ? s : SOZ && SOZ[s] ? SOZ[s] : EN[s] !== undefined ? EN[s] : (yeniSoz(s) ?? s);
 async function dilYukle(k) {
   SOZ = null; if (k === "tr" || k === "en") return;
   try { const m = await import("./dil/" + k + ".js"), an = Object.keys(EN); SOZ = {}; m.default.forEach((v, i) => { if (v) SOZ[an[i]] = v; }); } catch (e) { SOZ = null; }
@@ -924,6 +944,7 @@ const dokunmatik = matchMedia("(pointer: coarse)").matches;
 // =====================================================================================================
 // Ses tablosu: ad → dosya (dizi verilirse her çalışta rastgele biri). Kodda sesin sadece adı kullanılır.
 const SES_YOL = {
+  ...GERILIM_SES_YOL,
   elmas: "assets/ses/elmaslar/elmas.mp3",
   geriSayim: "assets/ses/genel/geriSayim.mp3",
   adim: ["assets/ses/genel/adim1.mp3", "assets/ses/genel/adim2.mp3", "assets/ses/genel/adim3.mp3"],
@@ -1118,7 +1139,8 @@ let muzikSon = "";
 const menuMuzigi = () => durum === "menu" || durum === "bitti";
 function muzikIstenen() {
   if (menuMuzigi()) return MENU_LISTE[menuSira];
-  const o = aktif || {}, ad = OYUN_MUZIK[o.esi || String(o.id).replace(/2$/, "")];
+  const o = aktif || {}; if (yeniGorev(o.id)) return null; // yeni görevlerde müzik yerine sahne ambiyansı
+  const ad = OYUN_MUZIK[o.esi || String(o.id).replace(/2$/, "")];
   return ad === undefined ? "oyun" : ad;
 }
 function menuSiradaki() { menuSira = (menuSira + 1) % MENU_LISTE.length; try { localStorage.setItem("ig_menuSira", String(menuSira)); } catch (e) {} }
@@ -1377,6 +1399,10 @@ const isikRenkleri = {      // gerçekçi gün ışığı: güneş beyaza yakın
   deniz:  [0xfff3e2, 2.4, 0xafc4d6, 0x5f7f84, 0.7],
   sualti: [0x8eafbd, 0.86, 0x548498, 0x26373a, 0.46],
   savas:  [0xe6dcd1, 1.42, 0xadb8c0, 0x5e5447, 0.55],
+  tunel:  [0xbbb181, 0.14, 0x7f9a90, 0x302921, 0.16],
+  klinik: [0xbfcbd2, 0.23, 0x97b1b6, 0x44433a, 0.24],
+  cati:   [0xf2d8bb, 0.77, 0x819ab1, 0x48443d, 0.53],
+  sahilsis:[0xe2d6bd, 0.99, 0xa5bbc7, 0x68716c, 0.88],
   uzay:   [0xe6ecff, 2.6, 0x7d86a8, 0x3c3a48, 0.4],
   salon:  [0xffe6c8, 2.1, 0xd6dbe2, 0x8c7b6c, 0.75]
 };
@@ -3824,7 +3850,7 @@ function menuGoster() {
   modGec(KOSU); sureBar(null); araSayim(null); durum = "menu"; durumYaz(""); jest.carpiKilit = true; jest.carpiT = 0; basladi = false; engel = false; elKilit.style.display = "none";
   panel.style.display = "none"; hub.style.display = "flex";
   elSkor.style.display = elElmas.style.display = "none"; $("ev").style.display = $("ayar").style.display = $("ayarCubuk").style.display = "none";
-  for (const o of OYUNLAR) { const en = rekorAl(o); o.kartRekor.innerHTML = o.ikiKisi ? "👥" : (en ? "🏆 " + en + " " : "") + "<span class='yildiz'>" + yildizYaz(yildizSay(o, en)) + "</span>"; o.kartAd.textContent = t(o.ad); kartKilitYaz(o); }
+  for (const o of OYUNLAR) { const en = rekorAl(o); o.kartRekor.innerHTML = o.ikiKisi ? "👥" : (en ? "🏆 " + en + " " : "") + "<span class='yildiz'>" + yildizYaz(yildizSay(o, en)) + "</span>"; kartKilitYaz(o); }
   hubBilgiYaz(); $("bilgiPanel").style.display = "none";
   dilUygula();
   kafalariYaz();
@@ -4277,7 +4303,8 @@ const YILDIZ = { kosu: [300, 1000, 2500], araba: [200, 600, 1500], motor: [200, 
   yuzme: [800, 1400, 1800], durkalk: [150, 500, 1000], ip: [15, 40, 80], kano: [200, 600, 1500], ikili: [500, 1200, 1800], dusman: [200, 600, 1500],
   kovboy: [200, 600, 1500], okcu: [200, 600, 1400], kungfu: [200, 600, 1500], tank: [200, 600, 1500],
   kepce: [150, 450, 900], gazete: [100, 300, 700], itfaiye: [200, 600, 1400], sumo: [300, 900, 2000], cim: [200, 400, 600], ucurtma: [100, 200, 300], hafiza: [30, 70, 120], park: [20, 50, 90], pence: [10, 20, 32], ziplama: [10, 24, 42], bowling: [25, 45, 65], tirmanis: [30, 80, 200], kule: [80, 180, 300], hokey: [60, 160, 300], isik: [40, 110, 200], tren: [60, 120, 200], yilan: [60, 120, 200], uzay: [300, 800, 1600], sorf: [500, 900, 1400], denizalti: [150, 400, 800], taksi: [150, 350, 600], balon: [150, 400, 800], gokart: [300, 700, 1100], ay: [150, 400, 800], tekne: [150, 400, 800] };
-const yildizSay = (o, s) => (YILDIZ[o.id] || [200, 600, 1500]).filter(e => s >= e).length;
+const yildizHedefi = o => yeniGorev(o.id)?.puan || YILDIZ[o.id] || [200, 600, 1500];
+const yildizSay = (o, s) => yildizHedefi(o).filter(e => s >= e).length;
 const yildizYaz = n => "★".repeat(n) + "☆".repeat(3 - n);
 const rekorAl = o => { try { return parseInt(localStorage.getItem(rekorAnahtar(o))) || 0; } catch (e) { return 0; } };
 const PLAY_URL = "https://play.google.com/store/apps/details?id=com.jawk.kameraoyunu";
@@ -4286,7 +4313,7 @@ const gunAd = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(
 function gunlukGorev() {      // her gün herkes için aynı oyun; hedef = o oyunun 2. yıldızı
   const g = gunAd(new Date()); let h = 7; for (const c of g) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const aday = OYUNLAR.filter(o => !o.ikiKisi), o = aday[h % aday.length];
-  return { o, hedef: (YILDIZ[o.id] || [200, 600])[1], tamam: lsAl("ig_gunluk") === g };
+  return { o, hedef: yildizHedefi(o)[1], tamam: lsAl("ig_gunluk") === g };
 }
 function gunlukTamamla() {
   const bug = new Date(), dun = new Date(Date.now() - 864e5);
@@ -4393,13 +4420,23 @@ const O = { PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDu
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
   elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
-const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...yilan(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O)];
+const yeniAmbiyanslar = new Map();
+function yeniOrtam(o) {
+  const ayar=yeniGorev(o.id);
+  if (!ayar) return;
+  if (!yeniAmbiyanslar.has(ayar.ortam)) yeniAmbiyanslar.set(ayar.ortam,gerilimAmbiyans(O,ayar.ortam));
+  return yeniAmbiyanslar.get(ayar.ortam);
+}
+const TUM_OYUNLAR = [KOSU, ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...yilan(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O),
+  ...geceKorku(O), ...havaOperasyonlari(O), ...limanAtolye(O), ...servisGorevleri(O)];
 // Koşu patikasının kenarına ortak ağaçlar (cevre.js) eklenir: kaya, eğrelti, kütük ve harabelerle birlikte orman
 { const C = O.cevre; SUS.push(C.yaprakAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.camAgacGeo()); }
 const teklerMenu = TUM_OYUNLAR.filter(o=>!o.ikiKisi && !o.gizli);
 const ikilerMenu = TUM_OYUNLAR.filter(o=>o.ikiKisi && !o.gizli);
 const esler = new Map(teklerMenu.map(o=>[o,ikilerMenu.find(k=>k.esi ? k.esi===o.id : k.id===o.id+"2")]).filter(([,k])=>k));
 const OYUNLAR = [...esler.keys(), ...teklerMenu.filter(o=>!esler.has(o)), ...esler.values(), ...ikilerMenu.filter(k=>![...esler.values()].includes(k))];
+const siraYeni = o => o.id==="kosu" || o.id==="kosu2" ? 0 : yeniGorev(o.id) ? 1 : 2;
+OYUNLAR.sort((a,b)=>siraYeni(a)-siraYeni(b));
 for (const o of OYUNLAR) if (!o.ogretici && OG_ESKI[o.id]) o.ogretici = OG_ESKI[o.id];
 for (const o of OYUNLAR) if (o.ikiKisi) { const e = o.esi && OYUNLAR.find(x => x.id === o.esi);
   o.ogretici = [{ tr: "İki kişi yan yana kameraya geçin", a: og("duz"), b: og("duz"), efekt: "🧍🧍", sonuc: "Soldaki kişi P1, sağdaki kişi P2" }, ...(o.ogretici || (e && e.ogretici) || [])]; }
@@ -4437,9 +4474,11 @@ function geriTusu() {
 }
 if (UygulamaEk) UygulamaEk.addListener("backButton", geriTusu);
 function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisini kur ve göster
-  if (aktif && aktif !== o) { if (aktif.yerlesik) { sifirla(); kosuGoster(false); } else aktif.kapat(); }
+  if (aktif && aktif !== o) { yeniOrtam(aktif)?.kapat(); if (aktif.yerlesik) { sifirla(); kosuGoster(false); } else aktif.kapat(); }
   K = KARAKTER[o.ikiKisi ? "kiz" : secili];      // 2 kişilikte her zaman kız solda, erkek sağda
-  karakterSifirla(); aktif = o; oyunSesleri(o); yildizlar.visible = false; dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
+  karakterSifirla(); aktif = o;
+  if(yeniGorev(o.id)) document.body.dataset.gorev=o.id; else delete document.body.dataset.gorev;
+  oyunSesleri(o); yildizlar.visible = false; dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
   hasYaz(); kamHizD = 4; sureBar(null); araSayim(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
   atmosfer.sec(o.id);
@@ -4465,6 +4504,10 @@ function dilUygula() {
   sesDugmesiYaz();
   $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️";
   zYaz();
+  for (const o of OYUNLAR) if (o.kartAd) {
+    o.kartAd.textContent=t(o.ad); o.kart.title=o.kartAd.textContent;
+    if(o.yeniRozet) o.yeniRozet.textContent=t("Yeni görev");
+  }
   for (const b of document.querySelectorAll("#ayarPanel [data-d]")) b.classList.toggle("secili", b.dataset.d === dil);
   hasYaz();
 }
@@ -4564,6 +4607,10 @@ function hubKur() {
     b.className = "oyunKart"; c.alt = ""; c.decoding = "async"; c.draggable = false; ad.className = "ad"; ad.innerHTML = "<span></span><small></small>";
     const rz = document.createElement("div"); rz.className = "kilitRozet";
     o.kartResim = c; o.kartAd = ad.firstChild; o.kartRekor = ad.lastChild; o.kart = b; o.kartKilit = rz; b.append(c, ad, rz);
+    if (yeniGorev(o.id)) {
+      const etiket=document.createElement("span"); etiket.className="yeniGorevRozeti"; etiket.textContent=t("Yeni görev");
+      o.yeniRozet=etiket; b.dataset.oyun=o.id; b.append(etiket);
+    }
     if (OTURARAK.includes(o.id)) { const ot = document.createElement("div"); ot.className = "otur"; ot.textContent = "🪑"; ot.title = t("oturarak da oynanır"); b.append(ot); }
     b.addEventListener("click", () => oyunAc(o));
     $("kartlar").appendChild(b);
@@ -4796,7 +4843,8 @@ function arkaYukle() {
   if (!arkaSira) {
     tumCocuklar().catch(() => {});      // seçim ekranı için çocuk dosyaları da arkada iner
     const simdi = Date.now(), puan = o => (acikSure(o) > simdi ? 4 : 0) + (acikMi(o) ? 2 : 0) + (o === sonSecilen ? 1 : 0) + (gorunur(o) ? 0.5 : 0);
-    arkaSira = OYUNLAR.filter(o => !o.yerlesik && !o.kuruldu && o.kur).sort((a, b) => puan(b) - puan(a));
+    // Yeni görevler ilk girişte kurulur; 20 varyant menü boşta iken belleğe yüklenmez.
+    arkaSira = OYUNLAR.filter(o => !o.yerlesik && !o.kuruldu && o.kur && !yeniGorev(o.id)).sort((a, b) => puan(b) - puan(a));
   }
   const sonra = (ms) => (window.requestIdleCallback ? setTimeout(() => requestIdleCallback(adim, { timeout: 3000 }), ms) : setTimeout(adim, ms + 150));
   function adim() {
@@ -4841,7 +4889,7 @@ function dongu(damga) {
     dinoGuncelle(dt);
   } else if (durum === "oyun" && !durdu()) {
     if (kameraKontrol() && performance.now() - sonGorulme > 1500) { if (!duraklat) { duraklat = true; durumYaz("Seni göremiyorum, kadraja gir"); } }
-    else { if (duraklat) { duraklat = false; durumYaz(""); } if (geriSayT > 0) geriSayGuncelle(dt); else adim = aktif.guncelle(dt) || 0; }
+    else { if (duraklat) { duraklat = false; durumYaz(""); } if (geriSayT > 0) geriSayGuncelle(dt); else { adim = aktif.guncelle(dt) || 0; if (durum === "oyun") yeniOrtam(aktif)?.guncelle(yeniGorev(aktif.id).guc); } }
   } else if (durum !== "oyun") aktif.bekle(dt);
   if (durum === "bitti") bittiSure += dt;
   uyariKontrol(dt);
@@ -4909,7 +4957,7 @@ if (window.ikonCek) window.ikonCek.dene = (id, n = 600) => {      // kısa duman
   durum = "menu"; return "ok";
 };
 if (window.ikonCek) window.ikonCek.magaza = () => {      // mağaza ekran görüntüsü (scripts/ekran-cek.js): tek kişilik oyunlara örnek rekor (2-3 yıldız), oyun listesini döner
-  OYUNLAR.forEach((o, i) => { if (!o.ikiKisi) { const y = YILDIZ[o.id] || [200, 600, 1500]; lsYaz(rekorAnahtar(o), String(Math.round(y[i % 3 ? 2 : 1] * (1.05 + (i % 5) * 0.07)))); } });
+  OYUNLAR.forEach((o, i) => { if (!o.ikiKisi) { const y = yildizHedefi(o); lsYaz(rekorAnahtar(o), String(Math.round(y[i % 3 ? 2 : 1] * (1.05 + (i % 5) * 0.07)))); } });
   return OYUNLAR.map(o => ({ id: o.id, iki: !!o.ikiKisi }));
 };
 if (window.ikonCek) window.ikonCek.kalite = k => { kalite = k; kaliteUygula(); };      // çekimde: oynarken en düşük (yavaş tarayıcıda oyun zamanı ilerlesin), çekerken en yüksek

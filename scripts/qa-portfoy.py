@@ -21,6 +21,10 @@ ROOT = Path(__file__).resolve().parent.parent
 PARSER = argparse.ArgumentParser(description=__doc__)
 PARSER.add_argument("--ids", default="all")
 PARSER.add_argument("--menu", default="")
+PARSER.add_argument("--tour", default="",
+    help="Menüden gerçek geri sayım, kare ve ses denetimi yapılacak oyun kimlikleri")
+PARSER.add_argument("--viewport", default="804x452", help="Oyun penceresi (ör. 844x390)")
+PARSER.add_argument("--phone", action="store_true", help="Dokunmatik mobil Chrome taklidi; fiziksel cihaz değildir")
 PARSER.add_argument("--quality", type=int, choices=range(4), default=2)
 PARSER.add_argument("--out", type=Path, default=Path("/tmp/kamera-qa"))
 PARSER.add_argument("--chromium")
@@ -32,6 +36,11 @@ PARSER.add_argument("--batch", type=int, default=6)
 PARSER.add_argument("--scale", type=int, default=1)
 ARGS = PARSER.parse_args()
 ARGS.out.mkdir(parents=True, exist_ok=True)
+try:
+    VIEW_W,VIEW_H=map(int,ARGS.viewport.lower().split("x"))
+    if min(VIEW_W,VIEW_H)<280: raise ValueError()
+except ValueError:
+    PARSER.error("--viewport genişlikxyükseklik olmalı (her iki kenar en az 280)")
 MODULE = ROOT / "node_modules/three/build/three.module.min.js"
 if not MODULE.is_file():
     PARSER.error("Three.js modülü eksik (npm ci).")
@@ -42,6 +51,8 @@ window.portfoyListe = () => TUM_OYUNLAR.map(o=>({id:o.id,ad:t(o.ad),iki:!!o.ikiK
 window.portfoyDurum=()=>({id:aktif?.id,durum,kalite,bolT,duk:!!durdu(),
   fog:sahne.fog?.color?.getHexString(),gunes:gunes.color.getHexString(),version:SURUM,
   kuvvet:rendererStats(),kamera:kamera.position.toArray()});
+window.portfoySes=()=>({kip:sesModu,ctx:sesCtx?.state,ortam:Object.keys(sesDonguler).filter(x=>x.startsWith("gerilim")),
+  bekle:geriSayT,aktif:aktif?.id,oyun:durum,puan:[$("skor")?.textContent,$("elmas")?.textContent]});
 function rendererStats(){const r=cizer.info;return {calls:r.render.calls,triangles:r.render.triangles,textures:r.memory.textures};}
 window.portfoyBaslangic=()=>{geriSayT=0;geriSayYaz("");if (durum==="oyun"){durumYaz("");ipucuT=0;}};
 window.portfoyCiz=(id,kapak=false,save=false)=>{
@@ -120,10 +131,12 @@ FIXTURE={"igDil":"tr","ig_cocuk1":"zipir","ig_cocuk2":"poncik","ig_dogum":"1991"
 rows=[]
 def save_rows():
     (ARGS.out/"sonuc.json").write_text(json.dumps(rows,ensure_ascii=False,indent=2),encoding="utf-8")
-def new_page(browser, menu_mode=1, unlocked=()):
-    w,h=(804,452) if not ARGS.gallery else (384,216)
-    c=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=ARGS.scale,locale="tr-TR")
+def new_page(browser, menu_mode=1, unlocked=(), aud=False):
+    w,h=(VIEW_W,VIEW_H) if not ARGS.gallery else (384,216)
+    c=browser.new_context(viewport={"width":w,"height":h},device_scale_factor=ARGS.scale,locale="tr-TR",
+                          has_touch=ARGS.phone,is_mobile=ARGS.phone)
     prefs={**FIXTURE, "ig_mod":str(menu_mode), **{"ig_acik_"+i:"1860000000000" for i in unlocked}}
+    if aud: prefs.update({"ig_audio_mode":"all","ig_ses":"1","ig_muzik":"1"})
     c.add_init_script(f"const prefs={json.dumps(prefs)};for(const [k,v] of Object.entries(prefs))localStorage.setItem(k,v);")
     page=c.new_page(); errors=[]; missing=[]; toplam=[]; ag=[]
     page.on("pageerror",lambda e:errors.append(str(e)))
@@ -196,6 +209,43 @@ try:
                 row={"mode":id,"kind":"menu","passed":not errors and not missing,"errors":clean(errors),"missing":clean(missing),**info}
             except Exception as e:
                 row={"mode":id,"kind":"menu","passed":False,"errors":clean([str(e)]+errors),"missing":clean(missing)}
+            rows.append(row);save_rows();print(row,flush=True);ctx.close()
+        for id in [x.strip() for x in ARGS.tour.split(",") if x.strip()]:
+            mode=next(x for x in all_modes if x["id"]==id)
+            ctx,page,errors,missing=new_page(browser,2 if mode["iki"] else 1,[id],aud=True)
+            try:
+                card=page.locator(f'#kartlar .oyunKart[data-oyun="{id}"]:visible')
+                assert card.locator(".yeniGorevRozeti").inner_text().strip(), "Yeni görev etiketi boş"
+                card.click(timeout=20000)
+                if ARGS.phone:
+                    page.wait_for_function("()=>document.fullscreenElement || document.getElementById('kilitDugme').getBoundingClientRect().width || document.querySelector('#devam')",timeout=20000)
+                    lib=page.locator("#kilitDugme")
+                    if lib.is_visible(): lib.click(timeout=12000)
+                page.locator("#devam").click(timeout=20000)
+                page.wait_for_function("id=>{const d=portfoySes();return d.aktif===id && d.oyun==='oyun' && d.bekle<=0 && d.ortam.length===1}",arg=id,timeout=50000,polling=180)
+                started=page.evaluate("portfoySes()")
+                if ARGS.phone:
+                    page.touchscreen.tap(VIEW_W//2,VIEW_H//2)
+                else:
+                    page.keyboard.down("ArrowRight");page.wait_for_timeout(350);page.keyboard.up("ArrowRight")
+                page.wait_for_timeout(300)
+                info=page.evaluate("portfoyDurum()")
+                if mode["iki"] and id not in {"limanvinci2","ayirmahatti2"}: assert info["bolT"]>.1,"2P bölünmüş görünüm açılmadı"
+                page.locator("#sesBtn").click(timeout=20000)
+                assert page.evaluate("portfoySes().kip")=="effects","ilk dokunuş efektleri açık bırakmadı"
+                page.locator("#sesBtn").click(timeout=20000)
+                page.wait_for_function("portfoySes().ortam.length===0 && portfoySes().kip==='mute'",timeout=20000)
+                page.locator("#sesBtn").click(timeout=20000)
+                page.wait_for_function("portfoySes().ortam.length===1 && portfoySes().kip==='all'",timeout=25000)
+                if ARGS.capture: page.screenshot(path=ARGS.out/("tur-"+id+".png"),timeout=26000)
+                page.locator("#ev").click(timeout=16000)
+                yes=page.locator("#ckEvetB")
+                if yes.is_visible(): yes.click(timeout=16000)
+                page.locator("#hub").wait_for(state="visible",timeout=16000)
+                page.wait_for_function("portfoySes().ortam.length===0",timeout=16000)
+                row={"mode":id,"kind":"tour","passed":not errors and not missing,"errors":clean(errors),"missing":clean(missing),"ambient":started["ortam"],**info}
+            except Exception as e:
+                row={"mode":id,"kind":"tour","passed":False,"errors":clean([str(e)]+errors),"missing":clean(missing)}
             rows.append(row);save_rows();print(row,flush=True);ctx.close()
         browser.close()
 finally:

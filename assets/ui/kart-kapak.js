@@ -53,11 +53,122 @@ const themes = [
 ];
 const fallback = [1,'M160 46l65 30v58l-65 29-65-29V76zm0 34v52m-25-35h50'];
 const alias={savunma:"dusman",buz:"hokey",vurus:"kaleci",tenis:"hokey",surf:"sorf",kamp:"saklambac"};
+// The v0.17 jobs and expeditions use the same editorial grid, but each has
+// its own establishing shot. Three cheap vector layers keep the cards crisp.
+const editorials = {
+ karanliklabirent: {
+  colors:['#10151b','#273642','#c4a171'],
+  far:'M0 156l115-37h92l113 37V0h-36L207 61h-92L36 0H0z',
+  solid:'M0 0h45l81 63v65L0 175zM320 0h-45l-81 63v65l126 47zM136 68h49v57h-49z',
+  light:'M154 114h11l98 74H45z',
+  line:'M26 25l113 52v50L26 161m268-136-113 52v50l113 34M150 117V84h21v33m-96-54v79m174-79v79m-100 16h21m-43 19h64',
+  detail:'M46 45v103m17-94v86m43-64v47m166-78v103m-17-94v86m-43-64v47M77 172l45-17m75 0 45 17'
+ },
+ terkedilmishastane: {
+  colors:['#111a1c','#344944','#c3ceaf'],
+  far:'M0 0h320v30l-75 90h-170L0 35zM48 171l65-59h91l67 59z',
+  solid:'M50 32v122l61-35V60zM270 32v122l-61-35V60zM134 71h52v63h-52z',
+  light:'M104 34h106l-44 15h-12zM147 113h25l49 65H99z',
+  line:'M42 31v124l69-37V66zm236 0v124l-69-37V66zM133 134V68h54v66m-15-4V80h-24v50m-66-49 18 6v25l-18 7zm154 0-18 6v25l18 7zM128 39h64m-92 122h120M51 125h67l20 15H66zm16 15v18m59-18v18m-65 0h12m47 0h12',
+  detail:'M55 43l16 34-14 15 12 17m170-60 20 24-10 19 11 26m-25 25 14 7-8 10 17 7M68 168h23m143 0h19M157 42l-5 16m14-16 5 16'
+ },
+ aglasalinis: {
+  colors:['#101b2a','#425163','#d6af8c'],
+  far:'M0 108h26V71h20v47h11V79h24v40h15V67h16v57h18V83h20v53h43V75h27v55h13V57h23v75h19V82h27v32h18v74H0z',
+  solid:'M0 44h56v144H0zM66 122h30v66H66zM226 101h31v87h-31zM268 66h52v122h-52z',
+  light:'M162 145l24-68 10 7-18 87z',
+  line:'M286 27Q185 38 155 86m0 0 18-10m-18 10-21 24 25 16 14 24m-39-40-15 27-30 5m69-37-24 5m22-9a8 8 0 1 0 0-.1M67 149h22m145-19h17m-217 34H10m291-54h-22',
+  detail:'M12 66h32m-32 13h32m-32 13h32m-32 13h32m231-23h34m-34 14h34m-31 48h34m-34 17h34M89 165l25-8m71 5 23-17'
+ },
+ helikurtarma: {
+  colors:['#101e27','#325562','#ced0a8'],
+  far:'M0 147l39-48 19 15 38-55 43 59 38-12 30 19 35-54 32 37 21-14 25 37v57H0z',
+  solid:'M73 83l42-17h69l23 21 49-14v14l-50 19H107L84 94zM0 161l80-25 95 22 145-19v49H0z',
+  light:'M160 102h11l56 65H99z',
+  line:'M66 82l53-16h62l24 21 48-16v13l-50 23h-96L77 94zm37-5 16 8h37V69m-17-11V46m-73 0h146m-98 63-10 13h83l12-8m-37 5v32m-9 0h18v11h-18z',
+  detail:'M51 58h43m90 0h50M23 144l39-46 13 13m166-36 40 43m-31 20 50-13m-15 30h20M44 168h41'
+ },
+ yamac: {
+  colors:['#142423','#435b57','#e3cba1'],
+  far:'M0 156L61 57l42 55 32-28 26 23 37-53 34 49 26-24 62 74v35H0z',
+  solid:'M0 94l76 7 27 46 27-16 78 57H0zM320 73l-67 49-39 66h106z',
+  light:'M131 101l50-24 69 61-82-1z',
+  line:'M156 75l-9-3-37-20-5 9 35 40 4 15-9 21 9 5 14-18 7 21 10-3 1-25 9-13 43-21-3-9-45 10-8-6m-16-3c-4-4-4-13 1-17s13-1 15 5l-1 13m-25 4 4 19 8 20m13-36-4 22-5 13m-18-3 33 4',
+  detail:'M98 38l44 16m53 67 26 14m-104-46 14 8m-8 18 13 2m-22-69 20 7M24 139l35-12 13 17m203-20-24 32m-223 9 41-11 24 11'
+ },
+ limanvinci: {
+  colors:['#17262c','#3c5c6a','#d8bc86'],
+  far:'M0 110h45V95h24v31h18v-22h38v30h69v-15h20v9h28v-23h30V79h18v34h30v75H0z',
+  solid:'M66 49h194v13H66zM70 58h18v99H70zM234 58h18v99h-18zM135 120h55v30h-55zM0 165h320v23H0z',
+  light:'M157 75h12l46 84H111z',
+  line:'M56 55l31-19h151l23 19zm18 2v100m16-100v100m143-100v100m15-100v100M90 58l18 21m123-21-19 21M152 57v12h21V57m-10 12v41m-14 10 14-12 14 12m-45 0h63v31h-63z',
+  detail:'M141 124v22m10-22v22m11-22v22m11-22v22m11-22v22M5 172h27m18 0h34m139 0h32m15 0h42m-219-124 25-11 26 11 25-11 26 11 25-11 23 11'
+ },
+ ayirmahatti: {
+  colors:['#161b1b','#4b5143','#d6c6a4'],
+  far:'M0 25h320v100H0zM0 163l131-109h57l132 109v25H0z',
+  solid:'M28 167l95-83h78l96 83zM122 43h78v42h-78z',
+  light:'M129 72h64l27 55H98z',
+  line:'M29 151l94-67h77l91 67v14H29zm5 0h252m-169-71V44h85v36m-68-28h51v17h-51zm8 42-44 52m80-52 44 52m-76-24h31v13h-31zm-31 16h35v11h-35zm58 0h35v11h-35z',
+  detail:'M47 151v12m24-12v12m24-12v12m25-12v12m25-12v12m25-12v12m25-12v12m25-12v12m25-12v12m25-12v12M23 114h31m214 0h28'
+ },
+ cephebakimi: {
+  colors:['#1f282b','#535a55','#dcc4a9'],
+  far:'M0 151V67h43v47h19V89h26v99H0zM241 188v-65h33V91h21v29h25v68z',
+  solid:'M72 0h178v188H72zM111 121h100v28H111z',
+  light:'M105 24l116 43-21 91-91-41z',
+  line:'M85 0v188m150-188v188M85 31h150M85 70h150M85 110h150M85 154h150m-111-154v110m71-110v110m-71 44v34m71-34v34m-77-142V22m84 24V22m-84 24v73m84-73v73m-94 0h104v27H108zm4 19h96m-87-11v10m78-10v10m-32-12 22-25m-29 21 6 5m14-25 13 10',
+  detail:'M133 33l14-17m-9 32 21-22m12 15 13-14m-25 63 21-18m-41 30 9-12m35 8 20-17m-187 68h19m-19 10h19m254-21h19m-19 12h19'
+ },
+ fenernobeti: {
+  colors:['#11202b','#29485a','#ddc193'],
+  far:'M0 124l31-17 63 10 32-25 26 16 34-10 33 17 22-20 79 20v73H0z',
+  solid:'M0 160l49-19 44 6 39-31h29l21 22 43 9 39 23 56-7v25H0zM142 63h31l10 66h-50z',
+  light:'M169 64l133-24-20 75-113-38z',
+  line:'M141 128l8-61m17 0 8 61m-39 0h45m-37-62V50h29v16zm-6-16 20-15 21 15h-41zm20 4v10m-17 22h34m-38 24h39m-17 2v10M40 159l47-6m-60 20 78-12m120 2 59-7m-50 23 69-13m-64-50h57l-11 10h-37zm17-2v-8h19l8 8',
+  detail:'M236 53l27-7m-45 39 35 8m-150 51 31-14 26 4m-50 12 30-6 26 3m-130-15h21m213 6h20'
+ },
+ pitservisi: {
+  colors:['#1a2127','#4c514c','#e4b889'],
+  far:'M0 23h320v136H0zM0 99l74-55h177l69 53v91H0z',
+  solid:'M0 0h320v25H0zM5 31h69v125H5zM249 31h66v125h-66zM66 145l22-27 26-6 23-31h53l28 30 31 10 16 24z',
+  light:'M82 46h154l-35 61h-86z',
+  line:'M66 147l16-24 32-11 22-32h55l27 31 29 9 15 27H66zm57-41 18-21h44l22 21zm-19 8 17 11h83l15-11m-141 24 34-2m103 0 33 2m-114 3h58m-101 7v9h23v-9m103 0v9h23v-9m-118 16a12 12 0 1 0 24 0 12 12 0 1 0-24 0m8 0a4 4 0 1 0 8 0 4 4 0 1 0-8 0M231 163h35m-33 5h35',
+  detail:'M34 45v110m-20-96h54m-54 18h54m-54 18h54m-54 18h54m184-54h55m-55 18h55m-55 18h55m-55 18h55M51 170h225m-188-137h139'
+ }
+};
+function editorialKapak(entry, iki) {
+  const [dark,light,ink]=entry.colors;
+  const path=(d,attrs)=>'<path d="'+d+'" '+attrs+'/>';
+  const stroke='fill="none" stroke="'+ink+'" stroke-linecap="round" stroke-linejoin="round"';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 188" width="320" height="188"><defs>'
+   +'<linearGradient id="scene" x2=".88" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="'+dark+'"/><stop offset=".63" stop-color="'+light+'"/><stop offset="1" stop-color="'+dark+'"/></linearGradient>'
+   +'<linearGradient id="beam" x2="1" y2=".85"><stop stop-color="'+ink+'" stop-opacity=".57"/><stop offset="1" stop-color="'+ink+'" stop-opacity="0"/></linearGradient>'
+   +'<radialGradient id="fade" cx=".5" cy=".49" r=".7"><stop offset=".38" stop-color="'+dark+'" stop-opacity="0"/><stop offset="1" stop-color="#080d13" stop-opacity=".67"/></radialGradient>'
+   +'<pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse">'+path('M0 23V0h23',stroke+' stroke-opacity=".11"')+'</pattern></defs>'
+   +path('M0 0h320v188H0z','fill="url(#scene)"')
+   +path(entry.far,'fill="'+ink+'" opacity=".13"')
+   +path(entry.solid,'fill="'+dark+'" fill-opacity=".9"')
+   +path(entry.light,'fill="url(#beam)"')
+   +path(entry.detail,stroke+' stroke-width="1.2" opacity=".34"')
+   +path(entry.line,'fill="none" stroke="#10161a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" opacity=".62" transform="translate(0 1.4)"')
+   +path(entry.line,stroke+' stroke-width="2.65" opacity=".92"')
+   +path('M0 0h320v188H0z','fill="url(#fade)"')
+   +path('M0 0h320v188H0z','fill="url(#grid)"')
+   +path('M15 163v10h21m248 0h21v-10M15 25V15h21m248 0h21v10',stroke+' stroke-width=".9" opacity=".47"')
+   +(iki?'<circle cx="287" cy="29" r="5" fill="'+ink+'"/><circle cx="301" cy="29" r="5" fill="'+ink+'" opacity=".62"/>':'')+'</svg>';
+}
 const cache=new Map();
 export default function menuKapagi(o) {
-  const id=String(o.id||""); if(cache.has(id))return cache.get(id);
-  const k=id.replace(/2$/,'');const [theme,line]=cover[k]||cover[alias[k]]||fallback;
+  const id=String(o.id||""); const cacheKey=id+(o.ikiKisi?'#2':'#1');
+  if(cache.has(cacheKey))return cache.get(cacheKey);
+  const k=id.replace(/2$/,'');
+  if (Object.hasOwn(editorials,k)) {
+    const out='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(editorialKapak(editorials[k],o.ikiKisi));
+    cache.set(cacheKey,out);return out;
+  }
+  const [theme,line]=cover[k]||cover[alias[k]]||fallback;
   const [dark,light,ink]=themes[theme];
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 188" width="320" height="188"><defs><linearGradient id="a" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="'+dark+'"/><stop offset="1" stop-color="'+light+'"/></linearGradient><pattern id="g" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M0 23V0h23" fill="none" stroke="'+ink+'" stroke-opacity=".12"/></pattern></defs><path fill="url(#a)" d="M0 0h320v188H0z"/><path fill="url(#g)" d="M0 0h320v188H0z"/><path d="M0 163h320m0-125h-64M0 38h64" fill="none" stroke="'+ink+'" opacity=".23"/><path d="'+(theme===1?road:'M28 152l30-26 39 4 11-11m110 13 19-15 21 4 33-24')+'" fill="none" stroke="'+ink+'" opacity=".24" stroke-width="2"/><path d="'+line+'" fill="none" stroke="#0a1419" stroke-opacity=".58" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 3)"/><path d="'+line+'" fill="none" stroke="'+ink+'" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'+(o.ikiKisi?'<circle cx="287" cy="29" r="5" fill="'+ink+'"/><circle cx="301" cy="29" r="5" fill="'+ink+'" opacity=".62"/>':'')+'</svg>';
-  const out='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); cache.set(id,out);return out;
+  const out='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); cache.set(cacheKey,out);return out;
 }

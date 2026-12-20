@@ -1,3 +1,4 @@
+import { yeniGorev } from "./yeni-portfoy.js";
 // Ortak gökyüzü, görüş mesafesi ve uzak manzara. Oyun nesneleri dünya koordinatlarında kalır.
 const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu açık ufuk; sırtlar uzak, sisli orman ve kaya tonlarında
   kir: { sis: 0xb9c6cc, uzak: [78, 176], gok: ["#4a76a8", "#8fb0cb", "#c4d0d4"], sirt: [0x445a46, 0x6e7e86] },
@@ -8,6 +9,10 @@ const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu a
   dag: { sis: 0xc3ccd4, uzak: [87, 206], gok: ["#4373a9", "#8fb0cf", "#c9d2da"], sirt: [0x4f5e66, 0x7f8f9c] },
   col: { sis: 0xd2c1a7, uzak: [67, 175], gok: ["#5a7fa8", "#a3b8c6", "#dccbb0"], sirt: [0x8a6a52, 0xa08a74] },
   deniz: { sis: 0xb4c5cc, uzak: [78, 182], gok: ["#3f71a6", "#87abc8", "#bccbd1"], sirt: [0x4c645c, 0x768b92] },
+  tunel: { sis:0x111716, uzak:[2.7,22], gok:["#090c0d","#141515","#111716"], sapma:true },
+  klinik: { sis:0x1b2222, uzak:[4.6,34], gok:["#0d1415","#1a2425","#1b2222"], sapma:true },
+  cati: { sis:0x495865, uzak:[39,180], gok:["#25374b","#4a5d70","#727d88"], sirt:[0x344951,0x53676f], relief:16, bulut:.74 },
+  sahilsis: { sis:0x54646a, uzak:[39,180], gok:["#263846","#516478","#68777b"], sirt:[0x465555,0x657679], relief:13, bulut:.58 },
   sualti: { sis: 0x102833, uzak: [9, 62], gok: ["#2a4852", "#142e3b", "#102833"] },
   savas: { sis: 0x524e49, uzak: [20, 88], gok: ["#30353a", "#4b4f51", "#665d51"], kapali: true },
   uzay: { sis: 0x0c0f18, uzak: [48, 210], gok: ["#05070d", "#0d111d", "#0c0f18"] },
@@ -221,9 +226,10 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
 
   function sec(id) {
     const temel = id === "ip2" ? "ipcambazi" : id.replace(/2$/, "");
-    const ad = Object.keys(OYUN_TEMALARI).find(a => OYUN_TEMALARI[a].split(" ").includes(temel)) || "kir";
+    const yeni = yeniGorev(id);
+    const ad = yeni?.tema || Object.keys(OYUN_TEMALARI).find(a => OYUN_TEMALARI[a].split(" ").includes(temel)) || "kir";
     yukselis = temel === "ziplama";
-    derinVadi = temel === "ipcambazi";
+    derinVadi = temel === "ipcambazi" || yeni?.altGorunur === false;
     if (ad === secim) {
       gok.material = yukselis ? (yuksekGok ||= yuksekGokYap()) : gunduz;
       return;
@@ -242,7 +248,7 @@ export default function atmosferKur(THREE, sahne, dokuYap) {
     gunduz.map = doku;
     // Match horizon and display-space fog instead of tonemapping these
     // deliberately color-matched backdrops a second time.
-    gunduz.toneMapped = ad !== "sualti" && ad !== "savas"; gunduz.needsUpdate = true;
+    gunduz.toneMapped = ad !== "sualti" && ad !== "savas" && !tema.sapma; gunduz.needsUpdate = true;
     gok.material = yukselis ? (yuksekGok ||= yuksekGokYap()) : gunduz;
     zemin.material.color.set(tema.sis);
     sahne.fog.color.set(tema.sis);
