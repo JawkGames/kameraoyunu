@@ -2047,7 +2047,7 @@ export default function oyunlar2Kur(O) {
   // ===================================================================================================
   function kosuIkili() {
     const KO = O.KOSU, AD = O.oyuncuAdlari;
-    const X5 = [-4, -2, 0, 2, 4], BLOK = ["kule", "kule2", "halka", "roket"], GENIS = 1.65;      // GENIS: boydan boya engeller 5 şeride yayılır
+    const X5 = [-4, -2, 0, 2, 4], BLOK = ["sandik", "varil", "kaya", "sutun"], GENIS = 1.65;      // GENIS: boydan boya engeller 5 şeride yayılır
     // el ele tutuşma: omuzdaki (ust) ve taşıyan (tas) kol açıları; eller iki omzun arasında, dışarıda ve biraz önde buluşur
     const EL_EL = { ustX: 1.14, ustZ: 0.73, tasX: -0.18, tasZ: 2.42, dir: 0.25 };
     const OMUZ_Y = 1.45 - O.KALCA_Y, OMUZ_Z = 0.28, DINO_MES = [KO.DINO_BAS, 4.7, 2.7, KO.DINO_ISIR];
@@ -2076,10 +2076,10 @@ export default function oyunlar2Kur(O) {
         engelEkle("blok", BLOK[rast(4)], X5[a], z, 0.8); if (Math.random() < 0.6) engelEkle("blok", BLOK[rast(4)], X5[b], z, 0.8);
         const bos = [0, 1, 2, 3, 4].filter(s => s !== a && s !== b); dizi(X5[bos[rast(bos.length)]], 1.0, 6);
       } else if (tur < 0.68) {                           // boydan boya alçak: zıpla
-        engelEkle("alcak", Math.random() < 0.6 ? "kalem" : "cetvel", 0, z, 5.4, GENIS);
+        engelEkle("alcak", Math.random() < 0.6 ? "kutuk" : "tasDuvar", 0, z, 5.4, GENIS);
         for (const x of [X5[rast(3)], X5[2 + rast(3)]]) { dizi(x, 1.0, 4); el(x, 1.5, z + 2.6); el(x, 2.2, z + 0.9); el(x, 2.2, z - 0.9); el(x, 1.5, z - 2.6); }
       } else if (tur < 0.88) {                           // boydan boya yüksek: eğil
-        engelEkle("yuksek", "kopru", 0, z, 5.4, GENIS);
+        engelEkle("yuksek", "kemer", 0, z, 5.4, GENIS);
         for (const x of [X5[rast(3)], X5[2 + rast(3)]]) { dizi(x, 0.9, 4); for (let k = -1; k <= 1; k++) el(x, 0.6, z + k * 2); }
       } else {                                           // engelsiz elmas slalomu (iki yanda)
         for (const t of [0, 2]) { let s = 1; for (let k = 0; k < 10; k++) { if (k % 4 === 0 && k) s = s === 1 ? rast(2) * 2 : 1; el(X5[t + s], 1.0, z + 12 - k * 2.4); } }
@@ -2168,7 +2168,7 @@ export default function oyunlar2Kur(O) {
         grup = grupYap();
         pl = [yeniOyuncu(0), yeniOyuncu(1)];
         pl.forEach(s => { s.dino = O.dinoKopya(); s.dino.scale.multiplyScalar(0.62); grup.add(s.dino); });
-        for (const g of [...BLOK, "kalem", "cetvel", "kopru", ...BLOK]) { engelEkle("blok", g, 0, 0, 0); }      // havuzu önceden doldur: oyun sırasında takılmasın
+        for (const g of [...BLOK, "kutuk", "tasDuvar", "kemer", ...BLOK]) { engelEkle("blok", g, 0, 0, 0); }      // havuzu önceden doldur: oyun sırasında takılmasın
         nesneler.forEach(birak); nesneler = [];
       },
       ac() {
@@ -2295,7 +2295,7 @@ export default function oyunlar2Kur(O) {
       poz() { O.ikiP().forEach((H, i) => { if (H.var) girdiOku(pl[i], H); }); },
       onizle() {
         this.ac();
-        engelEkle("alcak", "kalem", 0, -10, 5.4, GENIS); engelEkle("blok", "kule", -4, -24, 0.8); engelEkle("blok", "roket", 4, -24, 0.8);
+        engelEkle("alcak", "kutuk", 0, -10, 5.4, GENIS); engelEkle("blok", "sandik", -4, -24, 0.8); engelEkle("blok", "sutun", 4, -24, 0.8);
         for (let k = 0; k < 6; k++) O.elmasEkle(0, 1, -4 - k * 2.4);
         pl[0].faz = 1.2; pl[1].faz = 2.6; pl[0].ox = -1.6; pl[1].ox = 1.8; sahne_(0);
       }

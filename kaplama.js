@@ -113,17 +113,20 @@ export default function kaplamaKur(O) {
     cim: "balon cim dusman gokart isik kaleci kule park tirmanis tren ucurtma vurus ziplama",
     toprak: "kepce kovboy okcu saklambac tank",
     asfalt: "gazete itfaiye taksi",
-    tahta: "boks dans davul duvar ip kirma kosu",
+    tahta: "boks dans davul duvar ip kirma",
     kar: "kayak",
     buz: "hokey",
     kum: "denizalti",
     salon: "bowling hafiza kungfu pence sumo",
     kaya: "ay"
   };
+  const turBul = oyun => { const temel = oyun.id.replace(/2$/, ""); return Object.keys(zeminTurleri).find(k => zeminTurleri[k].split(" ").includes(temel)) || "cim"; };
+  // Oyunun ortak zemin dokusu türü (gercekZeminDoku): çim varsayılan, iç mekân parke / beton.
+  const TABAN = { tahta: "parke", salon: "beton", buz: "beton", toprak: "toprak", asfalt: "asfalt", kar: "kar", kum: "kum", kaya: "ay" };
+  const tabanTur = oyun => TABAN[turBul(oyun)] || null;
   function etkinZeminler(sahne, oyun, ortak, yol) {
-    const temel = oyun.id.replace(/2$/, "");
-    const tur = Object.keys(zeminTurleri).find(k => zeminTurleri[k].split(" ").includes(temel)) || "cim";
-    uygula(ortak.material, oyun.yerlesik ? "tahta" : tur);
+    const temel = oyun.id.replace(/2$/, ""), tur = turBul(oyun);
+    uygula(ortak.material, tur);
     uygula(yol.material, "salon");
     if (["sorf", "tekne", "uzay"].includes(temel)) return;
     sahne.traverseVisible(o => {
@@ -137,5 +140,5 @@ export default function kaplamaKur(O) {
     });
   }
 
-  return { uygula, etkinZeminler };
+  return { uygula, etkinZeminler, tabanTur };
 }

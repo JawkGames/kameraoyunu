@@ -349,3 +349,63 @@ export function gercekCimDoku(dokuYap, tx, ty) {
     }
   }, tx, ty);
 }
+
+// Ortak gerçekçi zemin dokuları (iç / dış mekân tabanı). tur: parke, beton, toprak, asfalt, kum, kar, ay.
+// Hepsi döşenebilir (kenarları birbirine uyar), tek tablo + tek çizim yolu.
+const ZEMIN_TUR = {
+  parke:  { renk: [118, 82, 52],  oyna: 0.22, kum: 0.04 },
+  beton:  { renk: [138, 136, 130], oyna: 0.12, kum: 0.07 },
+  toprak: { renk: [104, 84, 62],  oyna: 0.20, kum: 0.16 },
+  asfalt: { renk: [74, 75, 77],   oyna: 0.10, kum: 0.20 },
+  kum:    { renk: [196, 172, 128], oyna: 0.10, kum: 0.10 },
+  kar:    { renk: [226, 232, 238], oyna: 0.06, kum: 0.03 },
+  ay:     { renk: [132, 130, 126], oyna: 0.14, kum: 0.14 }
+};
+export function gercekZeminDoku(dokuYap, tur, tx, ty) {
+  const A = ZEMIN_TUR[tur] || ZEMIN_TUR.beton;
+  return dokuYap(512, 512, (c, w, h) => {
+    let t = 9157 + tur.length * 131; const r = () => (t = (Math.imul(t, 1664525) + 1013904223) >>> 0) / 4294967296;
+    const n = 64, grid = Float32Array.from({ length: n * n }, r);
+    const gur = (x, y, k) => {
+      x *= k; y *= k; const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+      const a = fx * fx * (3 - 2 * fx), b = fy * fy * (3 - 2 * fy), v = (i, j) => grid[((iy + j) % k) * n + (ix + i) % k];
+      return (v(0, 0) * (1 - a) + v(1, 0) * a) * (1 - b) + (v(0, 1) * (1 - a) + v(1, 1) * a) * b;
+    };
+    const img = c.createImageData(w, h), [R0, G0, B0] = A.renk;
+    const TAHTA = 6, tahtaBoy = [0.5, 0.75, 1, 0.6, 0.9, 0.7];      // parke: 6 sıra, kaydırılmış ek yerleri
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = x / w, v = y / h, o = (y * w + x) * 4;
+      let ton = 1 + (0.55 * gur(u, v, 4) + 0.3 * gur(u, v, 11) + 0.15 * gur(u, v, 29) - 0.5) * A.oyna * 2 + (r() - 0.5) * A.kum;
+      if (tur === "parke") {
+        const sira = Math.floor(u * TAHTA), su = u * TAHTA - sira, uz = tahtaBoy[sira], vv = (v + sira * 0.37) % 1;
+        const parca = Math.floor(vv / uz * 2), pv = (vv / uz * 2) % 1;
+        const kimlik = grid[(sira * 7 + parca * 13) % (n * n)];
+        ton *= 0.86 + kimlik * 0.3;
+        ton *= 1 + Math.sin((su * 9 + gur(u, v, 8) * 3.5 + kimlik * 6) * Math.PI * 2) * 0.05;      // damar
+        if (su < 0.018 || su > 0.982 || pv < 0.006) ton *= 0.55;                                      // derz
+      } else if (tur === "beton") {
+        const kx = (u * 2) % 1, ky = (v * 2) % 1;
+        if (kx < 0.004 || ky < 0.004) ton *= 0.7;                                                     // kesim derzi
+        ton *= 1 - Math.max(0, gur(u + 0.2, v + 0.5, 3) - 0.62) * 0.35;                               // nem lekesi
+      } else if (tur === "kum") {
+        ton *= 1 + Math.sin((v * 22 + gur(u, v, 5) * 4) * Math.PI * 2) * 0.05;                        // rüzgâr dalgası
+      } else if (tur === "kar") {
+        ton *= 1 + (gur(u, v, 6) - 0.5) * 0.08;
+      }
+      img.data[o] = Math.min(255, R0 * ton); img.data[o + 1] = Math.min(255, G0 * ton);
+      img.data[o + 2] = Math.min(255, B0 * ton * (tur === "kar" ? 1.02 : 1)); img.data[o + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    const tane = { toprak: 2600, asfalt: 3800, ay: 1400, kum: 900, beton: 500 }[tur] || 0;      // çakıl / taneler
+    for (let i = 0; i < tane; i++) {
+      const x = r() * w, y = r() * h, s = 0.6 + r() ** 3 * (tur === "toprak" ? 3.2 : 1.6), a = r() > 0.5;
+      c.fillStyle = a ? "rgba(235,228,215,0.22)" : "rgba(20,18,16,0.25)";
+      c.beginPath(); c.ellipse(x, y, s, s * (0.6 + r() * 0.4), r() * 3, 0, Math.PI * 2); c.fill();
+    }
+    if (tur === "ay") for (let i = 0; i < 26; i++) {      // küçük kraterler
+      const x = 20 + r() * (w - 40), y = 20 + r() * (h - 40), s = 4 + r() ** 2 * 16;
+      c.fillStyle = "rgba(30,30,30,0.18)"; c.beginPath(); c.arc(x + s * 0.15, y + s * 0.15, s, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = "rgba(230,230,225,0.25)"; c.lineWidth = s * 0.18; c.beginPath(); c.arc(x - s * 0.1, y - s * 0.1, s, Math.PI * 0.9, Math.PI * 1.9); c.stroke();
+    }
+  }, tx, ty);
+}
