@@ -392,7 +392,7 @@ export default function tankKur(O, Y) {
 
   // ---------------------------------- OYUN ----------------------------------
   function tank() {
-    let grup, tk, dusmanlar = [], mermiler = [], havaParcalari = [];
+    let grup, tk, dusmanlar = [], mermiler = [], havaParcalari = [], izDumanlari = [], izDumanSirasi = 0;
     let can, skor, ezilen, sure, sayac, ilk, bitti, yukleT, hasarT, egzozT = 0;
     const S = { x: 0, z: 0, yon: 0, hiz: 0, donus: 0, adim: 0, iler: 0, geri: 0 };      // tank: konum, yön (rad, +z ileri), hız
     const G = { dir: 0, adim: 0, onc: null, tekOnc: null, tekV: 0, tekHazir: true, gor: false };      // kamera girdisi
@@ -582,10 +582,22 @@ export default function tankKur(O, Y) {
         if (egzozT <= 0) {
           egzozT = 0.2;
           const [fx, fz] = ileri(), rx = -fz, rz = fx;
-          FX.duman(S.x - fx * 1.9, 1.5, S.z - fz * 1.9, 0.26, 0.55, 0, 0.72);
-          FX.duman(S.x - fx * 1.7 + rx * 1.2, 0.2, S.z - fz * 1.7 + rz * 1.2, 0.22 + Math.abs(S.hiz) * 0.055, 0.65, 0, 0.52, 0xa6977b);
-          FX.duman(S.x - fx * 1.7 - rx * 1.2, 0.2, S.z - fz * 1.7 - rz * 1.2, 0.22 + Math.abs(S.hiz) * 0.055, 0.65, 0, 0.52, 0xa6977b);
+          izDumanAt(S.x - fx * 1.87, 0.98, S.z - fz * 1.87, .54, 0x635a53, .85, true);
+          izDumanAt(S.x - fx * 1.7 + rx * 1.02, .26, S.z - fz * 1.7 + rz * 1.02, .58 + Math.abs(S.hiz)*.037, 0x9a8370, .82);
+          izDumanAt(S.x - fx * 1.7 - rx * 1.02, .26, S.z - fz * 1.7 - rz * 1.02, .58 + Math.abs(S.hiz)*.037, 0x9a8370, .82);
         }
+      }
+      // Yerel, yumuşak palet izi/egzoz: ortak efekt havuzu ve oyun davranışları değişmez.
+      for (const d of izDumanlari) {
+        if (!d.ag.visible) continue;
+        d.t += dt;
+        const f = d.t / d.omur;
+        if (f >= 1) { d.ag.visible = false; continue; }
+        const b = d.boy * (.6 + f * 1.6);
+        d.ag.scale.set(b * (d.koyu ? 1.3 : 2.1), b * (d.koyu ? .91 : .69), 1);
+        d.ag.position.x += (.74 + f * .51) * dt;
+        d.ag.position.y += (d.koyu ? .57 : .28) * dt;
+        d.ag.material.opacity = (d.koyu ? .51 : .42) * Math.min(1, f * 6.1) * (1 - f) ** .92;
       }
       const kalite = O.grafikDuzeyi?.value ?? 1;
       for (const h of havaParcalari) {
@@ -681,6 +693,14 @@ export default function tankKur(O, Y) {
       kirlilik.rotation.x = -PI / 2; kirlilik.position.y = 0.008; kirlilik.receiveShadow = true; grup.add(kirlilik);
     }
 
+    function izDumanAt(x, y, z, boy, renk, omur, koyu = false) {
+      const d = izDumanlari[izDumanSirasi++ % izDumanlari.length];
+      d.ag.position.set(x, y, z);
+      d.ag.material.color.setHex(renk); d.ag.material.opacity = 0;
+      d.ag.material.rotation = ((izDumanSirasi % 7) - 3) * .28;
+      Object.assign(d, { t: 0, boy, omur, koyu }); d.ag.visible = true;
+    }
+
     function havaKur() {
       const g = gurultuKur(8829), r = tohumlu(728934);
       const doku = O.dokuYap(128, 128, (c, w, h) => {
@@ -697,6 +717,10 @@ export default function tankKur(O, Y) {
         c.putImageData(im, 0, 0);
       });
       doku.wrapS = doku.wrapT = THREE.ClampToEdgeWrapping;
+      for (let i = 0; i < 21; i++) {
+        const ag = new THREE.Sprite(new THREE.SpriteMaterial({ map: doku, transparent: true, opacity: 0, depthWrite: false }));
+        ag.visible = false; grup.add(ag); izDumanlari.push({ ag, t: 0, boy: 0, omur: 1, koyu: false });
+      }
       const bulut = (x, y, z, boy, en, opak, seed, temel, yuksel, suruk, renk) => {
         const mat = new THREE.SpriteMaterial({ map: doku, color: renk, transparent: true, opacity: opak,
           depthWrite: false, fog: true, rotation: (r() - .5) * 1.6 });
@@ -839,6 +863,7 @@ export default function tankKur(O, Y) {
       ac() {
         grup.visible = true; FX.sifirla();
         izSira = 0; izler.count = 0; izKalan.fill(0);
+        izDumanSirasi = 0; for (const d of izDumanlari) d.ag.visible = false;
         O.zeminGoster(false);
         const k = O.karakter(); O.karakterTak(k, tk.kule, 0, -0.22, -0.04, 0.42, PI);      // kapaktan belinden yukarısı çıkar
         dusmanlar.forEach(kapatD); mermiler.forEach(m => { m.aktif = false; m.m.visible = false; });
