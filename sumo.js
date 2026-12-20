@@ -14,7 +14,7 @@ export default function sumoKur(O) {
   const PALET_UC = 1.50, PALET_R = 0.437;
   const PALET_BOY = PALET_UC * 4 + 2 * PI * PALET_R, PALET_N = 32;
   const paletPulu = new THREE.BoxGeometry(0.78, 0.105, 0.22);
-  const paletM = new THREE.MeshStandardMaterial({ color: 0x34364d, metalness: 0.20, roughness: 0.67 });
+  const paletM = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, metalness: 0.35, roughness: 0.7 });      // çelik palet
   const paletMatris = new THREE.Matrix4();
 
   function paletDondur(arac, mesafe) {
@@ -45,7 +45,7 @@ export default function sumoKur(O) {
     const g = new THREE.Group(), l = [], cam = [], par = [];
     g.userData.palet = []; g.userData.paletYol = 0;
     for (const sx of [-1, 1]) {
-      kutu(l, 0x212c41, sx * 1.15, 0.49, 0, 0.665, 0.71, 3.01);
+      kutu(l, 0x1f2022, sx * 1.15, 0.49, 0, 0.665, 0.71, 3.01);
       for (const z of [-1.5, -0.75, 0, 0.75, 1.5]) K.cevre.tekerTak(g, sx * 1.35, 0.49, z, 0.365, 0.23, renk);
       const palet = new THREE.InstancedMesh(paletPulu, paletM, PALET_N);
       palet.position.x = sx * 1.15; palet.castShadow = true;
@@ -60,27 +60,27 @@ export default function sumoKur(O) {
     for (const sx of [-1, 1]) { kutu(l, renk, sx * 0.86, 1.0, 1.55, 0.14, 0.14, 1.5); kutu(l, R.gri, sx * 0.86, 1.0, 1.7, 0.08, 0.08, 1.2); }
     // kürek: ön tarafta geniş, hafif eğik
     l.push(p(O.yKutu(3.30, 1.35, 0.32, 0.12), renk, 0, 0.96, 2.45, -0.12));
-    kutu(l, 0x354058, 0, 0.79, 2.62, 3.08, 0.56, 0.058, 0, -0.12); kutu(l, renk, 0, 1.65, 2.52, 3.3, 0.14, 0.34); kutu(l, R.siyah, 0, 0.32, 2.58, 3.3, 0.14, 0.34);
+    kutu(l, 0x3a3c3e, 0, 0.79, 2.62, 3.08, 0.56, 0.058, 0, -0.12); kutu(l, renk, 0, 1.65, 2.52, 3.3, 0.14, 0.34); kutu(l, R.siyah, 0, 0.32, 2.58, 3.3, 0.14, 0.34);
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.62, 0.95, 2.1, 0.18, 1.1, 0.8); kutu(l, R.siyah, sx * 1.55, 0.85, 2.35, 0.1, 0.12, 0.4); }
-    for (let i = 0; i < 7; i++) kutu(l, i % 2 ? 0xffba09 : 0x20344d, (i - 3) * 0.435, 0.92, 2.675, 0.25, 0.40, 0.045, 0, -0.12, -0.47);
+    for (let i = 0; i < 7; i++) kutu(l, i % 2 ? 0xc39221 : 0x1d1e20, (i - 3) * 0.435, 0.92, 2.675, 0.25, 0.40, 0.045, 0, -0.12, -0.47);
     for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.5, 1.34, 0.15, 0.15, 0.06, 8);
     for (let i = 0; i < 8; i++) {
-      kutu(l, 0x26313b, -0.55 + i * 0.157, 1.55, 1.306, 0.046, 0.27, 0.033);
+      kutu(l, 0x232426, -0.55 + i * 0.157, 1.55, 1.306, 0.046, 0.27, 0.033);
       kutu(l, 0x555e67, -1.34 + i * 0.38, 0.42, 2.743, 0.11, 0.09, 0.037);
     }
     for (const sx of [-1, 1]) {
-      kutu(l, 0x293340, sx * 0.8, 2.53, -0.83, 0.13, 0.12, 1.46);
+      kutu(l, 0x2a2b2d, sx * 0.8, 2.53, -0.83, 0.13, 0.12, 1.46);
       kutu(l, 0x8b969f, sx * 0.88, 1.35, 1.63, 0.11, 0.11, 1.42, 0, 0.24);
-      kutu(l, 0x414b56, sx * 0.88, 1.42, 1.32, 0.19, 0.2, 0.84, 0, 0.24);
+      kutu(l, 0x3d3f42, sx * 0.88, 1.42, 1.32, 0.19, 0.2, 0.84, 0, 0.24);
       kutu(par, 0xff4438, sx * 0.63, 1.22, -1.435, 0.22, 0.13, 0.055);
     }
     kutu(cam, 0xbfe8ff, 0, 2.05, 0.12, 1.36, 0.83, 0.05);
     for (const sx of [-1, 1]) kutu(cam, 0x95cde8, sx * 0.72, 2.07, -0.83, 0.04, 0.75, 0.81);
     if (bot) { silL(l, R.gri, 0, 2.75, -0.85, 0.05, 0.6, 0, 0, 6); kureL(par, 0xff3040, 0, 3.1, -0.85, 0.14, 0.14, 0.14, 8); kutu(l, R.siyah, 0, 1.7, -0.9, 0.8, 0.8, 0.7); kutu(par, 0xff3040, 0, 1.85, -0.54, 0.5, 0.12, 0.04); }
     for (const yan of [-1, 1]) {
-      K.cevre.boruL(l, 0x263244, yan * 0.87, 1.32, 0.66, yan * 1.06, 1.21, 1.49, 0.105);
+      K.cevre.boruL(l, 0x2a2b2d, yan * 0.87, 1.32, 0.66, yan * 1.06, 1.21, 1.49, 0.105);
       K.cevre.boruL(l, 0xb5c5cd, yan * 1.06, 1.21, 1.42, yan * 1.29, 0.91, 2.23, 0.052);
-      for (let j = 0; j < 4; j++) kureL(l, 0x4f667b, yan * (0.35 + j * 0.29), 1.37, 2.66, 0.038, 0.038, 0.025, 9);
+      for (let j = 0; j < 4; j++) kureL(l, 0x55585b, yan * (0.35 + j * 0.29), 1.37, 2.66, 0.038, 0.038, 0.025, 9);
     }
     K.cevre.arkaDonanim(l, 0, 1.13, -1.415, 1.63, 0xffa621);
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(par, false, O.mParlak)); return g;

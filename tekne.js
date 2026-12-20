@@ -20,7 +20,7 @@ export default function tekneKur(O) {
       for (let i = 0; i <= dilim; i++) {
         const a = (i / dilim - 0.5) * PI;
         pos.push(Math.sin(a) * en, 0.74 - Math.cos(a) * (0.92 + t * 0.13) + t ** 7 * 0.44, z);
-        boya.set(Math.abs(a) > 1.42 ? 0xf5efe0 : Math.abs(a) > 1.06 ? 0xb22f33 : 0x333c4c).toArray(col,col.length);
+        boya.set(Math.abs(a) > 1.42 ? 0xf5efe0 : Math.abs(a) > 1.06 ? 0x1f2d3d : 0x2c3138).toArray(col,col.length);
         if (i < dilim && j < halka) { const n = j * (dilim + 1) + i; yuz.push(n, n + 1, n + dilim + 1, n + 1, n + dilim + 2, n + dilim + 1); }
       }
     }
@@ -29,9 +29,9 @@ export default function tekneKur(O) {
     geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(yuz); geo.computeVertexNormals();
     const hullMat = O.mBoya.clone(); hullMat.side = THREE.DoubleSide;
     const govde = new THREE.Mesh(geo, hullMat); govde.castShadow = govde.receiveShadow = true; g.add(govde);
-    for (let i = -5; i <= 5; i++) kutu(l, i % 2 ? 0xc49468 : 0xb28456, i * 0.133, 0.61, -0.09, 0.125, 0.087, 3.53 - Math.abs(i) * 0.115);
-    kutu(l, 0xe9dfc9, 0, 1.19, -0.12, 1.47, 1.13, 1.48);
-    kutu(l, 0xb13735, 0, 1.78, -0.12, 1.63, 0.14, 1.59);
+    for (let i = -5; i <= 5; i++) kutu(l, i % 2 ? 0x8a6a4a : 0x7d5f41, i * 0.133, 0.61, -0.09, 0.125, 0.087, 3.53 - Math.abs(i) * 0.115);
+    kutu(l, 0xdedbd2, 0, 1.19, -0.12, 1.47, 1.13, 1.48);
+    kutu(l, 0x1f2d3d, 0, 1.78, -0.12, 1.63, 0.14, 1.59);
     for (const x of [-0.746, 0.746]) for (const z of [-0.55, 0.19]) kutu(cam, 0x31516b, x, 1.38, z, 0.049, 0.45, 0.51);
     for (const x of [-0.43, 0, 0.43]) kutu(cam, 0x274b63, x, 1.37, 0.635, 0.385, 0.46, 0.042);
     for (const x of [-0.81, 0.81]) {

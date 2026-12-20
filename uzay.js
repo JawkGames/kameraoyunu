@@ -12,7 +12,7 @@ export default function uzayKur(O) {
   // v5.155: daha ayrıntılı, doygun renkli gemi (burun +z)
   function gemiYap(renk) {
     const g = new THREE.Group(), l = [], isik = [], cam = [], tahrik = new THREE.Group();
-    const BEYAZ = 0x273971, LACI = 0x080e38, KOYU = 0x12132b, ALTIN = 0xffc23a;
+    const BEYAZ = 0x8b9096, LACI = 0x3a3e44, KOYU = 0x1c1e21, ALTIN = 0x7f7150;      // gerçekçi: açık gri zırh, koyu panel, mat pirinç
     l.push(p(kure(24), BEYAZ, 0, 0.3, 0.1, 0, 0, 0, 0.62, 0.42, 2.1));      // gövde
     l.push(p(kure(20), renk, 0, 0.36, 0.55, 0, 0, 0, 0.5, 0.36, 1.55));      // renkli sırt
     l.push(p(koni(20), renk, 0, 0.3, 2.35, PI / 2, 0, 0, 0.36, 0.9, 0.3));      // burun
@@ -36,14 +36,14 @@ export default function uzayKur(O) {
       for (let j = 0; j < 3; j++) {
         const x = sn * (0.98 + 0.26 * j);
         kutu(l, LACI, x, 0.31, 0.18 - j * 0.103, 0.175, 0.04, 0.24, sn * 0.38);
-        kutu(isik, 0x6afafa, x, 0.335, 0.18 - j * 0.103, 0.117, 0.016, 0.064, sn * 0.38);
+        kutu(isik, 0x4b8f99, x, 0.335, 0.18 - j * 0.103, 0.117, 0.016, 0.064, sn * 0.38);
       }
       for (const z of [-1.63,-1.41,-1.18]) {
         l.push(p(O.simit(0.263,0.034,PI*2,18), z === -1.41 ? ALTIN : LACI, sn*0.7,0.245,z));
       }
       K.cevre.boruL(l, ALTIN, sn*0.31,0.68,0.36,sn*0.235,0.69,1.25,0.029);
       kureL(l, LACI, sn*0.71,0.45,-0.69,0.20,0.11,0.42,16);
-      for (let j=0; j<5; j++) kutu(l,0x87aed4,sn*0.71,0.554,-0.48-j*0.093,0.256,0.024,0.04);
+      for (let j=0; j<5; j++) kutu(l,0x55595f,sn*0.71,0.554,-0.48-j*0.093,0.256,0.024,0.04);
       const al = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.4, 18), new THREE.MeshBasicMaterial({ color: 0x8be9ff, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
       al.position.set(sn * 0.7, 0.24, -2.65); al.rotation.x = -PI / 2; tahrik.add(al);
     }
@@ -54,10 +54,10 @@ export default function uzayKur(O) {
   // Uçan daire düşman
   function ufoYap() {
     const g = new THREE.Group(), l = [], cam = [], isik = [];
-    l.push(p(kure(20), 0x352488, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
-    l.push(p(kure(16), 0x171539, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
+    l.push(p(kure(20), 0x5a5e66, 0, 0, 0, 0, 0, 0, 1.25, 0.3, 1.25));
+    l.push(p(kure(16), 0x24262b, 0, -0.16, 0, 0, 0, 0, 0.7, 0.2, 0.7));
     cam.push(p(kure(16), 0x0095e9, 0, 0.2, 0, 0, 0, 0, 0.58, 0.42, 0.58));
-    for (const r of [0.62,1.18]) l.push(p(O.simit(r,0.055,PI*2,32),0x442f85,0,0.15,0,PI/2));
+    for (const r of [0.62,1.18]) l.push(p(O.simit(r,0.055,PI*2,32),0x3b3e45,0,0.15,0,PI/2));
     for (let j=0; j<12; j++) {
       const a = j * PI / 6;
       kureL(isik, j%2 ? 0x28ffdd : 0xe72fff, Math.sin(a)*0.86,0.238,Math.cos(a)*0.86,0.09,0.061,0.09);

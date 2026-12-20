@@ -22,7 +22,7 @@ export default function balonKur(O) {
     kutu(l, R.ahsap, 0, 0.4, 0, 1.15, 0.7, 1.15); kutu(l, R.koyuAhsap, 0, 0.77, 0, 1.25, 0.08, 1.25); for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
     silL(l, R.gri, 0, 1.9, 0, 0.12, 0.3, 0, 0, 6);
     const alev = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.9, 7), new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, fog: false })); alev.position.y = 2.65; g.userData.alev = alev;
-    g.add(ag(l, true, O.mBoya), alev); return g;
+    g.add(ag(l, true, O.mKumas), alev); return g;      // balon kumaşı mat (araç boyası değil)
   }
   function halkaYap() { const m = new THREE.Mesh(new THREE.TorusGeometry(2.9, 0.26, 8, 22), new THREE.MeshStandardMaterial({ color: 0xffc83a, emissive: 0xc88a00, emissiveIntensity: 0.7, roughness: 0.35, metalness: 0.5 })); return m; }
   const kusYap = () => K.cevre.kusYap(0xaab1bd, 0xf1eee1);

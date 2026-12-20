@@ -25,21 +25,21 @@ export default function ayKur(O) {
         const x = (panel - 1.5) * 0.267;
         kutu(l, (panel + j) % 2 ? 0x1033a7 : 0x1261d9, yan * 1.45 + x * Math.cos(egim), 1.486 + x * Math.sin(egim), -0.82 + j * 0.326, 0.247, 0.018, 0.305, 0, 0, egim);
       }
-      kutu(l, 0xf1b83a, yan * 0.76, 0.95, 0.89, 0.11, 0.25, 0.81);
-      kutu(l, 0x283351, yan * 0.76, 0.78, 0.13, 0.13, 0.16, 0.59);
+      kutu(l, 0xa8894a, yan * 0.76, 0.95, 0.89, 0.11, 0.25, 0.81);
+      kutu(l, 0x2a2c30, yan * 0.76, 0.78, 0.13, 0.13, 0.16, 0.59);
       kutu(l, 0xe4eafa, yan * 0.58, 1.07, -1.363, 0.18, 0.15, 0.043);
     }
     kutu(l, 0x26374d, 0, 0.94, 1.39, 0.54, 0.25, 0.067);
     silL(l, 0xd9dfe1, 0.47, 2.05, -1.0, 0.31, 0.11, 0.28, 0.32, 22);
     for (const yan of [-1, 1]) {
       for (const z of [-1.03, 0, 1.03]) {
-        K.cevre.boruL(l, 0x243e69, yan * 0.6, 0.64, z - 0.31, yan * 0.86, 0.4, z, 0.042);
-        K.cevre.boruL(l, 0xe8ae3a, yan * 0.54, 0.73, z + 0.25, yan * 0.86, 0.4, z, 0.033);
+        K.cevre.boruL(l, 0x3a3c40, yan * 0.6, 0.64, z - 0.31, yan * 0.86, 0.4, z, 0.042);
+        K.cevre.boruL(l, 0x9c8a5c, yan * 0.54, 0.73, z + 0.25, yan * 0.86, 0.4, z, 0.033);
       }
-      kutu(l, 0x1d4177, yan * 0.83, 1.063, -0.84, 0.19, 0.34, 0.71);
-      for (let j = 0; j < 5; j++) kutu(l, 0xffbb31, yan * 0.954, 1.058, -1.065 + j * 0.109, 0.034, 0.23, 0.049);
+      kutu(l, 0x2d3035, yan * 0.83, 1.063, -0.84, 0.19, 0.34, 0.71);
+      for (let j = 0; j < 5; j++) kutu(l, 0xa8894a, yan * 0.954, 1.058, -1.065 + j * 0.109, 0.034, 0.23, 0.049);
     }
-    K.cevre.arkaDonanim(l, 0, 0.96, -1.37, 1.43, 0x26dffa);
+    K.cevre.arkaDonanim(l, 0, 0.96, -1.37, 1.43, 0x9c3a2a);
     g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak)); return g;
   }
   function kristalYap() { const g = new THREE.Group(), e = O.elmasYap(2.0); e.position.y = 1.0; g.add(e); return g; }      // ortak elmas

@@ -65,44 +65,44 @@ export default function itfaiyeKur(O) {
     return { geo: [ag(l).geometry, ag(cam, false, O.mCam).geometry], pen, W: B * BW, H: 0.26 + F * FH + 2.4 };
   }
   function itfaiyeYap() {
-    const g = new THREE.Group(), l = [], cam = [], par = [];
-    kutu(l, 0xe51930, 0, 0.9, -0.5, 2.1, 0.9, 4.3); kutu(l, 0xe51930, 0, 1.1, 2.1, 2.1, 1.3, 1.5); kutu(l, R.beyaz, 0, 1.0, 2.88, 1.7, 0.4, 0.08); kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
-    kutu(l, 0xffc526, 1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, 0xffc526, -1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, R.sari, 0, 1.62, 2.1, 2.1, 0.14, 1.5); kutu(l, R.beyaz, 0, 1.46, -2.65, 2.1, 0.5, 0.06);
+    const g = new THREE.Group(), l = [], cam = [], par = [], KIR = 0x9a1b1a, KROM = 0xb9bcc0;      // gerçek itfaiye kırmızısı, krom
+    kutu(l, KIR, 0, 0.9, -0.5, 2.1, 0.9, 4.3); kutu(l, KIR, 0, 1.1, 2.1, 2.1, 1.3, 1.5); kutu(l, KROM, 0, 1.0, 2.88, 1.7, 0.4, 0.08); kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
+    kutu(l, 0xd9d8d2, 1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, 0xd9d8d2, -1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, 0xd9d8d2, 0, 1.62, 2.1, 2.1, 0.14, 1.5); kutu(l, R.beyaz, 0, 1.46, -2.65, 2.1, 0.5, 0.06);
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.07, 0.85, -0.5, 0.06, 0.55, 3.8); for (let i = 0; i < 3; i++) kutu(l, R.gri, sx * 1.1, 0.85, -1.9 + i * 1.4, 0.04, 0.5, 0.9); kutu(l, R.siyah, sx * 0.9, 1.65, 2.3, 0.07, 0.8, 0.07); }
-    for (const sx of [-1, 1]) for (const z of [2.1, -1.3, -2.2]) K.cevre.tekerTak(g, sx * 1.1, 0.62, z, 0.62, 0.42, 0xfac038);
+    for (const sx of [-1, 1]) for (const z of [2.1, -1.3, -2.2]) K.cevre.tekerTak(g, sx * 1.1, 0.62, z, 0.62, 0.42, 0xb9bcc0);
     for (const sx of [-1, 1]) kureL(l, 0xfff6c0, sx * 0.7, 1.05, 2.9, 0.17, 0.17, 0.07, 8);
     kutu(l, R.gri, 0.6, 2.2, -0.5, 0.1, 0.1, 3.6); kutu(l, R.gri, -0.6, 2.2, -0.5, 0.1, 0.1, 3.6); for (let i = 0; i < 6; i++) kutu(l, R.gri, 0, 2.2, -2.1 + i * 0.64, 1.2, 0.07, 0.07);      // üstte merdiven
-    silL(l, R.beyaz, 0, 1.95, 0.4, 0.34, 0.5, 0, 0, 12); silL(l, 0xe51930, 0, 2.28, 0.4, 0.28, 0.2, 0, 0, 12); silL(l, R.gri, 0, 2.5, 0.75, 0.13, 0.9, PI / 2 - 0.25, 0, 10);      // su topu
+    silL(l, R.beyaz, 0, 1.95, 0.4, 0.34, 0.5, 0, 0, 12); silL(l, KIR, 0, 2.28, 0.4, 0.28, 0.2, 0, 0, 12); silL(l, R.gri, 0, 2.5, 0.75, 0.13, 0.9, PI / 2 - 0.25, 0, 10);      // su topu
     kutu(l, R.siyah, 0, 0.45, 0.8, 0.3, 0.4, 0.2);
     kutu(cam, 0xbfe8ff, 0, 1.45, 2.88, 1.6, 0.5, 0.05);
     kutu(par, 0x4fa8ff, -0.4, 1.78, 2.1, 0.5, 0.18, 0.3); kutu(par, 0xff3040, 0.4, 1.78, 2.1, 0.5, 0.18, 0.3);
-    silL(l, R.siyah, 0.5, 1.4, -2.55, 0.34, 0.18, PI / 2, 0, 14); silL(l, R.sari, 0.5, 1.4, -2.56, 0.22, 0.2, PI / 2, 0, 14);      // hortum makarası
+    silL(l, R.siyah, 0.5, 1.4, -2.55, 0.34, 0.18, PI / 2, 0, 14); silL(l, KIR, 0.5, 1.4, -2.56, 0.22, 0.2, PI / 2, 0, 14);      // hortum makarası
     for (const yan of [-1, 1]) {
-      kutu(l, 0xcd1230, yan * 1.14, 1.04, -0.67, 0.072, 0.91, 3.33);
+      kutu(l, 0x861816, yan * 1.14, 1.04, -0.67, 0.072, 0.91, 3.33);
       kutu(cam, 0x297bb2, yan * 1.056, 1.45, 2.29, 0.048, 0.46, 0.68);
-      kutu(l, 0xffc837, yan * 1.185, 0.62, 1.93, 0.22, 0.11, 0.93);
-      kutu(l, 0xffc837, yan * 0.67, 0.92, -2.7, 0.13, 0.82, 0.045, 0, 0, yan * -0.55);
+      kutu(l, KROM, yan * 1.185, 0.62, 1.93, 0.22, 0.11, 0.93);
+      kutu(l, 0xd9d8d2, yan * 0.67, 0.92, -2.7, 0.13, 0.82, 0.045, 0, 0, yan * -0.55);
       kutu(par, 0xff2b42, yan * 0.87, 1.16, -2.7, 0.17, 0.24, 0.06);
       for (let i = 0; i < 3; i++) {
         const z = -1.82 + i * 1.14;
-        kutu(l, 0x42586c, yan * 1.18, 1.035, z, 0.07, 0.66, 0.88);
-        for (let j = 0; j < 6; j++) kutu(l, 0xa9bfcb, yan * 1.22, 0.77 + j * 0.098, z, 0.04, 0.047, 0.81);
+        kutu(l, 0x46494c, yan * 1.18, 1.035, z, 0.07, 0.66, 0.88);
+        for (let j = 0; j < 6; j++) kutu(l, KROM, yan * 1.22, 0.77 + j * 0.098, z, 0.04, 0.047, 0.81);
       }
     }
     for (let i = 0; i < 17; i++) silL(l, 0x222737, 0.5, 1.4, -2.66 - i * 0.006, 0.326 - i * 0.007, 0.014, PI / 2, 0, 24);
     for (const yan of [-1, 1]) {
       for (let j = 0; j < 4; j++) {
         const y = 0.63 + j * 0.29;
-        kutu(l, 0xbdd1dd, yan * 0.94, y, -2.76, 0.24, 0.048, 0.10);
+        kutu(l, KROM, yan * 0.94, y, -2.76, 0.24, 0.048, 0.10);
       }
-      K.cevre.boruL(l, 0x507591, yan * 0.94, 0.59, -2.76, yan * 0.94, 1.62, -2.76, 0.034);
-      K.cevre.boruL(l, 0xfdb727, yan * 0.65, 1.73, -0.45, yan * 0.65, 1.73, -2.35, 0.064);
-      for (let i = 0; i < 8; i++) kureL(l, 0xadc1cc, yan * 1.139, 0.649, -2.11 + i * 0.375, 0.020, 0.025, 0.025, 8);
+      K.cevre.boruL(l, KROM, yan * 0.94, 0.59, -2.76, yan * 0.94, 1.62, -2.76, 0.034);
+      K.cevre.boruL(l, KROM, yan * 0.65, 1.73, -0.45, yan * 0.65, 1.73, -2.35, 0.064);
+      for (let i = 0; i < 8; i++) kureL(l, KROM, yan * 1.139, 0.649, -2.11 + i * 0.375, 0.020, 0.025, 0.025, 8);
     }
     for (let i = 0; i < 5; i++) {
-      silL(l, i % 2 ? 0xe8ad37 : 0xaabac5, -0.46 + 0.105 * i, 1.37, -2.714, 0.069, 0.075, PI / 2, 0, 12);
+      silL(l, i % 2 ? 0x8a7a50 : KROM, -0.46 + 0.105 * i, 1.37, -2.714, 0.069, 0.075, PI / 2, 0, 12);
     }
-    K.cevre.arkaDonanim(l, 0.0, 0.86, -2.68, 2.03, 0xffba21);
+    K.cevre.arkaDonanim(l, 0.0, 0.86, -2.68, 2.03, 0xc07a1c);
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     return g;
   }

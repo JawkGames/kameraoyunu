@@ -14,46 +14,46 @@ export default function trenKur(O) {
   const C = K.cevre;
 
   function lokoYap(renk) {
-    const g = new THREE.Group(), l = [], par = [];
-    silL(l, renk, 0, 0.95, 0.35, 0.52, 1.55, PI / 2, 0, 14); kutu(l, renk, 0, 1.0, -0.85, 1.04, 1.32, 0.92); kutu(l, renk, 0, 1.75, -0.85, 1.2, 0.14, 1.08);
-    silL(l, 0x26242e, 0, 1.72, 0.95, 0.19, 0.54, 0, 0, 10); silL(l, R.sari, 0, 2.0, 0.95, 0.27, 0.1, 0, 0, 10);
-    silL(l, R.sari, 0, 0.95, 0.72, 0.54, 0.08, PI / 2, 0, 14); silL(l, R.sari, 0, 0.95, 0.0, 0.54, 0.08, PI / 2, 0, 14);
-    kutu(l, 0x4b5563, 0, 0.3, 0, 1.14, 0.22, 2.86); koniL(l, R.sari, 0, 0.35, 1.72, 0.42, 0.44, 4);
+    const g = new THREE.Group(), l = [], par = [], KAZAN = 0x1d1e20, PIRINC = 0x8c6d36;      // gerçek buharlı: siyah kazan, pirinç
+    silL(l, KAZAN, 0, 0.95, 0.35, 0.52, 1.55, PI / 2, 0, 18); kutu(l, renk, 0, 1.0, -0.85, 1.04, 1.32, 0.92); kutu(l, KAZAN, 0, 1.75, -0.85, 1.2, 0.14, 1.08);
+    silL(l, 0x26242e, 0, 1.72, 0.95, 0.19, 0.54, 0, 0, 10); silL(l, KAZAN, 0, 2.0, 0.95, 0.27, 0.1, 0, 0, 12);
+    silL(l, PIRINC, 0, 0.95, 0.72, 0.54, 0.05, PI / 2, 0, 18); silL(l, PIRINC, 0, 0.95, 0.0, 0.54, 0.05, PI / 2, 0, 18);
+    kutu(l, 0x4b5563, 0, 0.3, 0, 1.14, 0.22, 2.86); koniL(l, 0x2a2b2d, 0, 0.35, 1.72, 0.42, 0.44, 4);
     for (const sx of [-1, 1]) {
-      for (const [z, r] of [[0.9, 0.35], [-0.15, 0.35], [-1, 0.44]]) C.tekerTak(g, sx * 0.58, r, z, r, 0.23, 0xffbc22);
-      kutu(l, 0x174f7c, sx * 0.537, 1.28, -0.85, 0.04, 0.48, 0.51);
+      for (const [z, r] of [[0.9, 0.35], [-0.15, 0.35], [-1, 0.44]]) C.tekerTak(g, sx * 0.58, r, z, r, 0.23, 0x7a1d18);
+      kutu(l, 0x232a2f, sx * 0.537, 1.28, -0.85, 0.04, 0.48, 0.51);
       kutu(l, 0x1d2939, sx * 0.49, 0.47, -0.12, 0.08, 0.13, 2.46);
-      kutu(l, 0xf9b418, sx * 0.526, 0.59, -0.42, 0.06, 0.12, 1.68);
+      kutu(l, 0x7a1d18, sx * 0.526, 0.59, -0.42, 0.06, 0.12, 1.68);
     }
-    kutu(l, 0x174f7c, 0, 1.28, -1.321, 0.64, 0.47, 0.045);
+    kutu(l, 0x232a2f, 0, 1.28, -1.321, 0.64, 0.47, 0.045);
     kutu(l, 0x182b43, 0, 0.29, -1.54, 0.28, 0.16, 0.43);
-    silL(l, 0xeab342, 0, 1.02, 1.163, 0.32, 0.08, PI / 2, 0, 24);
+    silL(l, PIRINC, 0, 1.02, 1.163, 0.32, 0.08, PI / 2, 0, 24);
     kureL(par, 0xfff1a3, 0, 1.02, 1.226, 0.22, 0.22, 0.1, 14);
     for (const yan of [-1, 1]) {
-      K.cevre.boruL(l, 0xffbe30, yan * 0.491, 0.992, 0.97, yan * 0.491, 0.992, -0.55, 0.029);
-      K.cevre.boruL(l, 0xc7882c, yan * 0.491, 0.992, -0.47, yan * 0.494, 1.47, -0.65, 0.027);
-      for (const u of [0.84, 0.44, 0.03, -0.37]) kureL(l, 0xe0ae46, yan * 0.49, 0.999, u, 0.037, 0.036, 0.034, 9);
+      K.cevre.boruL(l, PIRINC, yan * 0.491, 0.992, 0.97, yan * 0.491, 0.992, -0.55, 0.029);
+      K.cevre.boruL(l, 0x6e5a36, yan * 0.491, 0.992, -0.47, yan * 0.494, 1.47, -0.65, 0.027);
+      for (const u of [0.84, 0.44, 0.03, -0.37]) kureL(l, PIRINC, yan * 0.49, 0.999, u, 0.037, 0.036, 0.034, 9);
     }
-    silL(l, 0xeaba37, 0, 1.48, 0.21, 0.21, 0.24, 0, 0, 20);
-    K.cevre.arkaDonanim(l, 0, 0.61, -1.36, 1.05, 0xffb922);
+    silL(l, PIRINC, 0, 1.48, 0.21, 0.21, 0.24, 0, 0, 20);
+    K.cevre.arkaDonanim(l, 0, 0.61, -1.36, 1.05, 0x8a5a1c);
     g.add(K.cevre.kaportaAg(l), ag(par, false, O.mParlak)); return g;
   }
   function vagonYap(renk) {
     const g = new THREE.Group(), l = [], camL = [];
     const r = new THREE.Color(renk).multiplyScalar(0.68).getHex();
-    kutu(l, 0x22344c, 0, 0.3, 0, 1.15, 0.22, 2.05);
+    kutu(l, 0x1f2022, 0, 0.3, 0, 1.15, 0.22, 2.05);
     kutu(l, renk, 0, 0.92, 0, 1.29, 0.96, 1.91);
     l.push(p(O.yKutu(1.47, 0.28, 2.04, 0.13), renk, 0, 1.46, 0));
     kutu(l, r, 0, 1.33, 0, 1.44, 0.081, 2.01);
     for (const sx of [-1, 1]) {
-      for (const z of [-0.64, 0.64]) C.tekerTak(g, sx * 0.58, 0.32, z, 0.32, 0.2, renk);
+      for (const z of [-0.64, 0.64]) C.tekerTak(g, sx * 0.58, 0.32, z, 0.32, 0.2, 0x3a3c3e);
       for (const z of [-0.6, 0, 0.6]) {
         kutu(l, r, sx * 0.651, 1.06, z, 0.05, 0.42, 0.48);
         kutu(camL, 0x489cd4, sx * 0.687, 1.06, z, 0.031, 0.33, 0.39);
-        kutu(l, 0xffd15b, sx * 0.676, 0.68, z, 0.032, 0.06, 0.52);
+        kutu(l, 0xc9c1a8, sx * 0.676, 0.68, z, 0.032, 0.06, 0.52);
       }
-      kutu(l, 0x22344c, sx * 0.43, 0.44, 0, 0.22, 0.075, 1.62);
-      kutu(l, 0x22344c, 0, 0.31, sx * 1.163, 0.26, 0.14, 0.42);
+      kutu(l, 0x1f2022, sx * 0.43, 0.44, 0, 0.22, 0.075, 1.62);
+      kutu(l, 0x1f2022, 0, 0.31, sx * 1.163, 0.26, 0.14, 0.42);
     }
     K.cevre.arkaDonanim(l, 0, 0.78, -0.99, 1.28, 0xffb922);
     g.add(K.cevre.kaportaAg(l), ag(camL, false, O.mCam)); return g;

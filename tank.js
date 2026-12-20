@@ -65,6 +65,7 @@ export default function tankKur(O, Y) {
 
   // ---------------------------------- MODELLER (sinema-kalite oyuncak 3D) ----------------------------------
   function tankYap() {
+    // gerçekçi askeri tank: mat zeytin yeşili, oyuncak sarı/kırmızı şeritler yerine koyu zeytin ve pas tonları
     const g = new THREE.Group(), YS = 0x687052, KY = 0x424a38, AC = 0x979477, PAL = 0x24222c, TEK = 0x5c6673;
     const ekle = (parcalar, hedef, mat = mTank, golge = true) => {
       const a = new THREE.Mesh(O.birlestir(parcalar, mat === mTank || mat === mTeneke), mat); a.castShadow = golge; a.receiveShadow = true; hedef.add(a); return a;
@@ -80,9 +81,9 @@ export default function tankKur(O, Y) {
       p(yKutu(0.22, 0.08, 0.14, 0.025), KY, -0.17, 0.47, 0.56),
       p(kure(18), KY, 0.18, 0.39, 0.72, 0, 0, 0, 0.075),
       // Sarı-siyah tampon şeritleri + ön beyaz şerit
-      p(yKutu(0.56, 0.022, 0.085, 0.01), R.sari, 0, 0.503, 0.45),
-      p(yKutu(0.18, 0.05, 0.06, 0.012), R.sari, -0.34, 0.29, 0.85),
-      p(yKutu(0.18, 0.05, 0.06, 0.012), R.sari, 0.34, 0.29, 0.85),
+      p(yKutu(0.56, 0.022, 0.085, 0.01), KY, 0, 0.503, 0.45),
+      p(yKutu(0.18, 0.05, 0.06, 0.012), KY, -0.34, 0.29, 0.85),
+      p(yKutu(0.18, 0.05, 0.06, 0.012), KY, 0.34, 0.29, 0.85),
       // Kamuflaj benekleri
       ...([[-0.22, 0.3, 0.13], [0.24, -0.22, 0.16], [0.06, -0.5, 0.1], [-0.26, -0.32, 0.09], [0.25, 0.22, 0.09]]
         .map(([x, z, r]) => p(kure(18), AC, x, 0.495, z, 0, 0, 0, r, 0.022, r * 1.25))),
@@ -103,11 +104,11 @@ export default function tankKur(O, Y) {
         p(yKutu(0.3, 0.12, 0.016, 0.006), KY, s * 0.5, 0.22, -0.79, 0.1, 0, 0),
         p(yKutu(0.3, 0.12, 0.016, 0.006), KY, s * 0.5, 0.22, 0.79, -0.1, 0, 0),
         p(yKutu(0.012, 0.075, 0.2, 0.004), R.beyaz, s * 0.646, 0.3, 0.52),
-        p(yKutu(0.014, 0.02, 0.2, 0.004), R.kirmizi, s * 0.648, 0.3, 0.52)
+        p(yKutu(0.014, 0.02, 0.2, 0.004), 0x4f4636, s * 0.648, 0.3, 0.52)
       );
     }
     boya.push(
-      p(yKutu(0.5, 0.02, 0.07, 0.006), R.sari, 0, 0.38, -0.82, 0.42, 0, 0),
+      p(yKutu(0.5, 0.02, 0.07, 0.006), KY, 0, 0.38, -0.82, 0.42, 0, 0),
       p(yKutu(0.5, 0.02, 0.05, 0.006), R.beyaz, 0, 0.345, -0.78, 0.42, 0, 0)
     );
     ekle(boya, g, mTank);
@@ -118,9 +119,9 @@ export default function tankKur(O, Y) {
       // Ahşap mühimmat sandığı (metal kuşaklı) + kırmızı yakıt bidonu + sarılı branda rulosu
       p(yKutu(0.25, 0.11, 0.18, 0.02), 0xb87e42, -0.23, 0.555, -0.32),
       p(yKutu(0.26, 0.024, 0.19, 0.008), 0x6e4420, -0.23, 0.555, -0.32),
-      p(yKutu(0.14, 0.15, 0.12, 0.025), R.kirmizi, 0.24, 0.575, -0.33),
-      p(yKutu(0.11, 0.02, 0.04, 0.006), R.kirmizi, 0.24, 0.66, -0.33),          // bidon taşıma sapı
-      p(sil(14), R.sari, 0.27, 0.66, -0.33, 0, 0, 0, 0.022, 0.03, 0.022),
+      p(yKutu(0.14, 0.15, 0.12, 0.025), 0x4f4636, 0.24, 0.575, -0.33),
+      p(yKutu(0.11, 0.02, 0.04, 0.006), 0x4f4636, 0.24, 0.66, -0.33),          // bidon taşıma sapı
+      p(sil(14), KY, 0.27, 0.66, -0.33, 0, 0, 0, 0.022, 0.03, 0.022),
       p(sil(24), 0xd4be92, 0, 0.555, -0.63, 0, 0, PI / 2, 0.065, 0.46, 0.065),
       p(simit(0.067, 0.013, PI * 2, 19), 0x6e4426, -0.15, 0.555, -0.63, 0, PI / 2, 0),
       p(simit(0.067, 0.013, PI * 2, 19), 0x6e4426, 0.15, 0.555, -0.63, 0, PI / 2, 0),
@@ -140,7 +141,7 @@ export default function tankKur(O, Y) {
       );
     }
     plastik.push(
-      p(sil(14), R.kirmizi, 0.56, 0.43, 0.5, PI / 2, 0, 0, 0.03, 0.16, 0.03),
+      p(sil(14), 0x4f4636, 0.56, 0.43, 0.5, PI / 2, 0, 0, 0.03, 0.16, 0.03),
       p(sil(10), 0x22202a, 0.56, 0.43, 0.59, PI / 2, 0, 0, 0.012, 0.03, 0.012),
       p(yKutu(0.1, 0.13, 0.05, 0.012), 0x5c7d42, -0.57, 0.46, -0.53),
       p(yKutu(0.1, 0.13, 0.05, 0.012), 0x5c7d42, -0.57, 0.46, -0.6),
@@ -230,14 +231,14 @@ export default function tankKur(O, Y) {
       p(sil(16), 0x3b6e28, 0, 0.08, 0.74, PI / 2, 0, 0, 0.048, 0.68, 0.048),
       p(sil(16), YS, 0, 0.08, 0.66, PI / 2, 0, 0, 0.068, 0.19, 0.068),
       p(sil(24), R.beyaz, 0, 0.08, 0.84, PI / 2, 0, 0, 0.051, 0.025, 0.051),
-      p(sil(24), R.sari, 0, 0.08, 0.89, PI / 2, 0, 0, 0.051, 0.025, 0.051),
+      p(sil(24), KY, 0, 0.08, 0.89, PI / 2, 0, 0, 0.051, 0.025, 0.051),
       p(yKutu(0.125, 0.105, 0.155, 0.022), 0x2a4f1c, 0, 0.08, 1.09),
       p(yKutu(0.135, 0.04, 0.035, 0.008), 0x1a1822, 0, 0.08, 1.06),
       p(yKutu(0.135, 0.04, 0.035, 0.008), 0x1a1822, 0, 0.08, 1.12),
       p(sil(18), 0x18161f, 0, 0.08, 1.175, PI / 2, 0, 0, 0.036, 0.02, 0.036),
       // Arka kule sepeti + içinde renkli malzeme rulosu & kutu + yan yedek tekerlek
       p(yKutu(0.42, 0.12, 0.16, 0.025), KY, 0, 0.08, -0.46),
-      p(sil(18), R.turuncu, -0.09, 0.15, -0.47, 0, 0, PI / 2, 0.042, 0.18, 0.042),
+      p(sil(18), 0x55594a, -0.09, 0.15, -0.47, 0, 0, PI / 2, 0.042, 0.18, 0.042),
       p(yKutu(0.12, 0.09, 0.1, 0.015), 0xb87e42, 0.1, 0.15, -0.47),
       p(sil(24), 0x1d1b24, -0.39, 0.09, -0.18, 0, 0, PI / 2, 0.085, 0.045, 0.085),
       p(sil(18), TEK, -0.4, 0.09, -0.18, 0, 0, PI / 2, 0.055, 0.05, 0.055),
@@ -249,8 +250,8 @@ export default function tankKur(O, Y) {
       ...Array.from({ length: 16 }, (_, i) => p(kure(12), AC, Math.sin(i / 16 * PI * 2) * 0.37, 0.045, Math.cos(i / 16 * PI * 2) * 0.43, 0, 0, 0, 0.014, 0.014, 0.014)),
       p(yKutu(0.012, 0.1, 0.16, 0.004), R.beyaz, 0.353, 0.1, -0.2),
       p(yKutu(0.012, 0.1, 0.16, 0.004), R.beyaz, -0.353, 0.1, -0.2),
-      p(yKutu(0.014, 0.02, 0.16, 0.004), R.kirmizi, 0.355, 0.07, -0.2),
-      p(yKutu(0.014, 0.02, 0.16, 0.004), R.kirmizi, -0.355, 0.07, -0.2),
+      p(yKutu(0.014, 0.02, 0.16, 0.004), 0x4f4636, 0.355, 0.07, -0.2),
+      p(yKutu(0.014, 0.02, 0.16, 0.004), 0x4f4636, -0.355, 0.07, -0.2),
       p(simit(0.075, 0.018, PI * 2, 22), KY, -0.25, 0.2, -0.2, PI / 2, 0, 0.1),
       p(sil(24), 0x2d5a1c, -0.25, 0.205, -0.2, 0, 0, 0, 0.068, 0.018, 0.068),
       p(yKutu(0.05, 0.02, 0.016, 0.006), 0x9aa3b2, -0.25, 0.225, -0.2),
@@ -283,8 +284,8 @@ export default function tankKur(O, Y) {
 
     // Dalgalanan kule flaması (iki şeritli)
     const bayrak = new THREE.Mesh(O.birlestir([
-      p(yKutu(0.2, 0.12, 0.01, 0.004), R.kirmizi, 0.1, 0, 0),
-      p(yKutu(0.2, 0.028, 0.012, 0.003), R.sari, 0.1, 0, 0)
+      p(yKutu(0.2, 0.12, 0.01, 0.004), 0x4f4636, 0.1, 0, 0),
+      p(yKutu(0.2, 0.028, 0.012, 0.003), KY, 0.1, 0, 0)
     ], true), mTank);
     bayrak.position.set(-0.27, 0.65, -0.25); kule.add(bayrak);
 
