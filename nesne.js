@@ -219,6 +219,51 @@ export function nesneKur(A) {
     for (let i = 0; i < 9; i++) { const a = i * 0.698 + x; l.push(p(egreltiYaprakGeo, renk, x, y + 0.03 * s, z, -0.35 - (i % 3) * 0.12, a, 0, s * (0.75 + (i % 3) * 0.15), s, s)); }
   }
 
+  // Eklemli ahşap insan mankeni (dans eğitmeni, hafıza oyunu): vernikli kayın, bize dönük.
+  // Dönüş: { g, kafa, kol: {L:{s,d}, R:{s,d}}, bacak: {L, R} } — L ekranın solundaki (mankenin sağı). Ayak tabanı y=0, boy ≈ 3.
+  function mankenYap() {
+    const g = new THREE.Group(), kol = {}, bacak = {}, AHSAP = 0xc9a47c, EKLEM = 0xa47f58, KOYU = 0x6e5238;
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, envMapIntensity: 0.55 });
+    const agM = parcalar => { const a = new THREE.Mesh(birlestir(parcalar), mat); a.castShadow = true; a.receiveShadow = true; return a; };
+    const uzuv = (r1, r2, boy, y) => p(new THREE.CylinderGeometry(r2, r1, boy, 20, 3), AHSAP, 0, y, 0);
+    const kapsul = (r, h) => new THREE.CapsuleGeometry(r, h, 4, 10);
+    g.add(agM([
+      p(kure(24), AHSAP, 0, 2.02, 0, 0, 0, 0, 0.5, 0.42, 0.27),
+      p(new THREE.CylinderGeometry(0.47, 0.3, 0.5, 24), AHSAP, 0, 1.78, 0, 0, 0, 0, 1, 1, 0.56),
+      p(kure(16), EKLEM, 0, 1.5, 0, 0, 0, 0, 0.2, 0.15, 0.16),
+      p(new THREE.CylinderGeometry(0.28, 0.36, 0.34, 24), AHSAP, 0, 1.3, 0, 0, 0, 0, 1, 1, 0.62),
+      p(kure(20), AHSAP, 0, 1.12, 0, 0, 0, 0, 0.38, 0.17, 0.24),
+      p(sil(16), EKLEM, 0, 2.48, 0, 0, 0, 0, 0.075, 0.2, 0.075),
+      ...[-1, 1].map(s => p(kure(14), EKLEM, s * 0.54, 2.16, 0, 0, 0, 0, 0.12)),
+      ...[-1, 1].map(s => p(kure(14), EKLEM, s * 0.21, 1.06, 0, 0, 0, 0, 0.12)),
+      p(sil(12), KOYU, 0, 2.02, 0.262, PI / 2, 0, 0, 0.012, 0.01, 0.012)
+    ]));
+    const kafa = new THREE.Group(); kafa.position.y = 2.56; g.add(kafa);
+    kafa.add(agM([p(kure(26), AHSAP, 0, 0.22, 0.02, -0.15, 0, 0, 0.19, 0.27, 0.22)]));
+    for (const [y, yon] of [["L", -1], ["R", 1]]) {
+      const s = new THREE.Group(), d = new THREE.Group(); s.position.set(yon * 0.6, 2.12, 0); d.position.y = -0.56;
+      s.add(agM([uzuv(0.1, 0.085, 0.5, -0.27)]));
+      d.add(agM([
+        p(kure(12), EKLEM, 0, 0, 0, 0, 0, 0, 0.085),
+        uzuv(0.08, 0.06, 0.46, -0.26),
+        p(kure(10), EKLEM, 0, -0.51, 0, 0, 0, 0, 0.055),
+        p(kure(14), AHSAP, 0, -0.64, 0.01, 0, 0, 0, 0.075, 0.12, 0.04),
+        p(kapsul(0.022, 0.08), AHSAP, yon * -0.07, -0.6, 0.03, 0, 0, yon * -0.6)
+      ]));
+      s.add(d); g.add(s); kol[y] = { s, d };
+      const b = new THREE.Group(); b.position.set(yon * 0.21, 1.06, 0);
+      b.add(agM([
+        uzuv(0.14, 0.1, 0.5, -0.29),
+        p(kure(12), EKLEM, 0, -0.56, 0, 0, 0, 0, 0.1),
+        uzuv(0.095, 0.07, 0.42, -0.79),
+        p(kure(10), EKLEM, 0, -1.0, 0, 0, 0, 0, 0.07),
+        p(yKutu(0.13, 0.07, 0.3, 0.03), AHSAP, 0, -1.03, 0.08)
+      ]));
+      g.add(b); bacak[y] = b;
+    }
+    return { g, kafa, kol, bacak };
+  }
+
   // ---- Hazır engel / süs geometrileri (önbellekli) ----
   const onbellek = new Map();
   const hazir = (ad, f) => { if (!onbellek.has(ad)) { const l = []; f(l); onbellek.set(ad, birlestir(l)); } return onbellek.get(ad); };
@@ -255,5 +300,5 @@ export function nesneKur(A) {
     sandikYigin: () => hazir("sandikYigin", l => { sandikL(l, 0, 0, 0, 1.2, 0.2); sandikL(l, 1.3, 0, 0.1, 1.2, -0.1, 0x7a5d3e); sandikL(l, 0.6, 1.2, 0.05, 1.1, 0.4); varilL(l, -1.0, 0, 0.6, 0x3d5a35); })
   };
 
-  return { GEO, tonla, puruzle, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL, ficiL, kaktusL, siperL, plyoL };
+  return { GEO, tonla, puruzle, gurultu, kayaGeo, tasBlokGeo, kabukGeo, tahtaGeo, yosunGeo, sandikL, varilL, kayaL, kutukL, tasDuvarL, sutunL, egreltiL, ficiL, kaktusL, siperL, plyoL, mankenYap };
 }

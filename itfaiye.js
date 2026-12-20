@@ -12,7 +12,7 @@ export default function itfaiyeKur(O) {
   const { us, kutu, silL, kureL, ag, grupYap, agacL, caliL, ufukDekor, zeminYap, oyuncuYeni, girdiOku, surus, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
   const YOLW = 5.4, KENAR = YOLW - 1.35, ARA = 20, SLOT_N = 8, EV_X = 15.5;      // yol yarı genişliği, aracın kenar sınırı, ev aralığı
-  const PAL = [[0xff9a8a, 0xb5483a], [0x8ac4ff, 0x4a6fb0], [0xffd86e, 0xc2603a], [0x9be39b, 0x4f7f5a], [0xd7a8ff, 0x7a55b0], [0xfff0d2, 0x8a4a3a]];
+  const PAL = [...K.cevre.EV_RENK, [0xcdbfa8, 0x4f3a30]];      // gerçek cephe / kiremit tonları (ortak)
   const BW = 7.2, FH = 3.0, BD = 6.2;      // apartman bloğu: en, kat yüksekliği, derinlik (her katta iki pencere)
   const BINA = [[1, 3], [1, 4], [2, 4], [2, 5], [3, 5], [3, 6], [4, 6], [4, 7], [4, 8]];      // bina sırası: [yan yana blok, kat]
   const MAX_PEN = 4 * 8 * 2, PX = 0, PZ_ = 2.2;
@@ -106,13 +106,7 @@ export default function itfaiyeKur(O) {
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     return g;
   }
-  function evGeo(renk, cati) {      // yol kenarı evi: +x tarafı için, yola bakan yüz -x
-    const l = [], cam = [];
-    K.cevre.evL(l, 0, 0, 6.6, 4.4, 7.4, renk, cati, -PI / 2, { cam, kapi: 0x805744 });
-    for (let i = 0; i < 7; i++) kutu(l, R.beyaz, -5.2, 0.45, -3 + i, 0.14, 0.9, 0.4);      // beyaz çit
-    kutu(l, R.beyaz, -5.2, 0.6, 0, 0.12, 0.12, 7); kutu(l, R.krem, -4.3, 0.05, 0, 1.8, 0.08, 1.1);
-    return [ag(l).geometry, ag(cam, false, O.mCam).geometry];
-  }
+  const evGeo = (renk, cati) => K.cevre.bahceliEvGeo(renk, cati, { en: 6.6, yuk: 4.4, cit: -5.2, patika: -4.3, patikaEn: 1.8, kapi: 0x805744 });      // ortak bahçeli ev
   function alevMatYap() {
       const alevDoku = O.dokuYap(128, 192, (c, w, h) => {
         const boya = c.createLinearGradient(0, h, 0, 9);

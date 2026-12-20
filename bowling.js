@@ -96,7 +96,7 @@ export default function bowlingKur(O) {
       const o = [], par = [];
       kutu(o, 0x1e1928, -GENIS - 0.5, 0.0, 10, 0.9, 0.2, 30); kutu(o, 0x1e1928, GENIS + 0.5, 0.0, 10, 0.9, 0.2, 30);
       kutu(o, 0x3b2d52, -GENIS - 1.15, 0.35, 10, 0.45, 0.7, 30); kutu(o, 0x3b2d52, GENIS + 1.15, 0.35, 10, 0.45, 0.7, 30);
-      kutu(par, 0x57b7ff, -GENIS - 1.15, 0.74, 10, 0.14, 0.08, 30); kutu(par, 0xff6fa5, GENIS + 1.15, 0.74, 10, 0.14, 0.08, 30);
+      kutu(par, 0x8fd3ff, -GENIS - 1.15, 0.74, 10, 0.14, 0.08, 30); kutu(par, 0x8fd3ff, GENIS + 1.15, 0.74, 10, 0.14, 0.08, 30);
       kutu(o, 0x261d36, 0, 1.8, 26, 10.5, 3.6, 0.8); kutu(o, 0x3c2e54, 0, 3.85, 25.5, 9.6, 0.9, 0.5);
       kutu(par, 0xffd23f, 0, 3.85, 25.2, 8.6, 0.32, 0.12);
       kutu(o, R.kirmizi, -3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4); kutu(o, R.kirmizi, 3.6, 0.45, ZP + 1.5, 0.35, 0.9, 5.4);
@@ -132,7 +132,7 @@ export default function bowlingKur(O) {
         }
         for (let i=0;i<26;i++) kutu(par,neon,yan*3.25,0.42,-4+i*1.1,0.46,0.09,0.59);
       }
-      for (let j=-1;j<=1;j++) K.cevre.yildizL(par,0xffc32d,j*1.12,2.48,25.32,j?0.51:0.81);
+      kutu(par,0xffe2b0,0,2.48,25.32,3.4,0.08,0.06);      // pano üstü LED çizgi
       g.add(sabit);
       // Parke yanındaki top rafları ve pin makinesinin havalandırma panelleri.
       for (const yan of [-1, 1]) {

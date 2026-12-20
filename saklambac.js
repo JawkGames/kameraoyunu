@@ -340,9 +340,10 @@ export default function saklambac(O) {
     // Batı Yük İstifi: ahşap sandıklar + üst üste istifler + renkli variller
     for (let i = 0; i < 12; i++) {
       const x = -52 + (i % 4) * 5.2, z = -38 + Math.floor(i / 4) * 7.2, h = 1.65 + (i % 3) * 0.6;
-      siper(x, z, 3.4, 2.7, h, 0xb8844c);
-      for (const dx of [-1.15, 1.15]) kutu(B.plastik, 0x6b4828, x + dx, h / 2, z, 0.16, h + 0.06, 2.76, 0.03);
-      if (i % 2 === 0) B.boya.push(p(sil(22), [R.kirmizi, R.mavi, R.sari][i % 3], x + 2.2, 0.58, z, 0, 0, 0, 0.45, 1.16, 0.45));
+      ekleEngel(x, z, 3.4, 2.7, h);      // ortak ahşap sandık istifi (nesne.js)
+      for (const dx of [-0.85, 0.85]) for (const dz of [-0.66, 0.66]) O.N.sandikL(B.plastik, x + dx, 0, z + dz, 1.3, (i + dx + dz) * 0.07);
+      if (h > 2.2) O.N.sandikL(B.plastik, x - 0.3, 1.3, z, Math.min(1.3, h - 1.3), 0.25, 0x7a5d3e);
+      if (i % 2 === 0) O.N.varilL(B.plastik, x + 2.2, 0, z, [0x7a2b22, 0x2f4f7a, 0x3d5a35][i % 3], 1.3);
     }
 
     // Doğu Renkli Pazar Meydanı: çizgili tenteli tezgâhlar, meyve-sebze kasaları (arkasına eğilerek saklan!)
@@ -377,25 +378,25 @@ export default function saklambac(O) {
       siper(x, z, 3.4, 1.3, 1.05, 0x9c6a42);
       for (const dz of [-1.25, 1.25]) kutu(B.plastik, 0xb07c4e, x, 0.52, z + dz, 3.6, 0.18, 0.55, 0.03);
     }
-    cadirKur(B, -28, 46, R.turuncu);
-    cadirKur(B, 28, 46, R.turkuaz);
-    cadirKur(B, -24, -44, R.mavi);
+    cadirKur(B, -28, 46, 0x6b6a3e);
+    cadirKur(B, 28, 46, 0x2f5d7a);
+    cadirKur(B, -24, -44, 0x8a4a2a);      // kamp çadırları: haki, lacivert, kiremit
 
     // Park çevresi taş + ahşap çit duvarı, köşe kuleleri, uzak tepeler, yel değirmeni ve süzülen bulutlar
     for (const s of [-1, 1]) {
-      kutu(B.plastik, 0x8f96a6, 0, 1.1, s * 66, 134, 2.2, 0.85, 0.08);
-      kutu(B.plastik, 0xb2b8c7, 0, 2.3, s * 66, 134, 0.25, 1.05, 0.05);
-      kutu(B.plastik, 0x8f96a6, s * 66, 1.1, 0, 0.85, 2.2, 134, 0.08);
-      kutu(B.plastik, 0xb2b8c7, s * 66, 2.3, 0, 1.05, 0.25, 134, 0.05);
+      kutu(B.plastik, 0x8a857b, 0, 1.1, s * 66, 134, 2.2, 0.85, 0.08);      // taş park duvarı
+      kutu(B.plastik, 0xa39d90, 0, 2.3, s * 66, 134, 0.25, 1.05, 0.05);
+      kutu(B.plastik, 0x8a857b, s * 66, 1.1, 0, 0.85, 2.2, 134, 0.08);
+      kutu(B.plastik, 0xa39d90, s * 66, 2.3, 0, 1.05, 0.25, 134, 0.05);
     }
     for (const sx of [-66, 66]) for (const sz of [-66, 66]) {
-      B.plastik.push(p(sil(24), 0x9aa0b0, sx, 3.4, sz, 0, 0, 0, 2.4, 6.8, 2.4));
-      B.boya.push(p(koni(24), R.kirmizi, sx, 8.2, sz, 0, 0, 0, 3.0, 3.2, 3.0));
+      B.plastik.push(p(sil(24), 0x8a857b, sx, 3.4, sz, 0, 0, 0, 2.4, 6.8, 2.4));
+      B.boya.push(p(koni(24), 0x4a4f55, sx, 8.2, sz, 0, 0, 0, 3.0, 3.2, 3.0));      // arduvaz çatı
     }
     // Dönen uzak yel değirmeni
     const dx = -76, dz = -44;
     B.plastik.push(p(sil(22), 0xfff0d2, dx, 5.5, dz, 0, 0, 0, 2.4, 11, 2.4));
-    B.boya.push(p(koni(22), R.kirmizi, dx, 12.6, dz, 0, 0, 0, 2.8, 3.4, 2.8));
+    B.boya.push(p(koni(22), 0x5a3a2e, dx, 12.6, dz, 0, 0, 0, 2.8, 3.4, 2.8));
     degirmen = new THREE.Mesh(birlestir([
       p(kure(18), 0x855226, 0, 0, 0, 0, 0, 0, 0.6),
       ...[0, 1, 2, 3].map(i => p(yKutu(0.95, 5.8, 0.16, 0.04), R.beyaz, Math.sin(i * PI / 2) * 2.9, Math.cos(i * PI / 2) * 2.9, 0, 0, 0, -i * PI / 2))

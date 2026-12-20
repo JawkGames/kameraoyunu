@@ -1,5 +1,5 @@
 // Interactive Game — MASA HOKEYİ (1 kişi, robota karşı) ve HOKEY DÜELLOSU (2 kişi)   (v5.153)
-// Salondaki oyuncak masa hokeyi (beyaz masa, kırmızı çizgiler, ışıklı kenar). Her oyuncunun bir tokmağı var:
+// Salondaki masa hokeyi (beyaz masa, kırmızı çizgiler, ışıklı kenar). Her oyuncunun bir tokmağı var:
 //  • Gövdeni sağa sola YATIR: tokmak o yana kayar (yalnız yatarak).
 //  • Kollarını YUKARI kaldır: tokmak ileri atılır; kollar havada kalırsa ileride bekler, indirince geri gelir.
 //    İleride beklerken de yatarak sağa sola gider. Orta çizgiyi geçemez.
@@ -31,10 +31,10 @@ export default function hokeyKur(O) {
   }
   function diskYap() {
     const l = [];
-    silL(l,0x181631,0,0.05,0,PR,0.10,0,0,36);
-    silL(l,0xffb410,0,0.11,0,PR*0.89,0.03,0,0,36);
-    l.push(O.p(O.simit(0.17,0.023,PI*2,32),0x872c08,0,0.12,0,PI/2));
-    silL(l,0xfff3b3,0,0.129,0,0.08,0.012);
+    silL(l,0x7a1616,0,0.05,0,PR,0.10,0,0,36);
+    silL(l,0x9c1d1d,0,0.11,0,PR*0.89,0.03,0,0,36);
+    l.push(O.p(O.simit(0.17,0.023,PI*2,32),0x6e1414,0,0.12,0,PI/2));
+    silL(l,0x7a1818,0,0.129,0,0.08,0.012);
     return ag(l,true,O.mBoya);
   }
   function masaDoku() {      // fotoğraftaki gibi: beyaz, kırmızı orta çizgi ve daireler, hava delikleri
@@ -61,17 +61,17 @@ export default function hokeyKur(O) {
       for (const y of [0, h]) { c.beginPath(); c.arc(w / 2, y, 110, 0, 6.28); c.stroke(); }
     });
   }
-  function oyuncakSahne(g) {
+  function masaSahne(g) {
     const masa = new THREE.Mesh(new THREE.PlaneGeometry(GX * 2, GZ * 2), new THREE.MeshStandardMaterial({ map: masaDoku(), roughness: 0.35 })); masa.rotation.x = -PI / 2; masa.receiveShadow = true; g.add(masa);
     const o = [], kara = [];
     // ışıklı kenarlar (kalenin önü açık), siyah köşe parçaları, skor sayacı
-    for (const yan of [-1, 1]) kutu(o, 0x19204b, yan * (GX + 0.18), 0.14, 0, 0.36, 0.5, GZ * 2 + 0.72);
-    for (const sz of [-1, 1]) for (const yan of [-1, 1]) kutu(o, 0x19204b, yan * (GX + KALE) / 2, 0.14, sz * (GZ + 0.18), GX - KALE, 0.5, 0.36);
-    kutu(o, 0x353789, 0, -0.38, 0, GX * 2 + 0.7, 0.55, GZ * 2 + 0.7);
+    for (const yan of [-1, 1]) kutu(o, 0x1f2124, yan * (GX + 0.18), 0.14, 0, 0.36, 0.5, GZ * 2 + 0.72);
+    for (const sz of [-1, 1]) for (const yan of [-1, 1]) kutu(o, 0x1f2124, yan * (GX + KALE) / 2, 0.14, sz * (GZ + 0.18), GX - KALE, 0.5, 0.36);
+    kutu(o, 0x2a2c30, 0, -0.38, 0, GX * 2 + 0.7, 0.55, GZ * 2 + 0.7);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(kara, 0x1d1f24, sx * (GX + 0.2), 0.2, sz * (GZ + 0.2), 0.62, 0.62, 0.62);
     for (const sz of [-1, 1]) { kutu(kara, 0x1d1f24, 0, -0.1, sz * (GZ + 0.62), KALE * 2 + 0.4, 0.5, 0.5); kutu(kara, 0x1d1f24, GX * 0.55, 0.32, sz * (GZ + 0.25), 1.5, 0.3, 0.3); kutu(o, R.kirmizi, GX * 0.55, 0.5, sz * (GZ + 0.25), 0.22, 0.08, 0.22); }
     // sehpa ve salon
-    kutu(o, 0x202357, 0, -0.75, 0, GX * 2 + 3.4, 0.22, GZ * 2 + 2.6); for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(o, 0x372768, sx * (GX + 1.3), (YER - 0.75) / 2 - 0.1, sz * (GZ + 0.9), 0.3, -YER - 0.85, 0.3);
+    kutu(o, 0x2b2420, 0, -0.75, 0, GX * 2 + 3.4, 0.22, GZ * 2 + 2.6); for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(o, 0x1e1f22, sx * (GX + 1.3), (YER - 0.75) / 2 - 0.1, sz * (GZ + 0.9), 0.3, -YER - 0.85, 0.3);
     const led = [], lambalar = [[],[]];
     for (const yan of [-1,1]) {
       const ton = yan<0 ? 0xff2853 : 0x029fff;
@@ -82,7 +82,7 @@ export default function hokeyKur(O) {
         for (let j=0;j<9;j++) kutu(led,ton,sx*3.86,-0.62,yan*(0.36+j*0.63),0.48,0.05,0.21,sx*yan*0.46);
         silL(kara,0x64749b,x,0.526,yan*5.4,0.2,0.028);
         silL(led,ton,x,0.547,yan*5.4,0.137,0.022);
-        kutu(o,0x0f1938,sx*4.27,-0.47,yan*3.7,0.28,0.42,5.2);
+        kutu(o,0x1c1d20,sx*4.27,-0.47,yan*3.7,0.28,0.42,5.2);
         kutu(led,ton,sx*4.27,-0.25,yan*3.7,0.09,0.035,5.05);
       }
       kutu(led,ton,0,0.16,yan*5.83,2.24,0.046,0.12);
@@ -97,10 +97,10 @@ export default function hokeyKur(O) {
     }
     g.add(K.cevre.kaportaAg(o),ag(kara,true,O.mBoya),ag(led,false,O.mParlak));
     const hali = O.dokuYap(256,256,(c,w,h) => {
-      c.fillStyle="#1d164a"; c.fillRect(0,0,w,h);
+      c.fillStyle="#26262a"; c.fillRect(0,0,w,h);      // koyu antrasit halı
       for (let i=0;i<28;i++) {
         const x=14+i*117%224, y=18+i*i*33%219;
-        c.strokeStyle=["#2b508e","#63368c","#954675"][i%3]; c.lineWidth=3;
+        c.strokeStyle=["#33333a","#2c3036","#3a3530"][i%3]; c.lineWidth=3;
         c.beginPath(); c.arc(x,y,4+i%7,0,PI*(i%2?2:1)); c.stroke();
       }
     },22,22);
@@ -108,17 +108,17 @@ export default function hokeyKur(O) {
     zem.rotation.x=-PI/2; zem.position.y=YER; zem.receiveShadow=true; g.add(zem);
     const d=[], par=[];
     for (const yon of [-1,1]) {
-      kutu(d,0x211751,0,2.4,yon*15,42,10,0.5);
+      kutu(d,0x2b2622,0,2.4,yon*15,42,10,0.5);      // koyu ahşap lambri
       for (let j=-5;j<=5;j++) {
-        const x=j*3.3, ton = j%2 ? 0x2ddafe : 0xe435aa;
-        kutu(d,0x312678,x,1.6,yon*14.6,3,7.5,0.26);
+        const x=j*3.3, ton = j%2 ? 0xffd9a0 : 0xd9a76a;      // sıcak duvar ışıkları
+        kutu(d,0x3a312a,x,1.6,yon*14.6,3,7.5,0.26);
         for (let k=0;k<3;k++) kutu(par,ton,x-0.72+k*0.72,1.48,yon*14.4,0.12,3.9,0.09,0,0,-0.36);
       }
       for (let j=-3;j<=3;j++) {
         const x=j*3.1;
-        kutu(d,0x202052,x,-1.57,yon*11,2.94,1.33,2.4);
-        kutu(d,0x6132ae,x,-0.17,yon*12,2.94,1.5,0.47);
-        kutu(par,j%2 ? 0xff439e : 0x268cf8,x,-0.91,yon*9.76,2.87,0.08,0.07);
+        kutu(d,0x2a2420,x,-1.57,yon*11,2.94,1.33,2.4);
+        kutu(d,0x5a2f2a,x,-0.17,yon*12,2.94,1.5,0.47);      // deri koltuk sırtı
+        kutu(par,0xffc98a,x,-0.91,yon*9.76,2.87,0.08,0.07);
       }
     }
     g.add(ag(d),ag(par,false,O.mParlak));
@@ -191,7 +191,7 @@ export default function hokeyKur(O) {
         { tr: "Diski rakibin kalesine sok", a: PZ.duz, b: PZ.duz, efekt: "🔴🥅", sonuc: "Kenarından vurursan o yana gider. 5 gol atan kazanır" }
       ],
       kur() {
-        grup = grupYap(); lambalar = oyuncakSahne(grup); disk = diskYap(); grup.add(disk); pv = { x: 0, z: 0 }; ks = []; const n = iki ? 2 : 1;
+        grup = grupYap(); lambalar = masaSahne(grup); disk = diskYap(); grup.add(disk); pv = { x: 0, z: 0 }; ks = []; const n = iki ? 2 : 1;
         for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = tokmakYap(i ? 0x2f7de1 : 0xe8283c); grup.add(s.g); s.kok = new THREE.Group(); grup.add(s.kok); ks.push(s); }
         if (!iki) { bot = { g: tokmakYap(0x2f7de1), x: 0, z: GZ - 0.75, vx: 0, vz: 0 }; grup.add(bot.g); } else bot = null;
       },

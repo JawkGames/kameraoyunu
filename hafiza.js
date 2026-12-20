@@ -1,5 +1,5 @@
-// Interactive Game — MAYMUN HAFIZASI (1 kişi) ve HAFIZA DÜELLOSU (2 kişi)   (v5.153)
-// Ortada bir maymun hareket yapar: sol kol kaldır, sağ kol kaldır… Her harekette "bılınk" sesi gelir ve o yanda yumuşak bir ışık yanıp söner
+// Kamera Oyunu — HAFIZA USTASI (1 kişi) ve HAFIZA DÜELLOSU (2 kişi)   (v5.153)
+// Ortada ahşap bir manken hareket yapar: sol kol kaldır, sağ kol kaldır… Her harekette "bılınk" sesi gelir ve o yanda yumuşak bir ışık yanıp söner
 // (maymunun kendisi parlamaz, yanındaki ışık işarettir). Sonra oyuncu aynı sırayla yapar. Her turda dizi bir uzar.
 // Önce yalnız kollar; ilerledikçe ayaklar da girer (sol ayağı sola aç, sağ ayağı sağa aç): sonunda iki kol + iki ayak.
 // Süre yok: yalnız yanlış yapınca biter. 2 kişi: aynı dizi, aynı anda; yanlış yapan elenir, daha çok tur geçen kazanır.
@@ -20,44 +20,10 @@ export default function hafizaKur(O) {
   const isikMat = map => new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0 });
 
   // ---------- maymun ----------
+  // Hafıza ustası: ortak ahşap insan mankeni (nesne.js). Kol / bacak pivotları maymunun eski API'siyle aynı (rotation.z).
   function maymunYap() {
-    const g = new THREE.Group(), KAH = 0x92401e, ACIK = 0xffbd69, l = [];
-    kureL(l, KAH, 0, 1.55, 0, 0.62, 0.72, 0.52, 14); kureL(l, ACIK, 0, 1.5, 0.3, 0.42, 0.5, 0.3, 12);      // gövde, karın
-    const kafa = new THREE.Group(), f = [];
-    kafa.position.y = 2.58; g.add(kafa);
-    kureL(f,KAH,0,0,0,0.694,0.635,0.581,26);
-    for (const yan of [-1,1]) {
-      kureL(f,KAH,yan*0.667,0.022,0,0.265,0.29,0.159,20);
-      kureL(f,0xff8864,yan*0.689,0.025,0.081,0.182,0.191,0.122,18);
-      kureL(f,ACIK,yan*0.201,0.069,0.426,0.305,0.354,0.18,20);
-      kureL(f,0xfffcf1,yan*0.207,0.062,0.566,0.142,0.17,0.09,20);
-      kureL(f,0x36182a,yan*0.195,0.046,0.628,0.105,0.131,0.062,18);
-      kureL(f,0xffffff,yan*0.195-0.032,0.087,0.685,0.036,0.036,0.016);
-      f.push(p(kure(14),0x4c211d,yan*0.224,0.278,0.56,0,0,-yan*0.23,0.106,0.028,0.031));
-      kureL(f,0xff8064,yan*0.378,-0.113,0.547,0.098,0.054,0.037);
-      kureL(l,0x008798,yan*0.154,2.015,0.494,0.178,0.119,0.078);
-    }
-    kureL(f,0xffce88,0,-0.187,0.46,0.402,0.235,0.217,24);
-    kureL(f,0x472331,0,-0.103,0.677,0.092,0.054,0.046,16);
-    f.push(p(O.simit(0.15,0.018,PI,20),0x651e21,0,-0.193,0.674,0.37,0,PI,1,0.68,1));
-    for (let j=-1;j<2;j++) f.push(p(kure(16),0x733218,j*0.13,0.59-Math.abs(j)*0.043,0.138,0.18,0,-0.39,0.105,0.18,0.1));
-    kureL(l,0xfcc319,0,2.02,0.553,0.09,0.09,0.082);
-    g.add(ag(l,false,O.mKumas)); kafa.add(ag(f,true,O.mKumas));
-    const uzuv = (x, y, uzun, kalin, el) => {      // omuzdan / kalçadan dönen kol / bacak
-      const piv = new THREE.Group(); piv.position.set(x, y, 0); g.add(piv);
-      const q = []; kureL(q, KAH, 0, -uzun / 2, 0, kalin, uzun / 2, kalin, 8); kureL(q, el, 0, -uzun, 0.03, kalin * 1.25, kalin * 1.1, kalin * 1.25, 8);
-      silL(q,0x078a9c,0,-uzun*0.81,0,kalin*1.02,0.098);
-      silL(q,0xffb812,0,-uzun*0.84,0,kalin*1.03,0.032);
-      for (let j=-1;j<=1;j++) kureL(q,el,j*0.081,-uzun-0.035,0.164,0.054,0.071,0.081);
-      piv.add(ag(q)); return piv;
-    };
-    const kolS = uzuv(-0.62, 1.95, 1.05, 0.14, ACIK), kolD = uzuv(0.62, 1.95, 1.05, 0.14, ACIK);      // S: ekranda sol, D: ekranda sağ
-    const bacS = uzuv(-0.3, 1.0, 0.9, 0.16, ACIK), bacD = uzuv(0.3, 1.0, 0.9, 0.16, ACIK);
-    const yol = new THREE.CatmullRomCurve3([[0,1.27,-0.36],[0.75,0.64,-0.46],[1.23,0.89,-0.53],
-      [1.46,1.7,-0.52],[1.23,1.87,-0.49],[1.09,1.63,-0.5]].map(a=>new THREE.Vector3(...a)));
-    const kuyruk = ag([p(new THREE.TubeGeometry(yol,36,0.083,10),KAH)],true,O.mKumas);
-    g.add(kuyruk);
-    g.userData = { kafa, kuyruk, kol: [kolS, kolD], bac: [bacS, bacD], aci: [0, 0, 0, 0] };
+    const M = O.N.mankenYap(), g = M.g;
+    g.userData = { kafa: M.kafa, kuyruk: new THREE.Group(), kol: [M.kol.L.s, M.kol.R.s], bac: [M.bacak.L, M.bacak.R], aci: [0, 0, 0, 0] };
     return g;
   }
   // maymunun duruşu: hareket k (0…3) 0…1 oranında yapılır; kolu yana-yukarı kaldırır, bacağı yana açar
@@ -74,12 +40,12 @@ export default function hafizaKur(O) {
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], maymun, isiklar = [], yerIsik = [], dizi, faz, fazT, gi, tur, bitti, bitisT, bitirildi, mesaj, mesajT, rng, gosterilen = -1;
     function dunya(g) {
-      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x354477)); zem.rotation.x = -PI / 2; g.add(zem);
+      const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x2e2f33)); zem.rotation.x = -PI / 2; g.add(zem);
       const o = [], par = [];
-      for (let i = 0; i < 20; i++) kureL(par, [0xff6fa5, 0x57b7ff, 0xffd23f][i % 3], -30 + i * 3.2, 7 + (i * 13 % 9), -10, 0.38, 0.38, 0.38, 8);
-      for (let i = -3; i <= 3; i++) { kutu(o, 0x322659, i * 6.5, 5.5, -12, 0.7, 11, 0.7); kutu(par, i % 2 ? 0x57b7ff : 0xff6fa5, i * 6.5, 5.5, -11.6, 0.16, 10.2, 0.08); }
+      for (let i = 0; i < 20; i++) kureL(par, 0xffe2b0, -30 + i * 3.2, 7 + (i * 13 % 9), -10, 0.38, 0.38, 0.38, 8);
+      for (let i = -3; i <= 3; i++) { kutu(o, 0x2b2c30, i * 6.5, 5.5, -12, 0.7, 11, 0.7); kutu(par, 0xffd9a0, i * 6.5, 5.5, -11.6, 0.16, 10.2, 0.08); }
       // sahne: yuvarlak podyum, arkada perde
-      silL(o, 0x5b2a86, 0, 0.18, 0, 2.6, 0.36, 0, 0, 32); silL(par, 0xffd23f, 0, 0.37, 0, 2.62, 0.04, 0, 0, 32);
+      silL(o, 0x2a2b2e, 0, 0.18, 0, 2.6, 0.36, 0, 0, 32); silL(o, 0xb08d3a, 0, 0.37, 0, 2.62, 0.04, 0, 0, 32);
       // Kıvrımlı kadife perde, altın kordonlu kulisler ve sahne kemeri.
       const perde = new THREE.PlaneGeometry(20,10,180,12);
       const pos = perde.attributes.position;
@@ -88,41 +54,39 @@ export default function hafizaKur(O) {
         pos.setZ(j,0.17*Math.cos(6*x+0.13*y)+0.075*Math.sin(12*x));
       }
       perde.computeVertexNormals();
-      const fon = new THREE.Mesh(perde,new THREE.MeshStandardMaterial({color:0x551968,roughness:0.9}));
+      const fon = new THREE.Mesh(perde,new THREE.MeshStandardMaterial({color:0x3a1418,roughness:0.9}));
       fon.position.set(0,4.9,-4.8); g.add(fon);
       for (const yan of [-1,1]) {
         for (let j=0;j<6;j++) {
           const x = yan*(5.15+j*0.41);
-          kureL(o,j%2 ? 0xb51546 : 0xdb1253,x,4.6,-3.74,0.42,6.48,0.42,18);
+          kureL(o,j%2 ? 0x5a1a22 : 0x4a141c,x,4.6,-3.74,0.42,6.48,0.42,18);
         }
-        for (let j=0;j<3;j++) kutu(o,0xffae1b,yan*6.19,3.26+j*0.096,-3.24,2.83,0.073,0.15);
-        for (let j=0;j<7;j++) K.cevre.yildizL(o,0xefad42,yan*(2.4+j%3),0.76+j*0.76,-4.32,0.12+j%3*0.051,j);
+        for (let j=0;j<3;j++) kutu(o,0xb08d3a,yan*6.19,3.26+j*0.096,-3.24,2.83,0.073,0.15);
       }
       for (let j=-2;j<=2;j++) {
         for (let k=0;k<4;k++) {
           const yay = O.simit(1.84, k ? 0.155 : 0.056, PI, 30);
-          o.push(p(yay,k ? 0xb21042 : 0xf9a52a,j*3.6,7.31+k*0.203,-3.16-k*0.05,0,0,PI,1,0.64,1));
+          o.push(p(yay,k ? 0x4a141c : 0xb08d3a,j*3.6,7.31+k*0.203,-3.16-k*0.05,0,0,PI,1,0.64,1));
         }
-        K.cevre.yildizL(par,0xffda41,j*3.6,6.68,-2.95,0.246);
       }
-      silL(o,0x16708c,0,0.392,0,2.46,0.04,0,0,64);
+      silL(o,0x3a3c40,0,0.392,0,2.46,0.04,0,0,64);
       for (let j=0;j<36;j++) {
         const a = j*PI/18;
         kureL(par,0xffea97,2.593*Math.sin(a),0.193,2.593*Math.cos(a),0.065,0.065,0.065,8);
       }
       for (const yan of [-1, 1]) for (let i = 0; i < 7; i++) {
         const x = yan * (10.2 + i * 2.1);
-        kutu(o, [0x273f8f, 0x6634a7, 0x1f6592][i % 3], x, 1.1, -9.7, 1.86, 2.2, 0.83);
-        kutu(par, [0xffb915, 0x10bed9, 0xf656a0][i % 3], x - 0.55, 1.37, -9.18, 0.1, 0.19, 0.04);
+        kutu(o, [0x1f2023, 0x26272b, 0x1b1c1f][i % 3], x, 1.1, -9.7, 1.86, 2.2, 0.83);
+        kutu(par, 0xffc98a, x - 0.55, 1.37, -9.18, 0.1, 0.19, 0.04);
       }
       for (const yan of [-1,1]) {
         const x=yan*5.88;
         for (const y of [0.74,1.98]) {
-          o.push(p(O.yKutu(1.44,1.42,0.87,0.11),0x251a47,x,y,-1.38));
-          for (const [r,ton,z] of [[0.55,0x8e5798,-0.91],[0.47,0x10152f,-0.87],[0.19,0x522569,-0.83]]) {
+          o.push(p(O.yKutu(1.44,1.42,0.87,0.11),0x1d1e21,x,y,-1.38));
+          for (const [r,ton,z] of [[0.55,0x3a3b3e,-0.91],[0.47,0x111214,-0.87],[0.19,0x2a2b2e,-0.83]]) {
             silL(o,ton,x,y,z,r,0.079,PI/2,0,24);
           }
-          par.push(p(O.simit(0.509,0.022,PI*2,26),0xffb23f,x,y,-0.854));
+          o.push(p(O.simit(0.509,0.022,PI*2,26),0x8d9297,x,y,-0.854));
         }
       }
       g.add(ag(o, true, O.mBoya)); g.add(ag(par, false, O.mParlak));

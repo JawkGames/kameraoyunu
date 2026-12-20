@@ -417,10 +417,10 @@ export default function oyunlariKur(O) {
         // Şampiyonluk boks ringi: katmanlı tuval, köşe yastıkları, halat gerdiricileri, ring eteği, üst ışık kafesi ve spotlar
         const l = [
           p(yKutu(10.8, 0.2, 10.8, 0.06), 0x2b3654, 0, 0.04, 0),
-          p(yKutu(10.4, 0.14, 10.4, 0.05), 0x3b92f0, 0, 0.11, 0),
-          p(yKutu(9.2, 0.025, 9.2, 0.008), 0x6cb8ff, 0, 0.185, 0),
+          p(yKutu(10.4, 0.14, 10.4, 0.05), 0x2f5d8a, 0, 0.11, 0),
+          p(yKutu(9.2, 0.025, 9.2, 0.008), 0x3a6a96, 0, 0.185, 0),
           p(simit(1.5, 0.06, PI * 2, 32), R.beyaz, 0, 0.2, 0, PI / 2, 0, 0),
-          p(simit(1.15, 0.04, PI * 2, 28), R.sari, 0, 0.202, 0, PI / 2, 0, 0),
+          p(simit(1.15, 0.03, PI * 2, 28), 0xd8d4cc, 0, 0.202, 0, PI / 2, 0, 0),
           // Ring eteği kırmızı-beyaz şeritler
           p(yKutu(10.85, 0.08, 0.08, 0.02), R.kirmizi, 0, 0.11, -5.42),
           p(yKutu(0.08, 0.08, 10.85, 0.02), R.kirmizi, -5.42, 0.11, 0),
@@ -432,7 +432,7 @@ export default function oyunlariKur(O) {
             p(yKutu(0.81, 0.47, 0.82, 0.06), sx < 0 ? 0xd63e45 : 0x276fd1, x, 0.25, -2.97),
             p(yKutu(0.82, 0.14, 0.84, 0.043), 0xf1ebd6, x, 0.56, -3.01),
             p(yKutu(0.18, 0.15, 0.34, 0.039), 0xf6dcb0, x - 0.18, 0.67, -2.89),
-            p(sil(16), 0x1cc4cf, x + 0.18, 0.82, -3.1, 0, 0, 0, 0.12, 0.45, 0.12),
+            p(sil(16), 0x8a9aa4, x + 0.18, 0.82, -3.1, 0, 0, 0, 0.12, 0.45, 0.12),      // su şişesi
             p(sil(16), 0x203b5b, x + 0.18, 1.04, -3.1, 0, 0, 0, 0.091, 0.05, 0.091));
         }
         for (let i = 0; i < 12; i++) {
@@ -516,49 +516,8 @@ export default function oyunlariKur(O) {
   //  DANS PİSTİ — öndeki oyuncak bir duruş gösterir, ritim bitmeden aynısını yap
   // ===================================================================================================
   // Pozlar pozlar.js'te (Şekil Duvarı ile ortak, bacaklı pozlar dahil); burada ön kol üst kola göre açıyla: L = ekranın solu (senin sol kolun)
-  // Dans eğitmeni (1 ve 2 kişilik dans): eklemli, vernikli kayın ahşap insan mankeni; bize dönük.
-  // Kollar ayrı eklemli (kol.L / kol.R: omuz s, dirsek d), bacaklar kalçadan döner (bacak.L / bacak.R). Ekranın solundaki = L.
-  function egitmenYap() {
-    const g = new THREE.Group(), kol = {}, bacak = {}, AHSAP = 0xc9a47c, EKLEM = 0xa47f58, KOYU = 0x6e5238;
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.42, metalness: 0, envMapIntensity: 0.55 });
-    const agM = parcalar => { const a = new THREE.Mesh(birlestir(parcalar), mat); a.castShadow = true; a.receiveShadow = true; return a; };
-    const uzuv = (r1, r2, boy, y) => p(new THREE.CylinderGeometry(r2, r1, boy, 20, 3), AHSAP, 0, y, 0);      // aşağı doğru incelen uzuv
-    // Gövde: göğüs kafesi (V biçimli), bel, kalça; boyun, yumurta kafa; omuz ve kalça yuvaları
-    g.add(agM([
-      p(kure(24), AHSAP, 0, 2.02, 0, 0, 0, 0, 0.5, 0.42, 0.27),
-      p(new THREE.CylinderGeometry(0.47, 0.3, 0.5, 24), AHSAP, 0, 1.78, 0, 0, 0, 0, 1, 1, 0.56),
-      p(kure(16), EKLEM, 0, 1.5, 0, 0, 0, 0, 0.2, 0.15, 0.16),      // bel eklemi
-      p(new THREE.CylinderGeometry(0.28, 0.36, 0.34, 24), AHSAP, 0, 1.3, 0, 0, 0, 0, 1, 1, 0.62),
-      p(kure(20), AHSAP, 0, 1.12, 0, 0, 0, 0, 0.38, 0.17, 0.24),
-      p(sil(16), EKLEM, 0, 2.48, 0, 0, 0, 0, 0.075, 0.2, 0.075),       // boyun
-      p(kure(26), AHSAP, 0, 2.78, 0.02, -0.15, 0, 0, 0.19, 0.27, 0.22),  // kafa
-      ...[-1, 1].map(s => p(kure(14), EKLEM, s * 0.54, 2.16, 0, 0, 0, 0, 0.12)),
-      ...[-1, 1].map(s => p(kure(14), EKLEM, s * 0.21, 1.06, 0, 0, 0, 0, 0.12)),
-      p(sil(12), KOYU, 0, 2.02, 0.262, PI / 2, 0, 0, 0.012, 0.01, 0.012)     // göğüs vida başı
-    ]));
-    for (const [y, yon] of [["L", -1], ["R", 1]]) {
-      const s = new THREE.Group(), d = new THREE.Group(); s.position.set(yon * 0.6, 2.12, 0); d.position.y = -0.56;
-      s.add(agM([uzuv(0.1, 0.085, 0.5, -0.27)]));
-      d.add(agM([
-        p(kure(12), EKLEM, 0, 0, 0, 0, 0, 0, 0.085),
-        uzuv(0.08, 0.06, 0.46, -0.26),
-        p(kure(10), EKLEM, 0, -0.51, 0, 0, 0, 0, 0.055),
-        p(kure(14), AHSAP, 0, -0.64, 0.01, 0, 0, 0, 0.075, 0.12, 0.04),       // avuç
-        p(kapsul(0.022, 0.08), AHSAP, yon * -0.07, -0.6, 0.03, 0, 0, yon * -0.6)      // başparmak
-      ]));
-      s.add(d); g.add(s); kol[y] = { s, d };
-      const b = new THREE.Group(); b.position.set(yon * 0.21, 1.06, 0);
-      b.add(agM([
-        uzuv(0.14, 0.1, 0.5, -0.29),
-        p(kure(12), EKLEM, 0, -0.56, 0, 0, 0, 0, 0.1),
-        uzuv(0.095, 0.07, 0.42, -0.79),
-        p(kure(10), EKLEM, 0, -1.0, 0, 0, 0, 0, 0.07),
-        p(yKutu(0.13, 0.07, 0.3, 0.03), AHSAP, 0, -1.03, 0.08)       // ayak
-      ]));
-      g.add(b); bacak[y] = b;
-    }
-    return { g, kol, bacak };
-  }
+  // Dans eğitmeni: ortak ahşap insan mankeni (nesne.js mankenYap; kol.L/R {s,d}, bacak.L/R)
+  const egitmenYap = () => O.N.mankenYap();
 
   // Ayıcığın bacakları hedef poza göre (b: yumuşatılmış yL yR kL kR c)
   function ayiBacak(bacak, b) {

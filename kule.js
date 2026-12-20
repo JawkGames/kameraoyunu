@@ -10,10 +10,10 @@ export default function kuleKur(O) {
   const AD = O.oyuncuAdlari, BY = 0.8, BD = 4, W0 = 4.2, YAYIL = 5.6, HAVUZ = 80;
   const kasa = [p(O.yKutu(1,1,1,0.065),0xffffff)];
   for (const yan of [-1,1]) {
-    kutu(kasa,0x888da6,0,-0.34,yan*0.497,0.896,0.052,0.009);
+    kutu(kasa,0x55585c,0,-0.34,yan*0.497,0.896,0.052,0.009);      // döşeme kirişi
     for (const x of [-0.411,0.411]) {
-      kutu(kasa,0xbcc9ec,x,0.015,yan*0.494,0.036,0.659,0.027);
-      for (const y of [-0.231,0.26]) kureL(kasa,0x424969,x,y,yan*0.507,0.012,0.052,0.009,8);
+      kutu(kasa,0x2f3a44,x,0.015,yan*0.494,0.2,0.5,0.027);      // pencere
+      for (const y of [-0.231,0.26]) kutu(kasa,0x8d9093,x,y,yan*0.507,0.22,0.02,0.012);
     }
   }
   const kutuG = birlestir(kasa);
@@ -33,14 +33,14 @@ export default function kuleKur(O) {
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
-    const palet = [0xf74339, 0xffab09, 0x06b85e, 0x1677ef, 0x8e42ec, 0xeb3686, 0x02b4b1];
+    const palet = [0x9a9790, 0x8a5a44, 0x5c7283, 0xb5ab98, 0x6b6e70, 0xa66f4f, 0x7c8a7a];      // prefabrik kat modülleri: beton, tuğla, cam-çelik, kumtaşı, çelik, terakota
     const renkAl = n => new THREE.Color(palet[n % palet.length]);
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
       const o = [];
       for (let i = 0; i < 18; i++) {
         const x = -60 + i * 7.2, h = 8 + (i * 37 % 19);
-        K.cevre.binaL(o, x, -26 - (i % 3) * 6, 5, h, 5, [0x3f8193, 0xcd8453, 0x559578, 0xa173a8][i % 4]);
+        K.cevre.binaL(o, x, -26 - (i % 3) * 6, 5, h, 5, [0x8a8f94, 0xb7ad9c, 0x6f6a64, 0x9c8f80][i % 4]);
         if (i % 2 === 0) agacL(o, x + 2, -14 - (i % 3) * 3, 1.2);
       }
       // Şantiye zemini, palet istifleri ve yan cephedeki iskeleler.
@@ -48,7 +48,7 @@ export default function kuleKur(O) {
       saha.rotation.x = -PI / 2; saha.position.set(0, 0.03, -4.3); saha.receiveShadow = true; g.add(saha);
       for (const yan of [-1, 1]) {
         const x = yan * 17;
-        K.cevre.evL(o, x, -11, 5, 3.2, 4.2, 0xe4a346, 0xa94333);
+        K.cevre.evL(o, x, -11, 5, 3.2, 4.2, 0xc9bfae, 0x5a5f63);      // şantiye konteyner ofisi
         for (let i = 0; i < 4; i++) K.cevre.kasaL(o, x + i * yan * 1.37, -6.9 - i % 2 * 1.45, 1.04 + (i % 3) * 0.22, i * 0.22);
         for (const dx of [-2.1, 2.1]) for (const dz of [-1.45, 1.45]) kutu(o, 0x787e7f, x + dx, 4.2, -15 + dz, 0.17, 8.4, 0.17);
         for (let y = 2; y < 8; y += 2) {

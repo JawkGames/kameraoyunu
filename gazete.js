@@ -9,15 +9,9 @@ export default function gazeteKur(O) {
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, konL, ufukDekor, zeminYap, oyuncuYeni, girdiOku, PZ } = K;
   const T = s => O.t(s);
   const ARA = 18, SLOT_N = 9, YOL = 4.3;
-  const RENK = [[0xf2a243, 0xa92b36], [0x59a8e1, 0x2c4481], [0xebbc51, 0xb24c2b], [0x5eb279, 0x156c68], [0xb88fe2, 0x673e9a]];
+  const RENK = K.cevre.EV_RENK;
 
-  function evGeo(renk, cati, kapi) {      // +x tarafı için: yola bakan yüz -x
-    const l = [], cam = [];
-    K.cevre.evL(l, 0, 0, 6.4, 4.2, 7.4, renk, cati, -PI / 2, { cam, kapi });
-    for (let i = 0; i < 7; i++) kutu(l, R.beyaz, -6.5, 0.45, -3 + i, 0.14, 0.9, 0.4);      // beyaz çit
-    kutu(l, R.beyaz, -6.5, 0.6, 0, 0.12, 0.12, 7); kutu(l, R.krem, -5.2, 0.05, 0, 3.4, 0.08, 1.1);      // patika
-    return [ag(l), ag(cam, false, O.mCam)].map(m => m.geometry);
-  }
+  const evGeo = (renk, cati) => K.cevre.bahceliEvGeo(renk, cati);      // ortak bahçeli ev (cevre.js)
   function oyun() {
     let grup, s, zemin, evler = [], engeller = [], tomarlar = [], kagitlar = [], bisiklet, hav = {}, bitti, bitisT, bitirildi, kam, sonAtis, kalp, kagit, teslim, kombo, skor, mesafe, sure, sonraki, ek, atT = [0, 0], oncY = [null, null], kafa;
     const geo = {};
@@ -201,7 +195,7 @@ export default function gazeteKur(O) {
       e.kirik = false; e.cam.visible = true; e.dir.visible = false;
     }
     function ortam(g) {
-      geo.ev = []; for (const [r, c] of RENK) { const [a, b] = evGeo(r, c, R.kirmizi); geo.ev.push(a, b); }
+      geo.ev = []; for (const [r, c] of RENK) { const [a, b] = evGeo(r, c); geo.ev.push(a, b); }
       for (let k = 0; k < SLOT_N; k++) for (const t of [1, -1]) { const e = slotYap(g, t, k); slotDoldur(e, k * ARA + (t > 0 ? 0 : ARA / 2) - 18); }
       geo.sokak = (() => { const l = []; for (const sx of [-1, 1]) { silL(l, R.siyah, sx * 5.6, 2.2, 0, 0.09, 4.4, 0, 0, 8); kutu(l, R.siyah, sx * 5.0, 4.35, 0, 1.1, 0.1, 0.2); kureL(l, 0xfff0b0, sx * 4.5, 4.25, 0, 0.22, 0.12, 0.22, 8); agacL(l, sx * 5.6, ARA / 2, 0.85); caliL(l, sx * 8.2, ARA / 4, 0.9); } return ag(l).geometry; })();
       geo.sokakM = []; for (let k = 0; k < SLOT_N; k++) { const m = new THREE.Mesh(geo.sokak, O.mPlastik); m.castShadow = true; m.userData.k = k; g.add(m); geo.sokakM.push(m); m.position.z = k * ARA - 9; }

@@ -252,6 +252,16 @@ export default function cevreKur(O) {
   alinlik.setIndex([0, 2, 1, 3, 4, 5, 0, 1, 4, 0, 4, 3, 1, 2, 5, 1, 5, 4]);
   alinlik.computeVertexNormals();
 
+  // Bahçeli banliyö evi (yol kenarı, +x tarafı; yola bakan yüz -x): ev + beyaz bahçe çiti + taş patika. Dönüş [ev, cam] geometrileri.
+  function bahceliEvGeo(renk, cati, { en = 6.4, yuk = 4.2, boy = 7.4, cit = -6.5, patika = -5.2, patikaEn = 3.4, kapi = 0x5a3a2a } = {}) {
+    const l = [], cam = [];
+    evL(l, 0, 0, en, yuk, boy, renk, cati, -PI / 2, { cam, kapi });
+    for (let i = 0; i < 13; i++) kutu(l, 0xeeece6, cit, 0.42, -3 + i * 0.5, 0.08, 0.84, 0.1);      // çıta
+    kutu(l, 0xeeece6, cit, 0.62, 0, 0.06, 0.08, 7); kutu(l, 0xeeece6, cit, 0.28, 0, 0.06, 0.08, 7);
+    for (let i = 0; i < Math.round(patikaEn / 0.55); i++) kutu(l, [0x9a948a, 0x8a857c, 0xa59f94][i % 3], patika + (i - patikaEn / 1.1 / 2) * 0.55, 0.03, (i % 2 - 0.5) * 0.12, 0.48, 0.06, 0.9, i * 0.3);      // taş basamaklar
+    return [birlestir(l), birlestir(cam)];
+  }
+  const EV_RENK = [[0xd8cfc0, 0x5a3a2e], [0x9fb1bd, 0x3e4a55], [0xc9b48f, 0x6e4a32], [0xa7b59c, 0x4a4f45], [0xbfb0a6, 0x553b38]];      // gerçek cephe / kiremit tonları
   function evL(l, x, z, w = 3.2, h = 2.6, d = 2.8, duvarR = 0xcaac8c, catiR = 0x995e48, ry = 0, ayar = {}) {
     const cs = Math.cos(ry), sn = Math.sin(ry);
     const pt = (lx, ly, lz) => [x + lx * cs + lz * sn, ly, z - lx * sn + lz * cs];
@@ -1054,5 +1064,5 @@ export default function cevreKur(O) {
     return go;
   }
 
-  return { baligiYap, yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, kayanSerit, seritKaydir, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, trafikAraba, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor };
+  return { baligiYap, yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, kayanSerit, seritKaydir, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, trafikAraba, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor, bahceliEvGeo, EV_RENK };
 }
