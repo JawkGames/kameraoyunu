@@ -11,33 +11,37 @@ export default function denizaltiKur(O) {
   const KAYA = [[-18, -12, 12, 9], [22, -22, 14, 14], [30, 20, 10, 7], [-32, 24, 16, 16], [4, 28, 9, 6], [-8, -38, 11, 10], [42, -2, 9, 6], [-44, -16, 11, 8], [12, 2, 7, 5]];
   const yukH = (x, z) => { let h = 0; for (const [tx, tz, r, th] of KAYA) { const d = Math.hypot(x - tx, z - tz); if (d < r) h = Math.max(h, th * (1 - d / r)); } return h; };
 
+  // Araştırma denizaltısı: örülmüş puro gövde (govdeOr), akrilik kubbe burun, akışkan kule, dalış dümenleri, çapraz kuyruk, kafesli pervane
   function denizaltiYap(renk) {
     const g = new THREE.Group(), l = [], kas = [], cam = [], isik = [];
-    kureL(l, renk, 0, 0, 0, 1.08, 0.94, 2.58, 24);
-    kureL(l, 0x35485d, 0, -0.32, -0.12, 1.06, 0.63, 2.4, 24);
-    kureL(l, renk, 0, 0.86, 0.23, 0.63, 0.57, 1.05, 18);
-    silL(l, 0x3a3c3e, 0, 1.52, 0.28, 0.073, 0.65);
-    kutu(l, 0x454b4f, 0, 1.84, 0.43, 0.17, 0.15, 0.42);
-    const vizor = p(kure(24), 0x2d6885, 0, 0.14, 1.91, 0, 0, 0, 0.79, 0.69, 0.67);
-    cam.push(vizor);
+    const govde = O.govde([{ z: -2.75, w: 0.3, h: 0.3, y: 0 }, { z: -2.2, w: 0.62, h: 0.58, y: 0 }, { z: -1.2, w: 0.98, h: 0.9, y: 0 }, { z: 0.6, w: 1.02, h: 0.94, y: 0 }, { z: 1.45, w: 0.95, h: 0.88, y: 0 }, { z: 1.8, w: 0.8, h: 0.74, y: 0 }], { n: 2.15 });
+    l.push(p(govde, renk, 0, 0, 0));
+    l.push(p(govde, 0x3d4650, 0, -0.035, 0, 0, 0, 0, 1.012, 0.55, 1.005));      // alt gövde koruyucu boya şeridi
+    const kule = O.govde([{ z: -0.7, w: 0.04, h: 0.36, y: 1.12 }, { z: -0.45, w: 0.2, h: 0.42, y: 1.16 }, { z: 0.35, w: 0.21, h: 0.42, y: 1.16 }, { z: 0.75, w: 0.1, h: 0.36, y: 1.12 }], { n: 3, adim: 16, seg: 20 });
+    l.push(p(kule, renk, 0, 0, 0));
+    silL(l, 0x3a3c3e, 0, 1.75, 0.05, 0.06, 0.55); kutu(l, 0x454b4f, 0, 2.02, 0.15, 0.12, 0.12, 0.3);      // periskop
+    cam.push(p(kure(28), 0x22404f, 0, 0.0, 1.78, 0, 0, 0, 0.76, 0.7, 0.62));      // akrilik gözlem kubbesi
+    kas.push(p(O.simit(0.76, 0.05, PI * 2, 36), 0x8d9399, 0, 0, 1.78));             // kubbe kelepçe halkası
     for (const s of [-1, 1]) {
-      kutu(l, renk, s * 0.98, -0.13, -1.2, 1.4, 0.12, 0.75, s * 0.32);
-      kureL(l, 0x4c5758, s * 1.02, -0.18, 0.34, 0.18, 0.22, 1.32, 16);
+      kutu(l, renk, s * 0.42, 1.22, 0.05, 0.55, 0.05, 0.42, 0, 0, s * 0.05);     // kule dalış dümenleri
+      kutu(l, 0x2f353b, s * 0.55, 0, -2.35, 0.75, 0.05, 0.5);                     // kıç yatay dümen
+      kureL(l, 0x4c5758, s * 1.0, -0.2, 0.3, 0.17, 0.2, 1.15, 16);                 // yan yük kızağı
       for (const z of [-1.08, 0, 1.04]) {
-        kas.push(p(O.simit(0.217, 0.04, PI * 2, 20), 0xa1abb1, s * 0.92, 0.15, z, 0, PI / 2, 0));
-        kas.push(p(sil(16), 0x172c3b, s * 0.955, 0.15, z, 0, 0, PI / 2, 0.178, 0.09, 0.178));
+        kas.push(p(O.simit(0.2, 0.035, PI * 2, 20), 0x9aa1a6, s * 0.97, 0.18, z, 0, PI / 2, 0));
+        kas.push(p(sil(16), 0x172c3b, s * 1.0, 0.18, z, 0, 0, PI / 2, 0.165, 0.06, 0.165));      // yan lumbuz
       }
-      for (let i = 0; i < 9; i++) kutu(kas, 0x2c3b42, s * 0.68, 0.73, -0.67 + i * 0.15, 0.13, 0.07, 0.055);
-      kureL(kas, 0x575e60, s * 0.66, -0.25, 1.87, 0.27, 0.26, 0.27, 14);
-      kureL(isik, 0xfff4ba, s * 0.66, -0.25, 2.09, 0.18, 0.175, 0.09, 12);
+      kureL(kas, 0x575e60, s * 0.62, -0.42, 1.55, 0.18, 0.17, 0.2, 14);
+      kureL(isik, 0xfff4d6, s * 0.62, -0.42, 1.72, 0.12, 0.12, 0.06, 12);
     }
-    silL(kas, 0x596977, 0, 0, -2.44, 0.45, 0.46, PI / 2, 0, 18);
-    kas.push(p(O.simit(0.45, 0.058, PI * 2, 24), 0xb1a578, 0, 0, -2.68));
-    const kanat = []; for (let i = 0; i < 4; i++) kutu(kanat, 0xc4b283, 0, 0, 0, 0.74, 0.085, 0.068, 0, 0, i * PI / 4);
-    const perv = ag(kanat); perv.position.z = -2.67; g.userData.perv = perv;      // v5.154: pervane ayrı parça, hıza göre döner
+    kutu(l, 0x2f353b, 0, 0.5, -2.35, 0.05, 0.75, 0.5); kutu(l, 0x2f353b, 0, -0.5, -2.35, 0.05, 0.75, 0.5);      // dikey dümen
+    kas.push(p(O.simit(0.5, 0.06, PI * 2, 28), 0x5d6266, 0, 0, -2.66));
+    kas.push(p(new THREE.CylinderGeometry(1, 1, 1, 24, 1, true), 0x5d6266, 0, 0, -2.66, PI / 2, 0, 0, 0.53, 0.32, 0.53));      // pervane kafesi
+    const kanat = []; for (let i = 0; i < 5; i++) kutu(kanat, 0xa78f5a, 0, 0, 0, 0.82, 0.07, 0.05, 0, 0.35, i * PI * 2 / 5);
+    silL(kanat, 0x8a7a50, 0, 0, 0, 0.09, 0.14, PI / 2);
+    const perv = ag(kanat); perv.position.z = -2.67; g.userData.perv = perv;      // pervane ayrı parça, hıza göre döner
     g.add(K.cevre.kaportaAg(l), ag(kas), ag(cam, false, O.mCam), ag(isik, false, O.mParlak), perv); return g;
   }
-  function mayinYap() { const l = []; kureL(l, 0x3a3f4a, 0, 0, 0, 0.8, 0.8, 0.8, 10); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); kureL(l, R.kirmizi, x * 0.95, y * 0.95, z * 0.95, 0.2, 0.2, 0.2, 5); } return ag(l); }
+  function mayinYap() { const l = [], C = K.cevre; kureL(l, 0x2e3338, 0, 0, 0, 0.8, 0.8, 0.8, 18); silL(l, 0x23272b, 0, 0, 0, 0.82, 0.08, 0, 0, 24); for (let i = 0; i < 10; i++) { const a = i * 2.4, b = (i / 10) * 3.1 - 1.55; const x = Math.cos(a) * Math.cos(b), y = Math.sin(b), z = Math.sin(a) * Math.cos(b); C.boruL(l, 0x6a5a3a, x * 0.75, y * 0.75, z * 0.75, x * 1.02, y * 1.02, z * 1.02, 0.06); kureL(l, 0x8a7448, x * 1.04, y * 1.04, z * 1.04, 0.08, 0.08, 0.08, 8); } silL(l, 0x3a3f44, 0, -1.3, 0, 0.02, 1.0); return ag(l); }      // deniz mayını: koyu çelik gövde, pirinç tetik boynuzları, zincir
 
   function oyun(iki) {
     let balina, baliklar, mola, hedefNo;

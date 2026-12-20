@@ -416,7 +416,7 @@
 <script type="module">
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import atmosferKur from "./atmosfer.js";
-import { hdrYukle, gercekCimDoku, gercekZeminDoku } from "./gercekci.js";
+import { hdrYukle, gercekCimDoku, gercekZeminDoku, govdeOr } from "./gercekci.js";
 import { nesneKur } from "./nesne.js";
 import oyunlariKur from "./oyunlar.js";
 import saklambac from "./saklambac.js";
@@ -475,7 +475,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.06";
+const SURUM = "0.07";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -4260,7 +4260,7 @@ const oyuncuAdlari = {
   get 0() { return cocukMeta(cocukId[0]).ad; },
   get 1() { return cocukMeta(cocukId[1]).ad; }
 };
-const O = { PZ: OG_PZ, grafikDuzeyi, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
+const O = { PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],

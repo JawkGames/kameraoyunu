@@ -409,3 +409,41 @@ export function gercekZeminDoku(dokuYap, tur, tx, ty) {
     }
   }, tx, ty);
 }
+
+// Ortak gövde örücü (araçlar, tekne, denizaltı, uzay gemisi, lokomotif): z boyunca istasyonlar, her istasyonda
+// süperelips kesit (n: 2 = elips, büyüdükçe köşeli kutu). ist: [{ z, w (yarı en), h (yarı yükseklik), y (merkez) , n? }]
+// İstasyonlar arası Catmull-Rom ile yumuşar; uçlar kapanır. Tek çizim çağrısı için p()/birlestir ile kullanılır.
+export function govdeOr(THREE, ist, { n = 2.4, adim = 32, seg = 28, alt = 1 } = {}) {
+  const ara = (z) => {
+    let i = 0; while (i < ist.length - 2 && ist[i + 1].z < z) i++;
+    const a = ist[Math.max(0, i - 1)], b = ist[i], c = ist[i + 1], d = ist[Math.min(ist.length - 1, i + 2)];
+    const t = Math.min(1, Math.max(0, (z - b.z) / (c.z - b.z))), t2 = t * t, t3 = t2 * t, o = {};
+    for (const k of ["w", "h", "y", "n"]) {
+      const A = a[k] ?? (k === "n" ? n : 0), B = b[k] ?? (k === "n" ? n : 0), C = c[k] ?? (k === "n" ? n : 0), D = d[k] ?? (k === "n" ? n : 0);
+      o[k] = Math.max(k === "w" || k === "h" ? 0.001 : -1e9, 0.5 * (2 * B + (-A + C) * t + (2 * A - 5 * B + 4 * C - D) * t2 + (-A + 3 * B - 3 * C + D) * t3));
+    }
+    return o;
+  };
+  const z0 = ist[0].z, z1 = ist[ist.length - 1].z, poz = [], ix = [];
+  for (let s = 0; s <= adim; s++) {
+    const z = z0 + (z1 - z0) * s / adim, k = ara(z), e = 2 / k.n;
+    for (let j = 0; j < seg; j++) {
+      const a = j / seg * Math.PI * 2, c = Math.cos(a), si = Math.sin(a);
+      const x = k.w * Math.sign(c) * Math.abs(c) ** e, yy = k.h * Math.sign(si) * Math.abs(si) ** e * (si < 0 ? alt : 1);
+      poz.push(x, k.y + yy, z);
+    }
+  }
+  for (let s = 0; s < adim; s++) for (let j = 0; j < seg; j++) {
+    const a = s * seg + j, b = s * seg + (j + 1) % seg, c = a + seg, d = b + seg;
+    ix.push(a, b, c, b, d, c);
+  }
+  for (const s of [0, adim]) {
+    const m = poz.length / 3, k = ara(s ? z1 : z0); poz.push(0, k.y, s ? z1 : z0);
+    for (let j = 0; j < seg; j++) { const a = s * seg + j, b = s * seg + (j + 1) % seg; if (s) ix.push(m, a, b); else ix.push(m, b, a); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(poz, 3));
+  g.setIndex(ix); g.computeVertexNormals();
+  const uv = new Float32Array(poz.length / 3 * 2); g.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  return g;
+}

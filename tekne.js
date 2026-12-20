@@ -30,7 +30,7 @@ export default function tekneKur(O) {
     const hullMat = O.mBoya.clone(); hullMat.side = THREE.DoubleSide;
     const govde = new THREE.Mesh(geo, hullMat); govde.castShadow = govde.receiveShadow = true; g.add(govde);
     for (let i = -5; i <= 5; i++) kutu(l, i % 2 ? 0x8a6a4a : 0x7d5f41, i * 0.133, 0.61, -0.09, 0.125, 0.087, 3.53 - Math.abs(i) * 0.115);
-    kutu(l, 0xdedbd2, 0, 1.19, -0.12, 1.47, 1.13, 1.48);
+    l.push(p(O.govde([{ z: -0.86, w: 0.74, h: 0.57, y: 1.19 }, { z: -0.5, w: 0.75, h: 0.57, y: 1.19 }, { z: 0.35, w: 0.74, h: 0.56, y: 1.18 }, { z: 0.64, w: 0.7, h: 0.45, y: 1.1 }], { n: 5, adim: 12, seg: 28 }), 0xdedbd2, 0, 0, 0));      // yuvarlatılmış köprüüstü
     kutu(l, 0x1f2d3d, 0, 1.78, -0.12, 1.63, 0.14, 1.59);
     for (const x of [-0.746, 0.746]) for (const z of [-0.55, 0.19]) kutu(cam, 0x31516b, x, 1.38, z, 0.049, 0.45, 0.51);
     for (const x of [-0.43, 0, 0.43]) kutu(cam, 0x274b63, x, 1.37, 0.635, 0.385, 0.46, 0.042);

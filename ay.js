@@ -14,7 +14,7 @@ export default function ayKur(O) {
   function aracYap(renk) {
     const g = new THREE.Group(), l = [], par = [];
     l.push(p(O.yKutu(1.58, 0.52, 2.76, 0.14), renk, 0, 0.9, 0)); kutu(l, renk, 0, 1.18, -0.2, 1.4, 0.16, 1.8); kutu(l, R.gri, 0, 0.7, 0, 1.2, 0.2, 3.0);
-    kutu(l, 0x2a4a8a, -1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, 0.35); kutu(l, 0x2a4a8a, 1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, -0.35); silL(l, R.gri, -0.8, 1.2, -0.5, 0.04, 0.7, 0, PI / 2 - 0.35, 5); silL(l, R.gri, 0.8, 1.2, -0.5, 0.04, 0.7, 0, -PI / 2 + 0.35, 5);
+    kutu(l, 0x26324a, -1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, 0.35); kutu(l, 0x26324a, 1.45, 1.45, -0.5, 1.2, 0.05, 1.1, 0, 0, -0.35); silL(l, R.gri, -0.8, 1.2, -0.5, 0.04, 0.7, 0, PI / 2 - 0.35, 5); silL(l, R.gri, 0.8, 1.2, -0.5, 0.04, 0.7, 0, -PI / 2 + 0.35, 5);
     silL(l, R.gri, 0.5, 1.6, -1.0, 0.04, 0.9, 0, 0, 5); kureL(l, R.beyaz, 0.5, 2.1, -1.0, 0.35, 0.12, 0.35, 8);
     silL(l, R.gri, -0.5, 1.5, 0.9, 0.03, 1.0, 0, 0, 5); kutu(l, renk, -0.35, 1.9, 0.9, 0.5, 0.3, 0.04);
     for (const sx of [-1, 1]) for (const z of [-1.1, 0, 1.1]) { K.cevre.tekerTak(g, sx * 0.95, 0.4, z, 0.4, 0.34, 0xffac15, "arazi"); kutu(l, R.gri, sx * 0.7, 0.55, z, 0.4, 0.08, 0.1); }
@@ -23,7 +23,7 @@ export default function ayKur(O) {
       const egim = yan * -0.35;
       for (let panel = 0; panel < 4; panel++) for (let j = 0; j < 3; j++) {
         const x = (panel - 1.5) * 0.267;
-        kutu(l, (panel + j) % 2 ? 0x1033a7 : 0x1261d9, yan * 1.45 + x * Math.cos(egim), 1.486 + x * Math.sin(egim), -0.82 + j * 0.326, 0.247, 0.018, 0.305, 0, 0, egim);
+        kutu(l, (panel + j) % 2 ? 0x1c2a44 : 0x243552, yan * 1.45 + x * Math.cos(egim), 1.486 + x * Math.sin(egim), -0.82 + j * 0.326, 0.247, 0.018, 0.305, 0, 0, egim);
       }
       kutu(l, 0xa8894a, yan * 0.76, 0.95, 0.89, 0.11, 0.25, 0.81);
       kutu(l, 0x2a2c30, yan * 0.76, 0.78, 0.13, 0.13, 0.16, 0.59);

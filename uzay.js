@@ -13,16 +13,18 @@ export default function uzayKur(O) {
   function gemiYap(renk) {
     const g = new THREE.Group(), l = [], isik = [], cam = [], tahrik = new THREE.Group();
     const BEYAZ = 0x8b9096, LACI = 0x3a3e44, KOYU = 0x1c1e21, ALTIN = 0x7f7150;      // gerçekçi: açık gri zırh, koyu panel, mat pirinç
-    l.push(p(kure(24), BEYAZ, 0, 0.3, 0.1, 0, 0, 0, 0.62, 0.42, 2.1));      // gövde
-    l.push(p(kure(20), renk, 0, 0.36, 0.55, 0, 0, 0, 0.5, 0.36, 1.55));      // renkli sırt
-    l.push(p(koni(20), renk, 0, 0.3, 2.35, PI / 2, 0, 0, 0.36, 0.9, 0.3));      // burun
-    l.push(p(kure(12), ALTIN, 0, 0.3, 2.82, 0, 0, 0, 0.09, 0.09, 0.12));
-    cam.push(p(kure(20), 0x1f7fd6, 0, 0.66, 0.75, 0, 0, 0, 0.34, 0.25, 0.72));      // kokpit camı
+    // Gövde: örülmüş savaş uçağı tipi füzelaj + renkli sırt omurgası + kabarcık kokpit (govdeOr)
+    l.push(p(O.govde([{ z: -1.95, w: 0.34, h: 0.24, y: 0.3 }, { z: -1.0, w: 0.62, h: 0.38, y: 0.3 }, { z: 0.5, w: 0.56, h: 0.4, y: 0.34 }, { z: 1.6, w: 0.36, h: 0.28, y: 0.32 }, { z: 2.5, w: 0.12, h: 0.1, y: 0.3 }, { z: 2.9, w: 0.02, h: 0.02, y: 0.3 }], { n: 2.7 }), BEYAZ, 0, 0, 0));
+    l.push(p(O.govde([{ z: -1.7, w: 0.1, h: 0.06, y: 0.68 }, { z: -0.6, w: 0.2, h: 0.1, y: 0.72 }, { z: 0.2, w: 0.16, h: 0.08, y: 0.72 }, { z: 0.5, w: 0.06, h: 0.04, y: 0.7 }], { n: 2.4, adim: 16, seg: 16 }), renk, 0, 0, 0));
+    l.push(p(kure(12), ALTIN, 0, 0.3, 2.86, 0, 0, 0, 0.05, 0.05, 0.08));
+    cam.push(p(O.govde([{ z: 0.35, w: 0.05, h: 0.04, y: 0.66 }, { z: 0.7, w: 0.27, h: 0.2, y: 0.68 }, { z: 1.1, w: 0.22, h: 0.15, y: 0.64 }, { z: 1.4, w: 0.04, h: 0.03, y: 0.58 }], { n: 2.2, adim: 16, seg: 20 }), 0x1b2a33, 0, 0, 0));      // kokpit camı
+    const kanatGeo = sn => {      // delta kanat: aynalı şekil (negatif ölçek yok, normaller doğru kalır)
+      const g = new THREE.ExtrudeGeometry(new THREE.Shape([[0.35, 0.7], [1.95, -0.35], [1.95, -1.0], [0.35, -1.15]].map(([x, z]) => new THREE.Vector2(x * sn, -z))), { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 1 });
+      g.rotateX(-PI / 2); return g;
+    };
     kutu(l, LACI, 0, 0.62, 0.05, 0.42, 0.06, 0.3);
     for (const sn of [-1, 1]) {
-      kutu(l, renk, sn * 1.05, 0.22, -0.35, 1.7, 0.1, 1.5, sn * 0.38);      // ok kanat
-      kutu(l, BEYAZ, sn * 1.2, 0.28, -0.55, 1.2, 0.04, 0.35, sn * 0.38);      // kanat şeridi
-      kutu(l, LACI, sn * 1.25, 0.28, -0.15, 1.1, 0.04, 0.12, sn * 0.38);
+      l.push(p(kanatGeo(sn), renk, 0, 0.24, 0));      // ok kanat (delta)
       kutu(l, BEYAZ, sn * 1.92, 0.24, -0.6, 0.16, 0.36, 0.9);      // kanat ucu
       silL(l, KOYU, sn * 1.92, 0.3, 0.05, 0.06, 0.9, PI / 2, 0, 10);      // kanat topu
       kureL(isik, sn > 0 ? 0x3dffa8 : 0xff3d5a, sn * 1.92, 0.48, -0.6, 0.08, 0.08, 0.12, 10);
@@ -35,8 +37,7 @@ export default function uzayKur(O) {
       // Kanatların katmanlı üst panelleri, hava girişleri ve türbin kuşakları.
       for (let j = 0; j < 3; j++) {
         const x = sn * (0.98 + 0.26 * j);
-        kutu(l, LACI, x, 0.31, 0.18 - j * 0.103, 0.175, 0.04, 0.24, sn * 0.38);
-        kutu(isik, 0x4b8f99, x, 0.335, 0.18 - j * 0.103, 0.117, 0.016, 0.064, sn * 0.38);
+        kutu(l, LACI, x, 0.31, -0.45 - j * 0.12, 0.2, 0.02, 0.3, 0);
       }
       for (const z of [-1.63,-1.41,-1.18]) {
         l.push(p(O.simit(0.263,0.034,PI*2,18), z === -1.41 ? ALTIN : LACI, sn*0.7,0.245,z));

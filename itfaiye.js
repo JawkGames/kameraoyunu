@@ -66,7 +66,7 @@ export default function itfaiyeKur(O) {
   }
   function itfaiyeYap() {
     const g = new THREE.Group(), l = [], cam = [], par = [], KIR = 0x9a1b1a, KROM = 0xb9bcc0;      // gerçek itfaiye kırmızısı, krom
-    kutu(l, KIR, 0, 0.9, -0.5, 2.1, 0.9, 4.3); kutu(l, KIR, 0, 1.1, 2.1, 2.1, 1.3, 1.5); kutu(l, KROM, 0, 1.0, 2.88, 1.7, 0.4, 0.08); kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
+    kutu(l, KIR, 0, 0.9, -0.5, 2.1, 0.9, 4.3); l.push(p(O.govde([{ z: 1.35, w: 1.05, h: 0.68, y: 1.12 }, { z: 1.8, w: 1.06, h: 0.7, y: 1.14 }, { z: 2.6, w: 1.05, h: 0.68, y: 1.12 }, { z: 2.9, w: 1.0, h: 0.58, y: 1.06 }], { n: 6, adim: 12, seg: 32 }), KIR, 0, 0, 0));      // yuvarlatılmış kabin kutu(l, KROM, 0, 1.0, 2.88, 1.7, 0.4, 0.08); kutu(l, R.gri, 0, 0.42, 0.0, 1.9, 0.2, 5.3);
     kutu(l, 0xd9d8d2, 1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, 0xd9d8d2, -1.06, 1.0, -0.5, 0.05, 0.22, 4.3); kutu(l, 0xd9d8d2, 0, 1.62, 2.1, 2.1, 0.14, 1.5); kutu(l, R.beyaz, 0, 1.46, -2.65, 2.1, 0.5, 0.06);
     for (const sx of [-1, 1]) { kutu(l, R.gri, sx * 1.07, 0.85, -0.5, 0.06, 0.55, 3.8); for (let i = 0; i < 3; i++) kutu(l, R.gri, sx * 1.1, 0.85, -1.9 + i * 1.4, 0.04, 0.5, 0.9); kutu(l, R.siyah, sx * 0.9, 1.65, 2.3, 0.07, 0.8, 0.07); }
     for (const sx of [-1, 1]) for (const z of [2.1, -1.3, -2.2]) K.cevre.tekerTak(g, sx * 1.1, 0.62, z, 0.62, 0.42, 0xb9bcc0);
@@ -74,12 +74,12 @@ export default function itfaiyeKur(O) {
     kutu(l, R.gri, 0.6, 2.2, -0.5, 0.1, 0.1, 3.6); kutu(l, R.gri, -0.6, 2.2, -0.5, 0.1, 0.1, 3.6); for (let i = 0; i < 6; i++) kutu(l, R.gri, 0, 2.2, -2.1 + i * 0.64, 1.2, 0.07, 0.07);      // üstte merdiven
     silL(l, R.beyaz, 0, 1.95, 0.4, 0.34, 0.5, 0, 0, 12); silL(l, KIR, 0, 2.28, 0.4, 0.28, 0.2, 0, 0, 12); silL(l, R.gri, 0, 2.5, 0.75, 0.13, 0.9, PI / 2 - 0.25, 0, 10);      // su topu
     kutu(l, R.siyah, 0, 0.45, 0.8, 0.3, 0.4, 0.2);
-    kutu(cam, 0xbfe8ff, 0, 1.45, 2.88, 1.6, 0.5, 0.05);
+    kutu(cam, 0x6e8590, 0, 1.47, 2.9, 1.7, 0.52, 0.04);
     kutu(par, 0x4fa8ff, -0.4, 1.78, 2.1, 0.5, 0.18, 0.3); kutu(par, 0xff3040, 0.4, 1.78, 2.1, 0.5, 0.18, 0.3);
     silL(l, R.siyah, 0.5, 1.4, -2.55, 0.34, 0.18, PI / 2, 0, 14); silL(l, KIR, 0.5, 1.4, -2.56, 0.22, 0.2, PI / 2, 0, 14);      // hortum makarası
     for (const yan of [-1, 1]) {
       kutu(l, 0x861816, yan * 1.14, 1.04, -0.67, 0.072, 0.91, 3.33);
-      kutu(cam, 0x297bb2, yan * 1.056, 1.45, 2.29, 0.048, 0.46, 0.68);
+      kutu(cam, 0x5d7480, yan * 1.065, 1.45, 2.29, 0.04, 0.46, 0.68);
       kutu(l, KROM, yan * 1.185, 0.62, 1.93, 0.22, 0.11, 0.93);
       kutu(l, 0xd9d8d2, yan * 0.67, 0.92, -2.7, 0.13, 0.82, 0.045, 0, 0, yan * -0.55);
       kutu(par, 0xff2b42, yan * 0.87, 1.16, -2.7, 0.17, 0.24, 0.06);

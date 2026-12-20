@@ -53,7 +53,7 @@ export default function sumoKur(O) {
       g.add(palet); g.userData.palet.push(palet);
     }
     paletDondur(g, 0);
-    kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); kutu(l, renk, 0, 1.55, 0.7, 1.7, 0.6, 1.1); kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
+    kutu(l, renk, 0, 0.95, -0.1, 1.9, 0.7, 2.6); l.push(p(O.govde([{ z: 0.12, w: 0.84, h: 0.3, y: 1.55 }, { z: 0.5, w: 0.86, h: 0.32, y: 1.56 }, { z: 1.1, w: 0.82, h: 0.3, y: 1.52 }, { z: 1.3, w: 0.75, h: 0.24, y: 1.47 }], { n: 4.5, adim: 12, seg: 28 }), renk, 0, 0, 0));      // yuvarlatılmış motor kaputu kutu(l, R.gri, 0, 1.45, 1.27, 1.4, 0.45, 0.06);
     kutu(l, R.siyah, 0, 1.2, -1.36, 1.7, 0.4, 0.1); silL(l, R.gri, 0.55, 2.1, 0.45, 0.07, 0.8, 0, 0, 8); silL(l, R.siyah, 0.55, 2.52, 0.45, 0.1, 0.08, 0, 0, 8);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(l, R.siyah, sx * 0.72, 2.0, -0.9 + (sz > 0 ? 0 : -0.1) - 0.1 + sz * 0.5 + 0.5, 0.07, 1.0, 0.07);      // kabin direkleri
     l.push(p(O.yKutu(1.76, 0.19, 1.51, 0.08), renk, 0, 2.55, -0.85)); kutu(l, R.siyah, 0, 1.45, -0.9, 0.7, 0.3, 0.5);
@@ -74,8 +74,8 @@ export default function sumoKur(O) {
       kutu(l, 0x3d3f42, sx * 0.88, 1.42, 1.32, 0.19, 0.2, 0.84, 0, 0.24);
       kutu(par, 0xff4438, sx * 0.63, 1.22, -1.435, 0.22, 0.13, 0.055);
     }
-    kutu(cam, 0xbfe8ff, 0, 2.05, 0.12, 1.36, 0.83, 0.05);
-    for (const sx of [-1, 1]) kutu(cam, 0x95cde8, sx * 0.72, 2.07, -0.83, 0.04, 0.75, 0.81);
+    kutu(cam, 0x6e8590, 0, 2.05, 0.12, 1.36, 0.83, 0.04);
+    for (const sx of [-1, 1]) kutu(cam, 0x5d7480, sx * 0.72, 2.07, -0.83, 0.04, 0.75, 0.81);
     if (bot) { silL(l, R.gri, 0, 2.75, -0.85, 0.05, 0.6, 0, 0, 6); kureL(par, 0xff3040, 0, 3.1, -0.85, 0.14, 0.14, 0.14, 8); kutu(l, R.siyah, 0, 1.7, -0.9, 0.8, 0.8, 0.7); kutu(par, 0xff3040, 0, 1.85, -0.54, 0.5, 0.12, 0.04); }
     for (const yan of [-1, 1]) {
       K.cevre.boruL(l, 0x2a2b2d, yan * 0.87, 1.32, 0.66, yan * 1.06, 1.21, 1.49, 0.105);

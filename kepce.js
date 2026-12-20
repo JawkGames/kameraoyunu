@@ -18,7 +18,7 @@ export default function kepceKur(O) {
   // ---------------- modeller ----------------
   function kepceYap(tavan = R.beyaz) {
     const g = new THREE.Group(), b = [], cam = [], par = [], SARI = 0xc39221, CELIK = 0x55585a;      // gerçek iş makinesi sarısı, aşınmış çelik
-    kutu(b, SARI, 0, 0.85, 0.1, 1.75, 0.7, 2.7); kutu(b, SARI, 0, 1.4, -0.95, 1.5, 0.55, 0.95); kutu(b, R.gri, 0, 1.1, -1.55, 1.75, 0.6, 0.45);
+    kutu(b, SARI, 0, 0.85, 0.1, 1.75, 0.7, 2.7); b.push(p(O.govde([{ z: -1.78, w: 0.7, h: 0.32, y: 1.3 }, { z: -1.4, w: 0.74, h: 0.42, y: 1.38 }, { z: -0.7, w: 0.74, h: 0.44, y: 1.4 }, { z: -0.45, w: 0.7, h: 0.4, y: 1.38 }], { n: 4.5, adim: 14, seg: 28 }), SARI, 0, 0, 0));      // yuvarlatılmış motor kaputu kutu(b, R.gri, 0, 1.1, -1.55, 1.75, 0.6, 0.45);
     for (let i = 0; i < 4; i++) kutu(b, i % 2 ? R.siyah : SARI, -0.65 + i * 0.43, 0.85, -1.79, 0.22, 0.5, 0.04);      // arka karşı ağırlık şeritleri
     for (const sx of [-1, 1]) { kutu(b, R.siyah, sx * 0.97, 1.0, 0.1, 0.06, 0.12, 2.0); silL(b, R.gri, sx * 0.55, 1.78, -1.0, 0.1, 0.5, 0, 0, 8); }      // yan şerit, egzoz
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.58, sz * 0.95, 0.58, 0.42, 0xffab05, "arazi"); kutu(b, SARI, sx * 0.95, 1.18, sz * 0.95, 0.5, 0.1, 1.15); }
@@ -26,7 +26,7 @@ export default function kepceKur(O) {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(b, R.siyah, sx * 0.62, 1.7 + 0.5, -0.1 + sz * 0.62, 0.07, 1.0, 0.07);      // kabin direkleri
     kutu(b, tavan, 0, 2.7, -0.1, 1.5, 0.09, 1.45); kutu(b, R.siyah, 0, 1.45, -0.25, 0.6, 0.28, 0.5); kutu(b, 0x1d1e20, 0, 1.62, -0.45, 0.6, 0.3, 0.1);      // tavan, koltuk
     silL(par, R.turuncu, 0.4, 2.85, -0.5, 0.11, 0.2, 0, 0, 10); for (const sx of [-1, 1]) kureL(par, 0xfff6c0, sx * 0.55, 1.15, 1.37, 0.14, 0.14, 0.06, 8);
-    kutu(cam, 0xbfe8ff, 0, 1.95, 0.6, 1.3, 0.55, 0.05);
+    kutu(cam, 0x6e8590, 0, 2.05, 0.52, 1.2, 1.15, 0.04); for (const sx of [-1, 1]) kutu(cam, 0x6e8590, sx * 0.62, 2.1, -0.1, 0.04, 1.05, 1.18); kutu(cam, 0x6e8590, 0, 2.15, -0.72, 1.18, 0.95, 0.04);      // kapalı kabin camları
     for (const yan of [-1, 1]) {
       b.push(p(O.yKutu(0.18, 0.36, 1.52, 0.07), SARI, yan * 0.85, 1.33, -0.34));
       kutu(b, 0x243449, yan * 0.95, 1.36, -0.74, 0.051, 0.25, 0.53);
@@ -62,12 +62,12 @@ export default function kepceKur(O) {
   function kamyonYap(renk) {
     const g = new THREE.Group(), b = [], cam = [];
     kutu(b, R.gri, 0, 0.78, 0, 1.9, 0.26, 5.6); kutu(b, R.siyah, 0, 0.55, -0.6, 1.5, 0.2, 3.6);
-    kutu(b, renk, 0, 1.0, 2.15, 1.95, 0.6, 1.5); kutu(b, renk, 0, 1.55, 2.6, 1.95, 1.0, 0.6); kutu(b, 0x2a2b2d, 0, 1.12, 2.93, 1.5, 0.3, 0.08);
+    kutu(b, renk, 0, 1.0, 2.15, 1.95, 0.6, 1.5); b.push(p(O.govde([{ z: 1.62, w: 0.97, h: 0.52, y: 1.75 }, { z: 2.0, w: 0.98, h: 0.55, y: 1.78 }, { z: 2.75, w: 0.97, h: 0.53, y: 1.76 }, { z: 2.98, w: 0.93, h: 0.45, y: 1.68 }], { n: 5, adim: 12, seg: 28 }), renk, 0, 0, 0));      // yuvarlatılmış kamyon kabini kutu(b, 0x2a2b2d, 0, 1.12, 2.93, 1.5, 0.3, 0.08);
     for (const sx of [-1, 1]) { kutu(b, renk, sx * 0.93, 1.55, 1.95, 0.1, 0.55, 1.15); kutu(b, R.siyah, sx * 1.0, 1.0, 2.5, 0.05, 0.2, 0.7); kureL(b, 0xfff6c0, sx * 0.7, 1.0, 2.96, 0.16, 0.16, 0.06, 8); }
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) kutu(b, R.siyah, sx * 0.8, 2.1, 1.75 + sz * 0.52, 0.07, 0.8, 0.07);
     kutu(b, renk, 0, 2.52, 2.05, 1.9, 0.09, 1.3); kutu(b, 0xb0751c, 0, 2.62, 2.0, 1.2, 0.1, 0.25);
     for (const z of [2.2, -1.05, -2.05]) for (const sx of [-1, 1]) { K.cevre.tekerTak(g, sx * 1.0, 0.65, z, 0.65, 0.45, 0xf7c55a, "arazi"); kutu(b, renk, sx * 0.95, 1.4, z, 0.5, 0.08, 1.2); }
-    kutu(cam, 0xbfe8ff, 0, 1.9, 2.97, 1.5, 0.45, 0.05); kutu(cam, 0xbfe8ff, 0, 2.15, 1.55, 1.5, 0.05, 0.05);
+    kutu(cam, 0x6e8590, 0, 1.95, 2.985, 1.6, 0.5, 0.04); for (const sx of [-1, 1]) kutu(cam, 0x6e8590, sx * 0.985, 1.98, 2.35, 0.03, 0.42, 0.7);
     K.cevre.arkaDonanim(b, 0, 0.61, -2.83, 1.83, 0xb0751c);
     g.add(K.cevre.kaportaAg(b), ag(cam, false, O.mCam));
     const kasa = new THREE.Group(); kasa.position.set(0, 0.95, -2.7); g.add(kasa);
