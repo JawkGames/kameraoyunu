@@ -552,7 +552,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 2.75, 8.8); O.hBak.set(0, 1.95, 0);
     }
     return {
-      id: "dans", ad: "Dans Pisti", elSerbest: true, elGerek: true, ipucu: "Sağdaki oyuncağın duruşunu taklit et — soldaki sensin",
+      id: "dans", ad: "Dans Pisti", elSerbest: true, elGerek: true, ipucu: "Sağdaki eğitmenin duruşunu taklit et — soldaki sensin",
       kur() {
         grup = new THREE.Group(); sahne.add(grup);
         karo = new THREE.InstancedMesh(yKutu(1.48, 0.08, 1.48, 0.025), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.04, envMapIntensity: 0.95 }), 30);
@@ -735,7 +735,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 3.2, 9.6); O.hBak.set(0, 2.75, 0);
     }
     return {
-      id: "kirma", ad: "Yumrukla Kır", elSerbest: true, elGerek: true, ipucu: "Beliren nesneye uzan ve yumrukla kır. Bombaya dokunma!",
+      id: "kirma", ad: "Yumrukla Kır", elSerbest: true, elGerek: true, ipucu: "Beliren nesneye uzan ve yumrukla kır. Gaz tüpüne dokunma!",
       kur() {
         grup = new THREE.Group(); sahne.add(grup);
         // Alt podyum + halkalı sahne halısı
@@ -1004,7 +1004,7 @@ export default function oyunlariKur(O) {
       O.hPoz.set(0, 3.0, 10.5); O.hBak.set(0, 1.9, 0);
     }
     return {
-      id: "dans2", esi: "dans", ad: "Dans Pisti", ikiKisi: true, elSerbest: true, elGerek: true, ipucu: "Ortadaki ayıcığın duruşunu ikiniz de taklit edin!",
+      id: "dans2", esi: "dans", ad: "Dans Pisti", ikiKisi: true, elSerbest: true, elGerek: true, ipucu: "Ortadaki eğitmenin duruşunu ikiniz de taklit edin!",
       kur() {
         grup = new THREE.Group(); grup.visible = false; sahne.add(grup);
         karo = new THREE.InstancedMesh(yKutu(1.48, 0.08, 1.48, 0.025), new THREE.MeshStandardMaterial({ roughness: 0.22, metalness: 0.04, envMapIntensity: 0.95 }), 42);

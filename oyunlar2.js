@@ -725,7 +725,7 @@ export default function oyunlar2Kur(O) {
       id: "duvar", ad: "Şekil Duvarı", elSerbest: true, elGerek: true, ipucu: "Duvardaki deliğin şeklini al, delikten geç!",
       ogretici: [
         { tr: "Duvarda bir poz şeklinde delik var", a: Pz("yana"), b: Pz("yana"), efekt: "🧱", sonuc: "Duvar sana doğru gelir" },
-        { tr: "Duvar gelmeden aynı pozu al", a: Pz("duz"), b: Pz("yukari"), efekt: "🙆", sonuc: "Oyuncağın senin gibi durur" },
+        { tr: "Duvar gelmeden aynı pozu al", a: Pz("duz"), b: Pz("yukari"), efekt: "🙆", sonuc: "Karakterin senin gibi durur" },
         { tr: "Poz tutarsa delikten geçersin, tutmazsa duvara çarparsın", a: Pz("yana"), b: Pz("yana"), efekt: "✅💥", sonuc: "" },
         { tr: "Bazı deliklerde bacak da var: ayağını yana aç, dizini kaldır ya da çömel", a: Pz("duz"), b: Pz("duz", { ar: 0.45 }), efekt: "🦵", sonuc: "Bacakların kamerada görünsün" }
       ],
@@ -845,11 +845,11 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(o.x * 0.15, 2.4, 7.4); O.hBak.set(o.x * 0.2, 1.75, KZ);
     }
     return {
-      id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru; çok yana yatarsan oyuncak o yana plonjon atar",
+      id: "kaleci", ad: "Kaleci", elSerbest: true, elGerek: true, ipucu: "Ellerinle ve ayaklarınla topu kurtar. Yana yürüyerek kaleyi koru; çok yana yatarsan karakter o yana plonjon atar",
       ogretici: [
-        { tr: "Top kaleye gelir: elini topun geldiği yere uzat", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤⚽", sonuc: "Oyuncağın topu tutar" },
+        { tr: "Top kaleye gelir: elini topun geldiği yere uzat", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "🧤⚽", sonuc: "Karakterin topu tutar" },
         { tr: "Alçak topa bacağını uzat", a: Pz("duz"), b: Pz("duz", { al: 0.55 }), efekt: "🦵⚽", sonuc: "Ayağınla kurtarırsın" },
-        { tr: "Çok yana yat: oyuncak o yana plonjon atar", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3, egim: -0.55, x: -0.15 }), efekt: "🧤💨", sonuc: "Uzaktaki topa yetişirsin" },
+        { tr: "Çok yana yat: karakter o yana plonjon atar", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3, egim: -0.55, x: -0.15 }), efekt: "🧤💨", sonuc: "Uzaktaki topa yetişirsin" },
         { tr: "Yana yürü", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), yuru: true, efekt: "↔️🥅", sonuc: "Kaleci de yürüyerek kayar" },
         { tr: "Kaçırırsan gol olur, can gider", a: Pz("yukari"), b: Pz("yana"), efekt: "❤️", sonuc: "" }
       ],
@@ -1585,7 +1585,7 @@ export default function oyunlar2Kur(O) {
       id: iki ? "durkalk2" : "durkalk", esi: iki ? "durkalk" : undefined, ikiKisi: iki, ad: "Kırmızı Işık Yeşil Işık", elSerbest: true, elGerek: false,
       ipucu: iki ? "Bebek arkasını dönünce koşun, size baktığında donun. Bitişe ilk varan kazanır" : "Bebek arkasını dönünce yerinde koş. Sana döndüğünde kıpırdama!",
       ogretici: [
-        { tr: "Yeşil ışıkta yerinde koş", a: Pz("onde"), b: Pz("onde"), efekt: "🟢🏃", sonuc: "Oyuncağın ileri koşar" },
+        { tr: "Yeşil ışıkta yerinde koş", a: Pz("onde"), b: Pz("onde"), efekt: "🟢🏃", sonuc: "Karakterin ileri koşar" },
         { tr: "Kırmızı ışıkta heykel gibi don!", a: Pz("duz"), b: Pz("duz"), efekt: "🔴🧍", sonuc: "Kıpırdarsan yakalanır, geri dönersin" },
         { tr: "Bitiş çizgisine ulaşınca bir sonraki seviye", a: Pz("yukari"), b: Pz("yana"), efekt: "🏁", sonuc: "" }
       ],
@@ -1711,7 +1711,7 @@ export default function oyunlar2Kur(O) {
     return {
       id: "ip", ad: "İp Atlama", elSerbest: false, elGerek: false, ipucu: "İp ayağının altından geçerken zıpla!",
       ogretici: [
-        { tr: "İp döner; aşağı gelirken zıpla", a: Pz("yanaAsagi"), b: Pz("yanaAsagi", { y: 0.3 }), efekt: "🪢⤴️", sonuc: "Oyuncağın ipin üstünden atlar" },
+        { tr: "İp döner; aşağı gelirken zıpla", a: Pz("yanaAsagi"), b: Pz("yanaAsagi", { y: 0.3 }), efekt: "🪢⤴️", sonuc: "Karakterin ipin üstünden atlar" },
         { tr: "Küçük bir zıplama yeter", a: Pz("yanaAsagi"), b: Pz("yanaAsagi", { y: 0.15 }), efekt: "👍", sonuc: "" },
         { tr: "İp hızlandıkça daha seri zıpla", a: Pz("yanaAsagi", { y: 0.2 }), b: Pz("yanaAsagi"), efekt: "⚡", sonuc: "" }
       ],
@@ -2130,7 +2130,7 @@ export default function oyunlar2Kur(O) {
       id: "kosu2", esi: "kosu", ad: "Dinozordan Kaç", ikiKisi: true, elSerbest: true, elGerek: false,
       ipucu: "Kendiliğinden koşarsınız. Sağa sola yatın, zıplayın ya da eğilin. Aynı şeride gelen arkadaşının omzuna çıkar. Üç kez çarpan kaybeder!",
       ogretici: [
-        { tr: "Sağa ya da sola adım at", a: Pz("duz", { x: -0.35 }), b: Pz("duz", { x: 0.35 }), efekt: "🏃↔️", sonuc: "Oyuncak şerit değiştirir" },
+        { tr: "Sağa ya da sola adım at", a: Pz("duz", { x: -0.35 }), b: Pz("duz", { x: 0.35 }), efekt: "🏃↔️", sonuc: "Karakter şerit değiştirir" },
         { tr: "Zıpla: kalemlerin üstünden atla", a: Pz("duz"), b: Pz("duz", { y: 0.35 }), efekt: "✏️⤴️", sonuc: "" },
         { tr: "Eğil: köprülerin altından geç", a: Pz("duz"), b: Pz("duz", { cok: 0.9 }), efekt: "🌉⤵️", sonuc: "" },
         { tr: "Aynı şeride gelirsen arkadaşının omzuna çıkarsın", a: Pz("duz", { x: -0.35 }), b: Pz("duz"), efekt: "🧒⤴️🧒", sonuc: "" },

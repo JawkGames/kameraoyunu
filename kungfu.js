@@ -223,7 +223,7 @@ export default function kungfuKur(O, Y) {
         { tr: "🦵 işaretli yuvarlanan ninjaya tekme at", a: { yan: true, kol: 0.3 }, b: { yan: true, kol: -0.4, bacak: 1.4, egim: -0.15 }, efekt: "🦵💥", sonuc: "" },
         { tr: "Önden gelen ninjaya yandan kroşe at ya da iki kolunu birden kaldır", a: Pz("duz"), b: Pz("yukari"), efekt: "🙌💥", sonuc: "" },
         { tr: "⬇️ işaretinde dizlerini bük, eğil", a: Pz("duz"), b: Pz("yanaAsagi", { cok: 0.85, bas: 0.2 }), efekt: "🙇⭐", sonuc: "Yıldız başının üstünden geçer" },
-        { tr: "Yana adım at: oyuncak da yürür", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "↔️", sonuc: "Seriler ekstra puan verir" }
+        { tr: "Yana adım at: karakter de yürür", a: Pz("onde", { x: -0.3 }), b: Pz("onde", { x: 0.3 }), efekt: "↔️", sonuc: "Seriler ekstra puan verir" }
       ],
       kur() { sahneKur(); },
       ac() {

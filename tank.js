@@ -479,7 +479,7 @@ export default function tankKur(O, Y) {
       can -= n; hasarT = 1.1; O.flas(); O.sarsinti(0.35); O.cal("metalCarp", 0.85, 0.85); skorYaz();
       if (e) { const [fx, fz] = [S.x - e.x, S.z - e.z], d = Math.hypot(fx, fz) || 1; S.x += fx / d * (e.tur === "dev" ? 1.6 : 0.4); S.z += fz / d * (e.tur === "dev" ? 1.6 : 0.4); }
       if (can <= 0) { bitti = true; O.cal("kaybet"); FX.patla(S.x, 1.5, S.z, 2.2, [0x687052, 0x24222c, R.sari], true);
-        setTimeout(() => { if (grup.visible) O.bitir(skor, { baslik: "Oyuncaklar tankı sardı!", satir: "🪖 " + ezilen }); }, 1300); }
+        setTimeout(() => { if (grup.visible) O.bitir(skor, { baslik: "Robotlar tankı sardı!", satir: "🪖 " + ezilen }); }, 1300); }
     }
     function dusmanGuncelle(e, dt) {
       const TR_ = TUR[e.tur]; e.t += dt;
@@ -810,13 +810,13 @@ export default function tankKur(O, Y) {
 
     return {
       id: "tank", ad: "Tank Savaşı", elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: "Tank kendi gider, direksiyonu çevirerek yön ver. Tekme at: top atar! Askerleri ve robotları ez, dev robota ateş et",
+      ipucu: "Tank kendi gider, direksiyonu çevirerek yön ver. Tekme at: top atar! Robotları ez, ağır robota ateş et",
       ogretici: [
         { tr: "Yumruklarını direksiyon gibi tut ve çevir", a: Pz("direL"), b: Pz("direR"), efekt: "🎡↪️", sonuc: "Tank sağa sola döner" },
         { tr: "Sağ ayağını sağa aç: araç ileri gider", a: Pz("onde", { al: -0.08, ar: -0.08 }), b: Pz("onde", { al: -0.08, ar: 0.42 }), efekt: "🚜➡️", sonuc: "Ne kadar açarsan o kadar hızlı, ayaklar bitişikken durur" },
         { tr: "Sol ayağını sola aç: araç geri gider", a: Pz("onde", { al: -0.08, ar: -0.08 }), b: Pz("onde", { al: 0.42, ar: -0.08 }), efekt: "⬅️", sonuc: "Geri giderken yavaştır" },
         { tr: "Tekme at", a: { yan: true, kol: 0.3 }, b: { yan: true, kol: -0.4, bacak: 1.4, egim: -0.15 }, efekt: "🦵💥", sonuc: "Tank topu atar" },
-        { tr: "Askerleri ve robotları ez, dev robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
+        { tr: "Robotları ez, ağır robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
       ],
       kur() { sahneKur(); },
       ac() {

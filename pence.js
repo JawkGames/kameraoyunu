@@ -166,12 +166,12 @@ export default function penceKur(O) {
     }
     return {
       id: iki ? "pence2" : "pence", esi: iki ? "pence" : undefined, ad: iki ? "Pençe Düellosu" : "Pençe Makinesi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
-      ipucu: iki ? "Sağa sola adım atarak pençeyi götürün (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken kollarınızı yana açın: pençe iner ve tutar. Turda 3 oyuncağı ilk toplayan turu alır, 3 tur" : "Sağa sola adım atarak pençeyi götür (ileri geri kendiliğinden gider). Oyuncağın tam üstündeyken kollarını yana aç: pençe iner ve tutar. Her turda istenen sayıda oyuncağı süre bitmeden topla",
+      ipucu: iki ? "Sağa sola adım atarak pençeyi götürün (ileri geri kendiliğinden gider). Ödülün tam üstündeyken kollarınızı yana açın: pençe iner ve tutar. Turda 3 oyuncağı ilk toplayan turu alır, 3 tur" : "Sağa sola adım atarak pençeyi götür (ileri geri kendiliğinden gider). Ödülün tam üstündeyken kollarını yana aç: pençe iner ve tutar. Her turda istenen sayıda oyuncağı süre bitmeden topla",
       ogretici: [
         { tr: "Sağa sola adım at: pençe o yana gider", a: { ...PZ.duz, x: -0.3 }, b: { ...PZ.duz, x: 0.3 }, efekt: "🎡↔️", sonuc: "" },
-        { tr: "Oyuncağın üstündeyken kollarını yana aç", a: PZ.yana, b: PZ.duz, efekt: "⬆️🪝", sonuc: "Pençe iner ve tutar" },
-        { tr: "Oyuncağı kovaya bırak", a: PZ.duz, b: PZ.duz, efekt: "🧸📦", sonuc: "Ayı 3, ördek 2, top 1 puan" },
-        { tr: iki ? "Turda 3 oyuncağı ilk toplayan turu alır" : "Turdaki oyuncakları süre bitmeden topla", a: PZ.duz, b: PZ.duz, efekt: "⏱️🏆", sonuc: iki ? "2 tur alan kazanır" : "Her turda oyuncak artar, süre azalır" }
+        { tr: "Ödülün üstündeyken kollarını yana aç", a: PZ.yana, b: PZ.duz, efekt: "⬆️🪝", sonuc: "Pençe iner ve tutar" },
+        { tr: "Oyuncağı kovaya bırak", a: PZ.duz, b: PZ.duz, efekt: "🧸📦", sonuc: "Kulaklık 3, parfüm 2, telefon 1 puan" },
+        { tr: iki ? "Turda 3 oyuncağı ilk toplayan turu alır" : "Turdaki ödülleri süre bitmeden topla", a: PZ.duz, b: PZ.duz, efekt: "⏱️🏆", sonuc: iki ? "2 tur alan kazanır" : "Her turda ödül artar, süre azalır" }
       ],
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(makineKur(i)); },
       ac() {

@@ -154,20 +154,20 @@ export default function hafizaKur(O) {
       if (tur === AYAK_TUR) { dizi.push(2 + Math.floor(rng() * 2)); }      // ayaklar ilk kez: yeni hareket mutlaka ayak
       else { do { k = Math.floor(rng() * n); } while (dizi.length > 1 && k === dizi[dizi.length - 1] && k === dizi[dizi.length - 2]); dizi.push(k); }
       faz = "goster"; fazT = 0.9; gi = 0; ks.forEach(s => { s.i = 0; s.tamam = false; s.stab = 0; s.hazir = false; });
-      if (tur === AYAK_TUR) { mesaj = "🦵 " + T("Şimdi ayaklar da var!"); mesajT = 2.4; O.cal("maymunSes", 0.65, 1.08); }
-      else if (tur === 1) O.cal("maymunSes", 0.55);
+      if (tur === AYAK_TUR) { mesaj = "🦵 " + T("Şimdi ayaklar da var!"); mesajT = 2.4; O.cal("hafizaNota3", 0.6, 0.8); }
+      else if (tur === 1) O.cal("hafizaNota1", 0.5, 0.7);
     }
     function giris(s, i, lv) {
       if (faz !== "gir" || s.oldu || s.tamam) return;
-      const [ad, pr] = NOTA[lv] || NOTA[0]; O.cal("maymunHareket", 0.55, 0.95 + lv * 0.06); O.cal(ad, 0.55, pr);
+      const [ad, pr] = NOTA[lv] || NOTA[0]; O.cal(ad, 0.55, pr);
       if (lv === dizi[s.i]) { s.i++; s.isikT = 0.35; s.isikK = "yesil"; if (s.i >= dizi.length) { s.tamam = true; mesaj = (iki ? AD[i] + ": " : "") + "✔"; mesajT = 0.8; } }
       else { s.oldu = true; s.isikT = 1.2; s.isikK = "kirmizi"; O.cal("hafizaHata", 0.7); mesaj = (iki ? AD[i] + ": " : "") + T("Yanlış!"); mesajT = 1.6; }
     }
     return {
-      id: iki ? "hafiza2" : "hafiza", esi: iki ? "hafiza" : undefined, ad: iki ? "Hafıza Düellosu" : "Maymun Hafızası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
-      ipucu: iki ? "Maymunun yaptığı hareketleri sırayla aklınızda tutun, sonra aynı sırayla yapın: sol kol, sağ kol, sonra ayaklar da. Yanlış yapan elenir; daha çok tur geçen kazanır" : "Maymunun yaptığı hareketleri sırayla aklında tut, sonra aynı sırayla yap. Önce kollar, sonra ayaklar da gelir. Süre yok: yanlış yaparsan biter",
+      id: iki ? "hafiza2" : "hafiza", esi: iki ? "hafiza" : undefined, ad: iki ? "Hafıza Düellosu" : "Hafıza Ustası", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: true,
+      ipucu: iki ? "Mankenin yaptığı hareketleri sırayla aklınızda tutun, sonra aynı sırayla yapın: sol kol, sağ kol, sonra ayaklar da. Yanlış yapan elenir; daha çok tur geçen kazanır" : "Mankenin yaptığı hareketleri sırayla aklında tut, sonra aynı sırayla yap. Önce kollar, sonra ayaklar da gelir. Süre yok: yanlış yaparsan biter",
       ogretici: [
-        { tr: "Maymunu izle: hangi kolu kaldırıyor?", a: PZ.duz, b: PZ.duz, efekt: "🐒👀✨", sonuc: "Her harekette o yanda ışık yanar" },
+        { tr: "Mankeni izle: hangi kolu kaldırıyor?", a: PZ.duz, b: PZ.duz, efekt: "🐒👀✨", sonuc: "Her harekette o yanda ışık yanar" },
         { tr: "Aynı sırayla sen de yap", a: { lu: -2.6, ll: -2.6, ru: 0.15, rl: 0.1 }, b: { lu: -0.15, ll: -0.1, ru: 2.6, rl: 2.6 }, efekt: "🐒➡️🙋", sonuc: "Kolu kaldır, indir, sonrakine geç" },
         { tr: "Sonra ayaklar da gelir: ayağını yana aç", a: PZ.bacSol, b: PZ.bacSag, efekt: "🦵↔️", sonuc: "" },
         { tr: "Her turda bir hareket eklenir", a: PZ.duz, b: PZ.duz, efekt: "🧠➕", sonuc: iki ? "Yanlış yapan elenir" : "Süre yok: yanlış yaparsan biter" }
@@ -192,7 +192,7 @@ export default function hafizaKur(O) {
         ks.forEach(s => { s.kamT -= dt; });
         if (faz === "ara" && fazT <= 0) turBasla();
         else if (faz === "goster" && fazT <= 0) {
-          if (gi < dizi.length) { const k = dizi[gi++], [ad, pr] = NOTA[k]; isikYak(k, 0.6); O.cal("maymunHareket", 0.6, 0.95 + k * 0.06); O.cal(ad, 0.65, pr); if (gi === 1 || gi === dizi.length) O.cal("maymunSes", 0.5, 0.96 + (k % 3) * 0.07); fazT = Math.max(0.65, 1.0 - tur * 0.015) / O.Z().hiz; }      // bılınk: maymun yapar, yanında ışık yanıp söner
+          if (gi < dizi.length) { const k = dizi[gi++], [ad, pr] = NOTA[k]; isikYak(k, 0.6); O.cal(ad, 0.65, pr); fazT = Math.max(0.65, 1.0 - tur * 0.015) / O.Z().hiz; }      // bılınk: maymun yapar, yanında ışık yanıp söner
           else { faz = "gir"; fazT = 0; ks.forEach(s => { s.stab = 0; s.hazir = false; }); }
         } else if (faz === "gir") {
           ks.forEach((s, i) => {
@@ -204,7 +204,7 @@ export default function hafizaKur(O) {
           const canli = ks.filter(s => !s.oldu), bekleyen = canli.filter(s => !s.tamam);
           if (canli.length === 0) { bitti = true; bitisT = 0; }
           else if (bekleyen.length === 0) {
-            ks.forEach(s => { if (s.tamam) s.puan = tur; }); O.cal("kazan", 0.6); O.cal("maymunSes", 0.6, 1.08);
+            ks.forEach(s => { if (s.tamam) s.puan = tur; }); O.cal("kazan", 0.6);
             if (iki && canli.length === 1 && ks.length === 2) { bitti = true; bitisT = 0; } else if (tur >= MAXTUR) { bitti = true; bitisT = 0; } else { faz = "ara"; fazT = 1.3; }
           }
         }

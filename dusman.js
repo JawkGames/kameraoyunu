@@ -326,7 +326,7 @@ export default function dusmanKur(O, Y) {
     }
     let agacGeo, camGeo, kayaGeo;
     return {
-      id: iki ? "dusman2" : "dusman", esi: iki ? "dusman" : undefined, ikiKisi: iki, ad: "Oyuncak İstilası", elSerbest: true, elGerek: true, ayakGerek: !iki,
+      id: iki ? "dusman2" : "dusman", esi: iki ? "dusman" : undefined, ikiKisi: iki, ad: "Üs Savunması", elSerbest: true, elGerek: true, ayakGerek: !iki,
       ipucu: iki ? "İkiniz birlikte üssü koruyun: kollarla uçakları, ayaklarla tankları vurun!" : "Kollarınla uçak ve helikopterleri, ayaklarınla tankları vur! Tankı ezmek için ayağını kaldırıp üstüne bas",
       ogretici: [
         { tr: "Uçağa ya da helikoptere elini değdir", a: Pz("duz"), b: Pz("yana", { lu: -2.3, ll: -2.3 }), efekt: "💥", sonuc: "Vurduğun yöne fırlayıp patlar" },
