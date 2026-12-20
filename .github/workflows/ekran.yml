@@ -1,0 +1,27 @@
+name: App Store Ekran Görüntülerini Çek
+
+on:
+  workflow_dispatch:   # scripts/ekran-cek.js ile 2868x1320 çeker, "ekran" dalına koyar (artifact kotası harcanmaz)
+
+permissions:
+  contents: write
+
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save --no-package-lock playwright-core@1
+      - name: Sunucu
+        run: (python3 -m http.server 8080 >/dev/null 2>&1 &) && sleep 2
+      - name: Çek
+        run: node scripts/ekran-cek.js http://localhost:8080/index.html /tmp/ekran
+      - name: Ekran dalına koy
+        run: |
+          cd /tmp/ekran
+          git init -q -b ekran && git add -A
+          git -c user.name="Claude" -c user.email="noreply@anthropic.com" commit -qm "Ekran görüntüleri ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ekran

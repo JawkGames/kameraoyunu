@@ -1,0 +1,19 @@
+name: App Store Açıklamasını Güncelle
+
+on:
+  workflow_dispatch:   # magaza/ios-aciklama.json -> en yeni iOS sürümü (incelemedeyse geri çekip yeniden gönderir)
+
+jobs:
+  aciklama:
+    runs-on: ubuntu-latest
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pyjwt[crypto]"
+      - run: python scripts/asc-aciklama.py

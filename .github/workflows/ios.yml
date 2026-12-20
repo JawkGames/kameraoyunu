@@ -1,0 +1,149 @@
+name: iOS Derle ve App Store'a Yükle
+# ios dalına gönderim = derle + App Store'a yükle + yayın için incelemeye gönder (onaylanınca kendiliğinden yayına çıkar)
+
+on:
+  push:
+    branches: [ios]   # iOS sadece "ios" dalına gönderilince derlenir
+    tags: ["ios-*"]
+  workflow_dispatch:
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios:
+    name: iOS (App Store Connect / TestFlight)
+    runs-on: xcode-27   # v5.187: Xcode 27 / iOS 27 SDK (Apple, Nisan 2027 zorunluluğu; ITMS-90725)
+    outputs:
+      surum: ${{ steps.surum.outputs.surum }}
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Gerekli anahtarlar var mı?
+        run: |
+          eksik=""
+          for a in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 APPLE_TEAM_ID; do
+            [ -z "${!a}" ] && eksik="$eksik $a"
+          done
+          if [ -n "$eksik" ]; then echo "::error::GitHub Secrets eksik:$eksik"; exit 1; fi
+
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Xcode 27 (iOS 27 SDK) denetimi
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i iphoneos
+          ana=$(xcodebuild -version | head -1 | sed -E 's/Xcode ([0-9]+).*/\1/')
+          if [ "$ana" -lt 27 ]; then echo "::error::Xcode 27 gerekli, bulunan: $ana"; exit 1; fi
+
+      - name: Paketleri kur
+        run: npm ci
+
+      - name: Hareket modelini indir (uygulamaya gömülür, internetsiz çalışır)
+        run: |
+          mkdir -p model
+          curl -fL --retry 3 -o model/pose_landmarker_lite.task https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+          curl -fL --retry 3 -o model/hand_landmarker.task https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: App Store dağıtım sertifikası + profili (API ile, geçici)
+        run: |
+          pip install -q "pyjwt[crypto]"
+          python scripts/ios-imza.py olustur "$RUNNER_TEMP/imza"
+          cd "$RUNNER_TEMP/imza"
+          openssl x509 -inform der -in dagitim.cer -out dagitim.pem
+          openssl pkcs12 -export -legacy -inkey dagitim.key -in dagitim.pem -out dagitim.p12 -passout pass:ci 2>/dev/null || openssl pkcs12 -export -inkey dagitim.key -in dagitim.pem -out dagitim.p12 -passout pass:ci
+          security create-keychain -p ci imza.keychain
+          security set-keychain-settings -lut 3600 imza.keychain
+          security unlock-keychain -p ci imza.keychain
+          security import dagitim.p12 -k imza.keychain -P ci -T /usr/bin/codesign -T /usr/bin/security
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k ci imza.keychain >/dev/null
+          security list-keychains -d user -s imza.keychain $(security list-keychains -d user | tr -d '"')
+          UUID=$(python -c "import json;print(json.load(open('imza.json'))['profil_uuid'])")      # GITHUB_ENV bu adımda henüz yok
+          for d in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$d"; cp profil.mobileprovision "$d/$UUID.mobileprovision"
+          done
+          security find-identity -v -p codesigning imza.keychain
+
+      - name: App Store sürümünü belirle (düzenlenebilir sürüm ya da yeni sürüm)
+        id: surum
+        run: |
+          S=$(python scripts/asc-gonder.py surum)
+          echo "IOS_SURUM=$S" >> "$GITHUB_ENV"; echo "surum=$S" >> "$GITHUB_OUTPUT"; echo "App Store sürümü: $S"
+
+      - name: iOS projesini oluştur
+        run: |
+          node scripts/hazirla.js www
+          node scripts/hazirla.js config
+          npx cap add ios
+          node scripts/hazirla.js ios
+          npx cap sync ios
+
+      - name: Arşivle (App Store imzasıyla)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            archive > "$RUNNER_TEMP/arsiv.log" 2>&1 || { grep -E "error:|FAILED" "$RUNNER_TEMP/arsiv.log" | head -40; tail -30 "$RUNNER_TEMP/arsiv.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/arsiv.log"
+
+      - name: App Store Connect'e yükle (TestFlight'ta görünür)
+        run: |
+          printf '%s' "$ASC_KEY_P8" > "$RUNNER_TEMP/AuthKey.p8"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key><dict><key>com.jawk.kameraoyunu</key><string>$IOS_PROFIL_ADI</string></dict>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>uploadSymbols</key><false/>
+          </dict></plist>
+          EOF
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/cikti" \
+            -authenticationKeyPath "$RUNNER_TEMP/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            > "$RUNNER_TEMP/yukle.log" 2>&1 || { grep -E "error|rror:|FAILED" "$RUNNER_TEMP/yukle.log" | head -30; tail -20 "$RUNNER_TEMP/yukle.log"; exit 1; }
+          tail -5 "$RUNNER_TEMP/yukle.log"
+
+      - name: Geçici anahtar, sertifika ve profili sil
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/AuthKey.p8"
+          python scripts/ios-imza.py sil "$RUNNER_TEMP/imza" || true
+          security delete-keychain imza.keychain 2>/dev/null || true
+
+  gonder:
+    name: App Store incelemesine gönder (yayın)
+    needs: ios
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Derlemeyi bekle, sürüme bağla, incelemeye gönder
+        run: |
+          pip install -q "pyjwt[crypto]"
+          python scripts/asc-gonder.py gonder "${{ needs.ios.outputs.surum }}" "${{ github.run_number }}"
