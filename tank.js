@@ -6,6 +6,7 @@
 //   Ateş: tekme atmak (sağ ya da sol ayak).
 // Düşmanlar, mermiler ve efektler tek veri tabanlı sistemle havuzdan yönetilir (oyun sırasında yeni nesne yok).
 import efektYap from "./efekt.js";
+import { yuzeyDokulari } from "./asinma-dokulari.js";
 export default function tankKur(O, Y) {
   const { Z, THREE, R, PI, p, kure, sil, koni, kapsul, simit, yKutu, mPlastik, mBoya, mCam, mParlak, mMetal, mCelik, rast, sinirla, yaklas } = O;
   const { Pz, us, sar, ag, grupYap, kalp } = Y;
@@ -42,6 +43,29 @@ export default function tankKur(O, Y) {
   }, 0.15, 0.15);
   const mTank = new THREE.MeshStandardMaterial({ vertexColors: true, map: boyaDoku, roughness: 0.78, metalness: 0.23, envMapIntensity: .49 });
   const mTeneke = new THREE.MeshStandardMaterial({ vertexColors: true, map: boyaDoku, roughness: 0.58, metalness: 0.54, envMapIntensity: .46 });
+  const mGovdeAsinma = new THREE.MeshStandardMaterial({
+    ...yuzeyDokulari(THREE, "tankGovde", .075), vertexColors: true, bumpScale: .039, roughness: .88,
+    metalness: .22, envMapIntensity: .43
+  });
+  const mPaletAsinma = new THREE.MeshStandardMaterial({
+    ...yuzeyDokulari(THREE, "tankPalet", .27), vertexColors: true, bumpScale: .022, roughness: .94,
+    metalness: .14, envMapIntensity: .26
+  });
+  const cIz = new THREE.Color(0x6e5844);
+  // Yalnız gövde boyası: alt saçaklarda balçık birikir, yukarı çıktıkça kesik çizgilerle seyrelir.
+  function govdeKiri(geo, leke) {
+    const v = geo.attributes.position, n = geo.attributes.normal, c = geo.attributes.color;
+    for (let i = 0; i < v.count; i++) {
+      const x = v.getX(i), y = v.getY(i), z = v.getZ(i);
+      const yumru = leke(z + .27, x + .33, 10), sira = leke(z - .22, x + y, 22);
+      const alt = Math.min(1, Math.max(0, (.38 + .17 * (yumru - .51) - y) * 4.9));
+      const nem = alt * (.20 + .40 * yumru) * (1 - .48 * Math.max(0, n.getY(i)));
+      const had = Math.max(0, (sira - .54) * .3) * (.25 + alt);
+      const kir = Math.min(.65, nem + had);
+      c.setXYZ(i, c.getX(i) * (1-kir) + cIz.r * kir,
+        c.getY(i) * (1-kir) + cIz.g * kir, c.getZ(i) * (1-kir) + cIz.b * kir);
+    }
+  }
   // ---------------------------------- DÜŞMAN TÜRLERİ (tek tablo) ----------------------------------
   //  ezilir: tank üstünden geçince ölür mü; can: kaç top mermisi; hasar: tanka değince kaç can götürür
   const TUR = {
@@ -63,22 +87,21 @@ export default function tankKur(O, Y) {
   }
 
   // ---------------------------------- MODELLER (sinema-kalite oyuncak 3D) ----------------------------------
-  function tankYap() {
+  function tankYap(govdeLeke) {
     // gerçekçi askeri tank: mat zeytin yeşili, oyuncak sarı/kırmızı şeritler yerine koyu zeytin ve pas tonları
     const g = new THREE.Group(), YS = 0x687052, KY = 0x424a38, AC = 0x979477, PAL = 0x24222c, TEK = 0x5c6673;
     const ekle = (parcalar, hedef, mat = mTank, golge = true) => {
-      const a = new THREE.Mesh(O.birlestir(parcalar, mat === mTank || mat === mTeneke), mat); a.castShadow = golge; a.receiveShadow = true; hedef.add(a); return a;
+      const geo = O.birlestir(parcalar, mat === mTank || mat === mTeneke || mat === mGovdeAsinma || mat === mPaletAsinma);
+      if (mat === mGovdeAsinma) govdeKiri(geo, govdeLeke);
+      const a = new THREE.Mesh(geo, mat); a.castShadow = golge; a.receiveShadow = true; hedef.add(a); return a;
     };
 
-    // 1) Parlak boyalı ana zırhlı gövde + eğimli plakalar + yan zırh etekleri + gerçek 5 köşeli yıldız
-    const boya = [
+    // 1) Eski boya ve çamur: yalnız ana gövde, güverte ile etek kaplamaları.
+    const govdeBoya = [
       p(yKutu(0.86, 0.25, 1.26, 0.065), YS, 0, 0.36, 0),
       p(yKutu(0.8, 0.15, 0.4, 0.05), YS, 0, 0.31, 0.69, -0.46, 0, 0),          // ön eğimli zırh
       p(yKutu(0.76, 0.15, 0.3, 0.05), YS, 0, 0.32, -0.67, 0.42, 0, 0),         // arka eğimli zırh
       p(yKutu(0.7, 0.05, 0.92, 0.02), KY, 0, 0.495, -0.04),                    // üst güverte
-      // Sürücü periskop kalkanı + ön gövde makineli tüfek yuvası
-      p(yKutu(0.22, 0.08, 0.14, 0.025), KY, -0.17, 0.47, 0.56),
-      p(kure(18), KY, 0.18, 0.39, 0.72, 0, 0, 0, 0.075),
       // Sarı-siyah tampon şeritleri + ön beyaz şerit
       p(yKutu(0.56, 0.022, 0.085, 0.01), KY, 0, 0.503, 0.45),
       p(yKutu(0.18, 0.05, 0.06, 0.012), KY, -0.34, 0.29, 0.85),
@@ -93,12 +116,16 @@ export default function tankKur(O, Y) {
         ...[-0.42, -0.14, 0.14, 0.42].map(z => p(yKutu(0.058, 0.135, 0.02, 0.006), 0x1e4518, s * 0.635, 0.27, z))
       ])
     ];
+    const boya = [
+      p(yKutu(0.22, 0.08, 0.14, 0.025), KY, -0.17, 0.47, 0.56),
+      p(kure(18), KY, 0.18, 0.39, 0.72, 0, 0, 0, 0.075)
+    ];
     yildizEkle(boya, R.beyaz, 0, 0.51, 0.27, 0.115, 0.015, PI / 2);
     // 1b) Ek zırh detayları: güverte perçin sıraları, çamurluk parlak kenarları, lastik paçalıklar (mud flap), yan numara plakası, arka çarpma şeritleri
     for (const s of [-1, 1]) {
-      for (let i = 0; i < 9; i++) boya.push(p(kure(12), AC, s * 0.385, 0.522, -0.46 + i * 0.115, 0, 0, 0, 0.016, 0.012, 0.016));
-      for (let i = 0; i < 6; i++) boya.push(p(kure(12), AC, s * 0.43, 0.405, -0.55 + i * 0.22, 0, 0, 0, 0.014, 0.014, 0.014));
-      boya.push(
+      for (let i = 0; i < 9; i++) govdeBoya.push(p(kure(12), AC, s * 0.385, 0.522, -0.46 + i * 0.115, 0, 0, 0, 0.016, 0.012, 0.016));
+      for (let i = 0; i < 6; i++) govdeBoya.push(p(kure(12), AC, s * 0.43, 0.405, -0.55 + i * 0.22, 0, 0, 0, 0.014, 0.014, 0.014));
+      govdeBoya.push(
         p(yKutu(0.3, 0.012, 1.48, 0.005), AC, s * 0.48, 0.362, 0),
         p(yKutu(0.3, 0.12, 0.016, 0.006), KY, s * 0.5, 0.22, -0.79, 0.1, 0, 0),
         p(yKutu(0.3, 0.12, 0.016, 0.006), KY, s * 0.5, 0.22, 0.79, -0.1, 0, 0),
@@ -106,22 +133,23 @@ export default function tankKur(O, Y) {
         p(yKutu(0.014, 0.02, 0.2, 0.004), 0x4f4636, s * 0.648, 0.3, 0.52)
       );
     }
-    boya.push(
+    govdeBoya.push(
       p(yKutu(0.5, 0.02, 0.07, 0.006), KY, 0, 0.38, -0.82, 0.42, 0, 0),
       p(yKutu(0.5, 0.02, 0.05, 0.006), R.beyaz, 0, 0.345, -0.78, 0.42, 0, 0)
     );
+    ekle(govdeBoya, g, mGovdeAsinma);
     ekle(boya, g, mTank);
 
     // 2) Gövde mat/plastik aksesuarları: palet yuvaları, motor ızgarası, kürek, mühimmat sandığı, yakıt bidonu, branda rulosu, çekme halatı
     const plastik = [
       ...[-0.18, -0.06, 0.06, 0.18].map(x => p(yKutu(0.085, 0.032, 0.3, 0.008), 0x222630, x, 0.522, -0.44)),
       // Ahşap mühimmat sandığı (metal kuşaklı) + kırmızı yakıt bidonu + sarılı branda rulosu
-      p(yKutu(0.25, 0.11, 0.18, 0.02), 0xb87e42, -0.23, 0.555, -0.32),
+      p(yKutu(0.25, 0.11, 0.18, 0.02), 0x8f7254, -0.23, 0.555, -0.32),
       p(yKutu(0.26, 0.024, 0.19, 0.008), 0x6e4420, -0.23, 0.555, -0.32),
       p(yKutu(0.14, 0.15, 0.12, 0.025), 0x4f4636, 0.24, 0.575, -0.33),
       p(yKutu(0.11, 0.02, 0.04, 0.006), 0x4f4636, 0.24, 0.66, -0.33),          // bidon taşıma sapı
       p(sil(14), KY, 0.27, 0.66, -0.33, 0, 0, 0, 0.022, 0.03, 0.022),
-      p(sil(24), 0xd4be92, 0, 0.555, -0.63, 0, 0, PI / 2, 0.065, 0.46, 0.065),
+      p(sil(24), 0xb9aa8d, 0, 0.555, -0.63, 0, 0, PI / 2, 0.065, 0.46, 0.065),
       p(simit(0.067, 0.013, PI * 2, 19), 0x6e4426, -0.15, 0.555, -0.63, 0, PI / 2, 0),
       p(simit(0.067, 0.013, PI * 2, 19), 0x6e4426, 0.15, 0.555, -0.63, 0, PI / 2, 0),
       // Sol çamurluk üstü kürek (ahşap sap) + ön zırhta yedek palet baklaları
@@ -134,16 +162,16 @@ export default function tankKur(O, Y) {
     // Çamurluk aletleri: alet sandıkları, yangın tüpü, zeytin yeşili yedek bidonlar, ön zırhta ikinci sıra palet baklaları, tahrik çarkı koruma plakaları
     for (const s of [-1, 1]) {
       plastik.push(
-        p(yKutu(0.14, 0.09, 0.3, 0.015), 0x3b6e28, s * 0.54, 0.41, -0.38),
-        p(yKutu(0.15, 0.014, 0.31, 0.005), 0x1e4518, s * 0.54, 0.46, -0.38),
+        p(yKutu(0.14, 0.09, 0.3, 0.015), 0x566045, s * 0.54, 0.41, -0.38),
+        p(yKutu(0.15, 0.014, 0.31, 0.005), 0x373d30, s * 0.54, 0.46, -0.38),
         p(yKutu(0.03, 0.03, 0.05, 0.008), 0x9aa3b2, s * 0.54, 0.42, -0.21)
       );
     }
     plastik.push(
       p(sil(14), 0x4f4636, 0.56, 0.43, 0.5, PI / 2, 0, 0, 0.03, 0.16, 0.03),
       p(sil(10), 0x22202a, 0.56, 0.43, 0.59, PI / 2, 0, 0, 0.012, 0.03, 0.012),
-      p(yKutu(0.1, 0.13, 0.05, 0.012), 0x5c7d42, -0.57, 0.46, -0.53),
-      p(yKutu(0.1, 0.13, 0.05, 0.012), 0x5c7d42, -0.57, 0.46, -0.6),
+      p(yKutu(0.1, 0.13, 0.05, 0.012), 0x636653, -0.57, 0.46, -0.53),
+      p(yKutu(0.1, 0.13, 0.05, 0.012), 0x636653, -0.57, 0.46, -0.6),
       p(yKutu(0.2, 0.032, 0.11, 0.008), PAL, 0, 0.385, 0.74, -0.46, 0, 0),
       p(yKutu(0.2, 0.032, 0.11, 0.008), PAL, 0, 0.43, 0.66, -0.46, 0, 0)
     );
@@ -162,13 +190,13 @@ export default function tankKur(O, Y) {
     const tekerler = [];
     for (const s of [-1, 1]) {
       for (let i = 0; i < 6; i++) {
-        const tm = new THREE.Mesh(tekerGeo, mTank);
+        const tm = new THREE.Mesh(tekerGeo, mPaletAsinma);
         tm.position.set(s * 0.56, 0.14, -0.55 + i * 0.22);
         if (s < 0) tm.scale.x = -1;
         tm.castShadow = true; g.add(tm); tekerler.push(tm);
       }
       for (const z of [-0.7, 0.7]) {
-        const tm = new THREE.Mesh(tekerGeo, mTank);
+        const tm = new THREE.Mesh(tekerGeo, mPaletAsinma);
         tm.position.set(s * 0.56, 0.205, z); tm.scale.set(s * 0.88, 0.88, 0.88);
         tm.castShadow = true; g.add(tm); tekerler.push(tm);
       }
@@ -180,9 +208,7 @@ export default function tankKur(O, Y) {
       p(yKutu(0.08, 0.016, 0.12, 0.006), 0, -0.52, 0.375, 0.4),                // kürek ucu
       ...[-1, 1].flatMap(s => [
         p(simit(0.06, 0.014, PI * 2, 19), 0, s * 0.29, 0.425, 0.7),
-        p(simit(0.048, 0.013, PI * 2, 19), 0, s * 0.26, 0.28, 0.84, PI / 2, 0, 0),
-        p(sil(18), 0, s * 0.32, 0.48, -0.69, 0.3, 0, 0, 0.044, 0.24, 0.044),
-        p(simit(0.046, 0.01, PI * 2, 16), 0, s * 0.32, 0.59, -0.72, PI / 2 + 0.3, 0, 0)
+        p(simit(0.048, 0.013, PI * 2, 19), 0, s * 0.26, 0.28, 0.84, PI / 2, 0, 0)
       ]),
       ...[-1, 1].flatMap(s => [-0.55, -0.28, 0, 0.28, 0.55].map(z => p(kure(12), 0, s * 0.64, 0.295, z, 0, 0, 0, 0.017))),
       // Çekme kancası halkaları, far koruma kafesleri, anten yayı ve hortum kelepçeleri
@@ -194,6 +220,12 @@ export default function tankKur(O, Y) {
         ...[-0.4, 0.4].map(z => p(yKutu(0.03, 0.04, 0.03, 0.008), 0, s * 0.43, 0.44, z))
       ])
     ], g, mCelik);
+
+    // Arkada kameraya bakan egzoz yüzeyi ayna gibi parlamasın.
+    ekle([-1, 1].flatMap(s => [
+      p(sil(18), 0x676057, s * 0.32, 0.48, -0.69, 0.3, 0, 0, 0.044, 0.24, 0.044),
+      p(simit(0.046, 0.01, PI * 2, 16), 0x46433a, s * 0.32, 0.59, -0.72, PI / 2 + 0.3, 0, 0)
+    ]), g, mPaletAsinma);
 
     // Sürücü periskop camı
     ekle([p(yKutu(0.16, 0.036, 0.04, 0.008), 0x76e0ff, -0.17, 0.475, 0.625)], g, mCam, false);
@@ -210,7 +242,7 @@ export default function tankKur(O, Y) {
     const paletler = [-1, 1].map(s => {
       const pl = new THREE.Group(); pl.position.x = s * 0.48;
       for (let i = 0; i < 13; i++) {
-        const m = new THREE.Mesh(O.birlestir([p(yKutu(0.255, 0.025, 0.056, 0.006), 0x1a1820, 0, 0, 0)], true), mTank);
+        const m = new THREE.Mesh(O.birlestir([p(yKutu(0.255, 0.025, 0.056, 0.006), 0x383027, 0, 0, 0)], true), mPaletAsinma);
         m.position.set(0, 0.308, -0.62 + i * 0.105); pl.add(m);
       }
       g.add(pl); return pl;
@@ -823,19 +855,10 @@ export default function tankKur(O, Y) {
           ayrinti.push(p(sil(5), 0x4a4139, x + s * uz * .26, h * y, z + s * .16, tip * .4, a, -.65 * s, .041, uz, .04));
         }
       }
-      const d = O.dokuYap(256, 256, (c, w, h) => {
-        const g = gurultuKur(18752), doku = c.createImageData(w, h), rand = tohumlu(75587);
-        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-          const t = (y * w + x) * 4, u = x / w, v = y / h;
-          const iri = g(u, v, 7), ince = g(u, v, 31), darbe = g(u, v, 23);
-          const derz = Math.max(0, 1 - Math.abs(g(u, v, 9) - .38) * 38) * gra(u, v);
-          const val = 144 + iri * 64 + ince * 18 - derz * 37 - Math.max(0, darbe - .75) * 95 + (rand() - .5) * 24;
-          doku.data[t] = doku.data[t+1] = doku.data[t+2] = val; doku.data[t+3] = 255;
-        }
-        function gra(u, v) { return Math.min(1, Math.max(0, (g(u, v, 6) - .24) * 2.4)); }
-        c.putImageData(doku, 0, 0);
-      }, .075, .09);
-      const kaplama = new THREE.MeshStandardMaterial({ vertexColors: true, roughness:.99, envMapIntensity:.12, map:d, bumpMap:d, bumpScale:.047 });
+      const kaplama = new THREE.MeshStandardMaterial({
+        ...yuzeyDokulari(THREE, "tankTas", .075), vertexColors: true,
+        roughness: .99, envMapIntensity: .12, bumpScale: .066
+      });
       const kabuk = new THREE.Mesh(O.birlestir(duvarlar, true), kaplama);
       kabuk.castShadow = kabuk.receiveShadow = true;
       grup.add(kabuk, ag(ayrinti, false, duvarMat), ag(taslar, false, duvarMat));
@@ -843,7 +866,7 @@ export default function tankKur(O, Y) {
 
     function sahneKur() {
       grup = grupYap(); araziKur(); izKur(); FX.kur(grup, { duman: 85, parca: 130, ates: 20 });
-      tk = tankYap(); tk.g.traverse(m => { if (m.isMesh) m.castShadow = true; }); grup.add(tk.g);
+      tk = tankYap(gurultuKur(410812)); tk.g.traverse(m => { if (m.isMesh) m.castShadow = true; }); grup.add(tk.g);
       const mg = mermiGeo();
       for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(mg, mBoya); m.visible = false; grup.add(m); mermiler.push({ m, aktif: false }); }
       yikintiKur(); havaKur();

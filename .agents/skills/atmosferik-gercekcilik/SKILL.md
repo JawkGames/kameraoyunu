@@ -17,3 +17,9 @@ Sarıkuyu hissinden alınacak şey her sahneyi karartmak değil; ışığın ner
 
 - **Denizaltı:** Siyahımsı derin mavi, uzakta görüş kaybı, yakın çamur/tortu ve deniz karı, mat metal keşif aracı ve lokal projektör. Balık sürüleri gümüş-gri silüet; yosun/bitki koyu ve düzensiz; elmas küçük ve okunur. Tropik akvaryum, floresan mercan, sarı oyuncak gövde, sivri düzgün koniler ve köşeli su kutusu yok.
 - **Tank:** Sarıkuyu gibi seçici aydınlatma ve mekânsal ağırlık; bulutlu ufuk, kaba taş, kırık duvar, ezilmiş zemin ve yere yakın kesintili toz katmanları. Açık görüş koridorları; toz düşmanları tamamen gizlemesin. Neon, çim saha görünümü ve bütün ekranı tek tona boyayan filtre yok. Yalnız kurgusal sahne görünümü; silah işleyişi, hedefleme ve kontroller kapsam dışı.
+
+## Eskimeyi yüzeyin hikâyesine bağla
+
+- Aynı kir desenini bütün nesneye damgalama. Denizaltında tuz izi ve hafif oksidi suyun içinde kalan dikişlere ve bağlantı çevresine; tankta toprağı alt gövde ve palete, boya aşınmasını metal yüzeye yoğunlaştır. Aynı nesnede temiz bölgeler de bırak.
+- Renk, pürüzlülük ve kabartmayı birlikte ayarla. Renk sRGB, fizik haritaları doğrusal olmalı; kabartma uzaktan düzenli çizgi veya parazit gibi okunuyorsa ölçeği düşür. Kasvet, malzemeyi görünmez yapmamalı.
+- Bir canlıyı değiştirirken önce ilk bakışta tanınan silüeti ve hareketi çöz, sonra solungaç/yara izi gibi yakın detayları ekle. Model ve görsel animasyon değişse de temas zarfı, geçiş süresi ve oynanış değişmesin.
