@@ -147,12 +147,18 @@ export default function cocukKit(T) {
   function soy(K) {
     const sil_ = [];
     K.kok.traverse(o => { if (o.userData && o.userData.cocuk) sil_.push(o); });
-    for (const o of sil_) { o.removeFromParent(); if (o.geometry && o.geometry.dispose) o.geometry.dispose(); }
-    K.orguler.length = 0; K.kep = null; K.anahtar = null;
+    for (const o of sil_) { o.removeFromParent(); if (o.geometry && o.geometry.dispose && !o.userData.paylasilanGeo) o.geometry.dispose(); }
+    K.orguler.length = 0; K.kep = null; K.anahtar = null; K.gozler = null;
+    K.bas.position.y = 0.88;
   }
 
   function giydir(K, tanim) {
     soy(K); K.eller=[];
+    if (tanim.ozelGiydir) {
+      K.cocuk = tanim; K.cinsiyet = tanim.cinsiyet; K.ad = tanim.ad;
+      tanim.ozelGiydir({ THREE, K });
+      return K;
+    }
     const R = Object.assign({}, VARSAYILAN, tanim.renk || {});
     const kiz = tanim.cinsiyet === "kiz";
     const YP = Object.assign({}, YUZ_PROFIL[tanim.id] || YUZ_PROFIL.poncik, tanim.yuz || {});

@@ -2,8 +2,8 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<meta name="theme-color" content="#2f9bff">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#111a21">
 <link rel="icon" type="image/webp" href="assets/ikon.webp">
 <link rel="apple-touch-icon" href="assets/ikon.webp">
 <title>Kamera Oyunu</title>
@@ -328,6 +328,7 @@
 @keyframes gerile{from{transform:translateY(calc(-100% - 2px))}}
 @media(prefers-reduced-motion:reduce){.lig .ben,.lig .inen{animation:none}}
 </style>
+<link rel="stylesheet" href="assets/ui/arayuz.css">
 </head>
 <body>
 <div id="yukleme"><div class="kat sb"><img class="arka" src="assets/kapak.webp?v=5.167" alt=""><img src="assets/kapak.webp?v=5.167" alt=""></div><div class="kat renk"><img class="arka" src="assets/kapak.webp?v=5.167" alt=""><img src="assets/kapak.webp?v=5.167" alt=""></div><div class="cizgi"></div></div>
@@ -383,7 +384,7 @@
   <button class="ana" id="kpReklam"></button><p class="kucuk" id="kpJest"></p><button class="ikinci" id="kpSatin"></button><p class="kucuk" id="kpNot"></p>
   <p id="kilitMesaj"></p><div class="baglantilar"><button class="baglanti" id="kpGeri"></button><button class="baglanti" id="kpKapat"></button></div></div></div>
 <div id="ogretici"><div class="kutu"><h2 id="ogBaslik"></h2><p id="ogAmac"></p><div id="ogKartlar"></div><div id="ogNokta"></div>
-  <div class="dugmeler"><button class="ikinci" id="ogGeri">◀</button><button class="ana" id="ogTamam"></button><button class="ikinci" id="ogIleri">▶</button></div>
+  <div class="dugmeler"><button class="ikinci" id="ogGeri" aria-label="Geri">◀</button><button class="ana" id="ogTamam"></button><button class="ikinci" id="ogIleri" aria-label="İleri">▶</button></div>
   <p class="kucuk" id="ogIpucu"></p></div></div>
 <div id="ayarPanel"><div class="kutu"><h2 id="ayBaslik"></h2>
 
@@ -398,7 +399,7 @@
   <div class="secim"><button class="kart" id="ayPuan"></button></div><p class="kucuk" id="ayMesaj"></p>
   <button class="ana" id="ayKapat"></button></div></div>
 <div id="hub"><div id="hubUst"><h1>Kamera Oyunu <small id="surumYazi"></small></h1><div id="modSec"><button data-m="1">👤 1 Player</button><button data-m="2">👥 2 Player</button></div>
-  <button class="kart" id="zSec"></button><button class="kart" id="sesAc" aria-label="Ses">🔊</button><button class="kart" id="kameraAc">📷</button><button class="kart" id="ogMenu">❓</button><button class="kart" id="ayarAc">⚙️</button>
+  <button class="kart" id="zSec"></button><button class="kart" id="sesAc" aria-label="Ses">🔊</button><button class="kart" id="kameraAc" aria-label="Kamera">📷</button><button class="kart" id="ogMenu" aria-label="Menü hareketleri">❓</button><button class="kart" id="ayarAc" aria-label="Ayarlar">⚙️</button>
   <button class="kart kafa" data-k="kiz"></button><button class="kart kafa" data-k="erkek"></button></div><div id="hubBilgi"></div><div id="kartlar"></div><div id="jestIpucu"></div></div>
 <div id="secim"></div>
 <div id="kilit"><div class="ikon" id="kilitIkon"></div><div id="kilitYazi"></div>
@@ -447,11 +448,12 @@ import ay from "./ay.js";
 import tekne from "./tekne.js";
 import oyunlar2Kur from "./oyunlar2.js";
 import cocukKit from "./cocuk.js";
+import menuKapagi from "./assets/ui/kart-kapak.js";
 import { LISTE as COCUKLAR, yukle as cocukDosya } from "./karakterler/hepsi.js";
 // Çocuk tanımları gerektiğinde yüklenir: açılışta sadece seçili P1 / P2 çocuğu, seçim ekranında ve oyunlar ekranı açıldıktan sonra arkada hepsi (tumCocuklar)
 const TANIM = {};
 const cocukMeta = id => COCUKLAR.find(c => c.id === id) || null;
-const cocukId = ["poncik", "zipir"];
+const cocukId = ["zipir", "poncik"];
 let secimKayitli = false;      // daha önce karakter seçilmiş mi (seçilmemişse açılışta seçim ekranı gelir)
 try { ["ig_cocuk1", "ig_cocuk2"].forEach((a, i) => { const id = localStorage.getItem(a); if (cocukMeta(id)) { cocukId[i] = id; if (!i) secimKayitli = true; } }); } catch (e) {}
 const zamanAsimi = (pr, ms) => Promise.race([pr, new Promise((_, r) => setTimeout(() => r(new Error("zaman aşımı")), ms))]);
@@ -475,7 +477,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.09";
+const SURUM = "0.10";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -843,11 +845,12 @@ async function dilYukle(k) {
 const SIMGE_KOL = 10, SIMGE_SAT = 10, SIMGE_BOY = 128, SIMGE_YER = {"ayar":0,"soru":1,"kamera":2,"ev":3,"tamekran":4,"dunya":5,"paylas":6,"geriyukle":7,"bocek":8,"kalkan":9,"kilit":10,"kumsaati":11,"reklam":12,"yildiz":13,"onay":14,"takvim":15,"sandalye":16,"duraklat":17,"telefon":18,"bebek":19,"gulen":20,"alev":21,"tek":22,"iki":23,"kupa":24,"elmas":25,"kalp":26,"tac":27,"zafer":28,"el":29,"altin":30,"gumus":31,"bronz":32,"bosyildiz":33,"bitis":34,"begen":35,"carpi":36,"tokalasma":37,"isikyesil":38,"isiksari":39,"isikkirmizi":40,"sasik":41,"pano":42,"ampul":43,"ciftok":44,"geri":45,"patlama":46,"agac":47,"ayakta":48,"kosan":49,"kumanda":50,"yukari":51,"asagi":52,"sag":53,"sol":54,"kivrikyukari":55,"kivrikasagi":56,"sagadonus":57,"soladonus":58,"dongu":59,"top":60,"ruzgar":61,"eldiven":62,"kale":63,"boks":64,"nota":65,"davul":66,"kronometre":67,"bomba":68,"vazo":69,"kus":70,"halka":71,"firtina":72,"araba":73,"motor":74,"ayi":75,"ip":76,"duvar":77,"kayakci":78,"kayik":79,"yuzucu":80,"dans":81,"kaya":82,"kutuk":83,"girdap":84,"kopru":85,"kalem":86,"bayrak":87,"cam":88,"simsek":89,"bacak":90,"kiz":91,"erkek":92,"oynat":93,"sesacik":94,"seskapali":95};
 const EMOJI_SIMGE = { "📱↻": "telefon", "💃🕺": "dans", "⚙": "ayar", "❓": "soru", "📷": "kamera", "🏠": "ev", "⛶": "tamekran", "🌐": "dunya", "📤": "paylas", "🔄": "geriyukle", "🐞": "bocek", "🛡": "kalkan", "🔒": "kilit", "⏳": "kumsaati", "🎬": "reklam", "⭐": "yildiz", "★": "yildiz", "☆": "bosyildiz", "✅": "onay", "📅": "takvim", "🪑": "sandalye", "⏸": "duraklat", "📱": "telefon", "👶": "bebek", "🙂": "gulen", "🔥": "alev", "👤": "tek", "👥": "iki", "🏆": "kupa", "💎": "elmas", "❤": "kalp", "🙆": "tac", "🙌": "zafer", "✋": "el", "🥇": "altin", "🥈": "gumus", "🥉": "bronz", "🏁": "bitis", "👍": "begen", "❌": "carpi", "✗": "carpi", "🤝": "tokalasma", "🟢": "isikyesil", "🟡": "isiksari", "🔴": "isikkirmizi", "😮": "sasik", "📋": "pano", "💡": "ampul", "↔": "ciftok", "⏪": "geri", "💥": "patlama", "🌳": "agac", "🧍": "ayakta", "🏃": "kosan", "🎮": "kumanda", "⬆": "yukari", "⬇": "asagi", "➡": "sag", "⬅": "sol", "⤴": "kivrikyukari", "⤵": "kivrikasagi", "↪": "sagadonus", "↩": "soladonus", "🔁": "dongu", "⚽": "top", "💨": "ruzgar", "🧤": "eldiven", "🥅": "kale", "🥊": "boks", "🎵": "nota", "🥁": "davul", "⏱": "kronometre", "💣": "bomba", "🏺": "vazo", "🐦": "kus", "⭕": "halka", "⛈": "firtina", "🚗": "araba", "🏍": "motor", "🧸": "ayi", "🪢": "ip", "🧱": "duvar", "⛷": "kayakci", "🚣": "kayik", "🏊": "yuzucu", "💃": "dans", "🕺": "dans", "🪨": "kaya", "🪵": "kutuk", "🌀": "girdap", "🌉": "kopru", "✏": "kalem", "🚩": "bayrak", "🌲": "cam", "⚡": "simsek", "🦵": "bacak", "▶": "oynat", "🔊": "sesacik", "🔇": "seskapali" };
 const simgeDesen = new RegExp("(" + Object.keys(EMOJI_SIMGE).sort((a, b) => b.length - a.length).map(e => e.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")\uFE0F?", "gu");
+const UI_SIMGE = new Set(["ayar", "soru", "kamera", "ev", "tamekran", "dunya", "paylas", "geriyukle", "bocek", "kalkan", "kilit", "kumsaati", "reklam", "yildiz", "bosyildiz", "onay", "duraklat", "tek", "iki", "kupa", "elmas", "kalp", "tac", "carpi", "pano", "ampul", "ciftok", "kumanda", "yukari", "asagi", "sag", "sol", "nota", "kronometre", "oynat", "sesacik", "seskapali"]);
 const simgeResim = new Image(); simgeResim.src = "assets/simgeler.webp";
 function simgeKonum(ad) { const i = SIMGE_YER[ad]; return [i % SIMGE_KOL, Math.floor(i / SIMGE_KOL)]; }
 function simgeEl(ad) {
   const e = document.createElement("i"), [k, r] = simgeKonum(ad);
-  e.className = "sm"; e.setAttribute("aria-hidden", "true");
+  e.className = UI_SIMGE.has(ad) ? "sm ui-mask" : "sm"; e.dataset.simge = ad; e.setAttribute("aria-hidden", "true");
   e.style.backgroundPosition = (k / (SIMGE_KOL - 1) * 100) + "% " + (r / (SIMGE_SAT - 1) * 100) + "%";
   return e;
 }
@@ -1057,18 +1060,19 @@ function oyunSesleri(o) {      // oyun açılınca: oyunun kodunda geçen sesler
 // Arka plan müziği. MUZIK: parça adı → dosya; OYUN_MUZIK: oyun → parça (2 kişilik sürüm eşinin parçasını çalar).
 // Oyunda parça döngüde çalar. Ana sayfada (ve oyun sonunda) MENU_LISTE sırayla çalar: parça bitince sıradakine geçer,
 // her oyuna girip çıkışta da sıradaki parça gelir. Ayarlardan kapatılabilir.
-// Parçalar: gilzoide (CC0) menu/oyun; childrens-march-theme (CC0) davul; diğerleri Pixabay (Pixabay lisansı).
+// Menü ve oyun müzikleri: özgün sakin/ritmik altyapılar (SESLER.md). Dans parçası koreografi süresini korumak için aynı kalır.
 const MZ = "assets/ses/muzik/";
 const MUZIK = {
-  menu: "assets/ses/muzik-menu.ogg", oyun: "assets/ses/muzik-oyun.ogg", dans: MZ + "dans.ogg", davul: MZ + "davul.ogg",
-  dinozor: MZ + "dinozor.ogg", komik: MZ + "komik.ogg", komedi1: MZ + "komedi1.ogg", komedi2: MZ + "komedi2.ogg", esinti: MZ + "esinti.ogg", bebek: MZ + "bebek.ogg",
-  cocuk1: MZ + "cocuk1.ogg", cocuk2: MZ + "cocuk2.ogg", cocuk3: MZ + "cocuk3.ogg", cocuk4: MZ + "cocuk4.ogg", cocuk5: MZ + "cocuk5.ogg", cocuk6: MZ + "cocuk6.ogg"
+  menu: "assets/ses/muzik-menu.ogg", oyun: "assets/ses/muzik-oyun.ogg",
+  acikHava: MZ + "acikHava.ogg", dans: MZ + "dans.ogg"
 }, MUZIK_SES = 0.22;
 const OYUN_MUZIK = {
-  kosu: "dinozor", araba: "komik", motor: "komedi1", boks: "komedi2", dans: "dans", kirma: "cocuk1", kus: "esinti", vurus: "cocuk3", duvar: "cocuk4",
-  kaleci: "cocuk2", kayak: "cocuk6", yuzme: "cocuk5", durkalk: null, ip: "oyun", ipcambazi: "oyun", kano: "menu", davul: "davul", dusman: "komedi1", kovboy: "komik", okcu: "esinti", kungfu: "komedi2", tank: "komedi1", saklambac: "cocuk4", kepce: "cocuk2", gazete: "cocuk6", itfaiye: "komik", sumo: "komedi2", cim: "esinti", kepce2: "cocuk2", sumo2: "komedi2", cim2: "esinti", tekne: "cocuk5", ay: "komedi1", ay2: "komedi1", gokart: "komik", gokart2: "komik", balon: "esinti", balon2: "esinti", taksi: "komik", denizalti: "cocuk5", denizalti2: "cocuk5", sorf: "cocuk6", sorf2: "cocuk6", uzay: "komedi1", uzay2: "komedi1", tren: "komedi1", tren2: "komedi1", yilan: "komedi1", yilan2: "komedi1", hokey: "komedi1", hokey2: "komedi1", kule: "komedi1", kule2: "komedi1", tirmanis: "komedi1", tirmanis2: "komedi1", bowling: "komedi1", bowling2: "komedi1", ziplama: "komedi1", ziplama2: "komedi1", pence: "komedi1", pence2: "komedi1", park: "komedi1", park2: "komedi1", hafiza: "komedi1", hafiza2: "komedi1", ip2: "komedi1", ucurtma: "komedi1", ucurtma2: "komedi1"
+  dans: "dans", durkalk: null,
+  kus: "acikHava", kayak: "acikHava", yuzme: "acikHava", kano: "acikHava",
+  okcu: "acikHava", saklambac: "acikHava", cim: "acikHava", tekne: "acikHava",
+  balon: "acikHava", denizalti: "acikHava", sorf: "acikHava", tirmanis: "acikHava", ucurtma: "acikHava"
 };
-const MENU_LISTE = Object.keys(MUZIK).filter(ad => ad !== "dans");
+const MENU_LISTE = ["menu", "acikHava"];
 let menuSira = 0;
 try { menuSira = (parseInt(localStorage.getItem("ig_menuSira")) || 0) % MENU_LISTE.length; } catch (e) {}
 let muzikAcik = true; const muzikParca = {};      // ad → { tampon, kaynak, kazanc, yukleniyor }
@@ -4325,8 +4329,8 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   O.cevre.kaplama.etkinZeminler(sahne, o, zemin, yol);
   malzemeKalite(sahne);      // yeni kurulan oyunun malzemeleri de grafik kademesine uysun
 }
-// Kart resimleri: assets/ikon/<oyuncak>-<id>.webp (1 Player, seçili oyuncağa göre) ve <id>.webp (2 Player). 3D önizleme çizilmez: açılış hızlanır.
-const ikonYolu = o => "assets/ikon/" + (o.ikiKisi ? o.id : (KARAKTER.kiz.tip === "erkek" ? "erkek" : "kiz") + "-" + o.id) + ".webp";      // kart resmi P1 çocuğunun cinsiyetine göre
+// Yeni vektör kapaklar yalnız menüde görünür; eski resimler ve oyun sahneleri korunur.
+const ikonYolu = menuKapagi;
 function ikonlariYaz() { for (const o of OYUNLAR) if (o.kartResim) { const y = ikonYolu(o); if (o.kartResim.getAttribute("src") !== y) o.kartResim.src = y; } }
 function hasYaz() { $("ayarKaydir").value = hasDeger; $("ayarYazi").textContent = t("Hassasiyet") + " " + hasDeger.toFixed(1); }
 function dilUygula() {
@@ -4341,7 +4345,7 @@ function dilUygula() {
   for (const b of document.querySelectorAll("#ayarPanel [data-d]")) b.classList.toggle("secili", b.dataset.d === dil);
   hasYaz();
 }
-const zResim = ad => "assets/zorluk-" + ["kolay","normal","zor"].indexOf(ad) + ".webp";
+const zResim = ad => "assets/ui/zorluk-" + Math.max(0, ["kolay","normal","zor"].indexOf(ad)) + ".svg";
 const bebekAd = {tr:"Bebek",en:"Baby",es:"Bebé",de:"Baby",fr:"Bébé",pt:"Bebê",ru:"Малыш",ar:"رضيع",hi:"शिशु",id:"Bayi",ja:"ベビー",ko:"아기",zh:"宝宝",bn:"শিশু",ur:"بچہ",vi:"Em bé"};
 function zYaz() {
   $("zSec").innerHTML = '<img width="32" height="32" alt="'+t("Zorluk")+'" src="'+zResim(zorlukAd)+'">';

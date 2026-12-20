@@ -2,9 +2,11 @@
 
 Kamerayla (vücut hareketiyle) oynanan, yetişkinlere yönelik gerçekçi görselli mini oyun derlemesi. Kod Interactive Game'den alındı.
 
-## Çocuk karakterleri değiştirmek (başka bir yapay zekâya yaptırmak için)
+## Karakterleri değiştirmek
 
-Oyundaki 12 çocuk kodla çizilir; resim ya da 3D dosya gerekmez.
+Atlas (eski kayıt kimliği `zipir`) ilk oyuncunun varsayılan karakteri. Gövdesi ve kıyafetleri kodla oluşturulan 3B yüzeylerden, yüzü özgün bir doku atlasından oluşur. Mevcut kol, dirsek, kalça, diz ve baş eklemlerini kullanır; kamera kontrolleri değişmez. Diğer karakterlerin modelleri bu turda değişmedi.
+
+Karakter tanımları:
 
 - `cocuk.js`: bütün çocukların ortak gövdesi, yüzü, elleri, ayakkabıları ve hazır kıyafet türleri (tişört, elbise, kazak, kapüşonlu, etek, pantolon, şort, tayt).
 - `karakterler/<ad>.js`: her çocuk için tek dosya. Renkler, kıyafet türü, saç ve aksesuarlar burada.

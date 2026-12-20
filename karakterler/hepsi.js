@@ -3,8 +3,8 @@
 // açılışta sadece seçili çocuk(lar), seçim ekranı açılırken de hepsi.
 // Yeni çocuk eklemek için dosyasını yazıp buraya bir satır ekleyin (id = dosya adı).
 export const LISTE = [
+  { id: "zipir", ad: "Atlas", cinsiyet: "erkek" },
   { id: "poncik", ad: "Ponçik", cinsiyet: "kiz" },
-  { id: "zipir", ad: "Zıpır", cinsiyet: "erkek" },
   { id: "elif", ad: "Karamel", cinsiyet: "kiz" },
   { id: "can", ad: "Haylaz", cinsiyet: "erkek" },
   { id: "defne", ad: "Cimcime", cinsiyet: "kiz" },
