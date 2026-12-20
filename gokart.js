@@ -45,7 +45,6 @@ export default function gokartKur(O) {
     });
     const kok = new THREE.Group(); kok.add(g); return kok;
   }
-  function robotSurucu(renk) { const l = []; kureL(l, 0xf2c9a0, 0, 1.15, -0.1, 0.28, 0.28, 0.28, 8); silL(l, renk, 0, 0.82, -0.1, 0.24, 0.5, 0, 0, 8); kureL(l, renk, 0, 1.38, -0.1, 0.3, 0.2, 0.3, 8); return ag(l); }
 
   function oyun(iki) {
     let grup, karts = [], kamB = [kamYeni(), kamYeni()], geri, bitis, bitisT, bitirildi, sira = [], t0, kritik = [];
@@ -351,7 +350,6 @@ export default function gokartKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       karts.forEach((k, i) => { k.g.position.set(k.x, Math.abs(k.v) > 1 ? Math.sin(zm * 40 + i) * 0.01 : 0, k.z); k.g.rotation.set(0, k.a, k.sal * 0.1); K.cevre.tekerDondur(k.g.children[0], -k.v * dt / k.g.children[0].scale.z); });
-      const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, karts[i], i ? karts[i].D : O.D, karts[i].turbo > 0 ? 1 : 0));
       yagmurGuncelle(dt);
       if (!iki) { kamAyarla(kamB[0], karts[0], 7.8, 5.4, 6, 0.5); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { kamAyarla(kamB[0], karts[0], 8, 5.6, 6, 0.5); kamAyarla(kamB[1], karts[1], 8, 5.6, 6, 0.5); O.hPoz.set(0, 60, 40); O.hBak.set(0, 0, 0); O.ikiTakip({ x: karts[0].x, z: karts[0].z }, { x: karts[1].x, z: karts[1].z }, { y: 6, geri: 8, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
@@ -374,7 +372,7 @@ export default function gokartKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); karts = []; const n = iki ? 2 : 4;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(iki ? O.boya(i) : RENK[i], i); s.bot = !iki && i > 0; if (s.bot && i !== 2) s.g.add(robotSurucu(RENK[i])); grup.add(s.g); karts.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(iki ? O.boya(i) : RENK[i], i); s.bot = !iki && i > 0; grup.add(s.g); karts.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
@@ -384,12 +382,13 @@ export default function gokartKur(O) {
           const gi = N - 4 - Math.floor(i / 2) * 5, yan = (i % 2 ? 1 : -1) * 2.4, c = YOL[gi], t = TEG[gi], nn = [-t[1], t[0]];
           Object.assign(k, { x: c[0] + nn[0] * yan, z: c[1] + nn[1] * yan, a: Math.atan2(t[0], t[1]), y: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sal: 0, idx: gi, tur: -1, prog: -N + gi, mes: 0, yan, meter: 1, turbo: 0, bitti: false, bitisSn: 0, sira: i + 1, hiz: 0.9 + i * 0.07 + (O.Z().zor ? 0.08 : O.Z().kolay ? -0.08 : 0), en: { onc: null, e: 0 } });
         });
-        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => O.karakterTak(q, karts[i].g, 0, 0.45, -0.1, 0.42, PI));
+        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach(q => { if (q?.kok) q.kok.visible = false; else if (q) q.visible = false; });
         geri = 3.4; bitis = false; bitirildi = false; bitisT = 0; t0 = 0; O.fov(66); siraHesapla(); sahne_(0.016); yaz();
       },
       kapat() {
         islakAyarla(false);
         islakDugmeSil();
+        const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach(q => { if (q?.kok) q.kok.visible = true; else if (q) q.visible = true; });
         grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0);
       },
       bekle(dt) { sahne_(dt); },
