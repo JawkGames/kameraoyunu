@@ -168,6 +168,27 @@ export function gercekAracKur(O) {
       tavan: [-0.16, 0.86], on: [-0.69, -0.20], yan: [-0.52, 1.08], arka: [0.80, 1.27]
     }
   };
+  // SUV / arazi aracı (cip): yüksek yerden yükseklik, dik ön, kutu biçimli uzun kabin, düz tavan
+  MODEL.suv = {
+    govde: [
+      { z: -1.86, yB: 0.40, ys: 0.62, yT: 0.80, ws: 0.62, wm: 0.72 },
+      { z: -1.78, yB: 0.34, ys: 0.70, yT: 0.94, ws: 0.80, wm: 0.88 },
+      { z: -1.50, yB: 0.33, ys: 0.76, yT: 1.02, ws: 0.84, wm: 0.92 },
+      { z: -0.80, yB: 0.33, ys: 0.80, yT: 1.07, ws: 0.85, wm: 0.93 },
+      { z: 0.60, yB: 0.33, ys: 0.81, yT: 1.09, ws: 0.85, wm: 0.93 },
+      { z: 1.50, yB: 0.34, ys: 0.81, yT: 1.09, ws: 0.84, wm: 0.92 },
+      { z: 1.80, yB: 0.36, ys: 0.78, yT: 1.05, ws: 0.80, wm: 0.88 },
+      { z: 1.88, yB: 0.42, ys: 0.72, yT: 0.98, ws: 0.70, wm: 0.78 }
+    ],
+    kabin: [
+      { z: -0.78, yB: 1.06, yT: 1.07, wb: 0.84 },
+      { z: -0.42, yB: 1.08, yT: 1.62, wb: 0.80 },
+      { z: 1.30, yB: 1.10, yT: 1.66, wb: 0.80 },
+      { z: 1.70, yB: 1.10, yT: 1.58, wb: 0.80 },
+      { z: 1.78, yB: 1.10, yT: 1.11, wb: 0.80 }
+    ],
+    tavan: [-0.34, 1.62], on: [-0.76, -0.38], yan: [-0.62, 1.6], arka: [1.62, 1.76]
+  };
   // GT: otomobil yarışına özel arka omuz ile daha alçak coupé tavanı.
   MODEL.gt={...MODEL.spor,govde:MODEL.spor.govde.map(q=>q.z>0?{...q,wm:q.wm+.064,ws:q.ws+.022,yT:q.yT-.014}:q),
     kabin:MODEL.spor.kabin.map(q=>q.yT-q.yB>.13?{...q,yT:q.yT-.064}:q)};
@@ -257,7 +278,7 @@ export function gercekAracKur(O) {
   // Gövde ayrıntıları (ayna, tampon, difüzör, egzoz, plaka, ışık şeritleri, çamurluk kemerleri) malzeme başına listeler
   function ayrinti(ad, renk) {
     const m = MODEL[ad] || MODEL.spor, sed = m === MODEL.sedan, L = { boya: [], siyah: [], krom: [], stop: [], far: [], plaka: [] };
-    const arkaZ = 1.79, onZ = -1.81, yA = sed ? 0.70 : 0.66;
+    const suv = ad === "suv", arkaZ = suv ? 1.87 : 1.79, onZ = suv ? -1.87 : -1.81, yA = suv ? 0.86 : sed ? 0.70 : 0.66;
     for (const s of [-1, 1]) {
       // yan ayna (kaporta rengi kabuk + siyah ayak)
       L.boya.push(p(O.kure(12), renk, s * 0.93, m.kabin[0].yB + 0.12, m.kabin[0].z + 0.28, 0, 0, 0, 0.11, 0.065, 0.085));
@@ -286,6 +307,11 @@ export function gercekAracKur(O) {
     L.siyah.push(p(new THREE.BoxGeometry(1.2, 0.1, 0.06), 0, 0, 0.3, arkaZ - 0.04));
     L.siyah.push(p(new THREE.BoxGeometry(0.72, 0.13, 0.04), 0, 0, 0.42, onZ + 0.06));
     L.plaka.push(p(new THREE.BoxGeometry(0.46, 0.12, 0.02), 0, 0, 0.30, onZ + 0.04));
+    if (suv) {      // tavan rayları, ön koruma demiri, plastik çamurluk kaplaması
+      for (const x of [-0.62, 0.62]) L.siyah.push(p(new THREE.BoxGeometry(0.05, 0.05, 1.7), 0, x, 1.68, 0.45));
+      L.siyah.push(p(new THREE.BoxGeometry(1.1, 0.12, 0.08), 0, 0, 0.5, onZ - 0.04));
+      for (const s of [-1, 1]) L.siyah.push(p(new THREE.BoxGeometry(0.05, 0.12, 3.3), 0, s * 0.935, 0.46, 0));
+    }
     if (ad === "taksi") {
       L.siyah.push(p(new THREE.BoxGeometry(0.5, 0.04, 0.22), 0, 0, m.kabin[2].yT + 0.02, 0.25));
       L.far.push(p(new THREE.BoxGeometry(0.46, 0.13, 0.18), 0, 0, m.kabin[2].yT + 0.1, 0.25));

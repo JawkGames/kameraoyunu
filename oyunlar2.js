@@ -3,7 +3,6 @@
 // Her oyun: kur (bir kez), ac (sıfırla+göster), kapat, guncelle(dt), bekle(dt), poz(P, dt), onizle, ogretici (adımlar).
 import yarisIkili from "./ikili.js";
 import { eskiSahneDekoru } from "./legacy-dekor.js";
-import dusmanKur from "./dusman.js";
 import tankKur from "./tank.js";
 import cevreKur from "./cevre.js";
 export default function oyunlar2Kur(O) {
@@ -292,7 +291,6 @@ export default function oyunlar2Kur(O) {
     const GEN = 8, D2 = O.yeniDurus(), tk = [0, 1].map(() => ({ a: izci(), b: izci(), hazir: true }));
     let ks;
     let grup, suDk, kiyiDk, kayaKiyi, sandal, kurekler = {}, susler = [], kiyi = [], nesneler = [], x, baslik, donus, hiz, ekHiz, sure, mesafe, can, dokunulmaz, elmas, sonraki;
-    const sandalYerel = { value: new THREE.Matrix4() };
     const kurekT = { sol: 0, sag: 0 }, sonCekis = { sol: -9, sag: -9 }; let kenarT = 0, kenarda = false;
     const L = izci(), Rr = izci(); let hazirL = true, hazirR = true;
     const havuz = {}, GEO = {};
@@ -315,8 +313,8 @@ export default function oyunlar2Kur(O) {
     const skor = () => Math.floor(mesafe / 2) + elmas * O.ELMAS_PUAN;
     function sahne_(dt) {
       nehirSaat.value = O.zaman();
-      sandal.position.set(x, 0.1 + Math.sin(O.zaman() * 3) * 0.03, 0); sandal.rotation.set(0, -baslik, Math.sin(O.zaman() * 2) * 0.03);
-      sandal.updateMatrix(); sandalYerel.value.copy(sandal.matrix).invert();
+      sandal.position.set(x, 0.05 + Math.sin(O.zaman() * 3) * 0.025, 0); sandal.rotation.set(0, -baslik, Math.sin(O.zaman() * 2) * 0.03);
+     
       if (iki) {      // iki oyuncak yan yana oturur: solda Ponçik sol küreği, sağda Zıpır sağ küreği çeker
         ks.forEach((k, i) => { const ox = i ? 0.42 : -0.42, oz = 0.6; k.kok.position.set(x + ox * Math.cos(baslik) + oz * Math.sin(-baslik), 0.12, -ox * Math.sin(-baslik) + oz * Math.cos(baslik)); k.kok.rotation.set(0, -baslik, 0); });
         [["sol", D], ["sag", D2]].forEach(([t, Dd]) => {
@@ -341,7 +339,7 @@ export default function oyunlar2Kur(O) {
         D.govdeX = -0.15 - Math.max(kurekT.sol, kurekT.sag) * 0.3;
       }
       // Birinci şahıs: sandaldaki oturma yerinden, sandalın burnuna doğru bakılır
-      const sn = Math.sin(baslik), cs = Math.cos(baslik), gozY = 1.06 + Math.sin(O.zaman() * 3) * 0.03;
+      const sn = Math.sin(baslik), cs = Math.cos(baslik), gozY = 0.92 + Math.sin(O.zaman() * 3) * 0.03;
       O.hPoz.set(x - 0.42 * sn, gozY, 0.42 * cs); O.hBak.set(x + 12 * sn, gozY - 0.75, -12 * cs);
     }
     return {
@@ -356,19 +354,12 @@ export default function oyunlar2Kur(O) {
       ],
       kur() {
         grup = grupYap(); suDk = suDoku();
-        const suMalzeme = C.suMalzeme(suDk, {}, shader => {
-          shader.uniforms.sandalYerel = sandalYerel;
+        const suMalzeme = C.suMalzeme(suDk, { color: 0x56676b, envMapIntensity: 0.32, roughness: 0.2, ufuk: [[0.012, 0.035, 0.042], [0.09, 0.13, 0.15]] }, shader => {      // karanlık, bulutlu nehir
           shader.uniforms.uNehirSaat = nehirSaat;
           shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 suKonum;")
             .replace("#include <project_vertex>", "#include <project_vertex>\nsuKonum = (modelMatrix * vec4(transformed, 1.0)).xyz;");
           shader.fragmentShader = shader.fragmentShader
-            .replace("#include <common>", "#include <common>\nuniform mat4 sandalYerel;\nuniform float uNehirSaat;\nvarying vec3 suKonum;")
-            .replace("#include <alphatest_fragment>", `#include <alphatest_fragment>
-              vec3 q = (sandalYerel * vec4(suKonum, 1.0)).xyz;
-              float yaricap = mix(0.50, 0.78, clamp((q.y + 0.15) / 0.09, 0.0, 1.0))
-                + 0.14 * clamp((q.y + 0.06) / 0.16, 0.0, 1.0);
-              vec2 taban = q.xz / vec2(1.0, 2.1);
-              if (dot(taban, taban) < yaricap * yaricap) discard;`)
+            .replace("#include <common>", "#include <common>\nuniform float uNehirSaat;\nvarying vec3 suKonum;")
             .replace("#include <color_fragment>",`#include <color_fragment>
               float nehirKenar=smoothstep(${GEN-2.7},${GEN-.45},abs(suKonum.x));
               float zN=suKonum.z-uNehirSaat*2.25;
@@ -376,7 +367,7 @@ export default function oyunlar2Kur(O) {
               float bolge=.53+.47*cos(zN*.38+suKonum.x*.33);
               float nehirAkis=max(nehirKenar*.82,bolge*.51);
               float kopuk=smoothstep(.48,.92,akinti)*nehirAkis;
-              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.71,.83,.82),kopuk*.58);
+              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.53,.53),kopuk*.5);
               `);
         });
         const su = new THREE.Mesh(new THREE.PlaneGeometry(GEN * 2 + 1, O.ZEMIN_BOY), suMalzeme);
@@ -384,7 +375,7 @@ export default function oyunlar2Kur(O) {
 
         const kiyiEn = O.ZEMIN_EN / 2 - GEN;
         kiyiDk = cimDoku(); kiyiDk.repeat.set(kiyiEn / 8, O.ZEMIN_BOY / 8);
-        const kiyiMalzeme = new THREE.MeshStandardMaterial({ map: kiyiDk, bumpMap: kiyiDk, bumpScale: 0.04, roughness: 0.92 });
+        const kiyiMalzeme = new THREE.MeshStandardMaterial({ map: kiyiDk, color: 0x6b7364, bumpMap: kiyiDk, bumpScale: 0.04, roughness: 0.94 });
         for (const yan of [-1, 1]) {
           const kiyilik = new THREE.Mesh(new THREE.PlaneGeometry(kiyiEn, O.ZEMIN_BOY), kiyiMalzeme);
           kiyilik.rotation.x = -PI / 2;
@@ -407,39 +398,35 @@ export default function oyunlar2Kur(O) {
         O.N.egreltiL(devrik,.38,-.16,.27,0x5b6746,.25);
         GEO.kutuk=birlestir(devrik);
         sandal = new THREE.Group();
-        // Açık tekne: dışı parlak mavi boyalı kabuk, içi ahşap kaplama ve döşeme tahtaları (içi su dolu gibi görünmez)
-        const kabuk = (k, dy) => new THREE.LatheGeometry([[0.001, -0.16], [0.5, -0.15], [0.78, -0.06], [0.92, 0.1], [0.98, 0.28], [0.99, 0.38]].map(a => new THREE.Vector2(a[0] * k, a[1] + dy)), 32);
-
-        const dis = dekor.parcali([
-          p(kabuk(1, 0), 0x6d4234, 0, 0, 0, 0, 0, 0, 1, 1, 2.1),      // yıpranmış kahverengi-kızıl dış kabuk
-          p(simit(0.95, 0.045, PI * 2, 32), 0xd8d4cc, 0, 0.2, 0, PI / 2, 0, 0, 1, 2.1, 1),
-          p(simit(0.99, 0.07, PI * 2, 32), 0x7a5634, 0, 0.39, 0, PI / 2, 0, 0, 1, 2.1, 1)      // ahşap küpeşte
-        ],"boyaliCelik",true,1.13);
-        const ic = dekor.parcali([p(kabuk(.93,.045),0x9d7854,0,0,0,0,0,0,1,1,2.1)],"ahsap",false,.87);
-        // Çift yüz: dış kabuk ve iç katmanı tek yönlü açıdan kaybolmasın.
-        dis.material=dis.material.clone(); ic.material=ic.material.clone();
-        dis.material.side=ic.material.side=THREE.DoubleSide;
-        sandal.add(dis,ic);
-        // Su hattının üstünde tek parça, opak ahşap taban. Çıta çizgileri yalnızca yüzeydedir.
-        const tahta = mPlastik.clone();
-        C.kaplama.uygula(tahta, "tahta");
-        const doseme = [p(sil(48), 0xab683a, 0, 0.08, 0, 0, 0, 0, 0.825, 0.085, 1.733)];
-        for (let i = -4; i <= 4; i++) {
-          const x = i * 0.176, boy = 3.39 * Math.sqrt(1 - ((Math.abs(x) + 0.08) / 0.825) ** 2);
-          doseme.push(p(yKutu(0.173, 0.024, boy, 0.011), [0xc2884d, 0xb97c40, 0xce9253][(i + 4) % 3], x, 0.128, 0));
-          for (const z of [-boy * 0.39, boy * 0.39]) doseme.push(p(kure(6), 0x694327, x, 0.141, z, 0, 0, 0, 0.014, 0.004, 0.014));
+        // Deniz kanosu (kayak): örülmüş kompozit gövde (O.govde), V kesitli karina, sivri baş-kıç, kokpit ve neopren etek,
+        // güverte lastikleri, kapaklı ambarlar, kıçta dümen. Baş -z yönünde (oyuncu kokpitten başa doğru bakar).
+        const KAB_W = 0.42, KAB_L = 2.25;
+        const karina = O.govde([{ z: -KAB_L, w: 0.01, h: 0.035, y: 0.2 }, { z: -1.6, w: 0.25, h: 0.12, y: 0.13, n: 2.1 }, { z: -0.6, w: KAB_W, h: 0.17, y: 0.11, n: 2.2 },
+          { z: 0.4, w: KAB_W, h: 0.17, y: 0.11, n: 2.2 }, { z: 1.4, w: 0.27, h: 0.13, y: 0.13, n: 2.1 }, { z: KAB_L, w: 0.01, h: 0.035, y: 0.21 }], { n: 2.2, adim: 40, seg: 26 });
+        const guverte = O.govde([{ z: -KAB_L + 0.05, w: 0.01, h: 0.02, y: 0.23 }, { z: -1.5, w: 0.24, h: 0.06, y: 0.25 }, { z: -0.5, w: KAB_W * 0.97, h: 0.09, y: 0.26 },
+          { z: 0.5, w: KAB_W * 0.97, h: 0.085, y: 0.26 }, { z: 1.5, w: 0.23, h: 0.05, y: 0.245 }, { z: KAB_L - 0.05, w: 0.01, h: 0.02, y: 0.235 }], { n: 2.6, adim: 40, seg: 26 });
+        const kompozit = mPlastik.clone(); kompozit.roughness = 0.38; kompozit.metalness = 0.04;
+        O.triplanarPbrUygula?.(kompozit, { olcek: 2.4, ton: .1, puruz: .18, kabarti: .006, ao: .06, anahtar: "kanoKompozit" });
+        const kayakParca = [p(karina, 0x3c3f3d, 0, 0, 0), p(guverte, 0x8a3324, 0, 0, 0)];
+        // Kokpit kenarı (koaming) ve üstünü örten koyu neopren etek; ön ve arka ambar kapakları
+        kayakParca.push(p(simit(1, 0.03, PI * 2, 28), 0x1d1f20, 0, 0.36, 0.42, PI / 2, 0, 0, 0.36, 0.6, 1));
+        kayakParca.push(p(sil(28), 0x222628, 0, 0.35, 0.42, 0, 0, 0, 0.35, 0.02, 0.58));
+        for (const [z, r] of [[-1.05, 0.19], [1.25, 0.17]]) {
+          kayakParca.push(p(sil(24), 0x1f2224, 0, 0.33, z, 0, 0, 0, r, 0.035, r * 1.15));
+          kayakParca.push(p(simit(1, 0.012, PI * 2, 20), 0x3a3e40, 0, 0.35, z, PI / 2, 0, 0, r, r * 1.15, 1));
         }
-        sandal.add(ag(doseme, true, tahta), ag([
-          p(yKutu(1.3, 0.11, 0.35, 0.035), R.ahsap, 0, 0.33, 1.3),
-          p(yKutu(1.2, 0.11, 0.34, 0.035), R.ahsap, 0, 0.31, -1.35),
-          p(sil(10), 0x8d9297, 0, 0.44, -2.06, 0, 0, 0, 0.06, 0.12, 0.06)
-        ], true, tahta));
-        sandal.add(ag([
-          p(sil(10), 0, -0.92, 0.46, -0.1, 0, 0, 0, 0.055, 0.24, 0.055), p(sil(10), 0, 0.92, 0.46, -0.1, 0, 0, 0, 0.055, 0.24, 0.055),
-          p(simit(0.065, 0.018, PI, 12), 0, -0.92, 0.6, -0.1, PI, 0, 0), p(simit(0.065, 0.018, PI, 12), 0, 0.92, 0.6, -0.1, PI, 0, 0)
-        ], true, mMetal));
+        // Güverte lastikleri: çapraz bağlanmış siyah elastik ipler ve kenar halkaları
+        for (const z0 of [-0.55, 1.0]) for (const s2 of [-1, 1]) {
+          C.boruL(kayakParca, 0x15171a, -0.3, 0.34, z0, 0.3, 0.34, z0 + s2 * 0.26, 0.008);
+          kayakParca.push(p(simit(0.022, 0.006, PI * 2, 10), 0x9a9c98, s2 * 0.31, 0.33, z0, PI / 2, 0, 0));
+        }
+        C.boruL(kayakParca, 0x15171a, -0.34, 0.31, -1.6, 0.34, 0.31, -1.6, 0.006);
+        // Kıç dümeni (kalkık durumda) ve taşıma tutamakları
+        kayakParca.push(p(yKutu(0.02, 0.32, 0.12, 0.008), 0x2a2d2f, 0, 0.42, KAB_L - 0.12, -0.5, 0, 0));
+        for (const z of [-KAB_L + 0.12, KAB_L - 0.22]) kayakParca.push(p(simit(0.045, 0.01, PI, 10), 0x15171a, 0, 0.27, z, 0, PI / 2, 0));
+        sandal.add(ag(kayakParca, true, kompozit));
         for (const [t, yon] of [["sol", -1], ["sag", 1]]) {
-          const g = new THREE.Group(); g.position.set(yon * 0.92, 0.56, -0.1);
+          const g = new THREE.Group(); g.position.set(yon * 0.46, 0.5, 0.42);
           g.add(ag([
             p(sil(10), R.koyuAhsap, yon * 0.6, 0, 0, 0, 0, PI / 2, 0.038, 2.06, 0.038),
             p(sil(10), 0x2a2233, yon * 0.02, 0, 0, 0, 0, PI / 2, 0.052, 0.16, 0.052),
@@ -454,18 +441,18 @@ export default function oyunlar2Kur(O) {
         for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(sg[i % 3], mPlastik); m.castShadow = true; grup.add(m); susler.push({ m, yon: i % 2 ? 1 : -1 }); }
         // Kıyı süsleri: kenarda sazlık ve yosunlu taşlar, kıyıya yakın suda çiçekli nilüferler
         const sazlik = (() => { const l = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.12 + (i % 3) * 0.1, h = 1.0 + (i * 37 % 5) * 0.16, x = Math.cos(a) * r, z = Math.sin(a) * r, eg = (i % 2 ? 1 : -1) * 0.08;
-          l.push(p(sil(6), 0x4f9e3c, x, h / 2, z, eg, 0, eg, 0.04, h, 0.04)); if (i % 2 === 0) l.push(p(kapsul(0.07, 0.24), 0x7a4a26, x + eg * h * 0.5, h + 0.1, z, eg, 0, eg));
-          else l.push(p(koni(4), 0x63b84a, x, h * 0.45, z, 0, a, eg * 3, 0.09, h * 0.9, 0.02)); } for (const q of l) { q.x *= 1.4; q.y *= 1.3; q.z *= 1.4; q.sx *= 1.3; q.sy *= 1.3; q.sz *= 1.3; } return birlestir(l); })();
-        const nilufer = birlestir([p(sil(18), 0x3f9a45, 0, 0.04, 0, 0, 0, 0, 0.5, 0.03, 0.5), p(sil(14), 0x56b85a, 0.7, 0.04, 0.35, 0, 0, 0, 0.34, 0.03, 0.34),
-          ...[0, 1, 2, 3, 4, 5].map(i => p(kure(8), i % 2 ? 0xff9cc6 : 0xffc2dc, Math.cos(i * 1.05) * 0.13, 0.12, Math.sin(i * 1.05) * 0.13, 0, -i * 1.05, 0.5, 0.12, 0.06, 0.06)), p(kure(8), R.sari, 0, 0.15, 0, 0, 0, 0, 0.07)]);
-        const taslar = birlestir([p(kure(10), 0x9aa3b3, 0, 0.12, 0, 0, 0, 0, 0.42, 0.24, 0.36), p(kure(10), 0x8a93a3, 0.45, 0.1, 0.2, 0, 0.6, 0, 0.3, 0.2, 0.26), p(kure(8), 0x6fb35a, -0.05, 0.28, 0, 0, 0, 0, 0.3, 0.07, 0.26), p(kure(8), 0xa8b0bf, -0.35, 0.08, -0.2, 0, 0, 0, 0.22, 0.14, 0.2)]);
+          l.push(p(sil(6), 0x485832, x, h / 2, z, eg, 0, eg, 0.04, h, 0.04)); if (i % 2 === 0) l.push(p(kapsul(0.07, 0.24), 0x7a4a26, x + eg * h * 0.5, h + 0.1, z, eg, 0, eg));
+          else l.push(p(koni(4), 0x55643a, x, h * 0.45, z, 0, a, eg * 3, 0.09, h * 0.9, 0.02)); } for (const q of l) { q.x *= 1.4; q.y *= 1.3; q.z *= 1.4; q.sx *= 1.3; q.sy *= 1.3; q.sz *= 1.3; } return birlestir(l); })();
+        const nilufer = birlestir([p(sil(18), 0x33472e, 0, 0.04, 0, 0, 0, 0, 0.5, 0.03, 0.5), p(sil(14), 0x3d5434, 0.7, 0.04, 0.35, 0, 0, 0, 0.34, 0.03, 0.34),
+          ...[0, 1, 2, 3, 4, 5].map(i => p(kure(8), i % 2 ? 0xcfc8b8 : 0xdcd6c8, Math.cos(i * 1.05) * 0.13, 0.12, Math.sin(i * 1.05) * 0.13, 0, -i * 1.05, 0.5, 0.12, 0.06, 0.06)), p(kure(8), 0xa8924e, 0, 0.15, 0, 0, 0, 0, 0.07)]);
+        const taslar = birlestir([p(kure(10), 0x5e625e, 0, 0.12, 0, 0, 0, 0, 0.42, 0.24, 0.36), p(kure(10), 0x54585a, 0.45, 0.1, 0.2, 0, 0.6, 0, 0.3, 0.2, 0.26), p(kure(8), 0x45563a, -0.05, 0.28, 0, 0, 0, 0, 0.3, 0.07, 0.26), p(kure(8), 0x63676a, -0.35, 0.08, -0.2, 0, 0, 0, 0.22, 0.14, 0.2)]);
         const kg = [sazlik, nilufer, taslar, sazlik];
         for (let i = 0; i < 32; i++) { const t = i % 4, m = new THREE.Mesh(kg[t], mPlastik); m.castShadow = t !== 1; grup.add(m); kiyi.push({ m, yon: (i >> 2) % 2 ? 1 : -1, su: t === 1 }); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); kiyiDk.offset.y = 0; suDk.offset.y = 0; sandal.visible = true;kayaKiyi.sifirla();
         for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0;
-        sandal.scale.setScalar(iki ? 1.5 : 1);      // iki kişilikte büyük sandal
+        sandal.scale.setScalar(iki ? 1.5 : 1);      // iki kişilikte büyük (çift kişilik) kano
         kurekler.sol.visible = kurekler.sag.visible = iki;      // 1 kişilikte kürek oyuncunun elinde (FPS çift palalı kürek)
         if (iki) { ks = O.oyuncular(); ks.forEach(k => O.karakterTak(k, grup, 0, 0.12, 0.35, 0.85, 0)); tk.forEach(t => { t.hazir = true; t.a.var = t.b.var = false; }); }
         else O.karakterTak(O.karakter(), grup, 0, 0.05, 0.25, 1, 0);
@@ -487,7 +474,7 @@ export default function oyunlar2Kur(O) {
         const adim = hiz * Math.cos(baslik) * dt; mesafe += adim;
         x += Math.sin(baslik) * hiz * dt;
         if (kenarT > 0) kenarT -= dt;
-        const tekneEn = 0.99 * sandal.scale.x * Math.hypot(Math.cos(baslik), 2.1 * Math.sin(baslik));
+        const tekneEn = 0.44 * sandal.scale.x * Math.hypot(Math.cos(baslik), 5.1 * Math.sin(baslik));      // kano yarı eni 0.44, yarı boyu 2.25
         const kiyiSiniri = GEN - Math.max(1.60, tekneEn + 0.22);
         if (Math.abs(x) > kiyiSiniri) {
           const yon = Math.sign(x); x = yon * kiyiSiniri;
@@ -499,6 +486,7 @@ export default function oyunlar2Kur(O) {
         if (dokunulmaz > 0) dokunulmaz -= dt;
         suDk.offset.y = (suDk.offset.y + adim * suDk.repeat.y / O.ZEMIN_BOY) % 1;
         kiyiDk.offset.y = (kiyiDk.offset.y + adim * kiyiDk.repeat.y / O.ZEMIN_BOY) % 1;
+        kayaKiyi.kaydir(adim);      // kıyı taşları dünyayla akar (oyun adım döndürmediği için şeridi kendisi kaydırır)
         for (const s of susler) { s.m.position.z += adim; if (s.m.position.z > 14) s.m.position.z -= 26 * 4.4; }
         for (const s of kiyi) { s.m.position.z += adim; if (s.m.position.z > 14) s.m.position.z -= 32 * 3.6; }
         if (mesafe >= sonraki) { dalga(-96); sonraki = mesafe + hiz * (2.6 - zor * 1.0) / zr.yogun; }
@@ -877,5 +865,5 @@ export default function oyunlar2Kur(O) {
 
   const ORTAK = { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp };      // ayrı dosyadaki oyunların ortak yardımcıları
   return [kayak(), kano(), kosuIkili(), kayakIkili(), kano(true),
-    ...[dusmanKur, tankKur].flatMap(kur => kur(O, ORTAK))];
+    ...[tankKur].flatMap(kur => kur(O, ORTAK))];
 }

@@ -33,9 +33,9 @@ test("deep-water fog is the same in 1P and 2P and doesn't persist", () => {
   assert.deepEqual(fog(),before);
 });
 
-test("tank adopts an exclusive overcast preset; cowboy and quarry still use arid daylight", () => {
+test("tank adopts an exclusive overcast preset; the quarry still uses arid daylight", () => {
   const {a,fog,changes,callbacks}=playableAtmosphere();
-  a.sec("kovboy");
+  a.sec("kepce");
   const arid=fog();
   a.sec("tank");
   assert.equal(changes.at(-1),"savas");

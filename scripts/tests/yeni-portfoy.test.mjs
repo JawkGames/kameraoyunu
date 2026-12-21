@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import fs from "node:fs/promises";
 import { YENI_GOREVLER, YENI_SOZ, yeniGorev } from "../../yeni-portfoy.js";
-test("v0.28 has five unique mission families and a single partner-key lookup", () => {
-  assert.equal(Object.keys(YENI_GOREVLER).length,5);
+test("v0.28 has four unique mission families and a single partner-key lookup", () => {
+  assert.equal(Object.keys(YENI_GOREVLER).length,4);
   for(const [id,entry] of Object.entries(YENI_GOREVLER)){
     assert.match(id,/^[a-z]+$/);
     assert.strictEqual(yeniGorev(id+"2"),entry);

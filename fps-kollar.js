@@ -2,8 +2,7 @@ import { fpsLambaYap } from "./fps-lamba.js";
 // Kamera önü modeli: tek geometri seti, sol/sağ ve bölünmüş ekranda paylaşılır.
 // Kumaş, eldiven ve sert pedler ayrı UV'li malzemelerdir; son doku geçişi bunları değiştirebilir.
 const ARAC_VE_OZEL = new Set([
-  "araba","motor","gokart","park","tank","kepce","denizalti","dusman","boks","sovalye",
-  "helikurtarma"
+  "araba","motor","gokart","tank","kepce","denizalti","boks","sovalye"
 ]);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 

@@ -19,6 +19,8 @@ const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu a
   sualti: { sis: 0x0b222a, uzak: [9, 57], gok: ["#28434e", "#102e3a", "#0b222a"] },
   savas: { sis: 0x524e49, uzak: [20, 88], gok: ["#30353a", "#4b4f51", "#665d51"], kapali: true },
   uzay: { sis: 0x0c0f18, uzak: [48, 210], gok: ["#05070d", "#0d111d", "#0c0f18"] },
+  nehir: { sis: 0x2f3a3d, uzak: [16, 92], gok: ["#161d22", "#2b363d", "#3f4a4e"], sirt: [0x1b2622, 0x303c3a], kapali: true },      // bulutlu akşam nehri: koyu, nemli, sisli
+  karAksam: { sis: 0x4f5965, uzak: [20, 118], gok: ["#18202b", "#344050", "#5a6571"], sirt: [0x26303a, 0x4d5762], kapali: true },      // kararan karlı dağ: soğuk mavi saat
   salon: { sis: 0x4c5054, uzak: [35, 105], gok: ["#2a2e33", "#4e555b", "#4c5054"] }
 };
 
@@ -26,17 +28,14 @@ const OYUN_TEMALARI = {
   pist: "gokart",
   aksamYol: "araba",
   sehirMotor: "motor",
-  sehir: "park taksi gazete itfaiye tren",
-  dag: "kano kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
-  col: "kovboy kepce",
+  dag: "ipcambazi",
+  nehir: "kano",
+  karAksam: "kayak",
+  col: "kepce",
   savas: "tank sovalye",
-  orman: "kosu durkalk saklambac yilan",
-  hangar: "dusman sumo kule",
-  atolye: "pence hafiza kirma",
-  deniz: "sorf yuzme tekne",
+  orman: "kosu",
   sualti: "denizalti",
-  uzay: "ay uzay",
-  salon: "boks dans davul hokey bowling duvar ip"
+  salon: "boks hokey bowling"
 };
 
 export default function atmosferKur(THREE, sahne, dokuYap) {

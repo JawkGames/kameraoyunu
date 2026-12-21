@@ -35,10 +35,7 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `durKalkSarki` | `assets/ses/oyunlar/durKalkSarki.mp3` | Özgün sentez | Özgün, proje içi | Yeşil-sarı ışıkta yumuşak derin vurmalı ve tuşlu motif; son üç vuruş, durma uyarısı. |
 | `durKalkDur` | `assets/ses/oyunlar/durKalkDur.mp3` | Özgün sentez | Özgün, proje içi | Kırmızı ışıkta kısa, tok dur işareti. |
 | `tankPalet` | `assets/ses/oyunlar/tankPalet.ogg` | Pixabay (u_3rdmeaw7un, tank track ratteling 197409) | Pixabay License | Düşman Savar: yaklaşan tank paleti (döngü, mono) |
-| `heliPervane` | `assets/ses/oyunlar/heliPervane.ogg` | Pixabay (freesound_community, helicopter sound 41975) | Pixabay License | Düşman Savar: yaklaşan helikopter (döngü, mono) |
-| `ucakGecis` | `assets/ses/oyunlar/ucakGecis.mp3` | Pixabay (freesound_community, airplane fly by 26222) | Pixabay License | Düşman Savar: uçağın yaklaşıp geçişi (kırpılmış, mono) |
 
-| `silah` | `assets/ses/oyunlar/silah1.mp3`, `silah2.mp3` | https://opengameart.org/content/the-free-firearm-sound-library | CC0 1.0 | Kovboy: altıpatlar atışı, 2 varyasyon (Ruger Single Six `S_11P.wav`, `S_14P.wav`, kuyruğu kısaltıldı) |
 | `teneke` | `assets/ses/oyunlar/teneke.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy: vurulan teneke kutu (`mechanical-latch-light`) |
 | `duelloZil` | `assets/ses/oyunlar/duelloZil.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy düellosunda "ÇEK!" zili (`props-shop-bell`) |
 | `yayGer` | `assets/ses/oyunlar/yayGer.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Okçu: kiriş gerilmesi (`English Longbow Draw.wav`) |
@@ -50,8 +47,6 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `balonSonme` | `assets/ses/oyunlar/balonSonme.mp3` | Kullanıcının verdiği dosya (`faespencer-air-escaping-a-balloon`) | Kullanıcı sağladı | Okçu: havası kaçan balon, ekrandan çıkınca kısılır |
 | `balonPatlaTek` | `assets/ses/oyunlar/balonPatla1.mp3` | (balonPatla ile aynı) | CC0 1.0 | Okçu: sadece gerçek balon patlaması |
 | `okSapla` | `assets/ses/oyunlar/okSapla.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Okçu: okun saplanması (`impact-medium-firm`) |
-| `savur` | `assets/ses/oyunlar/savur.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kung Fu: yıldızdan kaçış "vınn" (`swish-hard`) |
-| `tekme` | `assets/ses/oyunlar/tekme.mp3` | https://opengameart.org/content/37-hitspunches | CC0 1.0 | Kung Fu tekme / düşen balon sepeti (`hit03.mp3.flac`) |
 | `kungfuSavur` | `assets/ses/oyunlar/kungfuSavur.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Kung Fu: uçan dev yıldız (`Katana Swing.wav`) |
 
 > **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.
@@ -95,7 +90,6 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `ipAdim` | `assets/ses/oyunlar/ipAdim1.mp3`, `ipAdim2.mp3` | https://opengameart.org/content/footsteps-leather-cloth-armor + https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | İp Cambazı: gergin ipte adım ve ip gıcırtısı, 2 varyasyon |
 | `hafizaNota1..3` | `assets/ses/oyunlar/hafizaNota1.mp3` .. `hafizaNota3.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Ayrı perdeli kısa akustik ahşap bloklar; dört işarete kullanılan mevcut algılanabilir perde ayrımı korunur. |
 | `hafizaHata` | `assets/ses/oyunlar/hafizaHata.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Boğuk, iki kısa mekanik uyarı. |
-| `parkTamam` | `assets/ses/oyunlar/parkTamam.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | El freni mandalı ve hafif gövde hareketi; bisiklet/başarı zili yok. |
 | `penceIn` | `assets/ses/oyunlar/penceIn.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Pençe Makinesi: pençe iniş/çıkış mekanik dişli sesi (`mechanical-ratchet-light` + `machine_01`) |
 | `pelusTut` | `assets/ses/oyunlar/pelusTut1.mp3`, `pelusTut2.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Karton kutulu ödül/kılıf teması, metal tırnak; iki varyasyon. |
 | `odulBirak` | `assets/ses/oyunlar/odulBirak.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Metal hazneye düşen kutunun tok ve sönümlü teması. |
@@ -119,7 +113,6 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `trenDuduk` | `assets/ses/oyunlar/trenDuduk.mp3` | https://opengameart.org/content/steam-whistle | CC0 1.0 | Oyuncak Tren: buharlı oyuncak tren düdüğü (`steamwhistle_0`) |
 | `vagonEkle` | `assets/ses/oyunlar/vagonEkle.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Çelik kuplörün fiziksel kapanma sesi ve kısa gövde titreşimi. |
 | `vagonKop` | `assets/ses/oyunlar/vagonKop.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Oyuncak Tren: çarpışmada vagonların kopması (`wood_falling_02` + `metal_hit_02`) |
-| `uzayMotor` | `assets/ses/oyunlar/uzayMotor.ogg` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Uzay Gemisi: iyon itici motor uğultusu döngüsü (`sfx100v2_loop_ambient_02`) |
 | `lazerAtes` | `assets/ses/oyunlar/lazerAtes1.mp3`, `lazerAtes2.mp3` | https://kenney.nl/assets/digital-audio | CC0 1.0 | Uzay Gemisi: oyuncak lazer atışı, 2 varyasyon (`laser1,4`) |
 | `goktasiKir` | `assets/ses/oyunlar/goktasiKir.mp3` | https://opengameart.org/content/100-cc0-sfx + https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Uzay Gemisi: göktaşı vurulup parçalanması (`explosion` + `stones_01`) |
 | `uzayHasar` | `assets/ses/oyunlar/uzayHasar.mp3` | https://kenney.nl/assets/digital-audio + https://github.com/wyzowl/sfx-kit | CC0 1.0 | Uzay Gemisi: göktaşı çarpması kalkan/gövde sarsıntısı (`zapThreeToneDown` + `impact-deep-firm`) |
@@ -147,7 +140,6 @@ Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yoll
 | `penceTut` | `assets/ses/oyunlar/penceTut.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Pençenin sert yüzeyi kavrayan tırnak ve mandal sesi. |
 | `penceTur` | `assets/ses/oyunlar/penceTur.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Ödül kapağı ve tırnak kapanış sırası; arcade fanfarı yok. |
 | `kuleMukemmel` | `assets/ses/oyunlar/kuleMukemmel.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Ağır beton katın tek ve sıkı oturuşu; melodi yok. |
-| `ayKristal` | `assets/ses/oyunlar/ayKristal.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Mineral yüzey, toz ve kısa cam/taş rezonansı; fazlı arcade tonu yok. |
 | `kraterSarsinti` | `assets/ses/oyunlar/kraterSarsinti.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Ay Gezgini: kratere girince gezgin süspansiyon sarsıntısı (`impact-deep-soft` + `machine_02`) |
 | `sorfTopla` | `assets/ses/oyunlar/sorfTopla.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Kırılan yüzey suyu ve daha kısa tok tepkisi. |
 | `aracCarp` | `assets/ses/oyunlar/aracCarp1.mp3`, `aracCarp2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx + https://opengameart.org/content/more-sound-effects | CC0 1.0 | Park Et, Çim Biçme, Gokart, Sıcak Hava Balonu, Kepçe, Ay Gezgini: araç tampon/gövde çarpışması, 2 varyasyon |

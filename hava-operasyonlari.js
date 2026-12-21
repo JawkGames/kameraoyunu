@@ -6,7 +6,7 @@ export default function havaOperasyonlari(O) {
   const K=ortakKur(O), C=K.cevre;
   const {THREE,p,PI}=O, {ag,kutu,silL,kureL,grupYap,hud,hudSifirla,PZ}=K;
   const clamp=O.sinirla, mix=THREE.MathUtils.lerp, damp=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt));
-  const GATE=0xe0be80, PAPER=0xcfc0a6, GRAPH=0x343a3a, RED=0xb85239;
+  const GATE=0xe0be80, PAPER=0xcfc0a6, GRAPH=0x343a3a;
   const T=O.t;
   const lineColor=new THREE.LineBasicMaterial({color:0xe1d8bf,transparent:true,opacity:.91});
   const beaconMaterial=new THREE.MeshBasicMaterial({color:0xe0b675});
@@ -14,15 +14,12 @@ export default function havaOperasyonlari(O) {
   const terrain=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.94});
   O.triplanarPbrUygula?.(terrain, { olcek: 0.28, ton: 0.16, puruz: 0.20, kabarti: 0.036, ao: 0.14, anahtar: "havaTerrain" });
   const markerMaterial=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.74,emissive:0x927044,emissiveIntensity:.19});
-  const crates=[
-    [-12,.2,23],[12,1.7,41],[-10,1,58],[1,3,78],[15,.4,95],[-13,2.9,114]
-  ];
   const roofHeights=[14,15,14.3,17.6,17.2,15.4,18.4,17.2,19,16.4,18.2,17.7];
   const roofX=i=>Math.sin(i*1.04)*4.9;
   const roofZ=i=>i*23;
   const finishSwing=roofZ(roofHeights.length-1);
   const gates=Array.from({length:12},(_,i)=>({x:Math.sin(i*.82+.37)*10.6,y:55-i*3.42+Math.sin(i*1.19)*2,z:26+i*22}));
-  let pbr=null, fuselagePbr=null;
+  let pbr=null;
   function stoneMaterial(){
     if(!pbr){pbr=terrain.clone();const d=pbrSeti(THREE,"pistBeton",1,1);Object.assign(pbr,{map:d.map,roughnessMap:d.roughnessMap,normalMap:d.normalMap,roughness:.92,normalScale:new THREE.Vector2(.58,.58)});}
     return pbr;
@@ -179,144 +176,6 @@ export default function havaOperasyonlari(O) {
 
   // The tree line stays at least 33 m from the rescue path. A tapered, irregular
   // crown is useful at that distance; the near-tree branch meshes are not.
-  let shorelineCrown;
-  function shorePine(l,x,z,scale,seed){
-    if(!shorelineCrown){
-      const mesh=new THREE.ConeGeometry(1,1,9,1),a=mesh.attributes.position;
-      for(let i=0;i<a.count;i++){
-        const u=a.getX(i),v=a.getZ(i),y=a.getY(i),ang=Math.atan2(v,u);
-        const r=1+.165*Math.sin(ang*5+.48)+.085*Math.cos(ang*3);
-        a.setXYZ(i,u*r,y+(y<0?.08*Math.sin(ang*3):0),v*r);
-      }
-      mesh.computeVertexNormals();shorelineCrown=mesh;
-    }
-    silL(l,0x454839,x,1.46*scale,z,.12*scale,2.90*scale,0,seed*.03,7);
-    for(let j=0;j<6;j++){
-      const a=seed*1.8+j*2.1, r=1.25*(1-j/6)**1.25;
-      l.push(p(shorelineCrown,[0x374d40,0x405749,0x495e4e][j%3],x+Math.sin(a)*.13*scale,(1.19+j*.50)*scale,z+Math.cos(a)*.19*scale,.07,a,.04,r*scale,(1.38-j*.12)*scale,r*scale*.87));
-    }
-  }
-
-  function helipadWorld(g){
-    const mud=new THREE.MeshStandardMaterial({color:0x77796b,roughness:.94});
-    C.kaplama.uygula(mud,"toprak");
-    const main=new THREE.Mesh(new THREE.PlaneGeometry(128,216),mud);
-    main.rotation.x=-PI/2;main.position.set(0,-.035,58);main.receiveShadow=true;g.add(main);
-    const l=[], shore=[], outerRock=[], treeBlocks=new Map(), flooded=new THREE.PlaneGeometry(1,1,1,56);
-    const vv=flooded.getAttribute("position"),streamX=z=>Math.sin(z*.058-1.7)*18-5;
-    for(let i=0;i<vv.count;i++){
-      const z=vv.getY(i)*194+71,t=vv.getX(i)*2,half=8.1+Math.sin(z*.13)*2.31+Math.sin(z*.25)*.91;
-      vv.setXYZ(i,streamX(z)+t*half,.012,z);
-    }
-    flooded.computeVertexNormals();
-    const doku=C.suDoku(5,18), water=C.suMalzeme(doku,{color:0x6b7e78,roughness:.60,bumpScale:.046,envMapIntensity:.19,side:THREE.DoubleSide});
-    g.add(new THREE.Mesh(flooded,water));
-    const shelf=new THREE.Mesh(new THREE.PlaneGeometry(110,232),C.suMalzeme(C.suDoku(13,19),
-      {color:0x536b78,roughness:.31,normalScale:new THREE.Vector2(.40,.40),bumpScale:.061,envMapIntensity:.49}));
-    shelf.rotation.x=-PI/2;shelf.position.set(-81,.008,64);g.add(shelf);
-    // Breakers cling to the outer ledge rather than the flyable rescue pads.
-    const foam=[];
-    const crest=new THREE.PlaneGeometry(1,1).rotateX(-PI/2);
-    for(let j=0;j<89;j++){
-      const z=-17+j*2.0, x=-27.3-(j%3)*1.44+Math.sin(j*.78)*1.3;
-      foam.push(p(crest,[0xa2b6b9,0x829caa,0x6f8c9e][j%3],x,.024,z,0,Math.sin(j)*.36,0,.29+(j%5)*.11,1,.90+(j%4)*.52));
-    }
-    g.add(ag(foam,false,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.48,depthWrite:false})));
-    for(let j=0;j<45;j++){
-      const z=7+j*3.0, x=streamX(z), w=8.8+Math.sin(z*.13)*2.32+Math.sin(z*.25)*.94;
-      for(const s of [-1,1]){
-        if(j%2===0)shore.push(p(C.tasGeo,[0x606253,0x53574e,0x656b5b][j%3],x+s*w,-.22,z,.07,j*1.4,0,1.2+.45* Math.sin(j),.46,2+j%3*.47));
-        else C.cayirL(shore,x+s*(w+1.1),z,1.1+(j%4)*.22);
-      }
-    }
-    if(shore.length)scenery(shore,g);
-    for(const side of [-1,1])for(let i=0;i<15;i++){
-      const z=i*10+Math.sin(i*3)*3,x=side*(48+i%3*4);
-      const rock=fragments(),color=[0x77786f,0x868173,0x787b73][i%3];
-      outerRock.push(p(rock,color,x,-1.5+i%3,z,.1,i*.71,.12,11+i%3*3,8+i%4*2,15));
-      outerRock.push(p(rock,0x7b776c,x-side*7,-1.7,z+2,.13,.6-i*.38,-.1,5.2+i%3,4.6+i%4,8.4));
-      if(i%3===0)outerRock.push(p(rock,0x77746a,x+side*5,3.5,z-2,.22,i*.44,.1,9.4,7.2,12.1));
-      const xx=side*(33+(i*7)%11), zone=side+":"+Math.floor(z/32);
-      if(!treeBlocks.has(zone))treeBlocks.set(zone,[]);
-      const trees=treeBlocks.get(zone);
-      shorePine(trees,xx,z,.85+i%4*.19,i+.2*side);
-      if(i%3===0)trees.push(p(rock,0x676b61,side*25,.28,z,.09,i*.71,.24,1.41,.59,1.28));
-    }
-    for(let i=0;i<10;i++){
-      const z=-17+i*12.5;
-      kutu(l,0x6d6d64,31,.04,z,5.8,.07,12.65);
-      kutu(l,0x9e917c,31,.084,z,.1,.023,3.2);
-      if(i%3===0){C.binaL(l,38,z-3,7.1,4.3+i%2,7.7,[0x8a8b7a,0x978779,0x767e7e][i%3],0,0,false);}
-    }
-    const padAsf=pbrSeti(THREE,"pistAsfalt",3,4), padBet=pbrSeti(THREE,"pistBeton",2,2);
-    const asphalt=new THREE.Mesh(new THREE.PlaneGeometry(18,26),new THREE.MeshStandardMaterial({color:0x9c9e98,map:padAsf.map,normalMap:padAsf.normalMap,normalScale:new THREE.Vector2(.8,.8),roughnessMap:padAsf.roughnessMap,roughness:.90}));
-    asphalt.rotation.x=-PI/2;asphalt.position.set(0,.012,-7);asphalt.receiveShadow=true;g.add(asphalt);pad(g,0,.045,-5,1.24);
-    C.binaL(l,-16,-6,8,4.9,14,0xc3b6a1,0,0,true);
-    C.binaL(l,15,-13,4,3.2,9,0xb4a890,0,0,true);
-    scenery(l,g);
-    for(const block of treeBlocks.values())scenery(block,g);
-    g.add(fitUV(new THREE.Mesh(O.birlestir(outerRock,true),cliffSurface()),.13));
-    return crates.map(([x,y,z],i)=>{
-      const at=new THREE.Group(), hoist=new THREE.Group(),pl=[],load=[];
-      const flat=new THREE.Mesh(new THREE.CylinderGeometry(2.91,3.45,Math.max(.12,y),24),new THREE.MeshStandardMaterial({color:0xa8aba2,map:padBet.map,normalMap:padBet.normalMap,normalScale:new THREE.Vector2(.75,.75),roughnessMap:padBet.roughnessMap,roughness:.94}));
-      for(let k=0;k<5;k++){const a=k*2.4+z;pl.push(p(C.tasGeo,k%2?0x6c6a60:0x868477,x+Math.sin(a)*3.06,Math.max(.03,y*.23) ,z+Math.cos(a)*3.06,.18,a,.1,.47,.53+y*.12,.77));}
-      const rim=new THREE.Mesh(new THREE.RingGeometry(2.6,2.85,40),new THREE.MeshBasicMaterial({color:GATE,side:THREE.DoubleSide}));
-      flat.position.set(x,y*.5-.017,z);rim.rotation.x=-PI/2;rim.position.set(x,y+.026,z);g.add(flat,rim);
-      if(i%2){kutu(load,0x8d6845,x,y+.43,z,1.32,.86,.93);for(const s of [-1,1])kutu(load,0xa69572,x+s*.37,y+.51,z,.11,.9,1);}
-      else{
-        // Depersonalized orange emergency suit, anatomy-sized and independent from the selectable playable character.
-        kureL(load,0x584b3c,x,y+1.53,z,.155,.16,.145,10);
-        kutu(load,RED,x,y+1.12,z,.33,.55,.24);
-        for(const side of [-1,1]){
-          cyl(load,RED,x+side*.13,y+1.30,z,x+side*.31,y+1.06,z,.069);
-          cyl(load,GRAPH,x+side*.11,y+.84,z,x+side*.145,y+.12,z,.078);
-        }
-        kutu(load,PAPER,x,y+1.15,z-.127,.26,.09,.012);
-      }
-      for(let n=0;n<4;n++){const a=n*PI/2+PI/4;const u=x+Math.sin(a)*2.5,v=z+Math.cos(a)*2.5;silL(pl,GRAPH,u,y+.18,v,.105,.32);flare(at,u,y+.36,v);}
-      scenery(pl,at);scenery(load,hoist);g.add(at,hoist);return {g:at,hoist,ring:rim,x,y,z};
-    });
-  }
-  function helicopter(color){
-    const g=new THREE.Group(),l=[],win=[],rotor=new THREE.Group(),tail=new THREE.Group();
-    const hull=O.govde([{z:-1.64,y:.49,w:.41,h:.34},{z:-.89,y:.37,w:.65,h:.52},{z:.4,y:.39,w:.76,h:.56},{z:1.18,y:.36,w:.64,h:.47},{z:1.74,y:.31,w:.38,h:.31},{z:1.86,y:.31,w:.12,h:.15}],{n:3,adim:16,seg:26});
-    l.push(p(hull,0xb8b4a5));
-    const glass=O.govde([{z:.63,y:.55,w:.62,h:.31},{z:1.03,y:.57,w:.59,h:.32},{z:1.60,y:.43,w:.40,h:.26},{z:1.854,y:.37,w:.19,h:.12}],{n:2.7,seg:22});
-    win.push(p(glass,0x536d75));
-    for(const s of [-1,1]){
-      kutu(l,color,s*.659,.27,-.18,.13,.30,1.54);
-      kutu(l,GRAPH,s*.67,.57,-.38,.091,.36,.59);
-      kutu(l,0xe0ded1,s*.707,.59,-.38,.017,.365,.046);
-      kutu(l,0x3a4142,s*.713,.161,-.22,.025,.083,.69);
-      kutu(l,0x6b7170,s*.737,.38,-.58,.024,.041,.19);
-      for(const z of [-.69,.45])cyl(l,0x808681,s*.728,.13,z,s*.728,.49,z,.017);
-      cyl(l,0x455458,s*.745,-.013,.41,s*.745,-.013,.91,.039);
-      kutu(l,0xb38758,s*.713,.174,-.19,.073,.085,1.69);
-      for(let k=0;k<4;k++)kutu(l,0x343731,s*.653,.62,-.91+k*.083,.058,.12,.039);
-      kureL(l,0x6c6960,s*.35,.80,-.54,.15,.123,.56,13);
-      for(const z of [-.88,.86])cyl(l,0x616661,s*.50,.04,z,s*.73,-.47,z,.042);
-      cyl(l,0x434846,s*.75,-.48,-1.32,s*.75,-.48,1.21,.059);
-      cyl(l,0x434846,s*.75,-.48,1.21,s*.75,-.26,1.5,.056);
-      kureL(l,s<0?0x9c5539:0x6b835c,s*.76,.43,-.82,.071,.075,.12,9);
-    }
-    cyl(l,color,0,.53,-.90,0,.69,-3.45,.16);
-    kutu(l,0x777365,0,.82,-2.78,1.27,.075,.49);
-    kutu(l,color,0,1.08,-3.39,.11,.78,.44,-.31);
-    silL(l,GRAPH,0,1.20,-.3,.112,.63);
-    const blades=[];
-    for(let i=0;i<4;i++){const a=i*PI/2;kutu(blades,i%2?0x4f504e:0x63645d,Math.sin(a)*1.36,0,Math.cos(a)*1.36,.145,.029,2.55,a);kutu(blades,PAPER,Math.sin(a)*2.62,0,Math.cos(a)*2.62,.15,.03,.17,a);}
-    rotor.add(ag(blades,false,terrain));rotor.position.set(0,1.48,-.3);
-    const tb=[];kutu(tb,GRAPH,0,0,0,.08,.056,1.02);kutu(tb,GRAPH,0,0,0,.08,1.02,.056);tail.add(ag(tb,false,terrain));tail.position.set(.09,1.19,-3.48);
-    if(!fuselagePbr){
-      const d=pbrSeti(THREE,"denizCelik",1,1);
-      fuselagePbr=new THREE.MeshStandardMaterial({vertexColors:true,map:d.map,roughnessMap:d.roughnessMap,
-        normalMap:d.normalMap,normalScale:new THREE.Vector2(.38,.38),roughness:.63,metalness:.22,envMapIntensity:.53});
-    }
-    const body=fitUV(new THREE.Mesh(O.birlestir(l,true),fuselagePbr),.21);
-    body.castShadow=true;body.receiveShadow=true;
-    g.add(body,ag(win,false,O.mCam),rotor,tail);
-    return {g,rotor,tail};
-  }
   function ridgeHeight(x,z){
     const center=Math.sin(z*.022)*5, dx=Math.abs(x-center), valley=58-z*.156-10.1;
     const rock=Math.max(0,dx-12.5), rib=1+Math.sin(z*.073+x*.15)*.30+Math.sin(z*.158-x*.28)*.19;
@@ -408,15 +267,12 @@ export default function havaOperasyonlari(O) {
   }
   const STYLES={
     swing:{id:"aglasalinis",name:"Ağla Salınış",race:"Ağla Salınış Yarışı",length:76, hint:"Eller yukarı: halatı kancaya tak. İndir: ivmeyle sonraki çatıya atıl. Yana eğil: hizalan. Klavye: W/↑ halat, A D/← → yön.", emoji:"↗", fov:68},
-    heli:{id:"helikurtarma",name:"Helikopter Kurtarma",race:"Helikopter Kurtarma Yarışı",length:114, hint:"Yumruklarla yana, sağ el daha yüksekken ileri, sol el daha yüksekken geri git. İki eli birlikte kaldırıp indirerek yüksekliği ayarla. Hedefin üstünde sabitken kolları yana açıp vinci tut. Klavye: oklar veya WASD, Q/E ya da U/O yükseklik, Boşluk/Enter vinç.",emoji:"🚁",fov:65},
     wing:{id:"yamac",name:"Yamaç Geçişi",race:"Yamaç Geçişi Yarışı",length:50, hint:"Yana eğilerek halkalara hizalan. Eller yukarı: hava freni, irtifayı koru. Eller aşağı: dalış. Klavye: A D/← → yön, W/↑ fren, S/↓ dalış.",emoji:"◈",fov:71}
   };
   // Real Pointer Events per button, not the single shared canvas pointer: two players
   // can hold independent directions/actions on one touchscreen without stealing input.
   const touchSpecs={
     swing:[["left","◀","Sola"],["hold","Halat","Halatı tut / bırak"],["right","▶","Sağa"]],
-    heli:[["up","↑","İleri"],["down","↓","Geri"],["raise","+","Yüksel"],["lower","−","Alçal"],
-      ["left","◀","Sola"],["win","Vinç","Vinci tut"],["right","▶","Sağa"]],
     wing:[["left","◀","Sola"],["hold","Fren","Hava freni"],["dive","Dalış","Dalış"],["right","▶","Sağa"]]
   };
   function createTouch(kind,two,players,id){
@@ -439,7 +295,6 @@ export default function havaOperasyonlari(O) {
         b.setAttribute("data-gesture",act);
         b.setAttribute("aria-label",T(label));
         b.style.cssText="min-width:44px;min-height:44px;padding:0 8px;border-radius:9px;background:"+clear+";border:1px solid rgba(224,207,170,.61);color:#fff4df;font:650 13px system-ui;box-shadow:0 3px 8px #0005;touch-action:none;user-select:none;pointer-events:auto";
-        if(kind==="heli"&&act==="win")b.style.gridColumn="span 2";
         const active=new Set(), paint=()=>{b.style.background=active.size?accent:clear;};
         b.addEventListener("pointerdown",e=>{
           e.preventDefault();
@@ -473,15 +328,14 @@ export default function havaOperasyonlari(O) {
     const mobile=()=>coarse&&!O.kameraKontrol();
     const noTouch=new Set();
     const sign=i=>two?(i===0?1:-1):0;
-    const lane=i=>sign(i)*(kind==="heli"?66:kind==="wing"?124:55);
+    const lane=i=>sign(i)*(kind==="wing"?124:55);
     const initial=(s)=>{const i=s.i;
-      Object.assign(s,{x:kind==="swing"?roofX(0):0,z:kind==="heli"?-4:0,y:kind==="swing"?roofHeights[0]+.31:kind==="heli"?5:59,
-        vx:0,vy:0,vz:kind==="heli"?0:kind==="wing"?12:7,score:0,done:false,checkpoint:0,lastAnchor:-1,snap:null,
-        winch:0,condition:"",target:0,airoff:0,lean:0,fren:0,hand:.48,shift:0,open:false,cam:0,holdPrev:false,grace:0,bank:0});
+      Object.assign(s,{x:kind==="swing"?roofX(0):0,z:0,y:kind==="swing"?roofHeights[0]+.31:59,
+        vx:0,vy:0,vz:kind==="wing"?12:7,score:0,done:false,checkpoint:0,lastAnchor:-1,snap:null,
+        condition:"",target:0,airoff:0,lean:0,fren:0,hand:.48,shift:0,open:false,cam:0,holdPrev:false,grace:0,bank:0});
       s.cable.mesh.visible=false;
       s.markerMesh.visible=false;
       s.anchors?.forEach(o=>o.visible=true);
-      s.targets?.forEach(o=>{o.g.visible=o.hoist.visible=o.ring.visible=true;o.hoist.position.set(0,0,0);});
     };
     function avatar(i){
       const g=new THREE.Group(),l=[], arms=[],legs=[];
@@ -561,26 +415,6 @@ export default function havaOperasyonlari(O) {
       s.bank=damp(s.bank,in_.x*.18,5,dt);s.condition=fly?T("Halat takılı"):T("Çatı")+" "+(s.checkpoint+1)+"/"+roofHeights.length;
       if(s.checkpoint===roofHeights.length-1){s.done=true;s.score+=100;O.cal("kazan",.58);}
     }
-    function heli(s,in_,dt){
-      const target=s.targets[s.target];
-      if(!target){s.done=true;return;}
-      const dx=s.x-target.x,dz=s.z-target.z,alt=s.y-target.y;
-      const eligible=Math.hypot(dx,dz)<2.25&&alt>=2.4&&alt<=7.2&&Math.hypot(s.vx,s.vz)<1.7;
-      const factor=in_.win?.31:1;
-      s.vx=damp(s.vx,in_.x*8.8*factor,3.6,dt);s.vz=damp(s.vz,in_.fore*10.0*factor,3.1,dt);
-      s.vy=damp(s.vy,in_.lift*5.8*factor,4.4,dt);
-      s.x=clamp(s.x+s.vx*dt,-27,27);s.z=clamp(s.z+s.vz*dt,-13,126);
-      const floor=Math.max(2.7,...s.targets.map(q=>Math.hypot(s.x-q.x,s.z-q.z)<3.2?q.y+1.8:0));
-      s.y=clamp(s.y+s.vy*dt,floor,27);
-      s.bank=damp(s.bank,-s.vx*.045,6,dt);
-      if(eligible&&in_.win)s.winch=Math.min(1.75,s.winch+dt);
-      else s.winch=Math.max(0,s.winch-dt*1.5);
-      if(s.winch>=1.75){
-        target.g.visible=target.hoist.visible=target.ring.visible=false;s.target++;s.score+=75;s.winch=0;O.cal("ayKristal",.67,.94+s.target*.025);
-        if(s.target===s.targets.length)s.done=true;
-      }
-      s.condition=s.winch?Math.floor(s.winch/1.75*100)+"%":eligible?T("Vinç hazır"):Math.round(Math.hypot(dx,dz))+" m · "+Math.max(0,Math.round(alt))+" m ↕";
-    }
     function wing(s,in_,dt){
       s.vz=damp(s.vz,in_.hold?8.8:in_.dive?22:14.9,2.8,dt);
       s.vx=damp(s.vx,in_.x*(in_.hold?8.2:10.5),3.3,dt);
@@ -616,23 +450,9 @@ export default function havaOperasyonlari(O) {
           if(s.snap){const a=s.snap;s.cable.set(x,y+1.27,z,a.x+s.lane,a.y,a.z,.16);}
           const j=Math.min(roofHeights.length-1,Math.max(s.checkpoint,s.lastAnchor+1));
           s.markerMesh.position.set(roofX(j)+s.lane,roofHeights[j]+13.03,roofZ(j)+4.4);s.markerMesh.visible=true;
-        } else if(kind==="heli"){
-          s.visual.rotation.set(s.vz*.035,clamp(s.vx*.073,-.7,.7),s.bank);
-          s.model.rotor.rotation.y+=dt*35;s.model.tail.rotation.x+=dt*42;
-          const q=s.targets[s.target];
-          if(q){
-            const h=Math.max(.1,s.y-q.y-.54);
-            const extension=s.winch<.71?clamp(s.winch/.71,0,1):1-clamp((s.winch-.71)/1.04,0,1)*.87;
-            const raised=Math.max(0,h-1.08)*clamp((s.winch-.71)/1.04,0,1), rise=raised/Math.max(1,h);
-            q.hoist.position.set((s.x-q.x)*rise,raised,(s.z-q.z)*rise);
-            if(s.winch>0)s.cable.set(x,y-.44,z,mix(x,q.x+s.lane,extension),y-.44-h*extension,z+(q.z-z)*extension,.04);
-            s.markerMesh.position.set(q.x+s.lane,q.y+.05,q.z);s.markerMesh.visible=true;
-            s.markerMesh.rotation.x=-PI/2;s.markerMesh.scale.setScalar(1+Math.sin(O.zaman()*2)*.044);
-          }
         } else s.visual.rotation.set(clamp(-s.vy*.049,-.23,.24),Math.atan2(s.vx,Math.max(1,s.vz))*.89,s.bank);
         const camera=views[s.i];
-        if(kind==="heli"){camera.poz.set(x,y+6.7,z-12);camera.bak.set(x,y-3,z+12);}
-        else if(kind==="wing"){camera.poz.set(x,y+.3,z);camera.bak.set(x+s.vx*.35,y-.9,z+12);}      // paraşütteki pilotun gözü
+        if(kind==="wing"){camera.poz.set(x,y+.3,z);camera.bak.set(x+s.vx*.35,y-.9,z+12);}      // paraşütteki pilotun gözü
         else {const goz=y+1.63;camera.poz.set(x,goz,z+.12);camera.bak.set(x+s.vx*.25,goz+(s.snap?1.1:-.3),z+10);}      // salınan oyuncunun gözü
       }
       O.hPoz.copy(views[0].poz);O.hBak.copy(views[0].bak);
@@ -641,7 +461,7 @@ export default function havaOperasyonlari(O) {
       }
     }
     function redraw(){
-      const read=s=>kind==="swing"?s.checkpoint+"/"+(roofHeights.length-1)+"  "+s.condition:kind==="heli"?s.target+"/"+crates.length+"  "+s.condition:s.score+"  "+s.condition;
+      const read=s=>kind==="swing"?s.checkpoint+"/"+(roofHeights.length-1)+"  "+s.condition:s.score+"  "+s.condition;
       if(two){O.solYaz(O.oyuncuAdlari[0]+"  "+read(players[0]));O.sagYaz(O.oyuncuAdlari[1]+"  "+read(players[1]));}
       hud("⏱ "+Math.ceil(Math.max(0,time))+(two?"":"  "+cfg.emoji+" "+read(players[0])));
     }
@@ -654,14 +474,14 @@ export default function havaOperasyonlari(O) {
         for(let i=0;i<n;i++){
           const laneX=lane(i),world=new THREE.Group();
           world.position.x=laneX;g.add(world);
-          const model=kind==="swing"?avatar(i):kind==="heli"?helicopter(O.boya(i)):{g:new THREE.Group()};
+          const model=kind==="swing"?avatar(i):{g:new THREE.Group()};
           // Salınış ve yamaç paraşütü birinci şahıstır: oyuncunun gövdesi çizilmez, kamera başındadır (eller ve paraşüt kamera önünde)
-          model.g.visible=kind==="heli";
-          const target=kind==="heli"?helipadWorld(world):null,anchors=kind==="wing"?cliffWorld(world):null;
+          model.g.visible=false;
+          const anchors=kind==="wing"?cliffWorld(world):null;
           if(kind==="swing")city(world);
-          const markerMesh=new THREE.Mesh(new THREE.TorusGeometry(kind==="heli"?2.05:.75,.055,8,36),new THREE.MeshBasicMaterial({color:GATE}));
+          const markerMesh=new THREE.Mesh(new THREE.TorusGeometry(.75,.055,8,36),new THREE.MeshBasicMaterial({color:GATE}));
           g.add(model.g,markerMesh);
-          players.push({i,lane:laneX,visual:model.g,model,targets:target,anchors,markerMesh,cable:cable(g)});
+          players.push({i,lane:laneX,visual:model.g,model,anchors,markerMesh,cable:cable(g)});
           views.push(K.kamYeni());
         }
       },
@@ -673,13 +493,13 @@ export default function havaOperasyonlari(O) {
         touchUI?.(false);
         time=cfg.length*(O.Z().kolay?1.13:O.Z().zor?.88:1);doneAt=-1;ended=false;frame(0);redraw();
       },
-      kapat(){g.visible=false;touchUI?.(false);O.zeminGoster(true);O.sesDongu("ruzgar",0);O.sesDongu("uzayMotor",0);},
+      kapat(){g.visible=false;touchUI?.(false);O.zeminGoster(true);O.sesDongu("ruzgar",0);},
       bekle(dt){frame(dt);},
       guncelle(dt){
         if(doneAt>=0){
           touchUI?.(false);doneAt+=dt;frame(dt);
           if(doneAt>1.25&&!ended){
-            ended=true;O.sesDongu("ruzgar",0);O.sesDongu("uzayMotor",0);
+            ended=true;O.sesDongu("ruzgar",0);
             const [a,b]=players;
             if(two)O.bitir(1,{baslik:a.score===b.score?T("Berabere"):"🏆 "+O.oyuncuAdlari[a.score>b.score?0:1]+" "+T("kazandı!"),satir:a.score+" • "+b.score});
             else O.bitir(a.score,{baslik:a.done?T("Tamamlandı!"):T("Süre doldu!"),satir:cfg.emoji+" "+a.score});
@@ -695,9 +515,9 @@ export default function havaOperasyonlari(O) {
           s.cam-=dt;s.grace=Math.max(0,s.grace-dt);
           const input=key(s);
           if(kind==="swing")swing(s,input,dt);
-          else if(kind==="heli")heli(s,input,dt);else wing(s,input,dt);
+          else wing(s,input,dt);
         }
-        O.sesDongu(kind==="heli"?"uzayMotor":"ruzgar",kind==="heli"?.13:.10,kind==="heli"?.73:.99);
+        O.sesDongu("ruzgar",.10,.99);
         if(time<=0||players.every(s=>s.done)){O.cal(time<=0?"sureBitti":"kazan",.6);doneAt=0;}
         frame(dt);redraw();return 0;
       },
@@ -707,18 +527,17 @@ export default function havaOperasyonlari(O) {
         players.forEach((s,i)=>{
           if(!H[i]?.var)return;const q=H[i];
           s.cam=.45;
-          s.lean=clamp((kind==="heli"?(O.direksiyon(q)??O.yatis(q)):O.yatis(q))||0,-1,1);
+          s.lean=clamp(O.yatis(q)||0,-1,1);
           const l=O.elYuk(q,q.sol),r=O.elYuk(q,q.sag);
           if(l==null||r==null)return;
           s.hand=damp(s.hand,(l+r)*.5,9,dt||.033);
           const o=q.oran||1.78,spread=q.sol?.g>.4&&q.sag?.g>.4?Math.abs(q.sol.x-q.sag.x)*o/Math.max(.10,q.tgovde||.21):0;
           s.open=spread>2.24&&s.hand>.16&&s.hand<.67;
-          // When flying a helicopter, unequal hand heights give forward/back without disturbing collective height.
           s.shift=damp(s.shift,clamp((r-l)*3.2,-1,1),7,dt||.033);
         });
       },
-      onizle(){this.ac();players.forEach(s=>{if(kind==="swing"){s.z=7;s.y=roofHeights[0]+3.4;s.snap={x:roofX(0),y:roofHeights[0]+12.75,z:4.4};}else if(kind==="heli"){s.x=crates[0][0];s.z=crates[0][2]-2;s.y=5;s.winch=.62;}else{s.z=12;s.x=2;s.y=56;s.bank=.21;}});frame(.019);redraw();}
+      onizle(){this.ac();players.forEach(s=>{if(kind==="swing"){s.z=7;s.y=roofHeights[0]+3.4;s.snap={x:roofX(0),y:roofHeights[0]+12.75,z:4.4};}else{s.z=12;s.x=2;s.y=56;s.bank=.21;}});frame(.019);redraw();}
     };
   }
-  return ["swing","heli","wing"].flatMap(k=>[make(k,false),make(k,true)]);
+  return ["swing","wing"].flatMap(k=>[make(k,false),make(k,true)]);
 }

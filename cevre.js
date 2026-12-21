@@ -642,7 +642,9 @@ export default function cevreKur(O) {
     return doku;
   }
 
-  function suMalzeme(doku, ayar = {}, maske) {
+  // ufuk: su yüzeyine yansıyan gök rengi [dik bakış, yatay bakış] (karanlık sahnede koyu verilir)
+  function suMalzeme(doku, { ufuk = [[0.04, 0.23, 0.32], [0.27, 0.50, 0.64]], ...ayar } = {}, maske) {
+    const v3 = r => "vec3(" + r.map(x => x.toFixed(3)).join(",") + ")";
     const m = new THREE.MeshStandardMaterial({
       map: doku, bumpMap: doku, bumpScale: 0.085, roughness: 0.27, metalness: 0.08, envMapIntensity: 0.65, ...ayar
     });
@@ -650,7 +652,7 @@ export default function cevreKur(O) {
       maske?.(shader);
       shader.fragmentShader = shader.fragmentShader.replace("#include <opaque_fragment>", `
         float yansima = pow(1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), 4.0);
-        vec3 suUfku = mix(vec3(0.04,0.23,0.32), vec3(0.27,0.50,0.64), yansima);
+        vec3 suUfku = mix(${v3(ufuk[0])}, ${v3(ufuk[1])}, yansima);
         outgoingLight = mix(outgoingLight, suUfku, yansima * 0.67);
         #include <opaque_fragment>
       `);

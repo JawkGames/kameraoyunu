@@ -3,7 +3,6 @@ export const YENI_GOREVLER = Object.freeze({
   karanliklabirent:   {tema:"tunel",  ortam:"labirent", guc:.80, puan:[100,300,650]},
   terkedilmishastane: {tema:"klinik", ortam:"hastane",  guc:.78, puan:[100,300,650]},
   aglasalinis:        {tema:"cati",   ortam:"cati",     guc:.58, puan:[40,120,250]},
-  helikurtarma:       {tema:"deniz",  ortam:"cati",     guc:.35, puan:[75,225,450]},
   yamac:              {tema:"dag",   ortam:"cati",     guc:.65, puan:[45,180,360]},
 });
 export const yeniGorev = id => YENI_GOREVLER[String(id ?? "").replace(/2$/, "")];
