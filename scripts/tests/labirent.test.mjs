@@ -37,3 +37,12 @@ test('yakalanınca can gider ve son kontrol noktasına dönülür', () => {
   labirentAdim(s, 1 / 60, 0, 0);
   assert.equal(s.can, 2); assert.deepEqual(hucre(s), [6, 1]); assert(s.av.bekle > 0);
 });
+
+test('yana yürüme bakışa dik gider, duvar durdurur', () => {
+  const s = labirentDurum(); s.x = 8 * H; s.z = 3 * H; s.a = Math.PI / 2;      // +x'e bakıyor: sol −z (açık), sağ +z (duvar)
+  for (let i = 0; i < 30; i++) labirentAdim(s, 1 / 60, 0, 0, 1);
+  assert(s.z < 3 * H - 0.5 && Math.abs(s.x - 8 * H) < 1e-6, 'sola kayar, ileri gitmez');
+  const q = labirentDurum(); q.x = 8 * H; q.z = 3 * H; q.a = Math.PI / 2;
+  for (let i = 0; i < 120; i++) labirentAdim(q, 1 / 60, 0, 0, -1);
+  assert(q.z < 3 * H + 1.2, 'sağdaki duvarda durur');
+});

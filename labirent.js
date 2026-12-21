@@ -86,12 +86,13 @@ export function yolAra(s, bas, son) {
   return [];
 }
 // Bir karelik yürüyüş + gölge. gaz 0..1, donus: radyan (bu karede dönülecek açı).
-export function labirentAdim(s, dt, gaz, donus) {
+export function labirentAdim(s, dt, gaz, donus, yan = 0) {      // yan > 0: sola, < 0: sağa yürüme (bakışa dik)
   if (s.son) return;
   s.olay = ""; s.sure = Math.max(0, s.sure - dt); s.gec = Math.max(0, s.gec - dt);
   if (s.sure <= 0) { s.son = "sure"; return; }
   s.a += donus;
-  const hiz = gaz * 3.2, ox = s.x, oz = s.z, sx = Math.sin(s.a) * hiz * dt, sz = Math.cos(s.a) * hiz * dt;
+  const ix = Math.sin(s.a) * gaz + Math.cos(s.a) * yan, iz = Math.cos(s.a) * gaz - Math.sin(s.a) * yan;      // ileri (sin a, cos a), sol (cos a, −sin a)
+  const ol = Math.max(1, Math.hypot(gaz, yan)), ox = s.x, oz = s.z, sx = ix / ol * 3.2 * dt, sz = iz / ol * 3.2 * dt;
   if (serbest(s, s.x + sx, s.z)) s.x += sx;
   if (serbest(s, s.x, s.z + sz)) s.z += sz;
   const il = Math.hypot(s.x - ox, s.z - oz); s.adimHiz = il / Math.max(dt, 1e-3);
@@ -152,7 +153,7 @@ export default function labirentKur(O) {
 
     // kapı: menteşe grubu döner; kol ön yüzde (oyuncunun geldiği taraf)
     function kapiYap(ad, cell, eksenX, yon) {      // eksenX: geçiş x boyunca (kapı z'yi kapatır); yon: oyuncunun geldiği taraf (-1 / +1)
-      const { x, z } = merkez(cell), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = eksenX ? (yon < 0 ? Math.PI / 2 : -Math.PI / 2) : (yon < 0 ? 0 : Math.PI);      // yerel −z oyuncunun geldiği yöne bakar grup.add(g);
+      const { x, z } = merkez(cell), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = eksenX ? (yon < 0 ? Math.PI / 2 : -Math.PI / 2) : (yon < 0 ? 0 : Math.PI); grup.add(g);      // yerel −z oyuncunun geldiği yöne bakar
       // yerel: kapı yüzü yerel −z'den gelen oyuncuya bakar; menteşe yerel −x kenarında
       const cer = []; kutu(cer, 0x3f3a33, -1.13, 1.2, 0, 0.3, 2.4, 0.2); kutu(cer, 0x3f3a33, 1.13, 1.2, 0, 0.3, 2.4, 0.2); kutu(cer, 0x3f3a33, 0, 2.43, 0, 2.3, 0.16, 0.2);
       kutu(cer, 0x2a2723, 0, 2.66, 0, 2.6, 0.4, 0.12);
@@ -345,7 +346,7 @@ export default function labirentKur(O) {
   function mesajYaz(m, t = 2.4) { mesaj = m; mesajT = t; }
 
   // ---------- girdi ----------
-  const YAT_DON = Math.PI / 2, YAT_HIS = 0.08;
+  const YAT_DON = Math.PI / 2, YAT_HIS = 0.08, FARE_DON = 0.0026;      // FARE_DON: fare pikseli başına dönüş (rad)
   function poz(P, dt) {
     if (!s || !P?.var) return;
     s.ad = O.adimHiz(s.adD, P, dt); s.egim = O.yatis(P); s.kam = 0.4;
@@ -362,12 +363,14 @@ export default function labirentKur(O) {
     } else s.el.var = false;
   }
   function kumanda(dt) {
+    // PC testi: W/S ileri geri, A/D yana yürüme, ←/→ ya da fare (tuvale tıklayınca kilitlenir, Esc bırakır) dönüş
     const t = O.tus, ileri = !!(t.ArrowUp || t.w || t.W), geri = !!(t.ArrowDown || t.s || t.S);
-    const yonTus = Number(!!(t.ArrowLeft || t.a || t.A)) - Number(!!(t.ArrowRight || t.d || t.D));
-    let gaz = 0, donus = yonTus * 2.0 * dt;
+    const yonTus = Number(!!t.ArrowLeft) - Number(!!t.ArrowRight);
+    const yan = (Number(!!(t.a || t.A)) - Number(!!(t.d || t.D))) * 0.75, fareDx = O.fareAl();
+    let gaz = 0, donus = yonTus * 2.0 * dt - fareDx * FARE_DON;
     if (ileri || geri) gaz = Number(ileri) - Number(geri) * 0.6;
     else if (O.kameraKontrol()) { s.kam = Math.max(0, s.kam - dt); if (s.kam > 0) gaz = kis((s.ad - 0.12) / 1.3, 0, 1); }
-    if (!yonTus && O.kameraKontrol() && s.kam > 0) {      // Saklambaç dönüşü: yatış açısı kadar döner, yatık bekleyince dönmez
+    if (!yonTus && !fareDx && O.kameraKontrol() && s.kam > 0) {      // Saklambaç dönüşü: yatış açısı kadar döner, yatık bekleyince dönmez
       const e = s.egim; let r = s.yatRef || 0;
       if (e * r < 0) r = 0;
       if (Math.abs(e) > Math.abs(r)) { donus -= (e - r) * YAT_DON; r = e; }
@@ -393,7 +396,7 @@ export default function labirentKur(O) {
         if (g?.tur === "cevir") { const a = gt * 7; s.el.gx = e.nx + Math.cos(a) * 0.14; s.el.gy = e.ny + Math.sin(a) * 0.14; }
       }
     }
-    return [gaz, donus];
+    return [gaz, donus, yan];
   }
   // ekran (ndc) konumu
   function ekranda(pt) {
@@ -597,7 +600,7 @@ export default function labirentKur(O) {
   return [{
     id: "karanliklabirent", ad: "Karanlık Labirent", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
     amac: "Karanlık servis galerisinden çık: kapıları aç, köprüyü indir, sigortayı tak, buharı kes, doğru kapaktaki anahtarı bul.",
-    ipucu: "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar. Klavye: oklar, E kullan.",
+    ipucu: "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar.",
     ogretici: [
       { tr: "Yerinde yürü", a: O.PZ.duz, b: O.PZ.bacSag, efekt: "↑", sonuc: "Koridorda ileri ilerlersin" },
       { tr: "Sağa ya da sola eğil", a: O.PZ.duz, b: O.PZ.direL, efekt: "↶", sonuc: "Ne kadar eğilirsen o kadar dönersin" },
@@ -618,8 +621,9 @@ export default function labirentKur(O) {
       nesne.ipucu.material.map?.dispose?.(); nesne.ipucu.material.map = cizSem(s.semboller[s.dogru], "rgba(205,55,40,.95)", 18); nesne.ipucu.material.needsUpdate = true;
       sonKur = false; sonYazi = "\0"; sonSol = "\0"; mesajT = 0;
       O.fov(69); O.kamHiz(12); sahneGuncelle(0); isikHesap(); golgeCiz(0); kameraYaz(); yaz();
+      O.fareKilit(true); if (O.pcTest) mesajYaz(T("PC testi: W/S ileri geri, A/D yana, fare ile dön (ekrana tıkla, Esc bırakır), E kullan"), 6);
     },
-    kapat() { grup.visible = false; O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.kamHiz(4); O.sesDongu("buhar", 0); },
+    kapat() { O.fareKilit(false); grup.visible = false; O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.kamHiz(4); O.sesDongu("buhar", 0); },
     bekle(dt) { if (s) { isikHesap(); golgeCiz(dt || 0.016); kameraYaz(); } },
     tus() {}, dokun() {},
     fpsPoz,
@@ -627,8 +631,8 @@ export default function labirentKur(O) {
     guncelle(dt) {
       if (sonKur) return 0;
       mesajT = Math.max(0, mesajT - dt); s.isikT = (s.isikT || 0) - dt;
-      const [gaz, donus] = kumanda(dt);
-      labirentAdim(s, dt, gaz, donus);
+      const [gaz, donus, yan] = kumanda(dt);
+      labirentAdim(s, dt, gaz, donus, yan);
       if (s.olay === "adim") O.cal("adim", 0.22, 0.76);
       if (s.olay === "yakalandi") { O.cal("duvarCarp", 0.42, 0.72); korkut(); mesajYaz(T("Yakalandın! Son noktadan devam.")); s.surukle = null; s.klv = null; }
       if (!s.gorundu && s.kapi1 > 0 && Math.round(s.x / HUCRE) >= 7 && Math.round(s.z / HUCRE) === 3) { s.gorundu = true; s.gorunT = 1.3; O.cal("gerilimYanki", 0.7, 0.9); }

@@ -482,7 +482,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.33";
+const SURUM = "0.34";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -869,12 +869,13 @@ const EN = {
   "Tut": "Hold",
   "Uçurumun üstünden geç: kolu bul": "Cross the chasm: find the lever",
   "Yakalandın! Son noktadan devam.": "Caught! Continuing from the last point.",
-  "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar. Klavye: oklar, E kullan.": "Walk in place, lean sideways to turn. The lamp in your left hand follows your hand, and only what the light falls on can be seen. Reach your right hand forward to a door handle, fuse, lever or valve and hold it there for a moment. Grab the lever and pull down, grab the valve and circle your hand. The shadow slows down in the light. Keyboard: arrows, E to use.",
+  "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar.": "Walk in place, lean sideways to turn. The lamp in your left hand follows your hand, and only what the light falls on can be seen. Reach your right hand forward to a door handle, fuse, lever or valve and hold it there for a moment. Grab the lever and pull down, grab the valve and circle your hand. The shadow slows down in the light.",
   "puan": "points",
   "Çık!": "Get out!",
   "İşaretli kapağı aç": "Open the marked hatch",
   "Yakında kullanılacak bir şey yok": "Nothing to use nearby",
-  "Panoda sigorta eksik": "The panel is missing a fuse"
+  "Panoda sigorta eksik": "The panel is missing a fuse",
+  "PC testi: W/S ileri geri, A/D yana, fare ile dön (ekrana tıkla, Esc bırakır), E kullan": "PC test: W/S forward and back, A/D sideways, mouse to turn (click the screen, Esc releases), E to use"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -3335,6 +3336,15 @@ const kok = document.documentElement;
 // Telefon uygulamasında (Capacitor) uygulama zaten gerçek tam ekran açılır: tam ekran düğmesi ve tarayıcıya özel şeyler gizlenir
 const UYGULAMA = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const tamEkranDestek = !UYGULAMA && !!(kok.requestFullscreen || kok.webkitRequestFullscreen);
+// PC testi (yalnız tarayıcı, uygulamada kapalı): oyun O.fareKilit(true) derse tuvale fare ile tıklayınca işaretçi kilitlenir (Esc bırakır),
+// kilitliyken yatay fare hareketi birikir, oyun O.fareAl() ile okur (piksel, sağa +)
+const fare = { dx: 0, ister: false };
+const fareKilit = ac => { fare.ister = !UYGULAMA && ac; fare.dx = 0; if (!fare.ister && document.pointerLockElement === tuval) document.exitPointerLock?.(); };
+const fareAl = () => { const d = fare.dx; fare.dx = 0; return d; };
+if (!UYGULAMA) {
+  addEventListener("mousemove", e => { if (document.pointerLockElement === tuval) fare.dx += e.movementX || 0; });
+  tuval.addEventListener("pointerdown", e => { if (fare.ister && e.pointerType === "mouse" && document.pointerLockElement !== tuval) tuval.requestPointerLock?.(); });
+}
 const tamEkranMi = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 const elKilit = $("kilit"), elTamEkran = $("tamEkran");
 let basladi = false, engel = false;
@@ -4417,7 +4427,7 @@ const O = { kosuBakisYaz, fpsElYap: (...a) => fpsKollar.elYap(...a), PZ: OG_PZ, 
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
-  elmasEkle, elmasYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
+  elmasEkle, elmasYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, fareKilit, fareAl, pcTest: !UYGULAMA, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const yeniAmbiyanslar = new Map();
 function yeniOrtam(o) {
