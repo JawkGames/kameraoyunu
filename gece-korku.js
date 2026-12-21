@@ -180,17 +180,17 @@ function malzemeler(O,klinik) {
   const detay=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,metalness:.05,envMapIntensity:.14});
   O.triplanarPbrUygula?.(demir, { olcek: 0.9, ton: 0.14, puruz: 0.24, kabarti: 0.028, ao: 0.14, anahtar: "korkuDemir" });
   O.triplanarPbrUygula?.(detay, { olcek: 0.55, ton: 0.16, puruz: 0.22, kabarti: 0.032, ao: 0.16, anahtar: "korkuDetay" });
-  return {duvar:dogal('duvar'),taban:dogal('taban'),demir,detay,
+  return {duvar:dogal('duvar'),taban:dogal('taban'),demir,detay,ahsap:klinik?null:O.pbrSeti?.("ahsapPlaka",1,1),
     lamba:new THREE.MeshBasicMaterial({vertexColors:true}), ince:new THREE.BoxGeometry(1,1,1)};
 }
 
 function mekanKur(O,plan,yuz) {
   const {THREE,p,kure,sil,birlestir}=O, {klinik:k,liste,acik}=plan, r=rng(k?329917:71921);
-  const grup=new THREE.Group(), duvar=[],doser=[],met=[],det=[],lamb=[], hedefler=[];
+  const grup=new THREE.Group(), duvar=[],doser=[],met=[],det=[],lamb=[], hedefler=[], aksesuar=[];
   const kutu=(l,c,x,y,z,w,h,d,ry=0)=>l.push(p(yuz.ince,c,x,y,z,0,ry,0,w,h,d));
   const boru=(l,c,x,y,z,r,uz,rx,rz)=>l.push(p(sil(10),c,x,y,z,rx,0,rz,r,uz,r));
   const toplu=(l,mat,dokulu=false)=>{if(!l.length)return;const m=new THREE.Mesh(birlestir(l,dokulu),mat);m.receiveShadow=true;grup.add(m);};
-  const fon=k ? [0x91988e,0x929a94,0x9b9c8e] : [0x6b6961,0x746e66,0x706b60];
+  const fon=k ? [0x8c918b,0x90968f,0x93988f] : [0x6b6961,0x746e66,0x706b60];
   const panel=(yazi,altsatir,x,y,z,ry,renk=0x8da99c,b=.91)=>{
     const map=O.dokuYap(256,96,(c,w,h)=>{
       c.fillStyle=k?'#292d2a':'#272923';c.fillRect(0,0,w,h);
@@ -202,11 +202,38 @@ function mekanKur(O,plan,yuz) {
     m.position.set(x,y,z);m.rotation.y=ry;grup.add(m);
   };
   const tavanLamba=(x,z,duz,tip)=>{
-    const c=tip==='cikis'?0xa2dfba:k?0xb7ddd2:0xffd290;
+    const c=tip==='cikis'?0xa2dfba:k?0xc6d9d5:0xffd290;
     kutu(met,0x544f43,x,2.737,z,1.22,.097,.32,duz?0:Math.PI/2);
     kutu(lamb,c,x,2.679,z,1.04,.027,.114,duz?0:Math.PI/2);
     if(!k)kutu(met,0x5a4f35,x,2.65,z,1.13,.029,.024,duz?0:Math.PI/2);
     hedefler.push({x,z,c,tip});
+  };
+  // Kapak referansından; bunlar yalnız görsel, grid ve geçiş açıklıkları değişmez.
+  const travers=(x,z,ry)=>{
+    kutu(aksesuar,0x554631,x,.001,z,1.11,.033,.168,ry);
+    for(const side of [-1,1])
+      kutu(det,0x6f6a60,x+Math.cos(ry)*side*.43,.022,z-Math.sin(ry)*side*.43,.125,.025,.086,ry);
+  };
+  const ray=(x,z,ry,uz)=>{
+    for(const side of [-1,1]){
+      const a=x+Math.cos(ry)*side*.43,b=z-Math.sin(ry)*side*.43;
+      kutu(met,0x63584b,a,.042,b,.077,.065,uz,ry);
+      kutu(met,0x83725d,a,.077,b,.103,.017,uz,ry);
+    }
+  };
+  const sedye=(x,z,ry)=>{
+    const box=(l,c,x0,y,z0,w,h,d)=>kutu(l,c,x+Math.cos(ry)*x0+Math.sin(ry)*z0,y,z+Math.cos(ry)*z0-Math.sin(ry)*x0,w,h,d,ry);
+    box(met,0x76817e,0,.45,0,.53,.066,1.58);
+    box(det,0xa09e8d,0,.78,0,.55,.144,1.65);
+    box(det,0xb5ad97,0,.84,-.56,.43,.085,.40);
+    for(const side of [-1,1]){
+      for(const t of [-1,1]) {
+        box(met,0x727f7a,side*.223,.37,t*.68,.048,.68,.048);
+        box(det,0x434b47,side*.223,.102,t*.68,.071,.14,.14);
+        box(met,0x737f7b,side*.256,.93,t*.61,.039,.25,.048);
+      }
+      box(met,0x8c9690,side*.256,1.05,0,.031,.046,1.27);
+    }
   };
   // Kapalı hacim: sadece walkable grid, hissedilen modüller 2,65 m.
   for(let ix=0;ix<liste.length;ix++) {
@@ -214,6 +241,27 @@ function mekanKur(O,plan,yuz) {
     const dogu=acik(gx+1,gz), bati=acik(gx-1,gz), kuzey=acik(gx,gz-1), guney=acik(gx,gz+1), ayrim=[dogu,bati,kuzey,guney].filter(Boolean).length>=3;
     kutu(doser,k ? ix%3?0x8b9289:0x818d87 : ix%3?0x5f5b54:0x676456,x,-.064,z,s,.12,s);
     kutu(doser,k?0x797c74:0x54514c,x,TAVAN+.04,z,s,.13,s);
+    if(!k) {
+      if((kuzey||guney)&&!(dogu||bati)){
+        ray(x,z,0,s+.018);
+        for(let o=-1;o<=1;o++)travers(x,z+o*.86,0);
+      }else if((dogu||bati)&&!(kuzey||guney)){
+        ray(x,z,Math.PI/2,s+.018);
+        for(let o=-1;o<=1;o++)travers(x+o*.86,z,Math.PI/2);
+      }else{
+        let noktalar=[];
+        for(const [dx,dz] of ADIMLAR) if(acik(gx+dx,gz+dz)) noktalar.push([dx,dz]);
+        if(noktalar.length===2&&noktalar[0][0]!==-noktalar[1][0]){
+          const [a,b]=noktalar;
+          for(const side of [-1,1]) {
+            const ax=-a[1]*side*.43,az=a[0]*side*.43,bx=b[1]*side*.43,bz=-b[0]*side*.43;
+            const v=(X,Z)=>new THREE.Vector3(x+X,.071,z+Z);
+            const q=new THREE.QuadraticBezierCurve3(v(a[0]*s/2+ax,a[1]*s/2+az),v(ax+bx,az+bz),v(b[0]*s/2+bx,b[1]*s/2+bz));
+            met.push(p(new THREE.TubeGeometry(q,9,.042,5,false),0x887961));
+          }
+        }
+      }
+    }
     for(let j=0;j<4;j++){
       const [dx,dz]=ADIMLAR[j];
       if(acik(gx+dx,gz+dz)) continue;
@@ -222,6 +270,15 @@ function mekanKur(O,plan,yuz) {
       const inX=X-dx*.094,inZ=Z-dz*.094;
       kutu(met,k?0x65796f:0x53534a,inX,.125,inZ,s,.25,.06,ry);
       if(k){
+        if((ix===2 || ix%9===4) && (j===0 || j===1)) {
+          const X0=inX-dx*.067,Z0=inZ-dz*.067;
+          kutu(met,0x646f6a,X0,1.80,Z0,1.20,1.39,.071,ry);
+          kutu(lamb,0x879eaa,X0-dx*.042,1.81,Z0-dz*.042,1.08,1.24,.012,ry);
+          for(const y of [1.37,1.8,2.21]) kutu(met,0x4c5d60,X0-dx*.067,y,Z0-dz*.067,1.12,.043,.045,ry);
+          for(const n of [-.36,0,.36])kutu(met,0x515d60,X0+dz*n-dx*.068,1.81,Z0+dx*n-dz*.068,.041,1.24,.046,ry);
+          kutu(det,0x8a8e83,X0-dx*.081,1.16,Z0-dz*.081,1.33,.075,.19,ry);
+        }
+        if((ix===3||ix%17===5) && (j===0||j===1)) sedye(x+dx*.93,z+dz*.93,dx?0:Math.PI/2);
         kutu(duvar,0x728b81,inX,.58,inZ,s,.89,.06,ry);
         kutu(met,0x768b82,inX,1.025,inZ,s,.05,.035,ry);
         if((ix+j)%11===0) {
@@ -298,13 +355,16 @@ function mekanKur(O,plan,yuz) {
       }
     }
     if(ix%5===0 || ayrim) tavanLamba(x,z,dogu||bati,'gecis');
-    if(!k && (ix===1 || (ayrim && ix%3===0))) {
-      const yan = dogu && bati && !(kuzey&&guney), B = HUCRE*.5-.092;
+    if(!k && (ix===1 || ix===2 || (ix%3===0 && (ayrim || (dogu&&bati) || (kuzey&&guney))))) {
+      const yan = dogu && bati && !(kuzey&&guney), B = HUCRE*.5-.115;
       // Taşıyıcı kemer ve zemine oturan aşınmış drenaj: gölgeden ayrı bir mekân ölçeği.
-      kutu(met,0x706252,x,2.675,z,HUCRE-.12,.25,.18,yan?Math.PI/2:0);
+      const rot=yan?Math.PI/2:0;
+      kutu(aksesuar,0x695240,x,2.64,z,HUCRE-.12,.26,.27,rot);
       for(const u of [-1,1]){
         const X=x+(yan?0:u*B), Z=z+(yan?u*B:0);
-        kutu(met,0x665a4c,X,1.32,Z,.15,2.65,.22,yan?Math.PI/2:0);
+        kutu(aksesuar,0x6c5440,X,1.32,Z,.205,2.65,.23,rot);
+        const sap=p(yuz.ince,0x775c43,X-(yan?0:u*.24),2.34,Z-(yan?u*.24:0),0,rot,-u*.79,.136,.68,.22);
+        aksesuar.push(sap);
         kutu(det,0x8b765b,X,.74,Z-.011,.156,.032,.225,yan?Math.PI/2:0);
       }
       kutu(met,0x514940,x+.38,.004,z-.23,.47,.021,.70);
@@ -369,6 +429,12 @@ function mekanKur(O,plan,yuz) {
     kutu(det,0x81887c,x-1.00,.55,z+.45,.38,1.12,1.15);
     kutu(met,0x888b78,x-.99,1.12,z+.45,.43,.08,1.28);
     panel('B BLOK','ARŞİV / MÜŞAHEDE',x-1.236,1.72,z+.88,Math.PI/2,0x85a293,1.02);
+    // İlk bakışta mekânı tanıtan sedye ve buzlu bölme; açık hücre merkezinden uzak.
+    sedye(x-.96,z+1.26,0);
+    kutu(met,0x69756f,x-1.249,1.90,z+2.03,.064,1.26,1.23);
+    kutu(lamb,0x829494,x-1.208,1.90,z+2.03,.019,1.13,1.12);
+    for(const t of [-.37,0,.37])kutu(met,0x545d58,x-1.189,1.90,z+2.03+t,.028,1.13,.045);
+    kutu(met,0x545d58,x-1.183,1.88,z+2.03,.029,.047,1.13);
   }
 
   const objeler=plan.koli.map((c,i)=>{
@@ -402,6 +468,11 @@ function mekanKur(O,plan,yuz) {
   });
 
   toplu(duvar,yuz.duvar,true);toplu(doser,yuz.taban,true);
+  if(aksesuar.length){
+    const ahsap=new THREE.MeshStandardMaterial({vertexColors:true,map:yuz.ahsap?.map,normalMap:yuz.ahsap?.normalMap,
+      roughnessMap:yuz.ahsap?.roughnessMap,roughness:.96,envMapIntensity:.07});
+    toplu(aksesuar,ahsap,true);
+  }
   toplu(met,yuz.demir);toplu(det,yuz.detay);toplu(lamb,yuz.lamba);
   // Düşük bütçeli, geri dönüşümlü aydınlatma: fiziksel lambalar görünür; en yakın üçü gerçek ışık açar.
   const isiklar=Array.from({length:3},()=>{const l=new THREE.PointLight(0xffffff,13,6.9,2);grup.add(l);return l;});
@@ -410,16 +481,38 @@ function mekanKur(O,plan,yuz) {
   // Gaz lambası elde tutulduğundan asıl ışık tek bir yumuşak, sıcak hacimdir.
   const yakin=new THREE.PointLight(k?0xa6b7b0:0xffab60,k?2.3:15.5,k?4:6.0,2);
   grup.add(yakin);
-  grup.add(new THREE.AmbientLight(k?0x8b9d92:0x858189,k?.61:.085));
-  // Soyut gölge: ses ve silüet dışında saldırı animasyonu veya şiddet yok.
+  grup.add(new THREE.AmbientLight(k?0x9aa4a2:0x858189,k?.53:.085));
+  // Gözcü: içi görünmeyen başlık ve tek parça yıpranmış palto silüeti.
+  // Eski gözcü gövdesi gibi bu da yalnız görsel; yaklaşma/işitme hesabı aynı.
   const beden=new THREE.Group(), siluet=[];
-  const acikM=k?0x302f2a:0x262623;
-  siluet.push(p(kure(12),acikM,0,1.86,0,0,0,-.08,.206,.33,.176),
-    p(kure(12),acikM,0,1.41,0,.08,0,0,.38,.52,.197),
-    p(kure(10),0x1e221f,0,1.03,0,0,0,0,.25,.43,.18));
-  for(const s of [-1,1]){
-    siluet.push(p(sil(8),acikM,s*.27,1.13,0,.19,0,s*-.24,.081,.77,.072));
-    siluet.push(p(sil(8),0x262923,s*.125,.55,0,0,0,s*-.057,.1,1.02,.083));
+  const acikM=k?0x4a4b42:0x35312a, kenarM=k?0x2b2e28:0x25231f;
+  const paltoKesit=[[.38,.28,.16],[.58,.33,.18],[.97,.28,.19],[1.27,.29,.19],
+    [1.51,.38,.185],[1.61,.29,.14],[1.67,.16,.12]];
+  const paltoP=[],paltoC=[],paltoI=[],N=32;
+  const c=new THREE.Color(acikM), koyu=new THREE.Color(kenarM);
+  for(let q=0;q<paltoKesit.length;q++){
+    const [y,w,d]=paltoKesit[q];
+    for(let j=0;j<N;j++){
+      const a=j/N*Math.PI*2, kat=Math.cos(a*8+.65*q)*(.014+(1-q/6)*.018)+Math.sin(a*3+q*.4)*.022;
+      paltoP.push(Math.cos(a)*(w+kat),y+(q===0?.052*Math.sin(a*5)+.033*Math.cos(a*11):0),Math.sin(a)*(d+kat));
+      c.setHex(acikM).lerp(koyu,.25+.24*Math.cos(a*8+.65*q));
+      c.toArray(paltoC,paltoC.length);
+      if(q){const n=q*N+j,m=q*N+(j+1)%N;paltoI.push(n-N,n,m,m,m-N,n-N);}
+    }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(paltoP,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(paltoC,3));geo.setIndex(paltoI);geo.computeVertexNormals();
+  const paltoM=yuz.detay.clone();paltoM.side=THREE.DoubleSide;
+  beden.add(new THREE.Mesh(geo,paltoM));
+  siluet.push(p(kure(18),acikM,0,1.80,0,.10,0,-.08,.168,.214,.15),
+    p(kure(12),0x121511,0,1.78,.103,0,0,-.08,.109,.126,.055));
+  for(const side of [-1,1]){
+    siluet.push(p(kure(12),acikM,side*.33,1.32,0,-.16,0,side*.21,.095,.32,.11),
+      p(kure(12),kenarM,side*.414,1.00,.07,-.32,0,side*.08,.078,.228,.084),
+      p(kure(12),0x23231d,side*.431,.794,.115,0,0,side*.10,.062,.115,.074),
+      p(sil(9),kenarM,side*.128,.32,0,0,0,side*.12,.098,.56,.085),
+      p(kure(12),0x1c201c,side*.159,.112,.042,0,0,0,.103,.087,.151));
   }
   beden.add(new THREE.Mesh(birlestir(siluet),yuz.detay));grup.add(beden);
   return {grup,hedefler,isiklar,fener,yakin,beden,kilitM,objeler};
@@ -498,7 +591,7 @@ export default function geceKorku(O) {
           const q=s.yakinL[k]?.[0];
           if(!q){ if(klinik)l.visible=false; else l.intensity=0; return; }
           l.visible=true;l.position.set(q.x,2.54,q.z);
-          if(klinik){l.color.setHex(q.c);l.intensity=14.5+(q.tip==='cikis'?4:0);}
+          if(klinik){l.color.setHex(q.c);l.intensity=12.5+(q.tip==='cikis'?4:0);}
           else {
             const cikis=q.tip==='cikis';
             l.color.setHex(cikis?0x94baaa:0xb99d86);

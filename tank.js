@@ -826,6 +826,64 @@ export default function tankKur(O, Y) {
           taslar.push(p(kaya, [0x6d645c,0x514e49,0x7e7365,0x6e6257][i%4], xx, f*.21, zz, r()*.38, r()*PI, r()*.5, f, f*.54, f*.82));
         }
       }
+      // Kapaktaki yıkık taş caddesi: kemerli alt kat, kırık üst kat ve yıkılmış döşeme.
+      // Tamamı arena çizgisinin arkasında. Hareket, temas ve araç sistemlerine bağlı değil.
+      function cepheGeo(tur) {
+        const cephe=new THREE.Shape();
+        cephe.moveTo(-4.35,0);cephe.lineTo(4.35,0);cephe.lineTo(4.35,5.1);
+        cephe.lineTo(3.82,5.04);cephe.lineTo(3.77,5.63);cephe.lineTo(2.68,5.90);
+        cephe.lineTo(2.23,6.85+tur*.26);cephe.lineTo(.42,6.81+tur*.26);
+        cephe.lineTo(.39,7.28+tur*.15);cephe.lineTo(-1.16,7.46+tur*.14);
+        cephe.lineTo(-1.43,6.94);cephe.lineTo(-2.72,7.09);cephe.lineTo(-3.10,7.82);
+        cephe.lineTo(-4.35,8.06);cephe.closePath();
+        for(const x of [-2.83,0,2.83]){
+          const bow=new THREE.Path();
+          bow.moveTo(x-.78,.24);bow.lineTo(x-.78,2.21);
+          bow.quadraticCurveTo(x-.77,3.08,x,3.10);
+          bow.quadraticCurveTo(x+.77,3.08,x+.78,2.21);
+          bow.lineTo(x+.78,.24);bow.closePath();cephe.holes.push(bow);
+        }
+        for(const x of [-2.73,-.27,2.28]){
+          const t= x>1?.89:1.42, w=x>1?.48:.56, win=new THREE.Path();
+          win.moveTo(x-w,4.06);win.lineTo(x-w,4.06+t);
+          win.lineTo(x+w,4.06+t);win.lineTo(x+w,4.06);win.closePath();
+          cephe.holes.push(win);
+        }
+        return new THREE.ExtrudeGeometry(cephe,{depth:.42,bevelEnabled:false,curveSegments:5});
+      }
+      const cepheler=[cepheGeo(0),cepheGeo(1)];
+      // Both sides of the player's opening view, staggered to leave readable gaps.
+      for(const [x,z,a,t] of [[-22,29,.55,0],[22,29,-.57,1],[-27,24,.89,1],[28,24,-.89,0],
+                                [-25,-26,-.64,1],[24,-28,.64,0],[-35,-11,-1.32,1],[35,-13,1.21,0]]) {
+        duvarlar.push(p(cepheler[t],t?0x81736a:0x8d8271,x,0,z,0,a,0));
+        const xy=(u,v,w)=>[x+u*Math.cos(a)+w*Math.sin(a),v,z-u*Math.sin(a)+w*Math.cos(a)];
+        const tasKutu=(u,v,w,gen,h,der,c,ry=0,rz=0)=>ayrinti.push(p(yKutu(gen,h,der,.022),c,...xy(u,v,w),0,a+ry,rz));
+        for(const u of [-4.13,-1.43,1.43,4.13]){
+          tasKutu(u,1.57,-.075,.28,2.94,.20,0x796b5d);
+          tasKutu(u,.27,-.10,.44,.35,.30,0x817467);
+        }
+        for(const u of [-2.83,0,2.83]){
+          for(let j=0;j<9;j++){
+            const v0=j/8*PI;
+            tasKutu(u+.89*Math.cos(v0),2.22+.94*Math.sin(v0),-.078,.34,.27,.21,
+              [0x8f7f6e,0x998b77,0x776b5e][j%3],0,v0-PI/2);
+          }
+          tasKutu(u,3.61,-.072,1.65,.16,.24,0x8f8172);
+        }
+        for(const u of [-2.73,-.27,2.28]){
+          tasKutu(u,3.99,-.092,1.44,.13,.26,0x827465);
+          tasKutu(u-.60,4.62,-.068,.132,1.19,.20,0x887d6f);
+        }
+        for(let j=0;j<7;j++){
+          const u=(j-3)*1.13,b=(r()-.5)*.7;
+          tasKutu(u,3.37,1.39+(j%3)*.35,.16,.21,1.8+(j%3)*.42,0x4c4136,.09+b*.1,b);
+        }
+        for(let j=0;j<28;j++){
+          const u=(r()-.5)*8.6,v=-.45-r()*3,f=.11+r()**1.55*.66;
+          taslar.push(p(kaya,[0x867867,0x6d6257,0x9a8c79][j%3],...xy(u,f*.16,v),
+            (r()-.5)*.7,r()*PI,(r()-.5)*.8,f,f*.46,f*.81));
+        }
+      }
       const beton = [0x7c7469, 0x6f675e, 0x8a8073, 0x665e54];
       for (let i = 0; i < 75; i++) {
         // Aralıklar, yükseklikler ve bloğun eğimi değişir; cephe her açıda tekdüze bir halka olmaz.

@@ -16,3 +16,17 @@ Hedef: 25–55 yaş yetişkin için daha inandırıcı kamera kontrollü mini oy
 ## v0.16 tam portföy turu
 
 Son GitHub tabanı v0.15 `f1fa084`: Gokart'ın v0.14 ıslak pist/PBR revizyonu ve v0.15 sürücü kararı bu turda korunur. [Her oyun ve mod için revizyon notu](revizyon-v016.md). Bu tur görsel/folyo yenilemesi; avatar model değişimi, yeni motor, oynanış tasarımı veya mağaza sürümü değil.
+
+## v0.24 — Kapaklar oynanabilir sahnenin sanat referansı
+
+[Kapak albümü](kapaklar.html) menüde kalır; kapak karesi arka plan, geometri veya gerçek oyun ekran görüntüsü olarak kullanılmaz. Yeni sahne aynı nesneyi, malzemeyi ve ışık atmosferini gerçek kamera açısından inandırıcı göstermeli. 1P ve 2P arasında aynı varlıklar paylaşılır; oynanış ve fizik parametreleri korunur.
+
+| Kapak | Önceki açık | Oyun içinde bu tur | Sonraki iş |
+|---|---|---|---|
+| Gokart | Kapalı spor otomobil, yüksek takip kamerası, pist kenarında park dekoru | Açık boru şasi, yan motor, koltuk, gerçek teker silüeti, alçak takip kamerası ve ıslak yarış pisti; kuru seçenek duruyor | Lastik su serpintisi, kenar bariyeri dokusu |
+| Denizaltı | Araç donanımı az okunuyor, ışık uzaktan silik, köpekbalığı yüzeyi düz | Araçta basınç tüpleri ve flanşlar, çift ışık huzmesi, daha soğuk derin su ve yaralı köpekbalığına mikro yüzey | Enkazın dış kabuğu, kaya-yosun geçişi ve yakın yüzer parçalar |
+| Karanlık Labirent | Düz servis koridoru; setteki maden tüneli hissi eksik | Alçak raylar ve traversler, dokulu ahşap kemerler, gaz lambasının korunduğu yakın aydınlatma; gözcünün palto silüeti | Duvar ve tavanı kaya damarlarıyla, sızıntı ve nemle kır |
+| Tank | Dağınık duvar parçaları, kent caddesi profili seçilmiyor | Arenanın dışında kemerli taş cepheler, kırık üst kat, döşeme kirişleri ve moloz | Zemindeki çamur-su ve yakın enkaz yüzeyleri |
+| Terk Edilmiş Hastane | Tanınabilir ekipman az, ışık fazla yeşil, gözcü soyut | Başlangıç ve koridorlarda sedye ile buzlu pencere, nötr hastane ışığı, paltolu gözcü | Çatlamış boya, arşiv ve tedavi odası eşyaları |
+
+Takip sırası: Araba ve Motor (kapakla uyumlu araç/pist kimlikleri), diğer tek/çift kişilik modların kapak-oyun eşleştirmesi. Her turda önce sahneyi gerçek girişte aç, aynı kadrajı tekrar çek ve farklı kalite kademelerinde elemanların okunmasını doğrula; fiziksel Android testi yapılmadığı sürece FPS sonucu sayılmaz.

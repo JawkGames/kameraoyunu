@@ -23,39 +23,73 @@ export default function gokartKur(O) {
     return t0[0] * t1[1] - t0[1] * t1[0];
   });
 
-  function kartYap(renk, i) {
-    const g = K.cevre.arabaYap(renk, ["kart", "kulup", "ralli", "spor"][i % 4]);
-    g.rotation.y = PI; g.scale.set(0.94, 0.76, i === 1 ? 0.79 : 0.85);
-    // Yakından görünen lastik (mat kauçuk), jant (mat metal) ve boya (oyuncak plastiği olmayan saten) ayarı
-    g.traverse(o => {
-      if (!o.isMesh || !o.material?.isMeshStandardMaterial) return;
-      const m = o.material;
-      const c = m.color;
-      if (c && c.r < 0.16 && c.g < 0.16 && c.b < 0.16) {
-        // Lastik / koyu kauçuk parçalar
-        m.roughness = Math.max(m.roughness, 0.88);
-        m.metalness = Math.min(m.metalness, 0.05);
-      } else if (m.metalness > 0.4) {
-        // Jant / metal aksam: mat fırçalanmış görünüm
-        m.roughness = Math.max(m.roughness, 0.34);
-      } else {
-        // Gövde boyası: oyuncak plastiği parlaması yerine otomotiv saten/yarı-mat tepki
-        m.roughness = Math.max(m.roughness, 0.42);
+  // Tek açık şasili model: 1P, 2P ve rakipler aynı parçaları ve teker kütüphanesini kullanır.
+  const kartAg = new Map();
+  function kartYap(renk) {
+    const g = new THREE.Group();
+    const C = K.cevre;
+    if (!kartAg.has(renk)) {
+      const celik = [], kau = [], kaporta = [], motor = [];
+      const boru = (...a) => C.boruL(celik,...a);
+      // İleri yön +Z. İnce boru şasi, pedallar, koruma kafesi ve arka aks.
+      for (const x of [-1,1]) {
+        const a=x*.68;
+        boru(0x969c9e,a,.29,-1.02,a,.27,1.02,.046);
+        boru(0x848b8d,a,.29,-1.02,x*.46,.28,-1.40,.044);
+        boru(0x848b8d,x*.46,.28,-1.40,x*.46,.50,-1.40,.041);
+        boru(0x848b8d,x*.46,.50,-1.40,a,.45,-1.08,.041);
+        kutu(kaporta,renk,x*.66,.38,.13,.13,.21,1.36,0,0,x*.12);
+        kutu(celik,0x686b69,x*.205,.34,1.02,.116,.041,.32,0,x*.07,0);
+        kutu(celik,0x999d98,x*.205,.43,1.14,.12,.055,.129,.48);
       }
-    });
-    const kok = new THREE.Group(); kok.add(g); return kok;
+      boru(0x979a96,-.47,.50,-1.40,.47,.50,-1.40,.043);
+      boru(0x6e777a,-.79,.31,-1.04,.79,.31,-1.04,.061);
+      boru(0x7b8586,-.53,.285,1.21,.53,.285,1.21,.044);
+      boru(0xabbaaa,0,.31,.79,0,.88,.40,.035);
+      kutu(kau,0x1f2225,0,.271,.51,1.08,.08,1.25);
+      // Bir parça kavisli koltuk yerine alçak oturak, yan destek ve eğimli sırt birleşimi.
+      kureL(kau,0x292c30,-.13,.41,-.19,.39,.127,.43,22);
+      kau.push(p(kure(18),0x303236,-.13,.69,-.48,-.28,0,0,.35,.48,.12));
+      for(const x of [-.46,.20]) kau.push(p(kure(14),0x292d30,x,.52,-.31,-.21,0,x*.30,.086,.24,.32));
+      kau.push(p(O.simit(.231,.029,PI*2,24),0x202327,0,.87,.39,.67));
+      for(const a of [0,PI*2/3,PI*4/3])
+        boru(0x545b5e,0,.87,.39,.20*Math.cos(a),.87+.115*Math.sin(a),.39+.087*Math.sin(a),.018);
+      kutu(kaporta,renk,0,.385,1.32,1.15,.192,.22,.12);
+      kutu(kaporta,renk,0,.49,1.12,.30,.27,.47,-.45);
+      kutu(kaporta,0xc4c8bd,0,.47,1.431,.238,.079,.015);
+      // Yağlı döküm motor, soğutma kanatları, filtre, bağlantı ve susturucu.
+      kutu(motor,0x424849,.43,.52,-.56,.39,.36,.48);
+      kutu(motor,0x777975,.44,.72,-.55,.32,.19,.38,0,0,-.06);
+      kutu(motor,0x24292b,.44,.86,-.63,.31,.10,.30);
+      for(let n=0;n<8;n++) kutu(motor,n%2?0x8d918d:0x656966,.45,.55+n*.022,-.56,.42,.009,.46);
+      C.boruL(motor,0x6d6860,.55,.64,-.66,.58,.45,-.98,.043);
+      C.boruL(motor,0x89877d,.58,.45,-.98,.27,.45,-1.31,.096);
+      C.boruL(motor,0x232629,.27,.45,-1.31,.24,.45,-1.34,.071);
+      kutu(motor,0x605f50,.38,.36,-.20,.30,.17,.20);
+      const yuz = (roughness,metalness) => new THREE.MeshStandardMaterial({vertexColors:true,roughness,metalness,envMapIntensity:.65});
+      kartAg.set(renk,[[birlestir(celik),yuz(.42,.73)],[birlestir(kau),yuz(.79,.04)],
+        [birlestir(kaporta),yuz(.42,.13)],[birlestir(motor),yuz(.57,.58)]]);
+    }
+    for (const [geo,mat] of kartAg.get(renk)) { const m=new THREE.Mesh(geo,mat);m.castShadow=m.receiveShadow=true;g.add(m); }
+    for(const s of [-1,1]) {
+      C.tekerTak(g,s*.80,.295,-.93,.295,.285,0x94989a);
+      C.tekerTak(g,s*.74,.252,.93,.252,.197,0x999b9b);
+    }
+    g.name="Açık şasili yarış gokartı";
+    g.userData.kapaliArac=true;
+    return g;
   }
 
   function oyun(iki) {
     let grup, karts = [], kamB = [kamYeni(), kamYeni()], geri, bitis, bitisT, bitirildi, sira = [], t0, kritik = [];
     let islak = false, islakUniform = { value: 0 }, yagmur = null, yagmurPos = null, islakBtn = null;
-    const YAGMUR_SAY = 420;
+    const YAGMUR_SAY = 660;
 
     function islakAyarla(durum) {
       islak = !!durum;
       islakUniform.value = islak ? 1.0 : 0.0;
       if (yagmur) {
-        const dusuk = O.grafikDuzeyi && O.grafikDuzeyi.value >= 2;
+        const dusuk = (O.grafikDuzeyi?.value ?? 0) >= 3;
         yagmur.visible = islak && !dusuk;
       }
       if (islakBtn) {
@@ -94,7 +128,7 @@ export default function gokartKur(O) {
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute("position", new THREE.BufferAttribute(poz, 3));
-      const mat = new THREE.LineBasicMaterial({ color: 0xc2d6ea, transparent: true, opacity: 0.34, depthWrite: false });
+      const mat = new THREE.LineBasicMaterial({ color: 0xc2d6ea, transparent: true, opacity: 0.24, depthWrite: false });
       yagmur = new THREE.LineSegments(geo, mat);
       yagmur.frustumCulled = false;
       yagmur.visible = false;
@@ -104,12 +138,14 @@ export default function gokartKur(O) {
 
     function yagmurGuncelle(dt) {
       if (!yagmur || !islak) return;
-      const dusuk = O.grafikDuzeyi && O.grafikDuzeyi.value >= 2;
+      const dusuk = (O.grafikDuzeyi?.value ?? 0) >= 3;
       yagmur.visible = !dusuk;
       if (dusuk) return;
       const hiz = 26 * dt;
       const pos = yagmurPos;
-      for (let i = 0; i < YAGMUR_SAY; i++) {
+      const adet = O.grafikDuzeyi?.value === 2 ? 260 : YAGMUR_SAY;
+      yagmur.geometry.setDrawRange(0,adet*2);
+      for (let i = 0; i < adet; i++) {
         const k = i * 6;
         pos[k + 1] -= hiz;
         pos[k + 4] -= hiz;
@@ -179,8 +215,8 @@ export default function gokartKur(O) {
         return [kc.r, kc.g, kc.b];
       });
       const yolMat = new THREE.MeshStandardMaterial({
-        map: asfaltPbr.map, normalMap: asfaltPbr.normalMap, normalScale: new THREE.Vector2(1.05, 1.05),
-        roughnessMap: asfaltPbr.roughnessMap, roughness: 0.88, metalness: 0.03,
+        map: asfaltPbr.map, normalMap: asfaltPbr.normalMap, normalScale: new THREE.Vector2(.34,.34),
+        roughnessMap: asfaltPbr.roughnessMap, roughness: 0.95, metalness: 0.03, envMapIntensity:.38,
         vertexColors: true, side: THREE.DoubleSide
       });
       // İsteğe bağlı ıslak asfalt: tekdüze ayna yerine çukur/düşük pürüzlü bölgelerde yansıma, lastik izinde daha mat
@@ -195,7 +231,8 @@ export default function gokartKur(O) {
           .replace("#include <color_fragment>", `#include <color_fragment>
             float wet = uIslak;
             if (wet > 0.01) {
-              diffuseColor.rgb *= mix(1.0, 0.78, wet);
+              float wetPatch = smoothstep(.10,.70,sin(vPistXZ.x*.19)*cos(vPistXZ.y*.17)+.28*sin(vPistXZ.x*.43+vPistXZ.y*.37));
+              diffuseColor.rgb *= mix(1.0, mix(.48,.75,wetPatch), wet);
             }`)
           .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
             if (uIslak > 0.01 && uGrafik < 1.5) {
@@ -203,10 +240,10 @@ export default function gokartKur(O) {
               float n2 = sin(vPistXZ.x * 0.43 + vPistXZ.y * 0.37) * 0.5;
               float puddle = smoothstep(0.18, 0.68, n1 + n2 * 0.5);
               float matLastik = smoothstep(0.45, 0.75, 1.0 - roughnessFactor);
-              float targetRough = mix(0.58, 0.14, puddle * (1.0 - matLastik * 0.55));
+              float targetRough = mix(0.74, 0.28, puddle * (1.0 - matLastik * 0.55));
               roughnessFactor = mix(roughnessFactor, targetRough, uIslak * 0.85);
             } else if (uIslak > 0.01) {
-              roughnessFactor = mix(roughnessFactor, 0.52, uIslak * 0.5);
+              roughnessFactor = mix(roughnessFactor, mix(.79,.35,smoothstep(.12,.72,sin(vPistXZ.x*.19)*cos(vPistXZ.y*.17))), uIslak * 0.68);
             }`);
       };
       yolMat.customProgramCacheKey = () => "gokart-pist-asfalt-v1";
@@ -217,11 +254,11 @@ export default function gokartKur(O) {
       // Bordürler (aşınmış kırmızı / kırık beyaz) ve kenar çizgileri
       const bordurMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, metalness: 0.02, side: THREE.DoubleSide });
       const bSag = new THREE.Mesh(seritGeoYap(YOLW, YOLW + 0.88, 0.055, 2, 2, (i, kc) => {
-        kc.setHex(Math.floor(i / 3) % 2 ? 0xa83c36 : 0xcbc7be);
+        kc.setHex(Math.floor(i / 3) % 2 ? 0x9d482f : 0xbdb9b2);
         return [kc.r, kc.g, kc.b];
       }), bordurMat);
       const bSol = new THREE.Mesh(seritGeoYap(-YOLW - 0.88, -YOLW, 0.055, 2, 2, (i, kc) => {
-        kc.setHex(Math.floor(i / 3) % 2 ? 0xa83c36 : 0xcbc7be);
+        kc.setHex(Math.floor(i / 3) % 2 ? 0x9d482f : 0xbdb9b2);
         return [kc.r, kc.g, kc.b];
       }), bordurMat);
       // Silik beyaz kenar çizgileri (sarı oyuncak kesik çizgi yerine)
@@ -340,7 +377,25 @@ export default function gokartKur(O) {
       }
       g.add(ag(o));
       yagmurKur(g);
-      ufukDekor(g, 74, "park");
+      // Korkuluk ve tel, aynı pist eğrisini izler. Ev yerine dışarıda doğal ağaç kuşağı.
+      const guvenlik = [], celikRenk = 0x747c7a;
+      for(const side of [-1,1]) {
+        const kenar = i => {const [x,z]=YOL[i], [a,b]=TEG[i];return [x-b*side*(DUVAR+1.08),z+a*side*(DUVAR+1.08)];};
+        for(let i=0;i<N;i+=2) {
+          const [x,z]=kenar(i), [X,Z]=kenar((i+2)%N);
+          const aci=Math.atan2(X-x,Z-z), boy=Math.hypot(X-x,Z-z)+.045;
+          kutu(guvenlik,celikRenk,(x+X)*.5,.81,(z+Z)*.5,.112,.138,boy,0,aci);
+          kutu(guvenlik,0x515b5d,x,.84,z,.094,1.68,.094);
+          if(i%4===0)kutu(guvenlik,0x9b583c,x,.61,z,.18,.18,.19);
+        }
+      }
+      g.add(ag(guvenlik));
+      const kusak=[];
+      for(let i=0;i<24;i++) {
+        const a=i*2.399963,d=76+((i*.618)%1)*29;
+        K.cevre.agacL(kusak, Math.cos(a)*d, Math.sin(a)*d,1.08+(i%7)*.16,"yaprak");
+      }
+      g.add(ag(kusak));
     }
     function enYakin(k) {
       let bi = k.idx, bd = 1e9; for (let d = -14; d <= 14; d++) { const i = (k.idx + d + N) % N, dx = k.x - YOL[i][0], dz = k.z - YOL[i][1], q = dx * dx + dz * dz; if (q < bd) { bd = q; bi = i; } }
@@ -349,10 +404,10 @@ export default function gokartKur(O) {
     }
     function sahne_(dt) {
       const zm = O.zaman();
-      karts.forEach((k, i) => { k.g.position.set(k.x, Math.abs(k.v) > 1 ? Math.sin(zm * 40 + i) * 0.01 : 0, k.z); k.g.rotation.set(0, k.a, k.sal * 0.1); K.cevre.tekerDondur(k.g.children[0], -k.v * dt / k.g.children[0].scale.z); });
+      karts.forEach((k, i) => { k.g.position.set(k.x, Math.abs(k.v) > 1 ? Math.sin(zm * 40 + i) * 0.01 : 0, k.z); k.g.rotation.set(0, k.a, k.sal * 0.1); K.cevre.tekerDondur(k.g, k.v * dt); });
       yagmurGuncelle(dt);
-      if (!iki) { kamAyarla(kamB[0], karts[0], 7.8, 5.4, 6, 0.5); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { kamAyarla(kamB[0], karts[0], 8, 5.6, 6, 0.5); kamAyarla(kamB[1], karts[1], 8, 5.6, 6, 0.5); O.hPoz.set(0, 60, 40); O.hBak.set(0, 0, 0); O.ikiTakip({ x: karts[0].x, z: karts[0].z }, { x: karts[1].x, z: karts[1].z }, { y: 6, geri: 8, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
+      if (!iki) { kamAyarla(kamB[0], karts[0], 5.3, 2.15, 7.2, 0.82); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else { kamAyarla(kamB[0], karts[0], 5.7, 2.45, 7.0, 0.66); kamAyarla(kamB[1], karts[1], 5.7, 2.45, 7.0, 0.66); O.hPoz.set(0, 60, 40); O.hBak.set(0, 0, 0); O.ikiTakip({ x: karts[0].x, z: karts[0].z }, { x: karts[1].x, z: karts[1].z }, { y: 6, geri: 8, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
     }
     function siraHesapla() { const l = karts.map((k, i) => i).sort((a, b) => (karts[b].bitti ? 1e6 - karts[b].bitisSn : karts[b].prog) - (karts[a].bitti ? 1e6 - karts[a].bitisSn : karts[a].prog)); l.forEach((id, r) => { karts[id].sira = r + 1; }); }
     function yaz() {
@@ -372,18 +427,18 @@ export default function gokartKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); karts = []; const n = iki ? 2 : 4;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(iki ? O.boya(i) : RENK[i], i); s.bot = !iki && i > 0; grup.add(s.g); karts.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(iki ? O.boya(i) : RENK[i]); s.bot = !iki && i > 0; grup.add(s.g); karts.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         islakDugmeKur();
-        islakAyarla(false);
+        islakAyarla(true);
         karts.forEach((k, i) => {
           const gi = N - 4 - Math.floor(i / 2) * 5, yan = (i % 2 ? 1 : -1) * 2.4, c = YOL[gi], t = TEG[gi], nn = [-t[1], t[0]];
           Object.assign(k, { x: c[0] + nn[0] * yan, z: c[1] + nn[1] * yan, a: Math.atan2(t[0], t[1]), y: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sal: 0, idx: gi, tur: -1, prog: -N + gi, mes: 0, yan, meter: 1, turbo: 0, bitti: false, bitisSn: 0, sira: i + 1, hiz: 0.9 + i * 0.07 + (O.Z().zor ? 0.08 : O.Z().kolay ? -0.08 : 0), en: { onc: null, e: 0 } });
         });
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach(q => { if (q?.kok) q.kok.visible = false; else if (q) q.visible = false; });
-        geri = 3.4; bitis = false; bitirildi = false; bitisT = 0; t0 = 0; O.fov(66); siraHesapla(); sahne_(0.016); yaz();
+        geri = 3.4; bitis = false; bitirildi = false; bitisT = 0; t0 = 0; O.fov(iki?66:60); siraHesapla(); sahne_(0.016); yaz();
       },
       kapat() {
         islakAyarla(false);
