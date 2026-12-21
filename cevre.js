@@ -748,38 +748,6 @@ export default function cevreKur(O) {
   const gorunur = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   function seritKaydir(adim) { for (const s of seritler) if (gorunur(s.g)) s.kaydir(adim); }
 
-  let kosuUfku;
-  function kosuUfukGoster(etkin) {
-    if (!etkin) { if (kosuUfku) kosuUfku.g.visible = false; return; }
-    if (!kosuUfku) {
-      const BOY = 14 * 7.3;
-      kosuUfku = kayanSerit(l => {
-        for (const yan of [-1, 1]) {
-          for (let i = 0; i < 14; i++) {
-            const x = yan * (16.5 + i % 3 * 3.8), z = 9 - i * 7.3;
-            if (i % 2) yaprakAgacParca(l, x, z, 0.83 + i % 4 * 0.14);
-            else camAgacParca(l, x, z, 1 + i % 3 * 0.23);
-            kayaL(l, x - yan * 2.7, z + 1.8, 0.7 + i % 3 * 0.23);
-            caliL(l, x - yan * 4, z - 1.9, 0.72);
-            if(i<10){
-              const xK=yan*(7.35+i%3*.86);
-              O.N.kayaL(l,xK,-.29,z+.46,1.38+i%3*.48,.72+i%4*.39,1.51,0x645e55,true,i*.59);
-              cayirL(l,xK-yan*.78,z-1.2,.83+i%4*.12);
-              if(i%3===1)boruL(l,0x534535,xK-yan*.81,.17,z-1.6,xK+yan*1.18,.36,z+.95,.179);
-            }
-          }
-          for (let i = 0; i < 7; i++) {      // arka orman kuşağı: sık iğne yapraklılar + kayalık çıkıntılar (yeşil kubbe tepe yok)
-            const x = yan * (27 + i % 3 * 6), z = 8 - i * BOY / 7;
-            for (let j = 0; j < 3; j++) uzakCamL(l, x + yan * (j % 2) * 3.5 + Math.sin(j * 2.3 + i) * 2.5, z - j * 2.9, 1.45 + (i + j) % 3 * 0.32, i+j+.7);
-            O.N.kayaL(l, x - yan * 3, 0, z - 4, 3.2 + i % 2, 2.2 + i % 3 * 0.6, 3.6, 0x6f6a61);
-            O.N.kayaL(l, x - yan * 1.2, 0, z - 6.2, 1.6, 1.1, 1.8, 0x7c766c, false);
-          }
-        }
-      }, BOY, dogal, 20);
-      O.sahne.add(kosuUfku.g);
-    }
-    kosuUfku.sifirla(); kosuUfku.g.visible = true;
-  }
 
   let oda;
   // Yetişkin loft stüdyo: tuğla duvar, çelik çerçeveli fabrika penceresi, kiriş, sarkan lambalar, spor köşesi.
@@ -1147,5 +1115,5 @@ export default function cevreKur(O) {
     return go;
   }
 
-  return { baligiYap, yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kosuUfukGoster, kayanSerit, seritKaydir, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, trafikAraba, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, uzakCamL, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor, bahceliEvGeo, EV_RENK };
+  return { baligiYap, yolcuYap, yildizL, kaportaAg, arkaDonanim, boruL, tekerTak, tekerDondur, kayanSerit, seritKaydir, suMalzeme, surIsle, kuleIsle, odaGoster, kusYap, kusCirp, arabaYap, arabaGeo, trafikAraba, bankL, kasaL, varilL, cayirL, kaplama, binaL, BOX, kutu, silL, kureL, koniL, suDoku, gezegen, salonGoster, dogal, yuzey, tasGeo, kayaGeo, yaprakAgacParca, camAgacParca, uzakCamL, palmiyeParca, yaprakAgacGeo, camAgacGeo, palmiyeGeo, agacL, caliL, kayaL, bulutL, evL, lambaL, teker, konL, citYap, ufukDekor, bahceliEvGeo, EV_RENK };
 }

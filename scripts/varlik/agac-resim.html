@@ -1,0 +1,14 @@
+<!doctype html><meta charset=utf-8><canvas id=c></canvas>
+<script type="importmap">{"imports":{"three":"/n/three/build/three.module.js","three/addons/":"/n/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from "three"; import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js"; import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
+const r=new T.WebGLRenderer({canvas:document.getElementById("c"),alpha:true,antialias:false,premultipliedAlpha:false,preserveDrawingBuffer:true}); r.setClearColor(0,0); r.outputColorSpace=T.SRGBColorSpace;
+const L=new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder); const tl=new T.TextureLoader(), tx={};
+const dk=async(u)=>tx[u]||(tx[u]=await new Promise((o,h)=>tl.load(u,t=>{t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;o(t);},0,h)));
+window.cek=async(ad,B,W,H,yp)=>{ const j=await L.loadAsync("/r/assets/model/"+ad+".glb"), s=new T.Scene(), g=j.scene; s.add(g); const isler=[];
+  g.traverse(n=>{ if(!n.isMesh) return; if(/_L\d/.test(n.name)||/_L\d/.test(n.parent.name)){n.visible=false;return;} const m=n.material.name; const yap=m.startsWith("@yaprak"); isler.push(dk("/r/assets/doku/"+(yap?"yaprak-"+(yp||m.split(":")[1]):m.endsWith("mese")?"kabukMese-r":"kabuk-r")+".webp").then(t=>{ n.material=new T.MeshBasicMaterial({map:t,vertexColors:false,alphaTest:yap?.35:0,side:T.DoubleSide}); n.material.onBeforeCompile=q=>{ q.vertexShader=q.vertexShader.replace("#include <common>","#include <common>\nattribute vec3 color; varying vec3 vK; varying vec3 vNn;").replace("#include <project_vertex>","#include <project_vertex>\nvK=vec3(color.r); vNn=normal;"); q.fragmentShader=q.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vK; varying vec3 vNn;").replace("#include <map_fragment>","#include <map_fragment>\ndiffuseColor.rgb*=vK*(.72+.28*clamp(vNn.y*.6+.55,0.,1.));"); }; })); }); await Promise.all(isler);
+  const S=2, c=new T.OrthographicCamera(-B.en,B.en,B.boy*1.02,0,-50,50); r.setSize(W*3*S,H*S,false); r.setScissorTest(true); r.setClearColor(0,0); r.clear();
+  for(let q=0;q<3;q++){ const a=q*Math.PI/3; c.position.set(Math.sin(a),0,Math.cos(a)); c.up.set(0,1,0); c.lookAt(0,0,0); c.updateMatrixWorld(); r.setViewport(q*W*S,0,W*S,H*S); r.setScissor(q*W*S,0,W*S,H*S); r.render(s,c); }
+  return r.domElement.toDataURL("image/png"); };
+window.hazir=1;
+</script>

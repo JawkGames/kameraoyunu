@@ -133,7 +133,7 @@ export default function kaplamaKur(O) {
   function etkinZeminler(sahne, oyun, ortak, yol) {
     const temel = oyun.id.replace(/2$/, ""), tur = turBul(oyun);
     uygula(ortak.material, tur);
-    uygula(yol.material, "salon");
+    if (yol) uygula(yol.material, "salon");
     if (["sorf", "tekne", "uzay"].includes(temel)) return;
     sahne.traverseVisible(o => {
       const g = o.geometry, m = o.material;

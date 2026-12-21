@@ -11,7 +11,7 @@ KOK = Path(__file__).resolve().parents[2]; CIK = KOK / "assets/doku"; CIK.mkdir(
 CACHE = Path(os.environ.get("VARLIK_CACHE", "/home/claude/kaynak/cache")); CACHE.mkdir(parents=True, exist_ok=True)
 # ad: (kaynak, kimlik, piksel, ölçü_m (None: kaynaktan), ek ayar)
 TABLO = {
-  "ormanZemin": ("ph", "brown_mud_leaves_01", 1024), "yosun": ("ph", "forrest_ground_01", 1024), "patika": ("ph", "stony_dirt_path", 1024), "toprak": ("ph", "forest_ground_04", 1024),
+  "ormanZemin": ("ph", "forest_leaves_02", 1024), "yosunKalin": ("acg", "Moss002", 512, 1.0), "yosun": ("ph", "forrest_ground_01", 1024), "patika": ("ph", "stony_dirt_path", 1024), "toprak": ("ph", "forest_ground_04", 1024),
   "cim": ("ph", "leafy_grass", 1024), "cimKaya": ("ph", "aerial_grass_rock", 1024),
   "asfalt": ("ph", "asphalt_02", 1024), "pist": ("ph", "asphalt_pit_lane", 1024),
   "kar": ("ph", "snow_02", 1024), "karIz": ("ph", "snow_01", 1024),

@@ -14,7 +14,7 @@ const indir = (u, h) => { if (!fs.existsSync(h) || fs.statSync(h).size < 200) { 
 async function kaynakAl(k) {      // → { doc, lisans }
   const [tur, id] = [k.slice(0, k.indexOf(":")), k.slice(k.indexOf(":") + 1)];
   if (tur === "ph") {
-    const f = JSON.parse(fs.readFileSync(indir("https://api.polyhaven.com/files/" + id, `${CACHE}/ph-${id}.json`))), b = JSON.parse(fs.readFileSync(indir("https://api.polyhaven.com/info/" + id, `${CACHE}/phi-${id}.json`))), g = f.gltf["1k"].gltf, kl = `${CACHE}/m-${id}`;
+    const f = JSON.parse(fs.readFileSync(indir("https://api.polyhaven.com/files/" + id, `${CACHE}/ph-${id}.json`))), b = JSON.parse(fs.readFileSync(indir("https://api.polyhaven.com/info/" + id, `${CACHE}/phi-${id}.json`))), coz = kaynakAl.coz || "1k", g = f.gltf[coz].gltf, kl = `${CACHE}/m-${id}${coz === "1k" ? "" : "-" + coz}`;
     const ana = indir(g.url, `${kl}/${id}.gltf`); for (const [y, d] of Object.entries(g.include)) indir(d.url, `${kl}/${y}`);
     return { doc: await io.read(ana), lisans: { ad: b.name, yazar: Object.keys(b.authors || {}).join(", "), url: "https://polyhaven.com/a/" + id, lisans: "CC0" } };
   }
@@ -37,9 +37,9 @@ function parcala(doc, a) {
   for (const q of L) { const pa = q.p.getAttribute("POSITION"), e = []; q.P = new Float32Array(pa.getCount() * 3); const kb = kv.get(q.g) || new T.Box3(); for (let i = 0; i < pa.getCount(); i++) { pa.getElement(i, e); v.fromArray(e).applyMatrix4(q.m).toArray(q.P, i * 3); kutu.expandByPoint(v); kb.expandByPoint(v); } kv.set(q.g, kb); }
   if (!L.length) throw new Error("ağ kalmadı");
   const b = a.kutuParca ? kv.get(a.kutuParca) : kutu, s = b.getSize(new T.Vector3()), o = b.getCenter(new T.Vector3()); let k = a.olcek || 1; if (a.boy) k = a.boy / s[a.eksen || "y"]; if (a.enb) k = a.enb / Math.max(s.x, s.y, s.z);
-  const kay = new T.Vector3(-o.x, a.taban === "orta" ? -o.y : a.taban === "ust" ? -b.max.y : -b.min.y, -o.z); if (a.merkezsiz) kay.set(0, 0, 0); if (a.kay) kay.add(new T.Vector3(...a.kay).multiplyScalar(1 / k));
+  const kay = new T.Vector3(-o.x, a.taban === "orta" ? -o.y : a.taban === "ust" ? -b.max.y : -b.min.y, -o.z); if (a.merkezsiz || a.parcaTaban) kay.set(0, 0, 0); if (a.otele) kay.add(new T.Vector3(...a.otele).multiplyScalar(1 / k));
   const buf = kok.listBuffers()[0] || doc.createBuffer(), yS = doc.createScene("sahne"), nm = new T.Matrix3(), grup = new Map(), bilgi = {};
-  for (const q of L) { let G = grup.get(q.g); if (!G) { const kb = kv.get(q.g), c = kb.getCenter(new T.Vector3()).add(kay).multiplyScalar(k), piv = q.g === "govde" ? new T.Vector3() : a.mil?.[q.g] ? new T.Vector3(...a.mil[q.g]) : c; G = { ad: q.g, piv, mat: new Map() }; grup.set(q.g, G); bilgi[q.g] = { m: piv.toArray().map(x => +x.toFixed(4)), e: kb.getSize(new T.Vector3()).multiplyScalar(k).toArray().map(x => +x.toFixed(4)) }; } const mt = q.p.getMaterial(); (G.mat.get(mt) || G.mat.set(mt, []).get(mt)).push(q); }
+  for (const q of L) { let G = grup.get(q.g); if (!G) { const kb = kv.get(q.g), c = kb.getCenter(new T.Vector3()).add(kay).multiplyScalar(k), piv = q.g === "govde" ? new T.Vector3() : a.mil?.[q.g] ? new T.Vector3(...a.mil[q.g]) : c; if (a.parcaTaban && q.g !== "govde") piv.y = 0; G = { ad: q.g, piv, mat: new Map() }; grup.set(q.g, G); bilgi[q.g] = { m: piv.toArray().map(x => +x.toFixed(4)), e: kb.getSize(new T.Vector3()).multiplyScalar(k).toArray().map(x => +x.toFixed(4)) }; } const mt = q.p.getMaterial(); (G.mat.get(mt) || G.mat.set(mt, []).get(mt)).push(q); }
   for (const G of grup.values()) { const mesh = doc.createMesh(G.ad);
     for (const [mt, qs] of G.mat) { let n = 0; for (const q of qs) n += q.p.getAttribute("POSITION").getCount(); const P = new Float32Array(n * 3), N = new Float32Array(n * 3), uv = qs.some(q => q.p.getAttribute("TEXCOORD_0")) ? new Float32Array(n * 2) : null, C = a.renkKose && qs.some(q => q.p.getAttribute("COLOR_0")) ? new Float32Array(n * 3).fill(1) : null, I = []; let of = 0; const e = [];
       for (const q of qs) { const c = q.p.getAttribute("POSITION").getCount(), na = q.p.getAttribute("NORMAL"), ua = q.p.getAttribute("TEXCOORD_0"), ca = q.p.getAttribute("COLOR_0"), ters = q.m.determinant() < 0; nm.getNormalMatrix(q.m);
@@ -51,19 +51,25 @@ function parcala(doc, a) {
     yS.addChild(doc.createNode(G.ad).setMesh(mesh).setTranslation(G.piv.toArray())); }
   for (const s0 of kok.listScenes()) if (s0 !== yS) s0.dispose(); kok.setDefaultScene(yS); return { olcu: s.multiplyScalar(k).toArray().map(x => +x.toFixed(3)), parca: bilgi };
 }
+// Yumuşak normal (konumu aynı köşeler ortaklaşır): sadeleştirmeden sonra
+function normalHesapla(doc) { for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) { const P = p.getAttribute("POSITION").getArray(), I = p.getIndices().getArray(), n = P.length / 3, es = new Map(), kim = new Int32Array(n); for (let i = 0; i < n; i++) { const k = P[i * 3].toFixed(4) + "," + P[i * 3 + 1].toFixed(4) + "," + P[i * 3 + 2].toFixed(4); if (!es.has(k)) es.set(k, i); kim[i] = es.get(k); }
+  const N = new Float32Array(n * 3), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(); for (let i = 0; i < I.length; i += 3) { a.fromArray(P, I[i] * 3); b.fromArray(P, I[i + 1] * 3).sub(a); c.fromArray(P, I[i + 2] * 3).sub(a); b.cross(c); for (let j = 0; j < 3; j++) { const q = kim[I[i + j]] * 3; N[q] += b.x; N[q + 1] += b.y; N[q + 2] += b.z; } } for (let i = 0; i < n; i++) { a.fromArray(N, kim[i] * 3).normalize(); if (kim[i] === i) continue; a.toArray(N, i * 3); } for (let i = 0; i < n; i++) if (kim[i] === i) { a.fromArray(N, i * 3).normalize().toArray(N, i * 3); }
+  p.setAttribute("NORMAL", doc.createAccessor().setType("VEC3").setArray(N).setBuffer(doc.getRoot().listBuffers()[0])); } }
 async function yap(ad) {
-  const a = TARIF[ad]; if (!a) throw new Error("tarif yok: " + ad); const { doc, lisans } = await kaynakAl(a.kay), kok = doc.getRoot(); doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
+  const a = TARIF[ad]; if (!a) throw new Error("tarif yok: " + ad); kaynakAl.coz = a.coz; const { doc, lisans } = await kaynakAl(a.kay), kok = doc.getRoot(); doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
   const once = tri(doc); await doc.transform(dequantize(), metalRough());
   if (!a.anim) for (const x of kok.listAnimations()) x.dispose();
   let bilgi = null; if (!a.iskelet) bilgi = parcala(doc, a); else for (const n of kok.listNodes()) if (n.getMesh() && a.sil?.test(n.getName())) n.dispose();
   if (a.iskelet && a.animTut) for (const x of kok.listAnimations()) if (!a.animTut.test(x.getName())) x.dispose();
   for (const m of kok.listMeshes()) for (const p of m.listPrimitives()) for (const s of p.listSemantics()) if (s === "TANGENT" || /TEXCOORD_[1-9]/.test(s) || s.startsWith("COLOR_") && !a.renkKose) p.setAttribute(s, null);
   for (const m of kok.listMaterials()) { const d = a.mat?.(m, m.getName(), T); if (a.dokusuz?.test(m.getName())) { m.setBaseColorTexture(null).setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null); } if (a.normalsiz) m.setNormalTexture(null); }
+  if (a.normalYeni) for (const m of kok.listMeshes()) for (const p of m.listPrimitives()) p.setAttribute("NORMAL", null);
   await doc.transform(prune({ keepAttributes: false, keepLeaves: !!a.iskelet }), dedup(), weld());
   const n1 = tri(doc), hedef = a.tri || n1;
   if (n1 > hedef * 1.05) await doc.transform(simplify({ simplifier: MeshoptSimplifier, ratio: hedef / n1, error: a.hata ?? .01, lockBorder: false }));
   // Uzak kademeler: aynı ağların sadeleştirilmiş kopyaları (_L1, _L2 adlı düğümler; V.sacilim ve V.kopya kullanır)
   if (a.kademe) { const sh = kok.getDefaultScene(), taban = sh.listChildren().slice(), n2 = tri(doc); let i = 0; for (const t of a.kademe) { i++; for (const n of taban) { const m = n.getMesh(), y = doc.createMesh(m.getName() + "_L" + i); for (const p of m.listPrimitives()) { const pa = p.getAttribute("POSITION").getArray(), ix = Uint32Array.from(p.getIndices().getArray()), of = Math.max(12, Math.floor(ix.length * Math.min(1, t / n2) / 3) * 3); const [yi] = (a.kaba ? MeshoptSimplifier.simplifySloppy : MeshoptSimplifier.simplify)(ix, Float32Array.from(pa), 3, of, a.kaba ? null : a.kademeHata ?? .08, ...(a.kaba ? [] : [[]])); const q = p.clone().setIndices(doc.createAccessor().setType("SCALAR").setArray(new Uint32Array(yi)).setBuffer(kok.listBuffers()[0])); y.addPrimitive(q); } sh.addChild(doc.createNode(n.getName() + "_L" + i).setMesh(y).setTranslation(n.getTranslation())); } } }
+  if (a.normalYeni) normalHesapla(doc, a.normalYeni === 1 ? 180 : a.normalYeni);
   if (a.anim) await doc.transform(resample());
   const px = a.doku || 1024; await doc.transform(textureCompress({ encoder: sharp, targetFormat: "webp", resize: [px, px], quality: a.kal || 82, slots: /^(?!normalTexture)/ }), textureCompress({ encoder: sharp, targetFormat: "webp", resize: [a.dokuN || px, a.dokuN || px], quality: 86, slots: /^normalTexture/ }));
   if (a.ek) await a.ek(doc, T, sharp);

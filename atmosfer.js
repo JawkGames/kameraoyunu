@@ -8,8 +8,8 @@ import { golgeSisKur, ORTAK } from "./golge-sis.js";
 // gunes: { yon (yoksa fotoğraftan), renk, siddet, yumusak 0..2 }, golge: kademe mesafeleri, sis: { renk, yakin, uzak, yogun, azal, taban, gok (gökten renk payı), isin }
 // g: görüntü hattı (cizim-hatti.js GORUNUM0): poz pozlama, kontrast, doygun, golgeTon / isikTon renk, tasma ışık taşması, huzme güneş huzmesi
 export const TEMA = {
-  orman: { gok: "sisliCam", don: 20, guc: 1, ortam: .95, yerRenk: [.10, .12, .06], gunes: { yon: [.42, .74, -.52], renk: [1, .93, .80], siddet: 3.4, yumusak: 1 }, golge: [10, 34, 90],
-    sis: { renk: [.62, .68, .66], yakin: 40, uzak: 150, yogun: .010, azal: .05, taban: 0, gok: .85, isin: .16 }, g: { poz: .62, tasma: .10, kontrast: 1.16, doygun: 1.12, golgeTon: [.97, 1.0, 1.03], isikTon: [1.03, 1.0, .96], huzme: .16, vinyet: .26 } },
+  orman: { gok: "sisliCam", don: 20, guc: .9, ortam: .8, yerRenk: [.07, .08, .035], gunes: { yon: [.50, .66, -.56], renk: [1, .90, .72], siddet: 6.4, yumusak: 1 }, golge: [10, 34, 90],
+    sis: { renk: [.55, .61, .58], yakin: 60, uzak: 190, yogun: .0075, azal: .045, taban: 0, gok: .9, isin: .30 }, g: { poz: .76, ao: 1, aoUzak: 26, tasma: .08, kontrast: 1.30, doygun: 1.18, golgeTon: [.95, 1.0, 1.04], isikTon: [1.05, 1.0, .93], huzme: .20, vinyet: .30 } },
   kale: { gok: "aksam", don: 205, guc: .8, ortam: .8, yerRenk: [.16, .13, .10], gunes: { yon: [-.62, .36, -.70], renk: [1, .66, .38], siddet: 4.2 }, golge: [9, 28, 80],
     sis: { renk: [.42, .38, .36], yakin: 60, uzak: 230, yogun: .006, azal: .06, taban: 0, gok: .7, isin: .35 }, g: { poz: .74, tasma: .14, kontrast: 1.2, doygun: 1.1, golgeTon: [.92, .98, 1.08], isikTon: [1.06, 1.0, .92], vinyet: .32, huzme: .1 } },
   aksamYol: { gok: "aksam", don: 128, guc: .95, ortam: .95, yerRenk: [.08, .08, .09], gunes: { yon: [-.34, .20, -.92], renk: [1, .58, .30], siddet: 3.6 }, golge: [14, 42, 120],

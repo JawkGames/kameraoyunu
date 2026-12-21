@@ -1,13 +1,23 @@
 {
  "ormanZemin": {
   "m": [
-   1.3,
-   1.3
+   3.001,
+   3.001
   ],
   "e": 0,
   "px": 1024,
-  "kaynak": "https://polyhaven.com/a/brown_mud_leaves_01",
+  "kaynak": "https://polyhaven.com/a/forest_leaves_02",
   "yazar": "Rob Tuytel"
+ },
+ "yosunKalin": {
+  "m": [
+   1.0,
+   1.0
+  ],
+  "e": 0,
+  "px": 512,
+  "kaynak": "https://ambientcg.com/view?id=Moss002",
+  "yazar": "ambientCG"
  },
  "yosun": {
   "m": [

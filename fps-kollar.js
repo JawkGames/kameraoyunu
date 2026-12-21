@@ -91,6 +91,8 @@ export function fpsKollarKur(O) {
   }
   function sifirla() { oyuncular.forEach(o => { o.d.l = o.d.r = o.d.ls = o.d.rs = 0; o.pz = [null, null]; }); }
   function gizle() { oyuncular.forEach(o => { o.g.visible = false; }); }
+  // Oyun açılırken: kol modeli ilk karede hazır olsun
+  function onYukle(oyun) { if (!fpsKollarGerekir(oyun?.id)) return; for (const i of oyun.ikiKisi ? [0, 1] : [0]) { let q = null; try { q = oyun.fpsPoz?.(i); } catch (e) {} const ad = q?.tutus || TEMA[oyun.id.replace(/2$/, "")] || "normal", st = STIL[ad] || STIL.normal, o = oyuncular[i]; if (o.rig.has(ad)) continue; const R = rigYap(st.rig, { renk: st.renk }); R.g.visible = false; o.rig.set(ad, R); o.g.add(R.g); if (ad === "lamba" && !o.lamba) { o.lamba = onKat(fpsLambaYap(O)); o.g.add(o.lamba); } } }
   // Çizimden hemen önce: kolları bu kameranın önüne koy. Kol yoksa false.
   function hazirla(kamera, oyun, durum, D, zaman, i, en) {
     gizle(); if (durum !== "oyun" || !fpsKollarGerekir(oyun?.id)) return false;
@@ -107,6 +109,8 @@ export function fpsKollarKur(O) {
     for (let j = 0; j < 2; j++) {
       const yon = j ? 1 : -1, yuk = j ? d.r : d.l, yan = j ? d.rs : d.ls, p = q?.poz?.[j], K = v2.set(yon * (gen + yan * .022) - yon * .04 * egil, -.250 + yuk * .071 + kalk + yon * sal * .7 + .042 * egil, -.430 - yuk * .056 + yon * sal * 1.4 - .027 * egil).clone();
       e1.set(.30 + yuk * .43 + yon * sal * (hareket ? 4.2 : 5) + egil * .14, yon * (hareket ? .34 : yakin ? .14 : .20), (hareket ? -yon * 1.28 : 0) - yon * (.105 + yan * .12));
+      if (hareket) {      // depar koşusu: yumruk önde göğüs hizasına çıkar, geride kadrajdan iner; eğilince eller alçalır, zıplayınca öne uzanır
+        const f = zaman * 9.7 + (j ? Math.PI : 0), u = Math.sin(f), on = Math.max(0, u), b = 1 - egil * .55; K.set(yon * (gen * .92 - .075 * on * b), -.205 + .105 * u * b + .012 * Math.cos(f * 2) + yuk * .05 - .02 * egil, -.405 - .085 * u * b); e1.set(.42 + .62 * u * b, yon * (.30 + .30 * on), -yon * (1.18 - .22 * on)); }
       if (lam && j === 0) { K.set(-gen * 1.06, -.075 + sal, -.47); e1.set(.12, -.26, .20); }
       else if (sop) { const x = yon * .216 * o.sopa.scale.x; e1.set(.14, yon * .08, sopaEgi - yon * .19); q1.setFromEuler(e1); K.set(x * Math.cos(sopaEgi), o.sopa.position.y + x * Math.sin(sopaEgi), o.sopa.position.z).sub(v3.set(EL_TUT[0] * yon, EL_TUT[1], EL_TUT[2]).applyQuaternion(q1)); }
       else if (ad === "pole") { K.set(yon * gen * 1.18, -.19 + yon * sal, -.46); e1.set(.57, yon * -.28, -yon * .49); }
@@ -118,5 +122,5 @@ export function fpsKollarKur(O) {
     }
     return true;
   }
-  return { hazirla, gizle, sifirla, elYap, onKat, onMalzeme, rigYap, kolKoy, izdusum };
+  return { hazirla, onYukle, gizle, sifirla, elYap, onKat, onMalzeme, rigYap, kolKoy, izdusum };
 }

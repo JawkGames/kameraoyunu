@@ -542,7 +542,7 @@ export default function oyunlar2Kur(O) {
     const EL_EL = { ustX: 1.14, ustZ: 0.73, tasX: -0.18, tasZ: 2.42, dir: 0.25 };
     const OMUZ_Y = 1.45 - O.KALCA_Y, OMUZ_Z = 0.28, DINO_MES = [KO.DINO_BAS, 4.7, 2.7, KO.DINO_ISIR];
     const GERI = 2, YETIS = 0.4, AKMA_SN = 0.42;      // vurulunca geri düşme (birim), yetişme hızı (birim/sn), yatık dururken şerit kayma aralığı
-    let grup, ks, pl, yanSirt, nesneler = [], havuz = {}, sure, mesafe, sonraki, zOlcek, ustI, bitisT, kazanan, sonuc;
+    let grup, ks, pl, nesneler = [], havuz = {}, sure, mesafe, sonraki, zOlcek, ustI, bitisT, kazanan, sonuc;
     const D2 = O.yeniDurus(), Dx = () => [D, D2];
     const goz = [0,1].map(()=>({poz:new THREE.Vector3(),bak:new THREE.Vector3()}));
 
@@ -551,12 +551,9 @@ export default function oyunlar2Kur(O) {
       const h = havuz[geo] || (havuz[geo] = []);
       let m = h.pop();
       if (!m) {
-        const tur={kutuk:"ahsap",sandik:"ahsap",varil:"boyaliCelik",tasDuvar:"beton",kemer:"beton",sutun:"beton",kaya:"beton"}[geo];
-        const form=O.G[geo];
-        m=new THREE.Mesh(tur?dekor.dokuluGeo(form):form,tur?dekor.malzeme(tur,0xffffff,true):mPlastik);
-        m.castShadow=m.receiveShadow=true;grup.add(m);
+        m = O.orman.engelYap(geo, sx); grup.add(m);      // boydan boya engel 5 şeride göre kurulur
       }
-      m.visible = true; m.position.set(x, 0, z); m.scale.set(sx, 1, 1); m.rotation.y = tip === "blok" ? (Math.random() - 0.5) * 0.8 : 0;
+      m.visible = true; m.position.set(x, 0, z); m.rotation.y = tip === "blok" ? (Math.random() - 0.5) * 0.8 : 0;
       nesneler.push({ ag: m, tip, geo, x, z, yari, gec: [false, false], teh: [0, 0], aktif: true });
     }
     function birak(n) { n.aktif = false; n.ag.visible = false; havuz[n.geo].push(n.ag); }
@@ -636,15 +633,21 @@ export default function oyunlar2Kur(O) {
       for (let j = 0; j < k.orguler.length; j++) { const yon = j ? 1 : -1; k.orguler[j].rotation.x = 0.35 + 0.3 * Math.sin(s.faz * 2 + j) + wH * -0.8; k.orguler[j].rotation.z = yon * (0.12 + 0.12 * Math.abs(sn)) - s.vxY * 0.06; }
       if (k !== O.karakter()) O.durusUygula(k, Dd);
     }
-    function dinoCiz(s, f) {
-      const d = s.dino; d.visible = s.dm < 9; if (!d.visible) return;
-      d.position.set(s.ox * (s.yakalandi ? 1 : 0.9), 0, s.zK + s.dm);
-      O.dinoAdim(d, f, s.yakalandi);
+    // Her oyuncunun peşinde kendi T-Rex'i (orman.js); yakalanan arkasına düşüp döner, dinozor kükrer ve ısırır
+    function dinoCiz(s, dt) {
+      const d = s.dino;
+      if (s.yakalandi) {
+        const t = bitisT; d.kok.visible = true; if (t < .5) d.kos(1.1); else if (!s.kukredi) { s.kukredi = true; d.isirT(); O.cal("dinoIsir", 1); O.sarsinti(.5); }
+        d.kok.position.set(s.ox + .2, 0, s.zK + 9.5 - 5.2 * sinirla(t / .8, 0, 1)); d.kok.rotation.y = 0; d.guncelle(dt); return;
+      }
+      d.kok.visible = s.dm < 9; if (!d.kok.visible) return;
+      d.kos(1); d.kok.position.set(s.ox, 0, s.zK + s.dm + 4.2); if (d.guncelle(dt)) O.cal("dinoAdim", .4);
     }
     function sahne_(dt) {
-      const f = O.zaman() * 11, tasi = [pl[1].ust, pl[0].ust];
-      pl.forEach((s, i) => { durusYaz(s, ks[i], Dx()[i], s.yakalandi ? 0 : tasi[i]); ks[i].kok.visible = s.zK < 16 && (!s.sendele || s.yakalandi || Math.floor(s.sendele * 12) % 2 === 0); dinoCiz(s, f + i); });
+      const tasi = [pl[1].ust, pl[0].ust];
+      pl.forEach((s, i) => { durusYaz(s, ks[i], Dx()[i], s.yakalandi ? 0 : tasi[i]); ks[i].kok.visible = s.zK < 16 && (!s.sendele || s.yakalandi || Math.floor(s.sendele * 12) % 2 === 0); dinoCiz(s, dt || 0); });
       pl.forEach((s,i) => O.kosuBakisYaz(goz[i].poz,goz[i].bak,s.ox,s.taban+s.py,ks[i].kok.position.z,s.egikK,s.vxY));
+      pl.forEach((s, i) => { if (!s.yakalandi) return; const k = sinirla(bitisT / .4, 0, 1), a = Math.PI * k * k * (3 - 2 * k), d = sinirla((bitisT - .1) / .6, 0, 1); goz[i].poz.set(s.ox, 1.62 - .9 * d, s.zK + .3); goz[i].bak.set(s.ox + Math.sin(a) * 6, 1.6 + 1.1 * d, s.zK - Math.cos(a) * 6); });
       O.hPoz.copy(goz[0].poz); O.hBak.copy(goz[0].bak);
       O.ikiTakip({x:pl[0].ox,z:pl[0].zK},{x:pl[1].ox,z:pl[1].zK},{hep:true,bol:true,kameralar:goz});
       O.fov(60 + Math.min(1, sure / KO.ZORLUK_SURE) * 6);
@@ -662,23 +665,13 @@ export default function oyunlar2Kur(O) {
       ],
       kur() {
         grup = grupYap();
-        // Low forest debris follows the world stream; the track and obstacles are unaffected.
-        yanSirt=C.kayanSerit(l=>{
-          for(const s of [-1,1])for(let i=0;i<15;i++){
-            const x=s*(5.8+Math.sin(i*2.3)*.7),z=-i*3.3;
-            O.N.kayaL(l,x,-.15,z,1.06+(i%3)*.2,.55,1.05,0x6e7260,true,i*.7);
-            if(i%2===0)O.N.egreltiL(l,x-s*.43,z+.58,.85+(i%3)*.19,0x496140,.08);
-            if(i%7===0) O.N.kutukL(l,x+s*.22,-.02,z+.45,2.8,.36,.33,0x655447);
-          }
-        },49.5,C.dogal,17);
-        grup.add(yanSirt.g);
         pl = [yeniOyuncu(0), yeniOyuncu(1)];
-        pl.forEach(s => { s.dino = O.dinoKopya(); s.dino.scale.multiplyScalar(0.62); grup.add(s.dino); });
-        for (const g of [...BLOK, "kutuk", "tasDuvar", "kemer", ...BLOK]) { engelEkle("blok", g, 0, 0, 0); }      // havuzu önceden doldur: oyun sırasında takılmasın
+        pl.forEach(s => { s.dino = O.orman.trexYap(); });
+        for (const g of [...BLOK, "kutuk", "tasDuvar", "kemer", ...BLOK]) { engelEkle("blok", g, 0, 0, 0, BLOK.includes(g) ? 1 : GENIS); }      // havuzu önceden doldur: oyun sırasında takılmasın
         nesneler.forEach(birak); nesneler = [];
       },
       ac() {
-        grup.visible = true; O.kosuYol(true, 5); O.zeminHarita(null); yanSirt.sifirla();
+        grup.visible = true; O.kosuYol(true, 5);
         nesneler.forEach(birak); nesneler = []; O.elmasListe().length = 0;
         const dinolar = pl.map(s => s.dino); pl = [yeniOyuncu(0), yeniOyuncu(1)]; pl.forEach((s, i) => { s.dino = dinolar[i]; });
         ks = O.oyuncular(); ks.forEach((k, i) => O.karakterTak(k, grup, pl[i].ox, 0, 0, 1, 0));
@@ -686,7 +679,7 @@ export default function oyunlar2Kur(O) {
         yaz(); sahne_(0);
       },
       kapat() {
-        grup.visible = false; O.kosuYol(false); nesneler.forEach(birak); nesneler = []; O.elmasListe().length = 0;
+        grup.visible = false; O.kosuYol(false); pl?.forEach(s => { s.dino.kok.visible = false; }); nesneler.forEach(birak); nesneler = []; O.elmasListe().length = 0;
         if (ks) ks.forEach(k => { k.solKalca.rotation.z = 0; k.sagKalca.rotation.z = 0; });
       },
       bekle() { sahne_(0); },
