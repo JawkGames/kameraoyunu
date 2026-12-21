@@ -198,7 +198,7 @@ function mekanKur(O,plan,yuz) {
       c.fillStyle='#dddac0';c.font='bold 30px sans-serif';c.textAlign='center';c.fillText(yazi,w/2,41,w-16);
       c.fillStyle='#b1bca9';c.font='16px monospace';c.fillText(altsatir,w/2,71,w-20);
     });
-    const m=new THREE.Mesh(new THREE.PlaneGeometry(b,b*.375),new THREE.MeshStandardMaterial({map,emissive:renk,emissiveIntensity:.24,roughness:.83}));
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(b,b*.375),new THREE.MeshStandardMaterial({map,emissive:renk,emissiveIntensity:k?.24:.10,roughness:.83}));
     m.position.set(x,y,z);m.rotation.y=ry;grup.add(m);
   };
   const tavanLamba=(x,z,duz,tip)=>{
@@ -405,11 +405,12 @@ function mekanKur(O,plan,yuz) {
   toplu(met,yuz.demir);toplu(det,yuz.detay);toplu(lamb,yuz.lamba);
   // Düşük bütçeli, geri dönüşümlü aydınlatma: fiziksel lambalar görünür; en yakın üçü gerçek ışık açar.
   const isiklar=Array.from({length:3},()=>{const l=new THREE.PointLight(0xffffff,13,6.9,2);grup.add(l);return l;});
-  const fener=new THREE.SpotLight(k?0xf4e5bc:0xffdb9e,k?38:35,11,.82,.65,1.45);
+  const fener=new THREE.SpotLight(k?0xf4e5bc:0xffb367,k?38:13.5,k?11:9.6,k?.82:.67,k?.65:.91,k?1.45:1.78);
   fener.position.y=1.77;fener.target.position.set(0,1.44,8);grup.add(fener,fener.target);
-  const yakin=new THREE.PointLight(k?0xa6b7b0:0x9d8d78,2.3,4,2);
+  // Gaz lambası elde tutulduğundan asıl ışık tek bir yumuşak, sıcak hacimdir.
+  const yakin=new THREE.PointLight(k?0xa6b7b0:0xffab60,k?2.3:15.5,k?4:6.0,2);
   grup.add(yakin);
-  grup.add(new THREE.AmbientLight(k?0x8b9d92:0x8e8774,.61));
+  grup.add(new THREE.AmbientLight(k?0x8b9d92:0x858189,k?.61:.085));
   // Soyut gölge: ses ve silüet dışında saldırı animasyonu veya şiddet yok.
   const beden=new THREE.Group(), siluet=[];
   const acikM=k?0x302f2a:0x262623;
@@ -473,18 +474,37 @@ export default function geceKorku(O) {
       ks.forEach((s,i)=>{
         const v=sahne[i], a=s.a, fx=Math.sin(a),fz=Math.cos(a), y=1.62+Math.sin(s.iz*7.14)*Math.min(.024,(s.adimHiz||0)*.009);
         kam[i].poz.set(v.grup.position.x+s.x,y,s.z);kam[i].bak.set(v.grup.position.x+s.x+fx*8,y-.22,s.z+fz*8);
-        v.fener.position.set(s.x+fx*.14,1.67,s.z+fz*.14);
-        v.fener.target.position.set(s.x+fx*7,1.43,s.z+fz*7);
-        v.fener.intensity=(klinik?38:36)*(s.gec>3.6?.66:1);
-        v.yakin.position.set(s.x,y+.15,s.z);
+        if(klinik) {
+          v.fener.position.set(s.x+fx*.14,1.67,s.z+fz*.14);
+          v.fener.target.position.set(s.x+fx*7,1.43,s.z+fz*7);
+          v.fener.intensity=38*(s.gec>3.6?.66:1);
+          v.yakin.position.set(s.x,y+.15,s.z);
+        } else {
+          // Kamera +Z'ye bakarken sol taraf +X: gaz lambasının alevi sol bileğin önünde.
+          const lx=fz*.31, lz=-fx*.31, x=s.x+fx*.43+lx, z=s.z+fz*.43+lz;
+          const alev=1+.031*Math.sin(s.iz*8.4+s.sure*13)+.018*Math.sin(s.sure*21.7);
+          const kisilma=s.gec>3.6?.68:1;
+          v.yakin.position.set(x,y-.30,z); v.yakin.intensity=15.5*alev*kisilma;
+          v.fener.position.copy(v.yakin.position);
+          v.fener.target.position.set(s.x+fx*5.8,y-.54,s.z+fz*5.8);
+          v.fener.intensity=13.5*alev*kisilma;
+        }
         if((s.isikT||0)<=0 || !s.yakinL){
           s.isikT=.27;
-          s.yakinL=v.hedefler.map(l=>[l,mesafe(s,l)]).sort((a,b)=>a[1]-b[1]).slice(0,3);
+          const aday=v.hedefler.map(l=>[l,mesafe(s,l)]);
+          s.yakinL=(klinik?aday:aday.filter(([l,uzak])=>uzak<8&&gorus(plan,s,l))).sort((a,b)=>a[1]-b[1]).slice(0,3);
         }
         v.isiklar.forEach((l,k)=>{
-          const q=s.yakinL[k]?.[0];if(!q){l.visible=false;return;}
-          l.visible=true;l.position.set(q.x,2.54,q.z);l.color.setHex(q.c);
-          l.intensity=(klinik?14.5:12.6)+(q.tip==='cikis'?4:0);
+          const q=s.yakinL[k]?.[0];
+          if(!q){ if(klinik)l.visible=false; else l.intensity=0; return; }
+          l.visible=true;l.position.set(q.x,2.54,q.z);
+          if(klinik){l.color.setHex(q.c);l.intensity=14.5+(q.tip==='cikis'?4:0);}
+          else {
+            const cikis=q.tip==='cikis';
+            l.color.setHex(cikis?0x94baaa:0xb99d86);
+            l.intensity=cikis?6.2:1.15;
+            l.distance=cikis?4.1:2.9;
+          }
         });
         v.objeler.forEach((a,j)=>{a.g.visible=!s.alindi[j];a.pL.visible=a.g.visible;});
         v.kilitM.color.setHex(s.top===num?0x7fd7a8:0xb67c54);

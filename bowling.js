@@ -3,6 +3,21 @@
 // 5 tur, her turda 2 atış. Strike ve spare bonus verir. 2 kişi: sırayla oynanır, toplamı yüksek olan kazanır.
 import ortakKur from "./yeniOrtak.js";
 import { sporAg, sporMat } from "./spor-dokulari.js";
+const ELDE_BOY = .48, ELDE_Y = -.28, ELDE_Z = -.82;
+const GOZ_Y = 1.64, GOZ_GERI = 1.3;
+export function bowlingElDurusu(faz, t = 0, nesne = null) {
+  const el = (konum,donus) => ({konum,donus});
+  if (faz === "hazir") return {tutus:"bowling", nesne, poz:[
+    el([-.177,-.353,-.647],[.39,-.59,-.27]),
+    el([ .139,-.226,-.648],[.19, .68, .18])
+  ]};
+  // Sağ el topu takip edip omuz hizasına çıkar; sol destek eli geri çekilir.
+  const u=Math.max(0,Math.min(1,t/.55)), sal=faz==="yuru"?(1-u)*Math.min(1,u*7+.24):0;
+  return {tutus:"bowling", nesne:null, poz:[
+    el([-.245,-.408,-.46],[.22,-.28,-.17]),
+    el([ .245-sal*.10,-.407+sal*.36,-.47-sal*.30],[.19+sal*.44,.24+sal*.19,.14])
+  ]};
+}
 export default function bowlingKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
@@ -67,7 +82,7 @@ export default function bowlingKur(O) {
   }
 
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], pinler = [], top, ok, faz, fazT, aktif, kare, atis, puan, mesaj, mesajT, bitti, bitisT, bitirildi, topS, yer, kalanOnce;
+    let grup, ks = [], kamB = kamYeni(), pinler = [], top, eldeTop, ok, faz, fazT, aktif, kare, atis, puan, mesaj, mesajT, bitti, bitisT, bitirildi, topS, yer, kalanOnce;
     function dunya(g) {
       const zem = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), K.cevre.yuzey("salon", 200, 200, 0x7b838e)); zem.rotation.x = -PI / 2; zem.position.y = -0.05; g.add(zem);
       const doku = O.dokuYap(512, 2048, (c,w,h) => {
@@ -184,17 +199,16 @@ export default function bowlingKur(O) {
     function sahne_(dt) {
       const zm = O.zaman();
       ks.forEach((s, i) => { const on = i === aktif && !bitti; s.g.position.set(on ? s.aim : (i ? 4.6 : -4.6), 0, on ? Z0 - 1.3 : Z0 - 1.5); s.g.rotation.y = 0; });
-      top.visible = true;
-      if (faz === "hazir") {
-        top.position.set(ks[aktif].aim, 0, Z0);
-        top.children[0].rotation.x = 0;
-      }
+      top.visible = faz === "yuru" && !bitti;
+      if (faz === "hazir") top.children[0].rotation.x = 0;
       ok.visible = faz === "hazir";
       ok.position.x = ks[aktif].aim;
       pinler.forEach(pn => { if (pn.dusT > 0) { pn.dusT -= dt; const t = 1 - Math.max(0, pn.dusT) / 0.6; pn.g.rotation.set(pn.dz * PI / 2 * t, 0, -pn.dx * PI / 2 * t); pn.g.position.x += pn.dx * dt * 1.4; pn.g.position.z += pn.dz * dt * 1.4; pn.g.position.y = Math.sin(t * PI) * 0.35; } });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, i === aktif && faz === "hazir" ? 0 : 1));
-      const a = ks[aktif].aim * 0.6; kamB[0].poz.set(a + 1.45, 2.9, Z0 - 6.35); kamB[0].bak.set(0, 0.6, 12); kamB[1].poz.copy(kamB[0].poz); kamB[1].bak.copy(kamB[0].bak);
-      if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); } else { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); O.ikiTakip({ x: ks[0].aim, z: Z0 }, { x: ks[1].aim, z: Z0 }, { y: 3.2, geri: 8, ileri: 16, hep: true, kameralar: kamB }); }
+      // Sırayla oynanan tek kulvar: izleyici/omuz kamerası değil, atan kişinin bakışı.
+      const a=ks[aktif].aim;
+      kamB.poz.set(a,GOZ_Y,Z0-GOZ_GERI); kamB.bak.set(a,.84,ZP);
+      O.hPoz.copy(kamB.poz); O.hBak.copy(kamB.bak);
     }
     function at() {
       const s = ks[aktif]; if (faz !== "hazir" || fazT > 0 || bitti) return;
@@ -202,7 +216,13 @@ export default function bowlingKur(O) {
     }
     function dusur(pn, dx, dz) { if (!pn.ayakta) return; pn.ayakta = false; const l = Math.hypot(dx, dz) || 1; pn.dx = dx / l; pn.dz = dz / l; pn.dusT = 0.6; }
     function topAdim(dt) {
-      yer.t += dt; yer.z += yer.v * dt; const u = Math.max(0, (yer.z - Z0) / (ZP - Z0)); yer.x = yer.ilk + yer.hook * u * u; top.position.set(yer.x, 0, yer.z); top.children.forEach(c => { c.rotation.x += dt * yer.v / TR; });
+      yer.t += dt; yer.z += yer.v * dt; const u = Math.max(0, (yer.z - Z0) / (ZP - Z0)); yer.x = yer.ilk + yer.hook * u * u;
+      // Görsel bırakma animasyonu pin hesabına girmez; gerçek konum yer.x / yer.z olarak kalır.
+      const p=Math.min(1,yer.t/.22), q=p*p*(3-2*p), b=ELDE_BOY+(1-ELDE_BOY)*q, r=TR*.76;
+      top.scale.setScalar(b);
+      const ilkY=GOZ_Y+ELDE_Y-.03, ilkZ=Z0-GOZ_GERI-ELDE_Z-.01;
+      top.position.set(yer.ilk+(yer.x-yer.ilk)*q,r+(ilkY-r)*(1-p*p)-r*b,ilkZ+(yer.z-ilkZ)*q);
+      top.children[0].rotation.x += dt * yer.v / TR * q;
       if (Math.abs(yer.x) > GENIS - 0.1 && yer.z < ZP - 1) { yer.x = Math.sign(yer.x) * (GENIS + 0.3); top.position.x = yer.x; yer.hook = 0; yer.ilk = yer.x; if (!yer.oluk) { yer.oluk = true; O.cal("duvarCarp", 0.4, 0.7); } }
       if (!yer.oluk) pinler.forEach(pn => {
         if (!pn.ayakta) return; const dx = pn.x - yer.x, dz = pn.z - yer.z;
@@ -221,7 +241,12 @@ export default function bowlingKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); pinler = []; pinDiz().forEach(q => { const g = pinYap(); grup.add(g); pinler.push({ g, x: q[0], z: q[1], ayakta: true, dusT: 0, dx: 0, dz: 0 }); });
-        top = topYap(R.mavi); grup.add(top); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = new THREE.Group(); grup.add(s.g); ks.push(s); }
+        top = topYap(R.mavi); grup.add(top);
+        // Aynı topun paylaşılan geometrili kopyası, yalnızca oyuncunun elinde çizilir.
+        eldeTop = top.clone(); eldeTop.scale.setScalar(ELDE_BOY);
+        eldeTop.position.set(0,ELDE_Y-TR*.76*ELDE_BOY,ELDE_Z);
+        eldeTop.rotation.set(-.13,PI,0);
+        ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = new THREE.Group(); grup.add(s.g); ks.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
@@ -232,6 +257,8 @@ export default function bowlingKur(O) {
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
+      fpsOyuncu() { return aktif ?? 0; },
+      fpsPoz(i) { return bitti || i!==aktif ? {tutus:"bowling",nesne:null,poz:[{gizle:true},{gizle:true}]} : bowlingElDurusu(faz,yer?.t,eldeTop); },
       guncelle(dt) {
         if (bitti) {
           bitisT += dt; sahne_(dt);
@@ -264,7 +291,7 @@ export default function bowlingKur(O) {
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
         else girdiOku(ks[0], P, dt || 0.033);
       },
-      onizle() { this.ac(); ks[0].aim = 0.5; pinler.forEach((pn, i) => { if (i === 0 || i === 2 || i === 5) dusur(pn, i % 2 ? 1 : -1, 1); }); faz = "hazir"; sahne_(0.3); pinler.forEach(pn => { pn.dusT = 0.2; }); sahne_(0.1); yaz(); O.hPoz.set(iki ? -0.56 : 1.1,1.62,12.8); O.hBak.set(0,0.8,18.2); top.position.set(iki ? 0.52 : 0.02,0,15.48); ok.visible = false; }
+      onizle() { this.ac(); ks[0].aim = 0.5; pinler.forEach((pn, i) => { if (i === 0 || i === 2 || i === 5) dusur(pn, i % 2 ? 1 : -1, 1); }); faz = "hazir"; sahne_(0.3); pinler.forEach(pn => { pn.dusT = 0.2; }); sahne_(0.1); yaz(); O.hPoz.set(iki ? -0.56 : 1.1,1.62,12.8); O.hBak.set(0,0.8,18.2); top.scale.setScalar(1); top.position.set(iki ? 0.52 : 0.02,0,15.48); top.visible = true; ok.visible = false; }
     };
   }
   return [oyun(false), oyun(true)];

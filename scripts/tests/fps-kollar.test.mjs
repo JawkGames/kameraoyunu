@@ -45,3 +45,27 @@ test('kollar gerçek bir yakın kamera katmanına çizilir; modeller ve UV payla
     assert(Math.abs(p.x)<1 && Math.abs(p.y)<1 && Math.abs(p.z)<1);
   }
 });
+
+test('el stilleri ve eldeki nesneler oyun ve oyuncu değişince ayrılır',()=>{
+  const fps=fpsKollarKur({THREE}),r=cizerYap(402,452);
+  const o={id:"karanliklabirent2"};
+  fps.ciz(r,o,"oyun",{},1,1);
+  const s=r.kareler[0].s, [kollar,nesneler]=s.children, [lamba,sopa]=nesneler.children;
+  assert(lamba.visible&&!sopa.visible);
+  assert(lamba.position.x<0);
+  const lambaGeometri=kollar.children[0].children[1].geometry;
+  fps.ciz(r,{id:"ip2",fpsPoz:()=>({tutus:"pole",egim:.28})},"oyun",{},1);
+  assert(!lamba.visible&&sopa.visible);
+  assert.equal(sopa.rotation.z,.28);
+  assert.notEqual(kollar.children[0].children[1].geometry,lambaGeometri);
+  assert(kollar.children[0].position.y < kollar.children[1].position.y);
+  const top=new THREE.Group();
+  fps.ciz(r,{id:"bowling2",fpsPoz:i=>i===1?{tutus:"bowling",nesne:top}:null},"oyun",{},1,1);
+  assert.equal(top.parent,nesneler);
+  fps.ciz(r,{id:"bowling2",fpsPoz:()=>({tutus:"bowling",nesne:null})},"oyun",{},1,0);
+  assert.equal(top.parent,null);
+  assert(!lamba.visible&&!sopa.visible);
+  const zirh=fps.elYap(-1,"zirh");
+  assert.equal(zirh.scale.x,-1);
+  assert(zirh.children[2].material.metalness>.5);
+});

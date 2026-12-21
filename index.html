@@ -502,7 +502,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.21";
+const SURUM = "0.22";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -4013,7 +4013,7 @@ let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun
 // ekran ortadan ikiye ayrılır. Ayrılırken her yarı ortak kameranın aynı açısıyla başlar (setViewOffset: iki yarı birlikte tam ortak görüntüyü verir),
 // sonra yavaşça kendi oyuncusuna yaklaşır. BOL_SURE saniye yakın kalırlarsa iki kamera ortak kameraya döner ve aynı açıda tek görüntüde birleşir.
 const ciz2 = new THREE.Vector2();
-function kameraCiz(k, oyuncu = aktif?.ikiKisi ? -1 : 0) {
+function kameraCiz(k, oyuncu = aktif?.ikiKisi ? (aktif.fpsOyuncu?.() ?? -1) : 0) {
   atmosfer.izle(k); cizer.render(sahne, k);
   // Ortak 2P kamerada tek kişiye ait kolları bütün ekranın üstüne çizme.
   if (oyuncu >= 0) fpsKollar.ciz(cizer, aktif, durum, oyuncu === 0 ? D : fpsSagDurus(), zaman, oyuncu, gunes);
@@ -4246,7 +4246,8 @@ function oyunGuncelle(dt) {
   if (elmasSayi !== sonElmasYazi) { sonElmasYazi = elmasSayi; elElmas.textContent = "💎 " + elmasSayi; }
 
   // Birinci şahıs (FPS) göz hizası koşu kamerası
-  hPoz.set(ox, 1.66 + py, 0.35); hBak.set(ox * 0.92, 1.46 + py * 0.65, -14); hFov = 66 + zorluk * 7 * zr.hiz;
+  kosuBakisYaz(hPoz, hBak, ox, py, 0, egikK, vxY);
+  hFov = 66 + zorluk * 7 * zr.hiz;
   return adim;
 }
 
@@ -4462,7 +4463,13 @@ function bitisGoster(skor, ek) {
   $("nasilD").addEventListener("click", bitisOgretici);
   $("oyunlarD").addEventListener("click", menuGoster);
 }
-const KOSU = { id: "kosu", ad: "Dinozordan Kaç", yerlesik: true, ipucu: "Kendiliğinden koşarsın. Sağa sola adım at, zıpla veya eğil. Üç çarpmada yakalanırsın!",
+// Aynı göz hizası ve eğilme kadrajı tek ve çift kişilik koşuda da geçerli.
+function kosuBakisYaz(poz, bak, x, taban, z, egil, yon) {
+  const y=taban + 1.66 - .71 * egil;
+  poz.set(x,y,z+.18-.21*egil);
+  bak.set(x + sinirla(yon*.12,-.58,.58),y-.23-.97*egil,z-13);
+}
+const KOSU = { id: "kosu", ad: "Dinozordan Kaç", yerlesik: true, fpsPoz: () => ({tutus:"kosu",egil:egikK}), ipucu: "Kendiliğinden koşarsın. Sağa sola adım at, zıpla veya eğil. Üç çarpmada yakalanırsın!",
   onizle() {
     sifirla(); engelEkle("alcak", "kutuk", 0, -9, 3.3); engelEkle("blok", "sandik", -2, -23, 0.8); engelEkle("blok", "sutun", 0, -23, 0.8);
     for (let k = 0; k < 6; k++) elmasEkle(2, 1, -4 - k * 2.4);
@@ -4473,7 +4480,7 @@ const oyuncuAdlari = {
   get 0() { return cocukMeta(cocukId[0]).ad; },
   get 1() { return cocukMeta(cocukId[1]).ad; }
 };
-const O = { PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, kaliteDokuKaydet: dokuButcesi.kaydet, triplanarPbrUygula, pbrSeti: (tur, tx, ty) => pbrSeti(THREE, tur, tx, ty), boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
+const O = { kosuBakisYaz, fpsElYap: (...a) => fpsKollar.elYap(...a), PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, kaliteDokuKaydet: dokuButcesi.kaydet, triplanarPbrUygula, pbrSeti: (tur, tx, ty) => pbrSeti(THREE, tur, tx, ty), boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],

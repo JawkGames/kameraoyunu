@@ -2149,6 +2149,7 @@ export default function oyunlar2Kur(O) {
     const GERI = 2, YETIS = 0.4, AKMA_SN = 0.42;      // vurulunca geri düşme (birim), yetişme hızı (birim/sn), yatık dururken şerit kayma aralığı
     let grup, ks, pl, nesneler = [], havuz = {}, sure, mesafe, sonraki, zOlcek, ustI, bitisT, kazanan, sonuc;
     const D2 = O.yeniDurus(), Dx = () => [D, D2];
+    const goz = [0,1].map(()=>({poz:new THREE.Vector3(),bak:new THREE.Vector3()}));
 
     // --- Engel havuzu (tek kişilik oyunun engel çizimleri) ---
     function engelEkle(tip, geo, x, z, yari, sx = 1) {
@@ -2248,14 +2249,14 @@ export default function oyunlar2Kur(O) {
     function sahne_(dt) {
       const f = O.zaman() * 11, tasi = [pl[1].ust, pl[0].ust];
       pl.forEach((s, i) => { durusYaz(s, ks[i], Dx()[i], s.yakalandi ? 0 : tasi[i]); ks[i].kok.visible = s.zK < 16 && (!s.sendele || s.yakalandi || Math.floor(s.sendele * 12) % 2 === 0); dinoCiz(s, f + i); });
-      const cx = (pl[0].ox + pl[1].ox) / 2, ust = Math.max(pl[0].ust, pl[1].ust), gz = Math.min(4, Math.max(pl[0].zK, pl[1].zK)) * 0.6;      // geri düşen de kadrajda kalsın
-      if (O.dar) { O.hPoz.set(cx * 0.2, 7.4 + ust * 0.8, 14.5 + gz); O.hBak.set(cx * 0.15, 1.6, -6); }
-      else { O.hPoz.set(cx * 0.35, 4.6 + ust * 0.7 + gz * 0.3, 8.4 + ust * 0.6 + gz); O.hBak.set(cx * 0.3, 1.4 + ust * 0.3, -7); }
+      pl.forEach((s,i) => O.kosuBakisYaz(goz[i].poz,goz[i].bak,s.ox,s.taban+s.py,ks[i].kok.position.z,s.egikK,s.vxY));
+      O.hPoz.copy(goz[0].poz); O.hBak.copy(goz[0].bak);
+      O.ikiTakip({x:pl[0].ox,z:pl[0].zK},{x:pl[1].ox,z:pl[1].zK},{hep:true,bol:true,kameralar:goz});
       O.fov(60 + Math.min(1, sure / KO.ZORLUK_SURE) * 6);
     }
 
     return {
-      id: "kosu2", esi: "kosu", ad: "Dinozordan Kaç", ikiKisi: true, elSerbest: true, elGerek: false,
+      id: "kosu2", esi: "kosu", fpsPoz: i => ({tutus:"kosu",egil:pl?.[i]?.egikK || 0}), ad: "Dinozordan Kaç", ikiKisi: true, elSerbest: true, elGerek: false,
       ipucu: "Kendiliğinden koşarsınız. Sağa sola yatın, zıplayın ya da eğilin. Aynı şeride gelen arkadaşının omzuna çıkar. Üç kez çarpan kaybeder!",
       ogretici: [
         { tr: "Sağa ya da sola adım at", a: Pz("duz", { x: -0.35 }), b: Pz("duz", { x: 0.35 }), efekt: "🏃↔️", sonuc: "Karakter şerit değiştirir" },

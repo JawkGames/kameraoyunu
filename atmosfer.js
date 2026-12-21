@@ -9,7 +9,7 @@ const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu a
   dag: { sis: 0xc3ccd4, uzak: [87, 206], gok: ["#4373a9", "#8fb0cf", "#c9d2da"], sirt: [0x4f5e66, 0x7f8f9c] },
   col: { sis: 0xd2c1a7, uzak: [67, 175], gok: ["#5a7fa8", "#a3b8c6", "#dccbb0"], sirt: [0x8a6a52, 0xa08a74] },
   deniz: { sis: 0xb4c5cc, uzak: [78, 182], gok: ["#3f71a6", "#87abc8", "#bccbd1"], sirt: [0x4c645c, 0x768b92] },
-  tunel: { sis:0x111716, uzak:[2.7,22], gok:["#090c0d","#141515","#111716"], sapma:true },
+  tunel: { sis:0x090c0f, uzak:[3.8,15], gok:["#060709","#0b0e11","#090c0f"], sapma:true },
   klinik: { sis:0x1b2222, uzak:[4.6,34], gok:["#0d1415","#1a2425","#1b2222"], sapma:true },
   cati: { sis:0x495865, uzak:[39,180], gok:["#25374b","#4a5d70","#727d88"], sirt:[0x344951,0x53676f], relief:16, bulut:.74 },
   sahilsis: { sis:0x54646a, uzak:[39,180], gok:["#263846","#516478","#68777b"], sirt:[0x465555,0x657679], relief:13, bulut:.58 },

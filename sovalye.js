@@ -109,10 +109,12 @@ export default function sovalyeKur(O) {
 
     // SAĞ KOL + ŞÖVALYE KILICI (zırhlı eldiven, deri kabza, çelik balçak, çift ağızlı uzun kılıç)
     kilicGrup = new THREE.Group();
-    const sagKol = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.066, 0.44, 12), M.zirh);
-    sagKol.rotation.x = PI * 0.46; sagKol.position.set(0.04, -0.18, 0.28); kilicGrup.add(sagKol);
-    const eldiven = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.085, 0.13), M.zirh);
-    eldiven.position.set(0, -0.05, 0.04); kilicGrup.add(eldiven);
+    // Avuç, mevcut kabzanın etrafında. Görsel el aynı grubun hareketini izler.
+    const sagKol = O.fpsElYap(1, "zirh");
+    sagKol.position.set(0.06, -0.064, 0.108);
+    sagKol.rotation.set(0.14, 0.53, -1.14);
+    sagKol.scale.multiplyScalar(0.94);
+    kilicGrup.add(sagKol);
     const kabza = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.26, 10), M.deri);
     kabza.position.set(0, 0.02, 0.02); kilicGrup.add(kabza);
     const topuz = new THREE.Mesh(new THREE.OctahedronGeometry(0.042, 0), M.kilic);
@@ -132,8 +134,12 @@ export default function sovalyeKur(O) {
 
     // SOL KOL + ÇELİK ŞÖVALYE KALKANI
     kalkanGrup = new THREE.Group();
-    const solKol = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.064, 0.38, 12), M.zirh);
-    solKol.rotation.x = PI * 0.45; solKol.position.set(-0.06, -0.16, 0.22); kalkanGrup.add(solKol);
+    // Bilek kalkanın arkasında kalır; manşet alt kenardan doğal biçimde görünür.
+    const solKol = O.fpsElYap(-1, "zirh");
+    solKol.position.set(-0.113, -0.216, 0.142);
+    solKol.rotation.set(0.28, -0.66, 0.59);
+    solKol.scale.multiplyScalar(0.96);
+    kalkanGrup.add(solKol);
     const kalkanGovde = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.58, 0.045), M.zirh);
     kalkanGovde.position.set(0, 0.02, -0.02); kalkanGrup.add(kalkanGovde);
     const kalkanCerceve = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.61, 0.03), M.kilic);
