@@ -221,13 +221,6 @@ export default function denizaltiKur(O) {
     const m=new THREE.Points(izGeo,material);m.frustumCulled=false;return m;
   }
 
-  const elmasGeo=new THREE.OctahedronGeometry(.70,0).scale(.86,1,.86);
-  const elmasMat=new THREE.MeshPhysicalMaterial({color:0xaec7c1,emissive:0x506c62,emissiveIntensity:.64,roughness:.29,metalness:.05,clearcoat:.2,envMapIntensity:.13,flatShading:true});
-  function elmasGorseli(){
-    const g=new THREE.Group(), m=new THREE.Mesh(elmasGeo,elmasMat);
-    m.rotation.z=.19;g.add(m);return g;
-  }
-
   let kopekBaligiParcalari;
   function kopekBaligiYap() {
     if(!kopekBaligiParcalari) {
@@ -503,7 +496,7 @@ export default function denizaltiKur(O) {
       kur() {
         grup = grupYap(); dunya(grup); canlilar(grup); subs = []; const n = iki ? 2 : 1;
         for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = denizaltiYap(i === 1 ? 0x8ec9d5 : 0xd6a674); grup.add(s.g); subs.push(s); }
-        elmaslar = []; for (let i = 0; i < 12; i++) { const m = elmasGorseli(); grup.add(m); elmaslar.push({ m, x: 0, y: 0, z: 0, canli: true, bekle: 0 }); }
+        elmaslar = []; for (let i = 0; i < 12; i++) { const m = O.elmasYap(1.40, 0.19); grup.add(m); elmaslar.push({ m, x: 0, y: 0, z: 0, canli: true, bekle: 0 }); }
         mayin = []; for (let i = 0; i < 6; i++) { const m = mayinYap(); grup.add(m); mayin.push({ m, x: 0, y: 0, z: 0, dx: 0, dz: 0, ph: i }); }
       },
       ac() {

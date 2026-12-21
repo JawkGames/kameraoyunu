@@ -500,7 +500,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.17";
+const SURUM = "0.18";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1460,9 +1460,7 @@ for (const m of [mTen, mDokuma, mKumas]) {
 const mParlak = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });      // kendi ışığıyla parlayan (robot gözü, lambalar)
 const mMetal = new THREE.MeshStandardMaterial({ color: 0xffc94a, roughness: 0.22, metalness: 1, envMapIntensity: 1.35 });
 const mCelik = new THREE.MeshStandardMaterial({ color: 0xcbd3e0, roughness: 0.28, metalness: 0.88, envMapIntensity: 1.15 });
-const mElmas = new THREE.MeshPhysicalMaterial({ color: 0x86b9c6, roughness: 0.22, metalness: 0.07, flatShading: true,
-  clearcoat: 0.62, clearcoatRoughness: 0.13, emissive: 0x245d70, emissiveIntensity: 0.33,
-  envMapIntensity: 0.85, specularIntensity: 0.85, side: THREE.DoubleSide });
+
 
 // =====================================================================================================
 //  ŞEKİL YARDIMCILARI: parçaları tek geometride birleştirir (her oyuncak = 1 çizim çağrısı)
@@ -2583,52 +2581,32 @@ function engelEkle(tip, geoAd, x, z, yari) {
 function engelBirak(n) { n.aktif = false; n.ag.visible = false; havuz[n.geoAd].push(n.ag); }
 for (const ad in G) engelBirak({ ag: engelAl(ad), geoAd: ad });      // ilk kullanımda takılmasın diye önceden hazırla
 
-// ORTAK ELMAS — pırlanta kesim (16 yüzlü taç + tabla + kuşak + yıldız / alt faset), bütün oyunlar aynı elması kullanır.
-// Merkez kuşaktadır; yarıçap 0.36, tabla üstü +0.16, sivri uç -0.44 (s ile ölçeklenir).
-function elmasGeoYap(s = 1) {
-  const N = 16, v = [], hal = (r, y, k) => {
-    const a=[];
-    for(let i=0;i<N;i++){
-      const t=(i+k)/N*PI*2;
-      const kesit=1+.13*Math.sin(t*3+.91)+.067*Math.cos(t*7+.28);
-      a.push([Math.cos(t)*r*s*kesit,(y+.034*Math.sin(t*5+y*2))*s,Math.sin(t)*r*s*kesit*.81]);
-    }
-    return a;
-  };
-  const tabla = hal(0.2, 0.16, 0.5), tac = hal(0.3, 0.1, 0), kusUst = hal(0.36, 0.025, 0.5), kusAlt = hal(0.36, -0.025, 0.5), alt = hal(0.2, -0.24, 0), uc = [0, -0.44 * s, 0], ust = [0, 0.16 * s, 0];
-  const u = (a, b, c) => v.push(...a, ...b, ...c);
-  for (let i = 0; i < N; i++) {
-    const j = (i + 1) % N;
-    u(ust, tabla[j], tabla[i]);                                      // tabla
-    u(tabla[i], tabla[j], tac[j]);                                   // yıldız fasetleri
-    u(tac[i], tabla[i], kusUst[i]); u(tabla[i], tac[j], kusUst[i]);      // taç (kite) fasetleri
-    u(tac[j], kusUst[j], kusUst[i]);
-    u(kusUst[i], kusUst[j], kusAlt[j]); u(kusUst[i], kusAlt[j], kusAlt[i]);      // kuşak
-    u(kusAlt[i], kusAlt[j], alt[j]); u(kusAlt[i], alt[j], alt[i]);      // alt kuşak fasetleri
-    u(alt[i], alt[j], uc);                                           // pavyon
-  }
-  const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(v, 3)); g.computeVertexNormals(); return g;
-}
-// Merkezde okunur, kısa ve çok hafif ışık; beyaz yıldız veya strobe yok.
-const elmasIsikDoku = dokuYap(64,64,c=>{
-  const gr=c.createRadialGradient(32,32,0,32,32,32);
-  gr.addColorStop(0,"rgba(148,206,218,.30)");
-  gr.addColorStop(.35,"rgba(113,183,203,.18)");
-  gr.addColorStop(1,"rgba(90,153,168,0)");
-  c.fillStyle=gr;c.fillRect(0,0,64,64);
+// ORTAK ELMAS — Ay Gezgini'nin dört parçalı ham kristali. Tek geometri ve malzeme;
+// kalabalık diziler InstancedMesh, kendi havuzu olan oyunlar ayrı Mesh kullanır.
+const elmasKaya = new THREE.IcosahedronGeometry(1, 0);
+const elmasGeo = birlestir([0x81bbca, 0xb1ccce, 0x618eab, 0x8aafb9].map((renk, i) => {
+  const a = i * 2.4, r = i * 0.16;
+  return p(elmasKaya, renk, Math.sin(a) * r, 0.46 + i * 0.12, Math.cos(a) * r,
+    0.1, a, 0.19 + i * 0.08, 0.18 + i * 0.043, 0.46 + i * 0.10, 0.22);
+}));
+elmasKaya.dispose();
+elmasGeo.computeBoundingBox();
+const elmasAltY = elmasGeo.boundingBox.min.y, elmasUstY = elmasGeo.boundingBox.max.y;
+const elmasMerkezY = (elmasAltY + elmasUstY) / 2;
+const elmasYukseklik = elmasUstY - elmasAltY;
+elmasGeo.translate(0, -elmasMerkezY, 0);
+const mElmas = new THREE.MeshStandardMaterial({
+  vertexColors: true, roughness: 0.42, metalness: 0.19, emissive: 0x416979, emissiveIntensity: 0.62
 });
-const mElmasIsik = new THREE.SpriteMaterial({ map: elmasIsikDoku, transparent:true, opacity:.47, depthWrite:false, blending:THREE.AdditiveBlending });
-const elmasGeo1 = elmasGeoYap(1);
-function elmasYap(boy = 1) {
-  const g=new THREE.Group(),m=new THREE.Mesh(elmasGeo1,mElmas);
-  m.scale.setScalar(boy);m.castShadow=true;g.add(m);
-  const isik=new THREE.Sprite(mElmasIsik);isik.scale.setScalar(boy*1.38);g.add(isik);
-  const faz=Math.random()*6.28;
-  m.onBeforeRender=()=>{m.rotation.y=zaman*1.45+faz;m.rotation.z=Math.sin(zaman*1.15+faz)*.10;isik.visible=grafikDuzeyi.value<2;};
-  return g;
+// Yükseklik verilmezse Ay'daki özgün boyut ve zemin ofseti korunur.
+function elmasYap(yukseklik, egim = 0) {
+  const g = new THREE.Group(), m = new THREE.Mesh(elmasGeo, mElmas);
+  if (yukseklik === undefined) { m.position.y = elmasMerkezY; m.receiveShadow = true; }
+  else m.scale.setScalar(yukseklik / elmasYukseklik);
+  m.rotation.z = egim; g.add(m); return g;
 }
-const ELMAS_N = 120;
-const elmasAg = new THREE.InstancedMesh(elmasGeoYap(1), mElmas, ELMAS_N);
+const ELMAS_N = 120, ELMAS_YOL_OLCEK = 0.60 / elmasYukseklik;
+const elmasAg = new THREE.InstancedMesh(elmasGeo, mElmas, ELMAS_N);
 elmasAg.frustumCulled = false; elmasAg.castShadow = true; elmasAg.count = 0;
 elmasAg.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sahne.add(elmasAg);
 let elmaslar = [];
@@ -4292,7 +4270,7 @@ function karakterSifirla() {
 function elmasCiz() {
   for (let i = 0; i < elmaslar.length; i++) {
     const e = elmaslar[i];
-    _mat.compose(_poz.set(e.x, e.y + Math.sin(zaman * 3 + e.z * 0.7) * 0.07, e.z), _kuat.setFromEuler(_eul.set(0, zaman * 3 + e.z * 0.4, 0)), _olc.set(1, 1, 1));
+    _mat.compose(_poz.set(e.x, e.y + Math.sin(zaman * 3 + e.z * 0.7) * 0.07, e.z), _kuat.setFromEuler(_eul.set(0, zaman * 3 + e.z * 0.4, 0)), _olc.setScalar(ELMAS_YOL_OLCEK));
     elmasAg.setMatrixAt(i, _mat);
   }
   elmasAg.count = elmaslar.length; elmasAg.instanceMatrix.needsUpdate = true;
@@ -4418,7 +4396,7 @@ const O = { PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDu
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), robot: () => ROBOT || (ROBOT = karakterYap("robot")), kotu: () => KOTU || (KOTU = karakterYap("kotu")), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
-  elmasEkle, elmasYap, elmasGeoYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
+  elmasEkle, elmasYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 const yeniAmbiyanslar = new Map();
 function yeniOrtam(o) {

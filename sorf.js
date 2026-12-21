@@ -33,7 +33,7 @@ export default function sorfKur(O) {
     silL(c, 0xc7bca4,0,.46,0,.398,.13,0,0,18);silL(c,0x4d5556,0,.83,0,.15,.058,0,0,10);kureL(c,0xd7ad65,0,1.08,0,.074,.07,.074,8);
     
     const ms = [a, b, c].map(q => { const m = ag(q,false,cevre.dogal); m.visible = false; g.add(m); return m; });
-    const el = new THREE.Mesh(new THREE.IcosahedronGeometry(.55,1),new THREE.MeshStandardMaterial({color:0xe4c28b,roughness:.41,metalness:.28,emissive:0x926638,emissiveIntensity:.53}));el.scale.set(.78,1.25,.83); el.position.y = 1.2; el.visible = false; g.add(el); ms.push(el);      // toplanan: ortak elmas
+    const el = O.elmasYap(1.375); el.position.y = 1.2; el.visible = false; g.add(el); ms.push(el);
     g.userData.ms = ms; return g;
   }
   function l_fin(l) {

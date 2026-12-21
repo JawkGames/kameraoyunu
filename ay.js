@@ -47,11 +47,6 @@ export default function ayKur(O) {
     const uv=shell.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/24,uv.getY(i)/24);
     g.add(shell, ag(par, false, O.mParlak)); return g;
   }
-  function kristalYap() { const g=new THREE.Group(),picks=[];
-    const rock=new THREE.IcosahedronGeometry(1,0);
-    for(let j=0;j<4;j++){let a=j*2.4,r=j*.16;picks.push(p(rock,[0x81bbca,0xb1ccce,0x618eab,0x8aafb9][j],Math.sin(a)*r,.46+j*.12,Math.cos(a)*r,.1,a,.19+j*.08,.18+j*.043,.46+j*.10,.22));}
-    const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:.19,emissive:0x416979,emissiveIntensity:.62});
-    g.add(ag(picks,false,mat));return g; }      // ortak elmas
   function oyun(iki) {
     let grup, araclar = [], kamB = [kamYeni(), kamYeni()], kris = [], met = [], puan = [0, 0], sure, bitti, bitisT, bitirildi, metT, nokta = [];
     const rastgele = () => { for (let i = 0; i < 20; i++) { const a = Math.random() * 6.28, r = 8 + Math.random() * (SINIR - 12), x = Math.cos(a) * r, z = Math.sin(a) * r; if (!KRATER.some(([kx, kz, kr]) => Math.hypot(x - kx, z - kz) < kr + 1.8)) return [x, z]; } return [5, 5]; };
@@ -137,7 +132,7 @@ export default function ayKur(O) {
       kur() {
         grup = grupYap(); dunya(grup); araclar = []; const n = iki ? 2 : 1;
         for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = aracYap(iki ? O.boya(i) : 0xe51127); grup.add(s.g); araclar.push(s); }
-        kris = []; for (let i = 0; i < 13; i++) { const m = kristalYap(); grup.add(m); kris.push({ m, x: 0, z: 0, canli: true, bekle: 0 }); }
+        kris = []; for (let i = 0; i < 13; i++) { const m = O.elmasYap(); grup.add(m); kris.push({ m, x: 0, z: 0, canli: true, bekle: 0 }); }
         met = []; for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.4, depthWrite: false })); m.rotation.x = -PI / 2; const rl = []; rl.push(p(K.cevre.tasGeo,0x7a5b46,0,0,0,0,i,0,0.9,1,0.87)); kureL(rl, 0xff8a3d, 0, 0.7, 0, 0.5, 1.2, 0.5, 6); const rk = ag(rl, false); grup.add(m, rk); met.push({ m, roket: rk, t: 0, x: 0, z: 0 }); }
       },
       ac() {
