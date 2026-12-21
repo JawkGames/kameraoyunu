@@ -6,6 +6,7 @@ export const ORTAK = {
   uSisA: { value: null },          // x yoğunluk, y yükseklikle azalma, z taban yüksekliği, w gök rengi payı (0: düz sis rengi)
   uSisGun: { value: null },        // xyz güneş yönü, w güneşe bakarken parlama payı
   uSisRenk: { value: null },       // güneş saçılma rengi
+  uPar: { value: null },           // duman / toz parçacıklarının aldığı ışık (güneş + ortam)
   uSaat: { value: 0 }              // genel zaman (rüzgâr, su)
 };
 export const ortakUniform = shader => { for (const k in ORTAK) shader.uniforms[k] = ORTAK[k]; };
@@ -13,7 +14,7 @@ export const ortakUniform = shader => { for (const k in ORTAK) shader.uniforms[k
 export function golgeSisKur(THREE, sahne) {
   ORTAK.uSisA.value = new THREE.Vector4(0, .1, 0, 0);
   ORTAK.uSisGun.value = new THREE.Vector4(0, 1, 0, 0);
-  ORTAK.uSisRenk.value = new THREE.Color(1, .9, .7);
+  ORTAK.uSisRenk.value = new THREE.Color(1, .9, .7); ORTAK.uPar.value = new THREE.Vector3(1, 1, 1);
   const bos = new THREE.DataTexture(new Uint8Array([128, 140, 150, 255]), 1, 1); bos.needsUpdate = true; ORTAK.uSisGok.value = bos;
   THREE.Material.prototype.onBeforeCompile = function (shader) { ortakUniform(shader); };
 
@@ -70,6 +71,7 @@ export function golgeSisKur(THREE, sahne) {
     for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
       directionalLight = directionalLights[ i ];
       getDirectionalLightInfo( directionalLight, directLight );
+      directLight.color *= smoothstep( -.02, .12, dot( nonPerturbedNormal, directLight.direction ) );      // güneşe sırtını dönen yüzde normal haritası gölge şeridi yapmasın
       #if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )
         directionalLightShadow = directionalLightShadows[ i ];
         #if NUM_DIR_LIGHT_SHADOWS > 1

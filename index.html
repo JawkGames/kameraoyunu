@@ -444,6 +444,9 @@ import { varlikKur } from "./varlik.js";
 import { bitkiKur } from "./bitki.js";
 import { ormanKur } from "./orman.js";
 import { elmasTasi } from "./elmas.js";
+import { insanKur } from "./insan.js";
+import { atesKur } from "./ates.js";
+import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
 import { profilStudyosu } from "./sunum-gorsel.js";
@@ -2324,31 +2327,8 @@ elmasAg.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sahne.add(elmasAg);
 let elmaslar = [];
 function elmasEkle(x, y, z) { if (elmaslar.length < ELMAS_N) elmaslar.push({ x, y, z }); }
 
-const PAR_N = 72;
-const parAg = new THREE.InstancedMesh(new THREE.OctahedronGeometry(1, 0), new THREE.MeshBasicMaterial({ toneMapped: false }), PAR_N);
-parAg.frustumCulled = false; parAg.instanceMatrix.setUsage(THREE.DynamicDrawUsage); sahne.add(parAg);
-const par = Array.from({ length: PAR_N }, () => ({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, omur: 0, sure: 1, boy: 0.1 }));
-for (let i = 0; i < PAR_N; i++) { parAg.setColorAt(i, _renk.set(0xffffff)); parAg.setMatrixAt(i, _mat.makeScale(0, 0, 0)); }
-let parSira = 0;
-function parAt(x, y, z, adet, renk, guc = 3, boy = 0.09) {
-  for (let i = 0; i < adet; i++) {
-    const q = par[parSira]; parAg.setColorAt(parSira, _renk.set(renk)); parSira = (parSira + 1) % PAR_N;
-    q.x = x; q.y = y; q.z = z; q.vx = (Math.random() - 0.5) * guc; q.vy = Math.random() * guc; q.vz = (Math.random() - 0.5) * guc;
-    q.sure = q.omur = 0.4 + Math.random() * 0.3; q.boy = boy * (0.6 + Math.random() * 0.8);
-  }
-  parAg.instanceColor.needsUpdate = true;
-}
-function parGuncelle(dt, yolAdim) {
-  for (let i = 0; i < PAR_N; i++) {
-    const q = par[i];
-    if (q.omur > 0) {
-      q.omur -= dt; q.vy -= 9 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt + yolAdim;
-      const s = q.boy * Math.max(0, q.omur / q.sure);
-      parAg.setMatrixAt(i, _mat.makeScale(s, s, s).setPosition(q.x, Math.max(0.03, q.y), q.z));
-    } else if (q.omur > -1) { q.omur = -2; parAg.setMatrixAt(i, _mat.makeScale(0, 0, 0)); }
-  }
-  parAg.instanceMatrix.needsUpdate = true;
-}
+function parAt(...a) { O.par.eski(...a); }      // parcacik.js
+function parGuncelle(dt, yolAdim) { O.par.guncelle(dt, yolAdim); }
 
 // --- Sonsuz yol üretimi ---
 function satirUret(z) {
@@ -4137,7 +4117,6 @@ const O = { V, atmosfer, hat, cizer, kosuBakisYaz, fpsElYap: (...a) => fpsKollar
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
   elmasEkle, elmasYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, fareKilit, fareAl, pcTest: !UYGULAMA, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
   ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
-O.B = bitkiKur(O); O.orman = ormanKur(O);
 const yeniAmbiyanslar = new Map();
 function yeniOrtam(o) {
   const ayar=yeniGorev(o.id);
@@ -4146,6 +4125,7 @@ function yeniOrtam(o) {
   return yeniAmbiyanslar.get(ayar.ortam);
 }
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
+O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
 O.fps = fpsKollar;
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
@@ -4198,7 +4178,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   K = KARAKTER[o.ikiKisi ? "kiz" : secili];      // 2 kişilikte her zaman kız solda, erkek sağda
   karakterSifirla(); fpsKollar.sifirla(); aktif = o;
   if(yeniGorev(o.id)) document.body.dataset.gorev=o.id; else delete document.body.dataset.gorev;
-  oyunSesleri(o); if (dino) dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
+  O.par.sifirla(); oyunSesleri(o); if (dino) dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
   hasYaz(); kamHizD = 4; sureBar(null); araSayim(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
   atmosfer.sec(o.id);

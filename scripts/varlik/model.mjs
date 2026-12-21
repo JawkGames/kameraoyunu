@@ -22,16 +22,26 @@ async function kaynakAl(k) {      // → { doc, lisans }
     const s = JSON.parse(execFileSync("python3", ["-c", `import sqlite3,json,sys\nr=sqlite3.connect("${OBJ}/dizin.db").execute("select uid,ad,lis,kisi,url,yol from m where uid like ?",["${id}%"]).fetchone()\nprint(json.dumps(r))`]).toString());
     return { doc: await io.read(indir("https://huggingface.co/datasets/allenai/objaverse/resolve/main/" + s[5], `${OBJ}/glb/${s[0]}.glb`)), lisans: { ad: s[1], yazar: s[3], url: s[4], lisans: s[2] === "cc0" ? "CC0" : "CC BY 4.0" } };
   }
-  const y = path.resolve(BU, id); return { doc: await io.read(y), lisans: null };
+  const y = path.resolve(BU, id); return { doc: await io.read(y), lisans: kaynakAl.lisans ? (await kaynakAl(kaynakAl.lisans)).lisans : null };
 }
 const M4 = a => new T.Matrix4().fromArray(a), rad = d => d * Math.PI / 180;
 const tri = d => { let n = 0; for (const m of d.getRoot().listMeshes()) for (const p of m.listPrimitives()) n += (p.getIndices()?.getCount() ?? p.getAttribute("POSITION").getCount()) / 3; return Math.round(n); };
+// yasla: { kisa: "z", uzun: "y", ters: [x, y, z] } → köşe dağılımının en kısa ve en uzun eksenini dünya eksenlerine oturtur (eğik kaydedilmiş kalkan, kılıç)
+function hizala(L, y) {
+  const o = new T.Vector3(), v = new T.Vector3(), e = [], V = []; for (const q of L) { const p = q.p.getAttribute("POSITION"); for (let i = 0; i < p.getCount(); i++) { p.getElement(i, e); V.push(v.fromArray(e).applyMatrix4(q.m).clone()); o.add(V[V.length - 1]); } } o.multiplyScalar(1 / V.length);
+  let A = [[0, 0, 0], [0, 0, 0], [0, 0, 0]], E = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; for (const p of V) { const d = p.sub(o).toArray(); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) A[i][j] += d[i] * d[j]; }
+  for (let t = 0; t < 60; t++) { let [i, j] = [0, 1]; for (const [a, b] of [[0, 2], [1, 2]]) if (Math.abs(A[a][b]) > Math.abs(A[i][j])) [i, j] = [a, b]; if (Math.abs(A[i][j]) < 1e-12) break; const f = .5 * Math.atan2(2 * A[i][j], A[j][j] - A[i][i]), c = Math.cos(f), s = Math.sin(f), R = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]; R[i][i] = R[j][j] = c; R[i][j] = s; R[j][i] = -s; const m = (P, Q) => P.map(r => Q[0].map((_, k) => r.reduce((t2, x, n) => t2 + x * Q[n][k], 0))), tr = P => P[0].map((_, k) => P.map(r => r[k])); A = m(m(tr(R), A), R); E = m(E, R); }
+  const sira = [0, 1, 2].sort((a, b) => A[a][a] - A[b][b]), ek = i => new T.Vector3(E[0][i], E[1][i], E[2][i]), ax = { x: 0, y: 1, z: 2 }, H = [null, null, null], t = y.ters || [1, 1, 1]; H[ax[y.kisa || "z"]] = ek(sira[0]); if (y.uzun) H[ax[y.uzun]] = ek(sira[2]);
+  if (!y.uzun) { const k = ax[y.kisa || "z"], n = H[k], g = new T.Vector3(0, 1, 0); g.addScaledVector(n, -g.dot(n)).normalize(); H[k === 1 ? 2 : 1] = g; } for (let i = 0; i < 3; i++) if (H[i]) H[i].multiplyScalar(t[i]); const b = H.findIndex(x => !x); H[b] = H[(b + 1) % 3].clone().cross(H[(b + 2) % 3]);
+  const M = new T.Matrix4().makeBasis(H[0], H[1], H[2]).transpose(); for (const q of L) q.m.premultiply(M); console.log("  yasla", H.map(h => h.toArray().map(x => +x.toFixed(2))).join(" | "));
+}
 // İskeletsiz model: her ağ, adına göre bir parçaya (grup) girer; dönüşümler köşelere işlenir, aynı malzemeliler birleşir.
 function parcala(doc, a) {
   const kok = doc.getRoot(), sahne = kok.getDefaultScene() || kok.listScenes()[0], L = [], onM = new T.Matrix4();
   { const [rx, ry, rz] = (a.don || [0, 0, 0]).map(rad); onM.makeRotationFromEuler(new T.Euler(rx, ry, rz, "YXZ")); }
   const gez = (n, ust, yol) => { const ad = yol + "/" + n.getName(), m = M4(n.getMatrix()).premultiply(ust); if (n.getMesh() && !(a.sil && a.sil.test(ad)) && !(a.tut && !a.tut.test(ad))) for (const p of n.getMesh().listPrimitives()) { const mt = p.getMaterial(); if (a.silMat && a.silMat.test(mt?.getName() || "")) continue; if (a.tutMat && !a.tutMat.test(mt?.getName() || "")) continue; L.push({ p, m: m.clone().premultiply(onM), ad: ad + "|" + (mt?.getName() || "") }); } n.listChildren().forEach(c => gez(c, m, ad)); };
   sahne.listChildren().forEach(n => gez(n, new T.Matrix4(), ""));
+  if (a.yasla) hizala(L, a.yasla);
   const parca = Object.entries(a.parca || {}); for (const q of L) q.g = (parca.find(([, r]) => r.test(q.ad)) || ["govde"])[0];
   const kutu = new T.Box3(), v = new T.Vector3(), kv = new Map();
   for (const q of L) { const pa = q.p.getAttribute("POSITION"), e = []; q.P = new Float32Array(pa.getCount() * 3); const kb = kv.get(q.g) || new T.Box3(); for (let i = 0; i < pa.getCount(); i++) { pa.getElement(i, e); v.fromArray(e).applyMatrix4(q.m).toArray(q.P, i * 3); kutu.expandByPoint(v); kb.expandByPoint(v); } kv.set(q.g, kb); }
@@ -56,7 +66,7 @@ function normalHesapla(doc) { for (const m of doc.getRoot().listMeshes()) for (c
   const N = new Float32Array(n * 3), a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(); for (let i = 0; i < I.length; i += 3) { a.fromArray(P, I[i] * 3); b.fromArray(P, I[i + 1] * 3).sub(a); c.fromArray(P, I[i + 2] * 3).sub(a); b.cross(c); for (let j = 0; j < 3; j++) { const q = kim[I[i + j]] * 3; N[q] += b.x; N[q + 1] += b.y; N[q + 2] += b.z; } } for (let i = 0; i < n; i++) { a.fromArray(N, kim[i] * 3).normalize(); if (kim[i] === i) continue; a.toArray(N, i * 3); } for (let i = 0; i < n; i++) if (kim[i] === i) { a.fromArray(N, i * 3).normalize().toArray(N, i * 3); }
   p.setAttribute("NORMAL", doc.createAccessor().setType("VEC3").setArray(N).setBuffer(doc.getRoot().listBuffers()[0])); } }
 async function yap(ad) {
-  const a = TARIF[ad]; if (!a) throw new Error("tarif yok: " + ad); kaynakAl.coz = a.coz; const { doc, lisans } = await kaynakAl(a.kay), kok = doc.getRoot(); doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
+  const a = TARIF[ad]; if (!a) throw new Error("tarif yok: " + ad); kaynakAl.coz = a.coz; kaynakAl.lisans = a.lisansKay; const { doc, lisans } = await kaynakAl(a.kay), kok = doc.getRoot(); doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
   const once = tri(doc); await doc.transform(dequantize(), metalRough());
   if (!a.anim) for (const x of kok.listAnimations()) x.dispose();
   let bilgi = null; if (!a.iskelet) bilgi = parcala(doc, a); else for (const n of kok.listNodes()) if (n.getMesh() && a.sil?.test(n.getName())) n.dispose();

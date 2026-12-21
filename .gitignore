@@ -7,3 +7,4 @@ cikti/
 *.keystore
 model/
 __pycache__/
+scripts/varlik/ara/

@@ -19,22 +19,23 @@ export function cizimHattiKur(THREE, cizer) {
   const ORT = `uniform highp sampler2D tD; uniform vec4 uP; uniform vec2 uPx;
     float zL( float d ){ return uP.x * uP.y / ( uP.y - d * ( uP.y - uP.x ) ); }`;
   const mAo = mat(ORT + `uniform vec3 uA;
+    vec2 orta( vec2 u ){ return ( floor( u / uPx ) + .5 ) * uPx; }      // derinlik pikselinin tam ortası: eğik yüzeylerde çizgi oluşmasın
     vec3 poz( vec2 u ){ float z = zL( texture2D( tD, u ).x ); return vec3( ( u * 2. - 1. ) * uP.zw * z, - z ); }
     void main(){
-      float d0 = texture2D( tD, vUv ).x; if ( d0 >= 1. ) { gl_FragColor = vec4( 1., 1., 1., 1. ); return; }
-      vec3 p = poz( vUv ); float z = - p.z, uz = clamp( z / 120., 0., 1. ); vec2 zp = vec2( floor( uz * 255. ) / 255., fract( uz * 255. ) );
+      vec2 U = orta( vUv + uPx * .25 ); float d0 = texture2D( tD, U ).x; if ( d0 >= 1. ) { gl_FragColor = vec4( 1., 1., 1., 1. ); return; }
+      vec3 p = poz( U ); float z = - p.z, uz = clamp( z / 120., 0., 1. ); vec2 zp = vec2( floor( uz * 255. ) / 255., fract( uz * 255. ) );
       float R = uA.x / ( z * uP.w ) * .5; if ( z > uA.z || R < uPx.y * 1.5 ) { gl_FragColor = vec4( 1., zp, 1. ); return; }
       R = min( R, .16 );
-      vec3 a = poz( vUv + vec2( uPx.x, 0. ) ) - p, b = p - poz( vUv - vec2( uPx.x, 0. ) ), c = poz( vUv + vec2( 0., uPx.y ) ) - p, d = p - poz( vUv - vec2( 0., uPx.y ) );
+      vec3 a = poz( U + vec2( uPx.x, 0. ) ) - p, b = p - poz( U - vec2( uPx.x, 0. ) ), c = poz( U + vec2( 0., uPx.y ) ) - p, d = p - poz( U - vec2( 0., uPx.y ) );
       vec3 n = normalize( cross( abs( a.z ) < abs( b.z ) ? a : b, abs( c.z ) < abs( d.z ) ? c : d ) );
       float f0 = 6.2831853 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ), s = 0., r2 = uA.x * uA.x; vec2 en = vec2( uP.w / uP.z, 1. );
       for ( int i = 0; i < AO_N; i ++ ) {
         float k = ( float( i ) + .5 ) / float( AO_N ), an = float( i ) * 2.3999632 + f0; vec2 o = vec2( cos( an ), sin( an ) ) * en * R * k;
-        vec3 q = poz( vUv + o ) - p; float vv = dot( q, q ), vn = dot( q, n ) - .004 * z - .01, f = max( r2 - vv, 0. );
+        vec3 q = poz( orta( U + o ) ) - p; float vv = dot( q, q ), vn = dot( q, n ) - .004 * z - .01, f = max( r2 - vv, 0. );
         s += f * f * f * max( vn / ( vv + .012 * r2 ), 0. );
       }
       float ao = max( 0., 1. - s * 5. / ( float( AO_N ) * r2 * r2 * r2 ) * uA.y * uA.x );
-      gl_FragColor = vec4( mix( ao, 1., smoothstep( uA.z * .6, uA.z, z ) ), zp, 1. );
+      ao = mix( 1., ao, smoothstep( .3, 1.5, z ) * .75 + .25 ); gl_FragColor = vec4( mix( ao, 1., smoothstep( uA.z * .6, uA.z, z ) ), zp, 1. );
     }`, { tD: { value: null }, uP: { value: new THREE.Vector4() }, uPx: { value: new THREE.Vector2() }, uA: { value: new THREE.Vector3(.7, 1, 60) } }, { AO_N: 12 });
   const mBul = mat(`uniform sampler2D t; uniform vec2 uY;
     void main(){ vec4 c = texture2D( t, vUv ); float z0 = ( c.y * 255. + c.z ) / 255., s = c.x * .30, w = .30;

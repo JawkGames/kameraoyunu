@@ -20,7 +20,7 @@ export const POZ = {
 const STIL = {
   normal: { rig: "siyah", poz: "gevsek" }, kosu: { rig: "siyah", poz: "kosu" }, bowling: { rig: "deri", poz: "top" }, pole: { rig: "deri", poz: "kavra" }, lamba: { rig: "ceket", poz: "kavra", sag: "gevsek" },
   klinik: { rig: "ceket", poz: "gevsek" }, salin: { rig: "siyah", poz: "kavra" }, kurek: { rig: "siyah", poz: "kavra" }, kayak: { rig: "ceket", poz: "kavra", renk: 0x5a6a86 }, parasut: { rig: "ceket", poz: "kavra", renk: 0x8f8a80 },
-  hokey: { rig: "deri", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }
+  zirh: { rig: "zirh", poz: "kavra", ic: true }, hokey: { rig: "deri", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }
 };
 const TEMA = { kosu: "kosu", bowling: "bowling", ipcambazi: "pole", ip: "pole", karanliklabirent: "lamba", terkedilmishastane: "klinik", aglasalinis: "salin" };
 const PARMAK = { bas: "thumb", isaret: "point", orta: "middle", yuzuk: "ring", serce: "pink" };
@@ -38,10 +38,12 @@ export function fpsKollarKur(O) {
   function onKat(g) { g.traverse(n => { if (!n.isMesh && !n.isLine && !n.isSprite) return; n.frustumCulled = false; n.castShadow = false; n.receiveShadow = true; const d = m => { if (m.userData.onKat) return m; const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey !== T.Material.prototype.customProgramCacheKey) k.customProgramCacheKey = m.customProgramCacheKey; k.userData = { ...m.userData }; return onMalzeme(k); }; n.material = Array.isArray(n.material) ? n.material.map(d) : d(n.material); }); return g; }
 
   // ---- İskeletli kol takımı ----
-  function rigYap(ad, { on = true, renk, malz } = {}) {
+  // ic: kesik ucu görünen kol (zırh eldiven): içi karanlık çizilir
+  const icKaranlik = m => { m.side = T.DoubleSide; m.customProgramCacheKey = () => "icKaranlik"; m.onBeforeCompile = s => { V.ortakUniform(s); s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "if ( ! gl_FrontFacing ) outgoingLight *= .03;\n#include <opaque_fragment>"); }; };
+  function rigYap(ad, { on = true, renk, malz, ic } = {}) {
     const R = { g: new T.Group(), hazir: false, L: null, R: null };
     V.model("kol-" + ad).then(v => {
-      const s = V.iskeletKopya(v.sahne); s.traverse(n => { if (!n.isMesh) return; n.frustumCulled = false; n.castShadow = !on; n.receiveShadow = true; n.material = n.material.clone(); n.material.side = T.FrontSide; if (renk) n.material.color.set(renk).multiplyScalar(2); if (malz) malz(n.material); if (on) onMalzeme(n.material); });
+      const s = V.iskeletKopya(v.sahne); s.traverse(n => { if (!n.isMesh) return; n.frustumCulled = false; n.castShadow = !on; n.receiveShadow = true; n.material = n.material.clone(); n.material.side = T.FrontSide; if (ic) icKaranlik(n.material); if (renk) n.material.color.set(renk).multiplyScalar(2); if (malz) malz(n.material); if (on) onMalzeme(n.material); });
       R.g.add(s); R.g.updateMatrixWorld(true); const kokT = new T.Matrix4().copy(R.g.matrixWorld).invert();
       for (const yan of ["L", "R"]) {
         const K = {}; s.traverse(n => { if (n.isBone && n.name.startsWith(yan + "_")) K[n.name.slice(2).replace(/_0*\d+$/, "")] = n; });
@@ -50,7 +52,7 @@ export function fpsKollarKur(O) {
         // Kanonik el çerçevesi: bilekten parmak köklerine ileri (-z), serçe → işaret yönü yan
         const w = K.wrist, yerel = b => w.worldToLocal(b.getWorldPosition(new T.Vector3())), i1 = yerel(K.point1), o1 = yerel(K.middle1), y1 = yerel(K.ring1), s1 = yerel(K.pink1);
         const ort = i1.clone().add(o1).add(y1).add(s1).multiplyScalar(.25), z = ort.clone().normalize().negate(), x = i1.clone().sub(s1).multiplyScalar(yan === "R" ? -1 : 1); x.addScaledVector(z, -x.dot(z)).normalize(); const y = z.clone().cross(x);
-        const C = new T.Quaternion().setFromRotationMatrix(m1.makeBasis(x, y, z)), el = ort.length() + 8.4;
+        const C = new T.Quaternion().setFromRotationMatrix(m1.makeBasis(x, y, z)), el = ort.length() > 4 ? ort.length() + 8.4 : ort.length() * 1.92;
         const olc = .188 / (el * ps.x), L1 = Math.abs(K.elbow.position.z) * ps.x * olc, L2 = Math.abs(K.wrist.position.z) * ps.x * olc;
         const qA = dq(K.arm), qE = dq(K.elbow), qH = dq(K.wrist).multiply(C);
         const P = { K, P0i: P0.clone().invert(), pqi: pq.clone().invert(), Ci: C.clone().invert(), olc, L1, L2, dE: qH.clone().invert().multiply(qE), dA: qE.clone().invert().multiply(qA), kokQ: {}, renk: null };
@@ -77,7 +79,7 @@ export function fpsKollarKur(O) {
   }
   // Dünya nesnesi olarak tek el (ör. kılıcı tutan el): eski elYap ile aynı çerçeve; .poz(ad), .dirsek yönü sabit geriye
   function elYap(yon, ad = "normal", { sadeceEl = false, poz, renk, on = false } = {}) {
-    const st = STIL[ad] || STIL.normal, R = rigYap(st.rig, { on, renk: renk ?? st.renk }), yan = yon > 0 ? "R" : "L"; const durum = { poz: POZ[poz || st.poz], omuz: new T.Vector3(yon * .06, -.10, .52) }; let son = null;
+    const st = STIL[ad] || STIL.normal, R = rigYap(st.rig, { on, renk: renk ?? st.renk, ic: st.ic }), yan = yon > 0 ? "R" : "L"; const durum = { poz: POZ[poz || st.poz], omuz: new T.Vector3(yon * .06, -.10, .52) }; let son = null;
     R.g.userData.el = durum; R.g.onBeforeRender = () => {}; const kur = () => { if (!R.hazir) { requestAnimationFrame(kur); return; } R.g.userData.guncelle(); };
     R.g.userData.guncelle = () => { if (!R.hazir) return; kolKoy(R, yan, v3.set(0, 0, 0).clone(), q1.identity().clone(), durum.poz, durum.omuz); kolKoy(R, yan === "R" ? "L" : "R", null, null, null, null, true); son = durum.poz; }; kur(); return R.g;
   }

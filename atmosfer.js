@@ -87,6 +87,7 @@ export default function atmosferKur(THREE, sahne, cizer) {
     golge.S.golge = !!T.golge; golge.tema({ yon: y, renk: c3(T.gunes.renk), siddet: T.gunes.siddet, mesafe: T.golge || [9, 30, 95], yumusak: T.gunes.yumusak || 0 });
     sahne.fog.color.copy(c3(s.renk)); sahne.fog.near = s.yakin; sahne.fog.far = s.uzak;
     ORTAK.uSisA.value.set(s.yogun || 0, s.azal || 0, s.taban || 0, 0); ORTAK.uSisGun.value.set(y.x, y.y, y.z, s.isin || 0); ORTAK.uSisRenk.value.copy(c3(T.gunes.renk, Math.min(3, T.gunes.siddet) * .8));
+    { const g = T.gunes.renk, k = T.gunes.siddet * .20, o = (T.karanlik ? .4 : 1.1) * T.ortam; ORTAK.uPar.value.set(g[0] * k + s.renk[0] * o, g[1] * k + s.renk[1] * o, g[2] * k + s.renk[2] * o); }
     const r = T.renkler || [s.renk, s.renk, s.renk.map(x => x * .5)]; u.uUst.value.copy(c3(r[0])); u.uOrta.value.copy(c3(r[1])); u.uAlt.value.copy(c3(r[2])); u.uK.value.set(0, 0, 0, 14); u.uSis.value.copy(sahne.fog.color); u.uG.value.copy(y); u.uGr.value.copy(c3(T.gunes.renk, T.gunes.siddet * .5)); u.uDon.value = (T.don || 0) / 360; u.uGuc.value = T.guc;
     gokIsigi.color.copy(c3(r[0], 1)); gokIsigi.groundColor.copy(c3(T.yerRenk || r[2])); gokIsigi.intensity = 1.2 * T.ortam;
     dinle?.(ad, T);

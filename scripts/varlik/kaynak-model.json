@@ -26,6 +26,15 @@
   },
   "ucgen": 9900
  },
+ "kol-zirh": {
+  "kaynak": {
+   "ad": "Knight",
+   "yazar": "sanyaork",
+   "url": "https://sketchfab.com/3d-models/5a8eb53bbdee49b3906bf5decadb6c2b",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 7466
+ },
  "gaz-lambasi": {
   "olcu": [
    0.099,
@@ -738,5 +747,426 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 11938
+ },
+ "kale": {
+  "olcu": [
+   38.539,
+   13.672,
+   58.822
+  ],
+  "parca": {
+   "kule": {
+    "m": [
+     40.1151,
+     0,
+     -26.0271
+    ],
+    "e": [
+     15.8384,
+     13.4982,
+     15.8384
+    ]
+   },
+   "sur": {
+    "m": [
+     20.2749,
+     0,
+     -6.5906
+    ],
+    "e": [
+     2.5498,
+     8.6055,
+     14.8199
+    ]
+   },
+   "sur2": {
+    "m": [
+     11.2752,
+     0,
+     -6.5903
+    ],
+    "e": [
+     2.5503,
+     8.6084,
+     14.8194
+    ]
+   },
+   "uc": {
+    "m": [
+     38.4638,
+     0,
+     22.4508
+    ],
+    "e": [
+     4.1721,
+     7.7937,
+     4.8493
+    ]
+   },
+   "kapi": {
+    "m": [
+     11.4073,
+     0,
+     10.9071
+    ],
+    "e": [
+     2.672,
+     8.6162,
+     7.4102
+    ]
+   },
+   "yol": {
+    "m": [
+     36.6832,
+     0,
+     -6.7187
+    ],
+    "e": [
+     3.3665,
+     7.7021,
+     14.5627
+    ]
+   },
+   "merdiven": {
+    "m": [
+     46.7693,
+     0,
+     -6.5903
+    ],
+    "e": [
+     3.5386,
+     7.5328,
+     14.8194
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modular Fort 01",
+   "yazar": "Rico Cilliers",
+   "url": "https://polyhaven.com/a/modular_fort_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 13884
+ },
+ "kaleKapi": {
+  "olcu": [
+   2.012,
+   2.965,
+   0.296
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.0121,
+     2.9648,
+     0.129
+    ]
+   },
+   "sag": {
+    "m": [
+     0.4774,
+     1.4645,
+     0.015
+    ],
+    "e": [
+     0.9695,
+     2.7945,
+     0.2663
+    ]
+   },
+   "sol": {
+    "m": [
+     -0.4845,
+     1.4642,
+     -0.0413
+    ],
+    "e": [
+     0.9608,
+     2.7939,
+     0.1649
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Large Castle Door",
+   "yazar": "Tina",
+   "url": "https://polyhaven.com/a/large_castle_door",
+   "lisans": "CC0"
+  },
+  "ucgen": 5198
+ },
+ "fici": {
+  "olcu": [
+   4.179,
+   0.957,
+   3.148
+  ],
+  "parca": {
+   "a": {
+    "m": [
+     1.4757,
+     0,
+     -1.5609
+    ],
+    "e": [
+     0.743,
+     0.9168,
+     0.743
+    ]
+   },
+   "kirik": {
+    "m": [
+     -0.7459,
+     0,
+     -0.0106
+    ],
+    "e": [
+     0.7476,
+     0.354,
+     0.8757
+    ]
+   },
+   "kirik2": {
+    "m": [
+     -2.0517,
+     0,
+     0
+    ],
+    "e": [
+     0.5612,
+     0.1875,
+     0.877
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5697,
+     0.0577,
+     0.3995
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Wooden Barrels 01",
+   "yazar": "James Ray Cock",
+   "url": "https://polyhaven.com/a/wooden_barrels_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 5475
+ },
+ "kuyu": {
+  "olcu": [
+   1.961,
+   2.9,
+   2.545
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.9612,
+     2.9,
+     2.5452
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Well",
+   "yazar": "FlukierJupiter",
+   "url": "https://sketchfab.com/3d-models/d8442bc92f224f0ebfa8446a1bca836d",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8939
+ },
+ "atArabasi": {
+  "olcu": [
+   3,
+   1.326,
+   1.322
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     3,
+     1.3257,
+     1.3216
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Wooden cart",
+   "yazar": "JurianChibo",
+   "url": "https://sketchfab.com/3d-models/c7562b9fc670405993083c66e2657402",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 13904
+ },
+ "balista": {
+  "olcu": [
+   3.086,
+   1.741,
+   3.2
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     3.0856,
+     1.7407,
+     3.2
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Balista",
+   "yazar": "Urizel",
+   "url": "https://sketchfab.com/3d-models/03022ca891e3440d815178003a466302",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 14783
+ },
+ "mangal": {
+  "olcu": [
+   1.074,
+   1.05,
+   1.236
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.0739,
+     1.05,
+     1.2358
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Brazier with charred wood underneath",
+   "yazar": "Valery Kharitonov",
+   "url": "https://sketchfab.com/3d-models/408e0026c3e243fab3df140f41ea76a6",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 2566
+ },
+ "kilic": {
+  "olcu": [
+   0.05,
+   1.42,
+   0.272
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.0501,
+     1.42,
+     0.2721
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "medieval sword",
+   "yazar": "LowSeb",
+   "url": "https://sketchfab.com/3d-models/da574cba504e4b83a3293f3d3bd067fb",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 862
+ },
+ "kalkan": {
+  "olcu": [
+   0.638,
+   0.64,
+   0.141
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6384,
+     0.64,
+     0.1405
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Medieval Shield",
+   "yazar": "Artem Mykhailov",
+   "url": "https://sketchfab.com/3d-models/b98b8f64d935415aab0fe9b70074511f",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 4970
+ },
+ "kalkanUzun": {
+  "olcu": [
+   0.382,
+   0.98,
+   0.095
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3819,
+     0.98,
+     0.0947
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Kite Shield",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/kite_shield",
+   "lisans": "CC0"
+  },
+  "ucgen": 2598
+ },
+ "sovalye": {
+  "kaynak": {
+   "ad": "Knight",
+   "yazar": "sanyaork",
+   "url": "https://sketchfab.com/3d-models/5a8eb53bbdee49b3906bf5decadb6c2b",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 22156
  }
 }
