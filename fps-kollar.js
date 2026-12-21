@@ -210,7 +210,9 @@ export function fpsKollarKur({THREE:T}) {
       kol.visible=!p?.gizle;kol.scale.set(yon,1,1);
       kol.position.set(yon*(gen+yan*.022)-yon*.04*egil,
         -.263+yuk*.071+kalk+yon*sal+.042*egil,-.465-yuk*.056+yon*sal-.027*egil);
-      kol.rotation.set(.27+yuk*.43+yon*sal*5+egil*.14,yon*(yakin?.18:.28),-yon*(.105+yan*.12));
+      const kosuRoll = hareket ? -yon * (Math.PI * 0.5) : 0;
+      const salEgim = hareket ? 2.6 : 5;
+      kol.rotation.set(.27+yuk*.43+yon*sal*salEgim+egil*.14,yon*(yakin?.18:.28),kosuRoll-yon*(.105+yan*.12));
       if(ad==="lamba"&&j===0){
         kol.position.set(-gen,-.058+sal,-.50);kol.rotation.set(.19,-.30,.30);
         // Kulp kapalı parmakların altında sabit; gövde adımlarla bu noktanın etrafında sallanır.
