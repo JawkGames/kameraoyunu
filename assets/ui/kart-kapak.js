@@ -1,3 +1,4 @@
+import { fotoKapakKonumlari } from "./kapak-foto-listesi.js";
 // Menu-only artwork. The retired thumbnails and 3D game worlds are left intact.
 const road = 'M24 156l29-20 41-2 40-29 46-3 40-29 41-2 33-21M25 171l42-20 32-1 43-29 42-2 42-29 41-2 34-20';
 const cover = {
@@ -167,7 +168,10 @@ function editorialKapak(entry, iki) {
    +(iki?'<circle cx="287" cy="29" r="5" fill="'+ink+'"/><circle cx="301" cy="29" r="5" fill="'+ink+'" opacity=".62"/>':'')+'</svg>';
 }
 const cache=new Map();
-export default function menuKapagi(o) {
+export const fotoKapakKonumu = id => Object.hasOwn(fotoKapakKonumlari,id) ? fotoKapakKonumlari[id] : undefined;
+export default function menuKapagi(o, yedek=false) {
+  const foto = !yedek && fotoKapakKonumu(o.id);
+  if (foto) return new URL("./kapak-foto/"+foto[0]+".webp",import.meta.url).href;
   const id=String(o.id||""); const cacheKey=id+(o.ikiKisi?'#2':'#1');
   if(cache.has(cacheKey))return cache.get(cacheKey);
   const k=id.replace(/2$/,'');

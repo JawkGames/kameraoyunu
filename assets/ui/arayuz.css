@@ -129,10 +129,29 @@ button:disabled { cursor: not-allowed; }
   box-shadow: 0 3px 12px rgba(4, 14, 18, .36);
   transition: border-color .15s, box-shadow .15s;
 }
-.oyunKart img {
-  height: 100%;
+.oyunKart .fotoPencere {
+  position: absolute;
+  inset: 0 0 32px;
+  overflow: hidden;
   border-radius: inherit;
-  object-position: 50% 45%;
+  container-type: size;
+}
+.oyunKart .fotoPencere img { border-radius: 0; object-position: 50% 49%; }
+.oyunKart .fotoPencere .fotoAtlas {
+  position: absolute;
+  inset: auto;
+  top: 50%; left: 50%;
+  width: 300%; height: 300%;
+  max-width: none;
+  object-fit: fill;
+  transform: translate(var(--foto-x),var(--foto-y));
+}
+@supports (width: 1cqh) {
+  .oyunKart .fotoPencere .fotoAtlas {
+    width: max(300cqw,450cqh);
+    height: auto;
+    aspect-ratio: 3 / 2;
+  }
 }
 .oyunKart.kilitli img { filter: brightness(.82); }
 .oyunKart .ad {

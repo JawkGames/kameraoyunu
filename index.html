@@ -473,7 +473,7 @@ import ay from "./ay.js";
 import tekne from "./tekne.js";
 import oyunlar2Kur from "./oyunlar2.js";
 import cocukKit from "./cocuk.js";
-import menuKapagi from "./assets/ui/kart-kapak.js";
+import menuKapagi, { fotoKapakKonumu } from "./assets/ui/kart-kapak.js";
 import { LISTE as COCUKLAR, yukle as cocukDosya } from "./karakterler/hepsi.js";
 // Çocuk tanımları gerektiğinde yüklenir: açılışta sadece seçili P1 / P2 çocuğu, seçim ekranında ve oyunlar ekranı açıldıktan sonra arkada hepsi (tumCocuklar)
 const TANIM = {};
@@ -502,7 +502,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.22";
+const SURUM = "0.23";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -4673,12 +4673,25 @@ function hubKur() {
   document.querySelectorAll("#modSec [data-m]").forEach(b => b.addEventListener("click", () => { const eski = oyuncuModu; oyuncuModu = +b.dataset.m; try { localStorage.setItem("ig_mod", String(oyuncuModu)); } catch (e) {} modUygula(); kafalariYaz(); if (oyuncuModu === 2 && eski !== 2) secimAc([0, 1]); }));      // 2 Player'a geçince iki oyuncu da seçer
   for (const o of OYUNLAR) {
     const b = document.createElement("button"), c = document.createElement("img"), ad = document.createElement("div");
-    b.className = "oyunKart"; c.alt = ""; c.decoding = "async"; c.draggable = false; ad.className = "ad"; ad.innerHTML = "<span></span><small></small>";
+    b.className = "oyunKart"; b.dataset.oyun = o.id; c.alt = ""; c.decoding = "async"; c.loading = "lazy";
+    ad.className = "ad"; ad.innerHTML = "<span></span><small></small>";
+    const fotoPencere = document.createElement("div"), foto = fotoKapakKonumu(o.id);
+    fotoPencere.className = "fotoPencere";
+    if (foto) {
+      c.classList.add("fotoAtlas");
+      const kes = n => -((n + .5) / 3 * 100) + "%";
+      c.style.setProperty("--foto-x",kes(foto[1])); c.style.setProperty("--foto-y",kes(foto[2]));
+      c.dataset.hucre = foto.join(":");
+    }
+    c.addEventListener("error", () => {
+      if (!c.src.startsWith("data:")) { c.classList.remove("fotoAtlas"); c.src = menuKapagi(o,true); }
+    });
+    fotoPencere.append(c);
     const rz = document.createElement("div"); rz.className = "kilitRozet";
-    o.kartResim = c; o.kartAd = ad.firstChild; o.kartRekor = ad.lastChild; o.kart = b; o.kartKilit = rz; b.append(c, ad, rz);
+    o.kartResim = c; o.kartAd = ad.firstChild; o.kartRekor = ad.lastChild; o.kart = b; o.kartKilit = rz; b.append(fotoPencere, ad, rz);
     if (yeniGorev(o.id)) {
       const etiket=document.createElement("span"); etiket.className="yeniGorevRozeti"; etiket.textContent=t("Yeni görev");
-      o.yeniRozet=etiket; b.dataset.oyun=o.id; b.append(etiket);
+      o.yeniRozet=etiket; b.append(etiket);
     }
     if (OTURARAK.includes(o.id)) { const ot = document.createElement("div"); ot.className = "otur"; ot.textContent = "🪑"; ot.title = t("oturarak da oynanır"); b.append(ot); }
     b.addEventListener("click", () => oyunAc(o));
@@ -5212,7 +5225,10 @@ setInterval(() => { if (durum === "menu") for (const o of OYUNLAR) kartKilitYaz(
 { satisBaslat(); menuGoster(); yasSor().then(async () => { reklamBaslat(); if (!lsAl("ig_guvenlik")) await guvenlikGoster(); await ligDus(); if(!lsAl("ig_zSec") && !location.search.includes("ikonCek")) $("zPanel").showModal(); }); }
 sesleriYukle(); muzikGuncelle();      // açılışta dene: telefon uygulaması izin veriyorsa müzik dokunmadan başlar; değilse ilk dokunuşta
 {      // ana sayfa hazır: kart resimleri de inince (en çok 3 sn) yükleme ekranı dolup kapanır
-  const bekle = OYUNLAR.filter(gorunur).map(o => o.kartResim.decode ? o.kartResim.decode().catch(() => {}) : null);
+  const bekle = OYUNLAR.filter(gorunur).slice(0,10).map(o => {
+    o.kartResim.loading = "eager";
+    return o.kartResim.decode ? o.kartResim.decode().catch(() => {}) : null;
+  });
   Promise.race([Promise.all(bekle), new Promise(r => setTimeout(r, 3000))]).then(() => {
     window.yuklemeBitir && yuklemeBitir();
     setTimeout(arkaYukle, 2000);      // oyunlar ekranı açıldıktan sonra oyunlar arkada hazırlanır
