@@ -1,5 +1,5 @@
 // Kamera Oyunu: iki bağımsız, birinci şahıs korku oyunu. Silah ve kan yok.
-const ADIMLAR = [[0,1],[1,0],[0,-1],[-1,0]], HUCRE = 2.65, TAVAN = 2.85;
+export const ADIMLAR = [[0,1],[1,0],[0,-1],[-1,0]], HUCRE = 2.65, TAVAN = 2.85;
 const kis = (v,a,b) => Math.min(b,Math.max(a,v));
 const anahtar = (x,z) => x+":"+z;
 const rng = seed => () => (seed = (Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
@@ -187,7 +187,7 @@ function dokuYap(O,kind,klinik) {
   O.kaliteDokuKaydet?.(d);return d;
 }
 
-function malzemeler(O,klinik) {
+export function malzemeler(O,klinik) {
   const {THREE}=O;
   const pbrDuvar=O.pbrSeti?.(klinik ? "pistBeton" : "duvarTugla", 1, 1);
   const pbrTaban=O.pbrSeti?.("pistBeton", 1, 1);
@@ -206,7 +206,7 @@ function malzemeler(O,klinik) {
     lamba:new THREE.MeshBasicMaterial({vertexColors:true}), ince:new THREE.BoxGeometry(1,1,1)};
 }
 
-function mekanKur(O,plan,yuz) {
+export function mekanKur(O,plan,yuz) {
   const {THREE,p,kure,sil,birlestir}=O, {klinik:k,liste,acik}=plan, r=rng(k?329917:71921);
   const grup=new THREE.Group(), duvar=[],doser=[],met=[],det=[],lamb=[], hedefler=[], aksesuar=[];
   const kutu=(l,c,x,y,z,w,h,d,ry=0)=>l.push(p(yuz.ince,c,x,y,z,0,ry,0,w,h,d));
@@ -280,9 +280,10 @@ function mekanKur(O,plan,yuz) {
   for(let ix=0;ix<liste.length;ix++) {
     const [gx,gz]=liste[ix], {x,z}=asama(plan,[gx,gz]), s=HUCRE,f=fon[ix%fon.length];
     const dogu=acik(gx+1,gz), bati=acik(gx-1,gz), kuzey=acik(gx,gz-1), guney=acik(gx,gz+1), ayrim=[dogu,bati,kuzey,guney].filter(Boolean).length>=3;
-    kutu(doser,k ? ix%3?0x8b9289:0x818d87 : ix%3?0x5f5b54:0x676456,x,-.064,z,s,.12,s);
+    const zeminsiz=plan.zeminYok?.(gx,gz);      // uçurum hücresi: taban ve zemin süsü yok, duvarlar var
+    if(!zeminsiz)kutu(doser,k ? ix%3?0x8b9289:0x818d87 : ix%3?0x5f5b54:0x676456,x,-.064,z,s,.12,s);
     kutu(doser,k?0x797c74:0x54514c,x,TAVAN+.04,z,s,.13,s);
-    if(!k) {
+    if(!k && !zeminsiz) {
       if((kuzey||guney)&&!(dogu||bati)){
         ray(x,z,0,s+.018);
         for(let o=-1;o<=1;o++)travers(x,z+o*.86,0);
@@ -396,7 +397,7 @@ function mekanKur(O,plan,yuz) {
       }
     }
     if(ix%5===0 || ayrim) tavanLamba(x,z,dogu||bati,'gecis');
-    if(!k && (ix===1 || ix===2 || (ix%3===0 && (ayrim || (dogu&&bati) || (kuzey&&guney))))) {
+    if(!k && !zeminsiz && !plan.sadeKoridor && (ix===1 || ix===2 || (ix%3===0 && (ayrim || (dogu&&bati) || (kuzey&&guney))))) {
       const yan = dogu && bati && !(kuzey&&guney), B = HUCRE*.5-.115;
       // Taşıyıcı kemer ve zemine oturan aşınmış drenaj: gölgeden ayrı bir mekân ölçeği.
       const rot=yan?Math.PI/2:0;
@@ -431,7 +432,7 @@ function mekanKur(O,plan,yuz) {
         kutu(met,0x7b8174,X-dx*.082,2.285,Z-dz*.082,.76,.055,.035,ry);
       }
     }
-    if(ix%6===0){
+    if(ix%6===0 && !zeminsiz){
       // Yalnız kenardaki eşya. Dolaşım çizgisine taşmaz.
       const yon=ADIMLAR.find(([dx,dz])=>!acik(gx+dx,gz+dz));
       if(yon){
@@ -445,7 +446,7 @@ function mekanKur(O,plan,yuz) {
         }
       }
     }
-    if(!k && ix%4===0) {
+    if(!k && ix%4===0 && !zeminsiz) {
       // Zemindeki kırık koruyucu boyalar (yönlenme, ancak hazır navigasyon çizgisi değil).
       kutu(det,0x9b8147,x,-.002,z,.28,.012,.073);
       kutu(det,0x494039,x+.13,.001,z,.08,.013,.074);
@@ -460,14 +461,14 @@ function mekanKur(O,plan,yuz) {
   kutu(met,0x434942,eX,1.05,eZ,1.35,2.11,.15,eR);
   kutu(det,k?0x72827b:0x526058,eX-ex*.105,.99,eZ-ez*.105,1.117,1.98,.045,eR);
   kutu(met,0x423c30,eX-ex*.134,1.03,eZ-ez*.134,.58,.09,.036,eR);
-  panel(k?'DANIŞMA':'ACİL ÇIKIŞ',k?'EVRAK TESLİM':'3 SİGORTA',eX-ex*.17,2.29,eZ-ez*.17,Math.atan2(-ex,-ez),0x82ba90,1.11);
+  panel(...(plan.cikisYazi||(k?['DANIŞMA','EVRAK TESLİM']:['ACİL ÇIKIŞ','3 SİGORTA'])),eX-ex*.17,2.29,eZ-ez*.17,Math.atan2(-ex,-ez),0x82ba90,1.11);
   const kilitM=new THREE.MeshBasicMaterial({color:0xa56f4a});
   const kilit=new THREE.Mesh(yuz.ince,kilitM);
   kilit.scale.set(.24,.041,.06);kilit.rotation.y=eR;kilit.position.set(eX-ex*.167,2.08,eZ-ez*.167);grup.add(kilit);
   tavanLamba(cikis.x,cikis.z,false,'cikis');
   if(!k){
     const bas=asama(plan,plan.giris);
-    panel('SERVİS GALERİSİ','SİGORTA HATLARI A / B / C',bas.x+1.25,1.8,bas.z+.86,-Math.PI/2,0xb09360,1.23);
+    if(!plan.girisPanelYok)panel('SERVİS GALERİSİ','SİGORTA HATLARI A / B / C',bas.x+1.25,1.8,bas.z+.86,-Math.PI/2,0xb09360,1.23);
   } else {
     // Kırık vitrin çizgisi ve başvuru bankosu, geçiş koridorundan geride.
     const {x,z}=asama(plan,plan.giris);
@@ -536,40 +537,123 @@ function mekanKur(O,plan,yuz) {
   const yakin=new THREE.PointLight(k?0xa6b7b0:0xffab60,k?2.3:15.5,k?4:6.0,2);
   grup.add(yakin);
   grup.add(new THREE.AmbientLight(k?0x9aa4a2:0x858189,k?.53:.085));
-  // Gözcü: içi görünmeyen başlık ve tek parça yıpranmış palto silüeti.
-  // Eski gözcü gövdesi gibi bu da yalnız görsel; yaklaşma/işitme hesabı aynı.
-  const beden=new THREE.Group(), siluet=[];
-  const acikM=k?0x4a4b42:0x35312a, kenarM=k?0x2b2e28:0x25231f;
-  const paltoKesit=[[.38,.28,.16],[.58,.33,.18],[.97,.28,.19],[1.27,.29,.19],
-    [1.51,.38,.185],[1.61,.29,.14],[1.67,.16,.12]];
-  const paltoP=[],paltoC=[],paltoI=[],N=32;
-  const c=new THREE.Color(acikM), koyu=new THREE.Color(kenarM);
-  for(let q=0;q<paltoKesit.length;q++){
-    const [y,w,d]=paltoKesit[q];
-    for(let j=0;j<N;j++){
-      const a=j/N*Math.PI*2, kat=Math.cos(a*8+.65*q)*(.014+(1-q/6)*.018)+Math.sin(a*3+q*.4)*.022;
-      paltoP.push(Math.cos(a)*(w+kat),y+(q===0?.052*Math.sin(a*5)+.033*Math.cos(a*11):0),Math.sin(a)*(d+kat));
-      c.setHex(acikM).lerp(koyu,.25+.24*Math.cos(a*8+.65*q));
-      c.toArray(paltoC,paltoC.length);
-      if(q){const n=q*N+j,m=q*N+(j+1)%N;paltoI.push(n-N,n,m,m,m-N,n-N);}
+  // Gözcü: hastanede başlıklı palto silüeti; labirentte uzun kollu, pençeli, yüzsüz gölge (golgeYap).
+  let beden, canlandir=null;
+  if(!k){ const gl=golgeYap(O); beden=gl.g; canlandir=gl.canlandir; grup.add(beden); }
+  else {
+    // Eski gözcü gövdesi gibi bu da yalnız görsel; yaklaşma/işitme hesabı aynı.
+    beden=new THREE.Group(); const siluet=[];
+    const acikM=k?0x4a4b42:0x35312a, kenarM=k?0x2b2e28:0x25231f;
+    const paltoKesit=[[.38,.28,.16],[.58,.33,.18],[.97,.28,.19],[1.27,.29,.19],
+      [1.51,.38,.185],[1.61,.29,.14],[1.67,.16,.12]];
+    const paltoP=[],paltoC=[],paltoI=[],N=32;
+    const c=new THREE.Color(acikM), koyu=new THREE.Color(kenarM);
+    for(let q=0;q<paltoKesit.length;q++){
+      const [y,w,d]=paltoKesit[q];
+      for(let j=0;j<N;j++){
+        const a=j/N*Math.PI*2, kat=Math.cos(a*8+.65*q)*(.014+(1-q/6)*.018)+Math.sin(a*3+q*.4)*.022;
+        paltoP.push(Math.cos(a)*(w+kat),y+(q===0?.052*Math.sin(a*5)+.033*Math.cos(a*11):0),Math.sin(a)*(d+kat));
+        c.setHex(acikM).lerp(koyu,.25+.24*Math.cos(a*8+.65*q));
+        c.toArray(paltoC,paltoC.length);
+        if(q){const n=q*N+j,m=q*N+(j+1)%N;paltoI.push(n-N,n,m,m,m-N,n-N);}
+      }
     }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(paltoP,3));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(paltoC,3));geo.setIndex(paltoI);geo.computeVertexNormals();
+    const paltoM=yuz.detay.clone();paltoM.side=THREE.DoubleSide;
+    beden.add(new THREE.Mesh(geo,paltoM));
+    siluet.push(p(kure(18),acikM,0,1.80,0,.10,0,-.08,.168,.214,.15),
+      p(kure(12),0x121511,0,1.78,.103,0,0,-.08,.109,.126,.055));
+    for(const side of [-1,1]){
+      siluet.push(p(kure(12),acikM,side*.33,1.32,0,-.16,0,side*.21,.095,.32,.11),
+        p(kure(12),kenarM,side*.414,1.00,.07,-.32,0,side*.08,.078,.228,.084),
+        p(kure(12),0x23231d,side*.431,.794,.115,0,0,side*.10,.062,.115,.074),
+        p(sil(9),kenarM,side*.128,.32,0,0,0,side*.12,.098,.56,.085),
+        p(kure(12),0x1c201c,side*.159,.112,.042,0,0,0,.103,.087,.151));
+    }
+    beden.add(new THREE.Mesh(birlestir(siluet),yuz.detay));grup.add(beden);
   }
-  const geo=new THREE.BufferGeometry();
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(paltoP,3));
-  geo.setAttribute('color',new THREE.Float32BufferAttribute(paltoC,3));geo.setIndex(paltoI);geo.computeVertexNormals();
-  const paltoM=yuz.detay.clone();paltoM.side=THREE.DoubleSide;
-  beden.add(new THREE.Mesh(geo,paltoM));
-  siluet.push(p(kure(18),acikM,0,1.80,0,.10,0,-.08,.168,.214,.15),
-    p(kure(12),0x121511,0,1.78,.103,0,0,-.08,.109,.126,.055));
-  for(const side of [-1,1]){
-    siluet.push(p(kure(12),acikM,side*.33,1.32,0,-.16,0,side*.21,.095,.32,.11),
-      p(kure(12),kenarM,side*.414,1.00,.07,-.32,0,side*.08,.078,.228,.084),
-      p(kure(12),0x23231d,side*.431,.794,.115,0,0,side*.10,.062,.115,.074),
-      p(sil(9),kenarM,side*.128,.32,0,0,0,side*.12,.098,.56,.085),
-      p(kure(12),0x1c201c,side*.159,.112,.042,0,0,0,.103,.087,.151));
+  return {grup,hedefler,isiklar,fener,yakin,beden,canlandir,kilitM,objeler};
+}
+
+// Labirentin gölgesi: uzun kollu, pençeli, yüzsüz, simsiyah insansı (kullanıcı görseli). ~2,05 m, hafif kambur.
+// Kemik grupları: kalça → diz, omuz → dirsek → bilek → parmak boğumları. canlandir(faz, hiz, durum) her karede çağrılır:
+// durum 'yuru' (adım + sarkan kollar), 'isik' (ışıkta kalınca kollar yüze kalkar), 'saldir' (pençeler öne açılır).
+export function golgeYap(O) {
+  const {THREE,p,kure,kapsul,birlestir}=O;
+  const mat=new THREE.MeshStandardMaterial({vertexColors:true,color:0x0b0b0c,roughness:.40,metalness:.04,envMapIntensity:.55});
+  const RENK=0xffffff, TIRNAK=0x3a3a3a;
+  const g=new THREE.Group(), ag=(l,parent)=>{const m=new THREE.Mesh(birlestir(l),mat);m.castShadow=true;parent.add(m);return m;};
+  const grupYap=(parent,x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);parent.add(q);return q;};
+  const govde=grupYap(g,0,.93,0);
+  // gövde: kalçadan boyuna, bel ince, göğüs dar, omuz düşük (O.govde z boyunca örer, dikeye çevrilir)
+  const tg=O.govde([{z:0,w:.15,h:.11,y:0},{z:.14,w:.14,h:.1,y:-.01},{z:.26,w:.115,h:.085,y:0},{z:.46,w:.17,h:.11,y:.02},
+    {z:.6,w:.2,h:.11,y:.035},{z:.68,w:.15,h:.085,y:.03},{z:.74,w:.06,h:.055,y:.02}],{n:2.4,adim:14,seg:22});
+  tg.rotateX(-Math.PI/2);
+  const ust=grupYap(govde,0,0,0); ust.rotation.x=.24;
+  ag([p(tg,RENK,0,0,0),
+    p(kure(12),RENK,0,.47,.07,0,0,0,.13,.09,.06),      // göğüs kafesi çıkıntısı
+    p(kure(10),RENK,0,.03,-.02,0,0,0,.155,.12,.12)],ust);
+  const boyun=grupYap(ust,0,.72,-.01);
+  const kafa=grupYap(boyun,0,.1,.03); kafa.rotation.x=-.18;
+  ag([p(kapsul(.038,.12),RENK,0,.02,0,.25,0,0)],boyun);
+  ag([p(kure(20),RENK,0,.13,.02,0,0,0,.105,.142,.122),      // uzun, yüzsüz yumurta kafa
+    p(kure(14),RENK,0,.1,.075,0,0,0,.088,.07,.07),      // kaş-elmacık hacmi: yüz yok, yalnız kabartı
+    p(kure(10),RENK,0,.02,.06,0,0,0,.06,.05,.06)],kafa);
+  const kol=[], bacak=[];
+  for(const yon of [-1,1]){
+    // kol: omuzdan dizin altına kadar sarkar
+    const omuz=grupYap(ust,yon*.215,.63,-.01); omuz.rotation.z=yon*.13;
+    ag([p(kure(10),RENK,0,0,0,0,0,0,.065,.06,.06),p(kapsul(.042,.42),RENK,0,-.25,0)],omuz);
+    const dirsek=grupYap(omuz,0,-.5,0);
+    ag([p(kure(8),RENK,0,0,0,0,0,0,.042,.042,.042),p(kapsul(.034,.42),RENK,0,-.24,0)],dirsek);
+    const bilek=grupYap(dirsek,0,-.48,0);
+    ag([p(kure(10),RENK,0,-.06,.005,0,0,0,.05,.085,.026)],bilek);      // avuç
+    const parmak=[];
+    for(let f=0;f<5;f++){
+      const bas=f===4, bx=bas?-yon*.045:(-1.5+f)*.024*-yon, ilk=grupYap(bilek,bx,bas?-.06:-.13,bas?.02:.005);
+      ilk.rotation.set(bas?.3:.12,0,bas?yon*.6:(f-1.5)*.05*yon);
+      const boy=bas?[.07,.06]:[.11,.1,.08];
+      let ana=ilk; const bog=[];
+      boy.forEach((L,j)=>{
+        const r=.012-j*.0025;
+        ag([p(kapsul(r,L),RENK,0,-L/2-r,0)].concat(j===boy.length-1?[p(O.koni(8),TIRNAK,0,-L-r*2-.03,.004,Math.PI,0,0,r*.9,.06,r*.9)]:[]),ana);
+        bog.push(ana);
+        if(j<boy.length-1){ana=grupYap(ana,0,-L-r*2,0);}
+      });
+      parmak.push(bog);
+    }
+    kol.push({omuz,dirsek,bilek,parmak,yon});
+    // bacak: ince, diz hafif kırık
+    const kalca=grupYap(govde,yon*.1,-.02,0);
+    ag([p(kapsul(.07,.34),RENK,0,-.22,0)],kalca);
+    const diz=grupYap(kalca,0,-.45,0); diz.rotation.x=.16;
+    ag([p(kure(8),RENK,0,0,.01,0,0,0,.055,.05,.055),p(kapsul(.05,.36),RENK,0,-.22,0)],diz);
+    const ayak=grupYap(diz,0,-.44,0);
+    ag([p(kure(10),RENK,0,-.03,.06,0,0,0,.055,.032,.12)],ayak);
+    bacak.push({kalca,diz,ayak,yon});
   }
-  beden.add(new THREE.Mesh(birlestir(siluet),yuz.detay));grup.add(beden);
-  return {grup,hedefler,isiklar,fener,yakin,beden,kilitM,objeler};
+  let seg=0;
+  function canlandir(faz=0,hiz=1,durum='yuru',dt=1/60){
+    seg+=dt;
+    const s=Math.sin(faz*5), c=Math.cos(faz*5), egil=durum==='isik'?.42:durum==='saldir'?.1:.24;
+    ust.rotation.x+=(egil-ust.rotation.x)*Math.min(1,dt*6);
+    bacak.forEach(b=>{const k=b.yon*s*hiz;b.kalca.rotation.x=-.05+k*.42;b.diz.rotation.x=.16+Math.max(0,-k)*.6;b.ayak.rotation.x=-k*.2;});
+    kafa.rotation.z=Math.sin(seg*.7)*.05+(Math.sin(seg*3.1)>.96?.35*Math.sin(seg*40):0);      // ara sıra irkilen baş
+    kol.forEach((k,i)=>{
+      let ox,oz,dr,br,kv;
+      if(durum==='isik'){ox=-1.9;oz=k.yon*.35;dr=-1.7;br=.5;kv=.9;}      // ışıktan yüzünü kapar
+      else if(durum==='saldir'){ox=-1.45-.15*Math.sin(seg*20);oz=k.yon*.55;dr=-.35;br=-.25;kv=.15;}      // pençeler öne açık
+      else{ox=-k.yon*s*hiz*.18+.06;oz=k.yon*.13;dr=-.12-.06*c*hiz;br=.05;kv=.5+.12*Math.sin(seg*2+i);}
+      const y=Math.min(1,dt*9);
+      k.omuz.rotation.x+=(ox-k.omuz.rotation.x)*y; k.omuz.rotation.z+=(oz-k.omuz.rotation.z)*y;
+      k.dirsek.rotation.x+=(dr-k.dirsek.rotation.x)*y; k.bilek.rotation.x+=(br-k.bilek.rotation.x)*y;
+      k.parmak.forEach((b,f)=>b.forEach((q,j)=>{const t=(j?kv*.9:kv*.6)+.08*Math.sin(seg*6+f+j);q.rotation.x+=(t-q.rotation.x)*y;}));      // kıvrık pençeler
+    });
+  }
+  canlandir(0,0,'yuru',1);
+  return {g,canlandir,kafa,kol};
 }
 
 export default function geceKorku(O) {
@@ -659,6 +743,8 @@ export default function geceKorku(O) {
         v.beden.visible=klinik?av.uyan<2:s.top>0;
         v.beden.position.set(av.x,Math.sin(av.adim*9)*.031,av.z);
         v.beden.rotation.set(Math.sin(av.adim*5)*.031,av.a,Math.sin(av.adim*8)*.019);
+        v.canlandir?.(av.adim,av.yol.length?1:.15,'yuru',1/60);
+        if(v.canlandir)v.beden.rotation.set(0,av.a,0);
       });
       O.hPoz.copy(kam[0].poz);O.hBak.copy(kam[0].bak);
       if(iki) {
@@ -721,5 +807,6 @@ export default function geceKorku(O) {
       onizle(){this.ac();},
     };
   }
-  return [oyun(false,false),oyun(false,true),oyun(true,false),oyun(true,true)];
+  // Karanlık Labirent 1P labirent.js'te (görevli bölüm); burada 2P Labirent Yarışı ve hastane.
+  return [oyun(false,true),oyun(true,false),oyun(true,true)];
 }

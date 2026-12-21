@@ -76,7 +76,7 @@ test('duvar kapalıdır, süre biter ve 2P eşleri ayrı nesnelerdir',()=>{
   s.sure=.01;korkuAdim(plan,s,1/60,0,0);
   assert.equal(s.son,'sure');
   const A=oyunlar({t:s=>s,PZ:{duz:{},bacSag:{},direL:{}}}),B=oyunlar({t:s=>s,PZ:{duz:{},bacSag:{},direL:{}}});
-  assert.deepEqual(A.map(x=>x.ikiKisi),[false,true,false,true]);
-  assert.deepEqual(A.map(x=>x.esi),[undefined,'karanliklabirent',undefined,'terkedilmishastane']);
+  assert.deepEqual(A.map(x=>x.ikiKisi),[true,false,true]);
+  assert.deepEqual(A.map(x=>x.esi),['karanliklabirent',undefined,'terkedilmishastane']);
   assert.notStrictEqual(A[0],B[0]);
 });

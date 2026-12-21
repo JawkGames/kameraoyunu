@@ -173,3 +173,11 @@ OpenGameArt adayları tarayıcı aramasında görülemedi. [Sonniss GDC lisansı
 - 47 özgün kısa foley/sinyal ve 3 gerçek bowling kaydı yenilendi. Tetik adları, dosya yolları, varyasyon seçimi ve önceki çözümlenmiş ses süreleri korundu. Bu paket müzik parçalarını, silah seslerini, Taksi seslerini ve v0.14 Gokart sesini değiştirmez.
 - Özgün efektler, düzensiz frekanslarda fiziksel titreşimler ve filtrelenmiş sürtünme/temas katmanları kullanır; dış ses örneği alınmadı. Hafıza işaretleri oyuncunun ayırt edebilmesi için üç ayrı perdede kaldı.
 - Üç bowling kaydı için yukarıdaki doğrulanmış CC0 Freesound kaynaklarının herkese açık HQ önizlemeleri kullanıldı. Yeniden üretebilmek için ilgili dosyaları `128969.mp3`, `766871.mp3` ve `441856.mp3` adıyla bir dizine koyup `python scripts/foley-yenile.py --recordings DİZİN` çalıştır. SHA-256 doğrulaması script'te. Yalnız özgün foley için `--only foley` yeterli. NumPy, SciPy ve FFmpeg yalnız üretirken gerekir.
+| `korkuCiglik` | `assets/ses/oyunlar/korkuCiglik.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Kapak korkutması / yakalanma |
+| `kolCek` | `assets/ses/oyunlar/kolCek.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Köprü kolu |
+| `salterTak` | `assets/ses/oyunlar/salterTak.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Sigorta alma / takma |
+| `vanaDon` | `assets/ses/oyunlar/vanaDon.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Buhar vanası |
+| `kopru` | `assets/ses/oyunlar/kopru.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Köprü kızağı |
+| `kapakAc` | `assets/ses/oyunlar/kapakAc.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Duvar kapakları |
+| `kilitAc` | `assets/ses/oyunlar/kilitAc.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Çıkış kapısı kilidi |
+| `buhar` | `assets/ses/oyunlar/buhar.ogg` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Patlak boru buharı (döngü) |

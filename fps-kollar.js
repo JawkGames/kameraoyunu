@@ -216,10 +216,6 @@ export function fpsKollarKur({THREE:T}) {
       kol.rotation.set(.27+yuk*.43+yon*sal*salEgim+egil*.14,yon*(yakin?.18:.28),kosuRoll-yon*(.105+yan*.12));
       if(ad==="lamba"&&j===0){
         kol.position.set(-gen,-.058+sal,-.50);kol.rotation.set(.19,-.30,.30);
-        // Kulp kapalı parmakların altında sabit; gövde adımlarla bu noktanın etrafında sallanır.
-        tutma.set(-.006,-.040,-.100).applyEuler(kol.rotation).add(kol.position);
-        lamba.position.copy(tutma);lamba.rotation.set(.025*Math.sin(zaman*3.2),-.29,.044*Math.sin(zaman*5.7));
-        lamba.scale.setScalar(yakin?.74:.83);lamba.userData.salla(zaman);
       } else if(ad==="pole"&&!q?.dusuyor){
         const x=yon*.216*sopa.scale.x;
         kol.position.set(x*Math.cos(sopaEgi),sopa.position.y+x*Math.sin(sopaEgi)+.018,sopa.position.z+.104);
@@ -233,6 +229,12 @@ export function fpsKollarKur({THREE:T}) {
       }
       if(p?.konum)kol.position.fromArray(p.konum);
       if(p?.donus)kol.rotation.set(...p.donus);
+      if(ad==="lamba"&&j===0){
+        // Kulp kapalı parmakların altında sabit; oyun kolu taşırsa (labirent: lamba sol eli izler) lamba da onunla gider.
+        tutma.set(-.006,-.040,-.100).applyEuler(kol.rotation).add(kol.position);
+        lamba.position.copy(tutma);lamba.rotation.set(.025*Math.sin(zaman*3.2),-.29+(p?.donus?p.donus[1]+.30:0),.044*Math.sin(zaman*5.7));
+        lamba.scale.setScalar(yakin?.74:.83);lamba.userData.salla(zaman);
+      }
     }
     ana.intensity=clamp(.40+(gunes?.intensity??1)*.54,.50,1.68);
     ortam.intensity=clamp(.51+(gunes?.intensity??1)*.33,.57,1.25);

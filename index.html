@@ -433,6 +433,7 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import { yeniGorev, yeniSoz } from "./yeni-portfoy.js";
 import { GERILIM_SES_YOL, gerilimAmbiyans } from "./gerilim-ambiyans.js";
 import geceKorku from "./gece-korku.js";
+import labirentKur from "./labirent.js";
 import havaOperasyonlari from "./hava-operasyonlari.js";
 import sovalyeKur from "./sovalye.js";
 import { fpsKollarKur } from "./fps-kollar.js";
@@ -481,7 +482,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.31";
+const SURUM = "0.32";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -843,7 +844,35 @@ const EN = {
   "Dolu kova kamyonun üstünde kendiliğinden dökülür": "A full bucket dumps by itself over the truck",
   "Kamyon dolunca gider, boşaltıp geri gelir": "When the truck is full it drives off, empties and comes back",
   "Her kamyon ek süre verir": "Every truck gives extra time",
-  "Kamyon yolda": "Truck on its way"
+  "Kamyon yolda": "Truck on its way",
+  "Anahtarla çıkış kapısını aç": "Open the exit door with the key",
+  "Aşağı çek": "Pull down",
+  "Bir şey uyandı... Lambanı ona tut, yavaşlar.": "Something woke up... Hold your lamp on it, it slows down.",
+  "Buharı kes: vanayı tut ve çevir": "Stop the steam: grab the valve and turn it",
+  "Doğru kapağı bul: ipucunu lambayla ara": "Find the right hatch: search for the clue with your lamp",
+  "Elini daire çizerek çevir": "Turn it by moving your hand in a circle",
+  "Gölgeye lambanı tut": "Hold your lamp on the shadow",
+  "Işık elinin gösterdiği yere düşer": "The light falls where your hand points",
+  "Işıkta yavaşlıyor!": "It slows down in the light!",
+  "Işıkta çok yavaşlar": "It slows right down in the light",
+  "Kapı açılır, şalter alınır": "Doors open, fuses are picked up",
+  "Kapıyı aç: sağ elini kapı koluna uzat": "Open the door: reach your right hand to the handle",
+  "Karanlık servis galerisinden çık: kapıları aç, köprüyü indir, sigortayı tak, buharı kes, doğru kapaktaki anahtarı bul.": "Escape the dark service gallery: open the doors, lower the bridge, fit the fuse, stop the steam and find the key behind the right hatch.",
+  "Kilitli. Anahtar gerek.": "Locked. You need a key.",
+  "Kolu tutup aşağı çek, vanayı daire çizerek çevir": "Grab the lever and pull it down, turn the valve in circles",
+  "Köprü iner, buhar kesilir": "The bridge lowers, the steam stops",
+  "Ne kadar eğilirsen o kadar dönersin": "The more you lean, the more you turn",
+  "Sağ elini öne uzat, hedefin üstünde tut": "Reach your right hand forward and hold it on the target",
+  "Sigortayı al": "Take the fuse",
+  "Sigortayı kepenk panosuna tak": "Fit the fuse into the shutter panel",
+  "Sol elin lambadır: elini oynat": "Your left hand is the lamp: move it",
+  "Tut": "Hold",
+  "Uçurumun üstünden geç: kolu bul": "Cross the chasm: find the lever",
+  "Yakalandın! Son noktadan devam.": "Caught! Continuing from the last point.",
+  "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar. Klavye: oklar, E el uzat.": "Walk in place, lean sideways to turn. The lamp in your left hand follows your hand, and only what the light falls on can be seen. Reach your right hand forward to a door handle, fuse, lever or valve and hold it there for a moment. Grab the lever and pull down, grab the valve and circle your hand. The shadow slows down in the light. Keyboard: arrows, E to reach.",
+  "puan": "points",
+  "Çık!": "Get out!",
+  "İşaretli kapağı aç": "Open the marked hatch"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -972,6 +1001,9 @@ const SES_YOL = {
   dinoAdim: ["assets/ses/oyunlar/dinoAdim1.mp3", "assets/ses/oyunlar/dinoAdim2.mp3"],      // koşu: dinozorun ağır adımları
   durKalkSarki: "assets/ses/oyunlar/durKalkSarki.mp3",      // Dur-Kalk: yeşil ışıkta çalan robot şarkısı
   tankPalet: "assets/ses/oyunlar/tankPalet.ogg",
+  // Karanlık Labirent görevleri (v0.32, scripts/labirent-ses.py özgün sentez)
+  korkuCiglik: "assets/ses/oyunlar/korkuCiglik.mp3", kolCek: "assets/ses/oyunlar/kolCek.mp3", salterTak: "assets/ses/oyunlar/salterTak.mp3", vanaDon: "assets/ses/oyunlar/vanaDon.mp3",
+  kopru: "assets/ses/oyunlar/kopru.mp3", kapakAc: "assets/ses/oyunlar/kapakAc.mp3", kilitAc: "assets/ses/oyunlar/kilitAc.mp3", buhar: "assets/ses/oyunlar/buhar.ogg",
   // Kapı sesi (Terk Edilmiş Hastane)
   kapiAc: ["assets/ses/oyunlar/kapiAc1.mp3", "assets/ses/oyunlar/kapiAc2.mp3"],
   // Yeni oyunların özel sesleri
@@ -4395,7 +4427,7 @@ function yeniOrtam(o) {
 const fpsKollar = fpsKollarKur(O);
 O.ekipman = fpsEkipmanKur(THREE);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
-  ...geceKorku(O), ...havaOperasyonlari(O)];
+  ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];
 // Koşu patikasının kenarına ortak ağaçlar (cevre.js) eklenir: kaya, eğrelti, kütük ve harabelerle birlikte orman
 { const C = O.cevre; SUS.push(C.yaprakAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.camAgacGeo()); }
 const teklerMenu = TUM_OYUNLAR.filter(o=>!o.ikiKisi && !o.gizli);
