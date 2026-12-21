@@ -482,7 +482,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.32";
+const SURUM = "0.33";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -869,10 +869,12 @@ const EN = {
   "Tut": "Hold",
   "Uçurumun üstünden geç: kolu bul": "Cross the chasm: find the lever",
   "Yakalandın! Son noktadan devam.": "Caught! Continuing from the last point.",
-  "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar. Klavye: oklar, E el uzat.": "Walk in place, lean sideways to turn. The lamp in your left hand follows your hand, and only what the light falls on can be seen. Reach your right hand forward to a door handle, fuse, lever or valve and hold it there for a moment. Grab the lever and pull down, grab the valve and circle your hand. The shadow slows down in the light. Keyboard: arrows, E to reach.",
+  "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar. Klavye: oklar, E kullan.": "Walk in place, lean sideways to turn. The lamp in your left hand follows your hand, and only what the light falls on can be seen. Reach your right hand forward to a door handle, fuse, lever or valve and hold it there for a moment. Grab the lever and pull down, grab the valve and circle your hand. The shadow slows down in the light. Keyboard: arrows, E to use.",
   "puan": "points",
   "Çık!": "Get out!",
-  "İşaretli kapağı aç": "Open the marked hatch"
+  "İşaretli kapağı aç": "Open the marked hatch",
+  "Yakında kullanılacak bir şey yok": "Nothing to use nearby",
+  "Panoda sigorta eksik": "The panel is missing a fuse"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.

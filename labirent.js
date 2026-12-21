@@ -321,7 +321,7 @@ export default function labirentKur(O) {
       { ad: "kapi2", tur: "tut", nokta: () => kapiN("kapi2"), uygun: () => s.kapi2 === 0, yap: () => { s.kapi2 = 0.01; O.cal("kapiAc", 0.6, 0.85); } },
       { ad: "kol", tur: "cek", nokta: () => nesne.kol.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.kopru === 0, yap: () => { s.kopru = 0.001; O.cal("kolCek", 0.8); s.kontrol = [6, 3]; } },
       { ad: "sigorta", tur: "tut", nokta: () => nesne.sigorta.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.salter === "duvar" && s.kopru >= 1, yap: () => { s.salter = "elde"; tasinan = "salter"; O.cal("salterTak", 0.5, 1.3); s.kontrol = [3, 3]; golgeUyan(); } },
-      { ad: "soket", tur: "tut", nokta: () => nesne.soket.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.salter === "elde", yap: () => { s.salter = "takili"; tasinan = null; O.cal("salterTak", 0.8); s.kepenk = 0.001; s.kontrol = [9, 5]; } },
+      { ad: "soket", tur: "tut", nokta: () => nesne.soket.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.salter === "elde", neden: () => s.salter === "duvar" ? T("Panoda sigorta eksik") : "", yap: () => { s.salter = "takili"; tasinan = null; O.cal("salterTak", 0.8); s.kepenk = 0.001; s.kontrol = [9, 5]; } },
       { ad: "vana", tur: "cevir", nokta: () => nesne.vana.cark.getWorldPosition(new THREE.Vector3()), uygun: () => s.buhar > 0 && s.kepenk >= 0.85, yap: () => { s.vana = 1; O.cal("vanaDon", 0.7, 0.8); s.kontrol = [6, 7]; } },
       { ad: "anahtar", tur: "tut", nokta: () => anahtarM.getWorldPosition(new THREE.Vector3()), uygun: () => s.anahtar === "kapakta" && s.kapak[s.dogru] >= 0.9, yap: () => { s.anahtar = "elde"; tasinan = "anahtar"; anahtarM.visible = false; O.cal("bonus", 0.5); s.kontrol = [3, 9]; } },
       { ad: "cikisKapi", tur: "tut", nokta: () => kapilar.cikisKapi.kilit.getWorldPosition(new THREE.Vector3()), uygun: () => s.cikisKapi === 0, yap: () => {
@@ -374,9 +374,24 @@ export default function labirentKur(O) {
       else if (Math.abs(e) < Math.abs(r) - YAT_HIS) r = e + Math.sign(r) * YAT_HIS;
       s.yatRef = r;
     } else s.yatRef = 0;
-    if (!O.kameraKontrol()) {      // klavye: lamba düz, E basılıyken el uzanır (en yakın hedefe)
-      s.lamba.x = 0; s.lamba.y = 0; s.el.var = !!(t.e || t.E);
-      if (s.el.var) { const h = enYakin(); if (h) { s.el.gx = h.nx; s.el.gy = h.ny - (s.surukle?.tur === "cek" ? kis((s.surukle.t || 0) * 0.5, 0, 0.5) : 0); if (s.surukle?.tur === "cevir") { const a = (s.surukle.t || 0) * 6; s.el.gx = h.nx + Math.cos(a) * 0.12; s.el.gy = h.ny + Math.sin(a) * 0.12; } } }
+    if (!O.kameraKontrol()) { s.lamba.x = 0; s.lamba.y = 0; }      // klavyede lamba düz tutulur
+    // E (kamera açık olsa da çalışır): bir kez basmak yeter. Önündeki en yakın hedef seçilir, el oraya uzanır,
+    // tutma / çekme / çevirme kendiliğinden yapılır; iş bitince ya da 6 sn sonra bırakır. Tekrar E: vazgeç.
+    const eBas = !!(t.e || t.E);
+    if (eBas && !s.eOnce) {
+      if (s.klv) s.klv = null;
+      else { const h = klavyeHedef(); if (h) { s.klv = { h, t: 0 }; s.surukle = null; s.hedef = null; s.tutT = 0; } else mesajYaz(klavyeHedef(true) || T("Yakında kullanılacak bir şey yok"), 1.8); }
+    }
+    s.eOnce = eBas;
+    if (s.klv) {
+      const k = s.klv; k.t += dt;
+      if (!k.h.uygun() || k.t > 6) s.klv = null;
+      else {
+        const e = ekranda(k.h.nokta()) || { nx: 0, ny: 0 }, g = s.surukle, gt = g?.t || 0;
+        s.el.var = true; s.el.gx = kis(e.nx, -0.95, 0.95); s.el.gy = kis(e.ny, -0.95, 0.9);
+        if (g?.tur === "cek") s.el.gy = g.y0 - Math.min(0.45, gt * 0.6);
+        if (g?.tur === "cevir") { const a = gt * 7; s.el.gx = e.nx + Math.cos(a) * 0.14; s.el.gy = e.ny + Math.sin(a) * 0.14; }
+      }
     }
     return [gaz, donus];
   }
@@ -385,11 +400,22 @@ export default function labirentKur(O) {
     _v.copy(pt).project(O.kamera);
     return _v.z < 1 && _v.z > -1 ? { nx: _v.x, ny: _v.y } : null;
   }
+  // klavye: önündeki (±75°) 2,6 m içindeki kullanılabilir en yakın hedef; ekranda olması gerekmez
+  function klavyeHedef(neden = false) {      // neden: kullanılamayan yakın hedefin sebebi (ör. sigorta eksik)
+    let en = null;
+    for (const h of etk) {
+      if (neden ? h.uygun() || !h.neden?.() : !h.uygun()) continue;
+      const pt = h.nokta(), d = Math.hypot(pt.x - s.x, pt.z - s.z);
+      if (d > 2.6 || Math.abs(aciFark(Math.atan2(pt.x - s.x, pt.z - s.z) - s.a)) > 1.3) continue;
+      if (!en || d < en.d) en = { h, d };
+    }
+    return neden ? en?.h.neden() || "" : en?.h || null;
+  }
   function enYakin() {
     let en = null;
     for (const h of etk) {
       if (!h.uygun()) continue;
-      const pt = h.nokta(); if (Math.hypot(pt.x - s.x, pt.z - s.z) > 2.1) continue;
+      const pt = h.nokta(); if (Math.hypot(pt.x - s.x, pt.z - s.z) > 2.4) continue;
       const e = ekranda(pt); if (!e || Math.abs(e.nx) > 1 || Math.abs(e.ny) > 1) continue;
       const d = Math.hypot(e.nx - (s.el.var ? s.el.nx : 0), e.ny - (s.el.var ? s.el.ny : 0));
       if (!en || d < en.d) en = { h, d, nx: e.nx, ny: e.ny };
@@ -406,22 +432,22 @@ export default function labirentKur(O) {
       if (!e || Math.hypot(e.nx - el.nx, e.ny - el.ny) > 0.55) { s.surukle = null; return; }      // el çok uzaklaştı: bıraktı
       if (g.tur === "cek") {
         g.ilerle = kis((g.y0 - el.ny) / 0.32, 0, 1);
-        if (g.ilerle >= 1) { g.h.yap(); s.surukle = null; }
+        if (g.ilerle >= 1) { g.h.yap(); s.surukle = null; s.klv = null; }
       } else {
         const a = Math.atan2(el.ny - e.ny, el.nx - e.nx);
         if (g.a0 !== undefined) { const d = aciFark(a - g.a0); if (Math.hypot(el.ny - e.ny, el.nx - e.nx) > 0.04) g.top += Math.abs(d); }
         g.a0 = a; g.ilerle = kis(g.top / (Math.PI * 3), 0, 1);
-        if (g.ilerle >= 1) { g.h.yap(); s.surukle = null; }
+        if (g.ilerle >= 1) { g.h.yap(); s.surukle = null; s.klv = null; }
       }
       return;
     }
-    const en = enYakin(), yeni = en && en.d < 0.17 ? en.h : null;
+    const en = s.klv ? { h: s.klv.h, d: 0 } : enYakin(), yeni = en && en.d < 0.22 ? en.h : null;      // klavyede hedef kesin, elde tolerans 0.22
     if (yeni !== s.hedef) { s.hedef = yeni; s.tutT = 0; }
     if (!s.hedef) return;
     s.tutT += dt;
     if (s.tutT >= 0.45) {
       s.tutT = 0;
-      if (s.hedef.tur === "tut") { s.hedef.yap(); s.hedef = null; }
+      if (s.hedef.tur === "tut") { s.hedef.yap(); s.hedef = null; s.klv = null; }
       else { s.surukle = { h: s.hedef, tur: s.hedef.tur, y0: el.ny, top: 0, ilerle: 0 }; O.cal("metalCarp", 0.25, 1.4); s.hedef = null; }
     }
   }
@@ -466,7 +492,7 @@ export default function labirentKur(O) {
   function hedefParilti(ad) {
     const h = etk.find(q => q.ad === ad); if (!h || !h.uygun()) return 0;
     const pt = h.nokta(), d = Math.hypot(pt.x - s.x, pt.z - s.z);
-    const yak = d < 2.1 ? 1 : 0.25 * yumusak(6, 2.1, d);
+    const yak = d < 2.4 ? 1 : 0.25 * yumusak(6, 2.4, d);
     const sec = s.hedef?.ad === ad ? 0.5 + s.tutT * 1.2 : 0;
     return kis((0.18 + 0.12 * Math.sin(O.zaman() * 4)) * yak + sec, 0, 1);
   }
@@ -571,7 +597,7 @@ export default function labirentKur(O) {
   return [{
     id: "karanliklabirent", ad: "Karanlık Labirent", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
     amac: "Karanlık servis galerisinden çık: kapıları aç, köprüyü indir, sigortayı tak, buharı kes, doğru kapaktaki anahtarı bul.",
-    ipucu: "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar. Klavye: oklar, E el uzat.",
+    ipucu: "Yerinde yürü, yana eğilerek dön. Sol elindeki lamba elinle döner, ışığın düştüğü yer görünür. Sağ elini öne uzatıp kapı koluna, şaltere, kola ya da vanaya getir ve bir an tut. Kolu tutup aşağı çek, vanayı tutup elinle daire çiz. Gölge ışıkta yavaşlar. Klavye: oklar, E kullan.",
     ogretici: [
       { tr: "Yerinde yürü", a: O.PZ.duz, b: O.PZ.bacSag, efekt: "↑", sonuc: "Koridorda ileri ilerlersin" },
       { tr: "Sağa ya da sola eğil", a: O.PZ.duz, b: O.PZ.direL, efekt: "↶", sonuc: "Ne kadar eğilirsen o kadar dönersin" },
@@ -604,7 +630,7 @@ export default function labirentKur(O) {
       const [gaz, donus] = kumanda(dt);
       labirentAdim(s, dt, gaz, donus);
       if (s.olay === "adim") O.cal("adim", 0.22, 0.76);
-      if (s.olay === "yakalandi") { O.cal("duvarCarp", 0.42, 0.72); korkut(); mesajYaz(T("Yakalandın! Son noktadan devam.")); s.surukle = null; }
+      if (s.olay === "yakalandi") { O.cal("duvarCarp", 0.42, 0.72); korkut(); mesajYaz(T("Yakalandın! Son noktadan devam.")); s.surukle = null; s.klv = null; }
       if (!s.gorundu && s.kapi1 > 0 && Math.round(s.x / HUCRE) >= 7 && Math.round(s.z / HUCRE) === 3) { s.gorundu = true; s.gorunT = 1.3; O.cal("gerilimYanki", 0.7, 0.9); }
       etkilesim(dt);
       sahneGuncelle(dt); isikHesap(); golgeCiz(dt); korkuCiz(dt); kameraYaz(); yaz();
