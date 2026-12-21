@@ -124,10 +124,12 @@ const STIL = {
   klinik: { renk:[0xa8bac3,0xaabcca,0xa9aead],kivrim:.30 },
   tirman: { renk:[0xbaab8c,0xc3b8a4,0xa08866],kivrim:.68 },
   salin:  { renk:[0x929ea5,0x9aafb1,0xa6b8b8],kivrim:.91 },
+  sorf:   { renk:[0x2c3a40,0xc6a184,0x37474f],kivrim:.22 },
+  motor:  { renk:[0x25272b,0x1d1f23,0x3c4048],kivrim:.96 },
   zirh:   { renk:[0x565754,0x626461,0x9b9d99],kivrim:1,metal:true }
 };
 const TEMA={kosu:"kosu",bowling:"bowling",ipcambazi:"pole",ip:"pole",karanliklabirent:"lamba",
-  terkedilmishastane:"klinik",tirmanis:"tirman",cephebakimi:"tirman",aglasalinis:"salin",pitservisi:"tirman"};
+  terkedilmishastane:"klinik",tirmanis:"tirman",cephebakimi:"tirman",aglasalinis:"salin",pitservisi:"tirman",sorf:"sorf"};
 
 function dengeSopasi(T){
   const g=new T.Group();
@@ -229,6 +231,11 @@ export function fpsKollarKur({THREE:T}) {
       } else if(ad==="tirman"||ad==="salin"){
         const yukari=ad==="salin"?.12:.058;
         kol.position.y+=yukari+yuk*.06;kol.rotation.x+=.18+yuk*.31;
+      } else if(ad==="sorf"){
+        const eg=clamp(q?.egim||0,-1,1), hv=clamp(q?.hava||0,0,1), sr=q?.sersem?Math.sin(zaman*22)*.035:0;
+        const dalga=Math.sin(zaman*3.2+j*1.6)*.014;
+        kol.position.set(yon*(gen*1.12+hv*.03)-eg*.04, -.235-yon*eg*.075+hv*.11+dalga+sr, -.45-hv*.04);
+        kol.rotation.set(.18+hv*.34+dalga*2.2, yon*(yakin?.28:.42)-eg*.12, -yon*(.34+hv*.14)-eg*.22);
       }
       if(p?.konum)kol.position.fromArray(p.konum);
       if(p?.donus)kol.rotation.set(...p.donus);

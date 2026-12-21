@@ -84,7 +84,30 @@ export default function oyunlariKur(O) {
   // Oyuncunun üstü açık spor oyuncak arabası (çok malzemeli: parlak boya, krom, cam, yanan farlar, mat kokpit & lastikler)
   const { arabaYap } = C;
 
-  // Motor 1P ve 2P aynı grenajı, şasiyi, fren disklerini ve tekerleri kullanır.
+  let motoDashMat;
+  function motorGostergeMat() {
+    if (motoDashMat) return motoDashMat;
+    const doku = O.dokuYap(256, 128, (c, w, h) => {
+      c.fillStyle = "#0b1016"; c.fillRect(0, 0, w, h);
+      c.strokeStyle = "#263342"; c.lineWidth = 4; c.strokeRect(4, 4, w - 8, h - 8);
+      // Devir çubuğu (RPM)
+      for (let i = 0; i < 16; i++) {
+        c.fillStyle = i < 11 ? "#38c8d8" : i < 14 ? "#e6a430" : "#e03a32";
+        const bx = 18 + i * 13.5, bh = 12 + i * 1.4;
+        c.fillRect(bx, 42 - bh * 0.5, 9, bh);
+      }
+      // Dijital hız ve vites göstergesi
+      c.fillStyle = "#d8eef5"; c.font = "bold 46px monospace"; c.textAlign = "center";
+      c.fillText("148", w * 0.44, 102);
+      c.fillStyle = "#6fa4b8"; c.font = "bold 14px sans-serif"; c.fillText("KM/H", w * 0.44, 118);
+      c.strokeStyle = "#38c8d8"; c.lineWidth = 2; c.strokeRect(w * 0.74, 58, 44, 52);
+      c.fillStyle = "#f2b840"; c.font = "bold 36px monospace"; c.fillText("4", w * 0.74 + 22, 96);
+    }, 1, 1);
+    O.kaliteDokuKaydet?.(doku);
+    return motoDashMat = new THREE.MeshStandardMaterial({ map: doku, emissiveMap: doku, emissive: 0x99d6eb, emissiveIntensity: 0.72, roughness: 0.25, metalness: 0.1 });
+  }
+
+  // Motor 1P ve 2P aynı grenajı, şasiyi, kokpiti, gidon ellerini, fren disklerini ve tekerleri kullanır.
   let motoAg;
   function motorYap(renk) {
     const g = new THREE.Group(), l=[], m=[], k=[], lamp=[], cam=[];
@@ -105,19 +128,26 @@ export default function oyunlariKur(O) {
     l.push(...motoAg.slice(0,3).map(geo=>p(geo,boya)),p(yKutu(.33,.077,.36,.03),boya,0,.89,-1.05,-.42));
     cam.push(p(motoAg[3],0x456070));
     k.push(p(yKutu(.41,.112,.64,.039),0x24282a,0,1.075,.32,-.06),
-      p(yKutu(.31,.09,.31,.032),0x292e30,0,1.16,.91,.14));
+      p(yKutu(.31,.09,.31,.032),0x292e30,0,1.16,.91,.14),
+      p(yKutu(.25,.11,.045,.012),0x1a1e22,0,1.355,-.84,-.42)); // gösterge kasası
     const pipe=(list,c,x0,y0,z0,x1,y1,z1,r)=>C.boruL(list,c,x0,y0,z0,x1,y1,z1,r);
+    // Üst gidon köprüsü (triple clamp) ve direksiyon somunu
+    m.push(p(yKutu(.36,.032,.09,.01),0x3b4045,0,1.292,-.72),
+      p(sil(12),0x8f969c,0,1.312,-.72,0,0,0,.032,.018,.032));
     for(const side of [-1,1]){
       const x=side*.23;
-      pipe(m,0xaaa28b,side*.17,.54,-1.07,side*.17,1.23,-.74,.047);
+      pipe(m,0xaaa28b,side*.17,.54,-1.07,side*.17,1.26,-.73,.047);
       pipe(m,0x4e5659,side*.22,.53,1.01,side*.18,.77,.13,.065);
       pipe(m,0x707a7b,x,.74,.13,side*.12,1.15,-.53,.037);
       pipe(m,0x616263,side*.16,1.29,-.71,side*.48,1.26,-.62,.033);
       pipe(m,0x495255,side*.27,1.29,-.87,side*.44,1.46,-.75,.021);
+      pipe(m,0x9fa5ab,side*.38,1.258,-.66,side*.54,1.248,-.70,.011); // fren & debriyaj maneti
       k.push(p(yKutu(.162,.071,.11,.027),0x252b2e,side*.46,1.46,-.76,0,-side*.2),
         p(kapsul(.041,.13),0x212527,side*.49,1.26,-.62,0,0,PI/2),
+        p(yKutu(.062,.058,.062,.01),0x1d2124,side*.37,1.268,-.64), // gidon kumanda bloğu
         p(yKutu(.067,.044,.22,.008),0x283032,side*.325,.99,-.52,0,-side*.10),
         p(yKutu(.066,.033,.168,.008),0x283032,side*.341,.93,-.61,0,-side*.10));
+      cam.push(p(yKutu(.13,.052,.01,.003),0x7d97a6,side*.46,1.46,-.704,0,-side*.2)); // ayna camı
       lamp.push(p(yKutu(.18,.036,.054,.013),0xc2dce7,side*.172,1.139,-1.268,0,side*.20,side*.10),
         p(yKutu(.147,.035,.037,.01),0xee3d2e,side*.075,1.172,1.414,0,side*.19));
     }
@@ -131,6 +161,19 @@ export default function oyunlariKur(O) {
     };
     ekle(l,mBoya);ekle(m,mMetal);ekle(k,mPlastik);
     ekle(lamp,mParlak,false);ekle(cam,mCam,false);
+    // Dijital gösterge paneli ekranı
+    const ekran = new THREE.Mesh(new THREE.PlaneGeometry(0.215, 0.088), motorGostergeMat());
+    ekran.position.set(0, 1.362, -0.816); ekran.rotation.x = -0.42; g.add(ekran);
+    // Gidonu tutan eldivenli FPS kolları (motorla birlikte yatar ve titrer, elciklere tam oturur)
+    if (O.fpsElYap) {
+      for (const yon of [-1, 1]) {
+        const kol = O.fpsElYap(yon, "motor");
+        kol.position.set(yon * 0.455, 1.272, -0.485);
+        kol.rotation.set(-0.24, yon * 0.24, -yon * 0.10);
+        kol.scale.set(yon * 1.36, 1.36, 1.36);
+        g.add(kol);
+      }
+    }
     for(const [z,r,en] of [[-1.06,.512,.226],[1,.545,.313]]){
       const wheel=C.tekerTak(g,0,r,z,r,en,0x8e9398),d=[];
       for(const side of [-1,1]){
@@ -254,14 +297,23 @@ export default function oyunlariKur(O) {
       } else if (kalpZ > 12) { kalpVar = false; kalpAg.visible = false; }
     }
     function yerlestir() {
-      const k = O.karakter(), t = O.zaman();
-      aracG.position.set(x, Math.sin(t * 30) * 0.012, 0);
-      aracG.rotation.set(0, -direksiyon * 0.2, araba ? -direksiyon * 0.04 : -direksiyon * 0.5);
-      aracG.visible = dokunulmaz <= 0 || Math.floor(t * 12) % 2 === 0;
+      const k = O.karakter(), t = O.zaman(), vib = Math.sin(t * 30) * 0.012;
+      const yaw = araba ? -direksiyon * 0.2 : -direksiyon * 0.14;
+      const roll = araba ? -direksiyon * 0.04 : -direksiyon * 0.34;
+      aracG.position.set(x, vib, 0);
+      aracG.rotation.set(0, yaw, roll);
+      aracG.visible = !araba || dokunulmaz <= 0 || Math.floor(t * 12) % 2 === 0;
       O.durusSifir(D);
-      if (araba) { D.lUst = D.rUst = 1.45; D.lAlt = D.rAlt = -1.3; D.lKolX = 1.15 - direksiyon * 0.4; D.rKolX = 1.15 + direksiyon * 0.4; D.lDirX = D.rDirX = 0.35; D.lKolZ = 0.12; D.rKolZ = -0.12; D.basY = -direksiyon * 0.25; }
-      else { D.govdeX = -0.5; D.basX = 0.4; D.lUst = D.rUst = 1.0; D.lAlt = D.rAlt = -1.55; D.lKolX = D.rKolX = 1.2; D.lDirX = D.rDirX = 0.2; D.lKolZ = -0.2; D.rKolZ = 0.2; k.solKalca.rotation.z = -0.38; k.sagKalca.rotation.z = 0.38; }
-      O.hPoz.set(x * .83, araba ? 2.02 : 1.96, araba ? 5.85 : 5.1); O.hBak.set(x * .60, 1.01, -8);
+      if (araba) {
+        D.lUst = D.rUst = 1.45; D.lAlt = D.rAlt = -1.3; D.lKolX = 1.15 - direksiyon * 0.4; D.rKolX = 1.15 + direksiyon * 0.4; D.lDirX = D.rDirX = 0.35; D.lKolZ = 0.12; D.rKolZ = -0.12; D.basY = -direksiyon * 0.25;
+        O.hPoz.set(x * .83, 2.02, 5.85); O.hBak.set(x * .60, 1.01, -8);
+      } else {
+        D.govdeX = -0.5; D.basX = 0.4; D.lUst = D.rUst = 1.0; D.lAlt = D.rAlt = -1.55; D.lKolX = D.rKolX = 1.2; D.lDirX = D.rDirX = 0.2; D.lKolZ = -0.2; D.rKolZ = 0.2; k.solKalca.rotation.z = -0.38; k.sagKalca.rotation.z = 0.38;
+        // FPS: motorun üstünde sele hizasında göz, rüzgarlık/gösterge/gidon ve eller alt görüşte
+        const eyeY = 1.74, eyeX = x - Math.sin(roll) * eyeY * 0.88, eyeH = Math.cos(roll) * eyeY + vib;
+        O.hPoz.set(eyeX, eyeH, 0.32);
+        O.hBak.set(eyeX - Math.sin(yaw) * 14, 1.20, -14);
+      }
     }
     return {
       id: tur, ad: araba ? "Araba Yarışı" : "Motosiklet", elSerbest: true, elGerek: true,
@@ -285,7 +337,7 @@ export default function oyunlariKur(O) {
         aracKiz.visible = !erk; aracErkek.visible = erk;
         O.karakterTak(kr, aracG, 0, araba ? -0.05 : 0.4, araba ? 0.25 : 0.3, araba ? 0.8 : 0.85);
         dalga(-50); dalga(-78);
-        O.solYaz("0"); O.sagYaz(kalp(3)); O.fov(60); yerlestir();
+        O.solYaz("0"); O.sagYaz(kalp(3)); O.fov(araba ? 60 : 70); if (!araba) O.kamHiz(36); yerlestir();
       },
       kapat() { grup.visible = false; if (kalpAg) kalpAg.visible = false; yolGorsel.kapat(); for (const t of trafik) birak(t); trafik = []; O.elmasListe().length = 0; },
       bekle() { dokunulmaz = 0; yerlestir(); },
@@ -310,7 +362,7 @@ export default function oyunlariKur(O) {
         elmasSay += elmasTopla(e => { e.z += adim - TRAFIK * dt; return Math.abs(e.z) < 1.4 && Math.abs(e.x - x) < 1.2 ? 1 : e.z > 10 ? 2 : 0; });
         if (araba) kalpGuncelle(dt, adim);
         yolGorsel.kaydir(adim);
-        yerlestir(); O.fov(60 + zor * 8); O.solYaz(String(skor()));
+        yerlestir(); O.fov((araba ? 60 : 70) + zor * 8); O.solYaz(String(skor()));
         return adim;
       },
       poz(P) {
@@ -945,9 +997,10 @@ export default function oyunlariKur(O) {
     const geo = trafikGeo();
     const olu_ = (v, e) => Math.abs(v) < e ? 0 : (v - Math.sign(v) * e) / (1 - e);
     const egri = (v, o, u) => { const d = sinirla(olu_(v * O.has(), o), -1, 1); return Math.sign(d) * Math.pow(Math.abs(d), u); };
+    const kamB = [0, 1].map(() => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
     return yarisIkili(O, {
       id: tur + "2", esi: tur, ad: araba ? "Araba Yarışı" : "Motosiklet", elGerek: true, yari: YARI, bitis: araba ? 1400 : 1600, hiz0: araba ? 15 : 19, hiz1: araba ? 30 : 36,
-      yanHiz: araba ? 7.5 : 8.5, donusYum: araba ? 9 : 6, kamY: araba?3.83:3.58, kamZ: araba?7.45:6.74, geo, dongu: araba ? "arabaMotor" : "motorMotor", kaza: "kaza",
+      yanHiz: araba ? 7.5 : 8.5, donusYum: araba ? 9 : 6, kamY: araba?3.83:1.74, kamZ: araba?7.45:0.32, fps: !araba, fov: araba ? 62 : 70, kamHiz: araba ? 0 : 36, geo, dongu: araba ? "arabaMotor" : "motorMotor", kaza: "kaza",
       ipucu: araba ? "İkiniz de yumruklarınızı direksiyon gibi tutup çevirin" : "İkiniz de gidonu tutup vücudunuzu yatırın",
       kur(g) { yolGorsel=gercekYol(g,YARI,SERIT,araba); },
       ac() { yolGorsel.ac(); },
@@ -955,7 +1008,17 @@ export default function oyunlariKur(O) {
       kaydir(adim) { yolGorsel.kaydir(adim); },
       aracYap(g, i) { g.add(araba ? arabaYap(O.boya(i),"gt") : motorYap(O.boya(i))); },
       karakterBagla(a, k) { O.karakterTak(k, a, 0, araba ? -0.05 : 0.4, araba ? 0.25 : 0.3, araba ? 0.8 : 0.85); },
-      aracDurus(a, s, t, dt) { C.tekerDondur(a.children[0], -s.v * dt); a.position.y = Math.sin(t * 30) * 0.012; a.rotation.set(0, -s.yon * 0.2, araba ? -s.yon * 0.04 : -s.yon * 0.5); },
+      aracDurus(a, s, t, dt) { C.tekerDondur(a.children[0], -s.v * dt); a.position.y = Math.sin(t * 30) * 0.012; a.rotation.set(0, araba ? -s.yon * 0.2 : -s.yon * 0.14, araba ? -s.yon * 0.04 : -s.yon * 0.34); },
+      kameralar: araba ? null : (pl, _, t) => {
+        const vib = Math.sin(t * 30) * 0.012;
+        pl.forEach((s, i) => {
+          const yaw = -s.yon * 0.14, roll = -s.yon * 0.34, eyeY = 1.74;
+          const eyeX = s.x - Math.sin(roll) * eyeY * 0.88, eyeH = Math.cos(roll) * eyeY + vib;
+          kamB[i].poz.set(eyeX, eyeH, s.z + 0.32);
+          kamB[i].bak.set(eyeX - Math.sin(yaw) * 14, 1.20, s.z - 14);
+        });
+        return kamB;
+      },
       durus(Dd, s, k) {
         if (araba) { Dd.lUst = Dd.rUst = 1.45; Dd.lAlt = Dd.rAlt = -1.3; Dd.lKolX = 1.15 - s.yon * 0.4; Dd.rKolX = 1.15 + s.yon * 0.4; Dd.lDirX = Dd.rDirX = 0.35; Dd.lKolZ = 0.12; Dd.rKolZ = -0.12; Dd.basY = -s.yon * 0.25; }
         else { Dd.govdeX = -0.5; Dd.basX = 0.4; Dd.lUst = Dd.rUst = 1.0; Dd.lAlt = Dd.rAlt = -1.55; Dd.lKolX = Dd.rKolX = 1.2; Dd.lDirX = Dd.rDirX = 0.2; Dd.lKolZ = -0.2; Dd.rKolZ = 0.2; k.solKalca.rotation.z = -0.38; k.sagKalca.rotation.z = 0.38; }

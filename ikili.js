@@ -18,12 +18,14 @@ export default function yarisIkili(O, c) {
     const k = O.oyuncular(), t = O.zaman();
     pl.forEach((s, i) => {
       const a = araclar[i]; a.position.set(s.x, 0, s.z); c.aracDurus(a, s, t, dt);
-      a.visible = s.dok <= 0 || Math.floor(t * 12) % 2 === 0;
+      a.visible = c.fps || s.dok <= 0 || Math.floor(t * 12) % 2 === 0;
       const Dd = i ? s.D : O.D; O.durusSifir(Dd); c.durus(Dd, s, k[i], t); if (i) O.durusUygula(k[1], Dd);
     });
     const zOn = Math.min(pl[0].z, pl[1].z), zArka = Math.max(pl[0].z, pl[1].z), ara = zArka - zOn, xm = (pl[0].x + pl[1].x) / 2;
     O.hPoz.set(xm * 0.5, c.kamY + ara * 0.4, zArka + c.kamZ + ara * 0.3); O.hBak.set(xm * 0.5, 0.8, zOn - 9);
-    O.ikiTakip({ x: pl[0].x, z: pl[0].z }, { x: pl[1].x, z: pl[1].z }, { y: c.kamY * 0.8, geri: c.kamZ * 0.8, ileri: 9, hep: true, bol: true });      // açılınca ekran ikiye bölünür
+    const kamOpt = { y: c.kamY * 0.8, geri: c.kamZ * 0.8, ileri: 9, hep: true, bol: true };
+    if (c.kameralar) kamOpt.kameralar = c.kameralar(pl, araclar, t);
+    O.ikiTakip({ x: pl[0].x, z: pl[0].z }, { x: pl[1].x, z: pl[1].z }, kamOpt);      // açılınca ekran ikiye bölünür
     if (bitisG) bitisG.position.z = -(c.bitis - dRef);
   }
   return {
@@ -42,7 +44,7 @@ export default function yarisIkili(O, c) {
       pl.forEach((s, i) => { Object.assign(s, { x: i ? c.yari * 0.4 : -c.yari * 0.4, yon: 0, hedef: 0, d: 0, z: 0, v: 0, yavasT: 0, dok: 0, hizlanT: 0, zip: { hazir: true, bekle: 0 }, py: 0, vy: 0, havada: false, comel: 0, hedefComel: 0 }); c.karakterBagla(araclar[i], k[i], i); });
       sure = 0; sonraki = 0; bitti = false; kutlaT = 0; kazanan = -1; dRef = 0;
       c.dalga(-50, ekle); c.dalga(-80, ekle);
-      O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); O.fov(62); yerlestir(0);
+      O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); O.fov(c.fov || 62); if (c.kamHiz) O.kamHiz(c.kamHiz); yerlestir(0);
     },
     kapat() { grup.visible = false; c.kapat && c.kapat(); for (const t of trafik) birak(t); trafik = []; O.elmasListe().length = 0; },
     bekle(dt) { yerlestir(dt); },

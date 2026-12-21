@@ -11,18 +11,135 @@ export default function sorfKur(O) {
   const AD = O.oyuncuAdlari, SLOT = 26;
   const tohum = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 
+  const tahtaMatBellek = new Map();
+  function tahtaMalzeme(renk) {
+    if (tahtaMatBellek.has(renk)) return tahtaMatBellek.get(renk);
+    const baz = new THREE.Color(renk);
+    const hsl = {}; baz.getHSL(hsl);
+    const tint = new THREE.Color().setHSL(hsl.h, Math.min(hsl.s, 0.46), Math.min(Math.max(hsl.l, 0.24), 0.42));
+    const koyu = tint.clone().multiplyScalar(0.58);
+    const tintCss = "#" + tint.getHexString(), koyuCss = "#" + koyu.getHexString();
+    const rng = tohum((renk ^ 0x5f3759df) >>> 0);
+    // 512x1024 prosedürel PBR sörf tahtası dokusu: fiberglass örgü, sedir stringer, resin-tint şerit, balmumu, EVA tail pad
+    const map = O.dokuYap(512, 1024, (c, w, h) => {
+      c.fillStyle = "#ebe4d6"; c.fillRect(0, 0, w, h);
+      // İnce fiberglass kumaş dokusu
+      c.strokeStyle = "rgba(130,122,108,0.09)"; c.lineWidth = 1;
+      for (let y = 0; y < h; y += 6) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+      for (let x = 0; x < w; x += 6) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
+      // Yan rail resin-tint bantları (yetişkin sörf tahtası estetiği)
+      const gL = c.createLinearGradient(0, 0, w * 0.28, 0);
+      gL.addColorStop(0, koyuCss); gL.addColorStop(0.55, tintCss); gL.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = gL; c.fillRect(0, 0, w * 0.28, h);
+      const gR = c.createLinearGradient(w, 0, w * 0.72, 0);
+      gR.addColorStop(0, koyuCss); gR.addColorStop(0.55, tintCss); gR.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = gR; c.fillRect(w * 0.72, 0, w * 0.28, h);
+      // Burun (v=1 -> y=0) eğik yarış şeritleri (FPS görünümde doğrudan görünür)
+      c.save();
+      c.fillStyle = tintCss;
+      c.beginPath(); c.moveTo(0, h * 0.14); c.lineTo(w, h * 0.21); c.lineTo(w, h * 0.29); c.lineTo(0, h * 0.22); c.closePath(); c.fill();
+      c.fillStyle = koyuCss;
+      c.beginPath(); c.moveTo(0, h * 0.228); c.lineTo(w, h * 0.298); c.lineTo(w, h * 0.312); c.lineTo(0, h * 0.242); c.closePath(); c.fill();
+      c.fillStyle = "#d9cdb6";
+      c.beginPath(); c.moveTo(0, h * 0.246); c.lineTo(w, h * 0.316); c.lineTo(w, h * 0.326); c.lineTo(0, h * 0.256); c.closePath(); c.fill();
+      c.restore();
+      // Orta sedir ahşap stringer (gerçek sörf tahtası omurgası)
+      const sx = w * 0.5, sw = 12;
+      c.fillStyle = "#5c3b22"; c.fillRect(sx - sw / 2, 0, sw, h);
+      c.fillStyle = "#7a5233"; c.fillRect(sx - sw * 0.3, 0, sw * 0.6, h);
+      c.fillStyle = "rgba(35,20,10,0.45)"; c.fillRect(sx - sw / 2, 0, 1.5, h); c.fillRect(sx + sw / 2 - 1.5, 0, 1.5, h);
+      for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(45,26,12,${0.12 + rng() * 0.18})`; c.fillRect(sx - sw * 0.4 + rng() * sw * 0.8, rng() * h, 1.2, 24 + rng() * 60); }
+      // Burun üstü minimal shaper amblemi (FPS'te net okunur)
+      c.save(); c.translate(w * 0.5, h * 0.365);
+      c.strokeStyle = koyuCss; c.lineWidth = 3;
+      c.beginPath(); c.arc(0, 0, 26, 0, PI * 2); c.stroke();
+      c.beginPath(); c.moveTo(-18, 4); c.quadraticCurveTo(-6, -14, 0, 2); c.quadraticCurveTo(8, 16, 18, -4); c.stroke();
+      c.restore();
+      // Gerçekçi sörf balmumu (wax) dokusu — ayakta durulan orta-ön bölge
+      for (let i = 0; i < 420; i++) {
+        const wx = w * (0.16 + rng() * 0.68), wy = h * (0.28 + rng() * 0.44);
+        const rx = 5 + rng() * 14, ry = 4 + rng() * 10;
+        c.fillStyle = `rgba(248,244,234,${0.05 + rng() * 0.11})`;
+        c.beginPath(); c.ellipse(wx, wy, rx, ry, rng() * PI, 0, PI * 2); c.fill();
+      }
+      // Kuyruk EVA köpük traction pad (v=0 -> y=h)
+      const py0 = h * 0.69, py1 = h * 0.93, px0 = w * 0.15, px1 = w * 0.85;
+      c.fillStyle = "#1d2125";
+      c.beginPath(); c.moveTo(px0 + 18, py0); c.lineTo(px1 - 18, py0); c.lineTo(px1 - 36, py1); c.lineTo(px0 + 36, py1); c.closePath(); c.fill();
+      // Elmas oluk deseni
+      c.strokeStyle = "#2f353b"; c.lineWidth = 2;
+      c.save(); c.beginPath(); c.moveTo(px0 + 18, py0); c.lineTo(px1 - 18, py0); c.lineTo(px1 - 36, py1); c.lineTo(px0 + 36, py1); c.closePath(); c.clip();
+      for (let d = -h; d < w + h; d += 18) {
+        c.beginPath(); c.moveTo(d, py0); c.lineTo(d + (py1 - py0), py1); c.stroke();
+        c.beginPath(); c.moveTo(d, py1); c.lineTo(d + (py1 - py0), py0); c.stroke();
+      }
+      // Orta kemer şeridi
+      c.fillStyle = "#262b30"; c.fillRect(w * 0.47, py0 + 8, w * 0.06, py1 - py0 - 16);
+      c.restore();
+    }, 1, 1);
+    const rough = O.dokuYap(256, 512, (c, w, h) => {
+      c.fillStyle = "#303030"; c.fillRect(0, 0, w, h); // parlak epoksi reçine (~0.19)
+      for (let i = 0; i < 240; i++) {
+        c.fillStyle = `rgba(165,165,165,${0.12 + rng() * 0.22})`;
+        c.beginPath(); c.arc(w * (0.16 + rng() * 0.68), h * (0.28 + rng() * 0.44), 3 + rng() * 7, 0, PI * 2); c.fill();
+      }
+      c.fillStyle = "#dcdcdc"; c.fillRect(w * 0.14, h * 0.69, w * 0.72, h * 0.25); // mat EVA pad (~0.86)
+    }, 1, 1);
+    const bump = O.dokuYap(256, 512, (c, w, h) => {
+      c.fillStyle = "#808080"; c.fillRect(0, 0, w, h);
+      for (let i = 0; i < 280; i++) {
+        c.fillStyle = `rgba(235,235,235,${0.15 + rng() * 0.25})`;
+        c.beginPath(); c.arc(w * (0.16 + rng() * 0.68), h * (0.28 + rng() * 0.44), 2 + rng() * 5, 0, PI * 2); c.fill();
+      }
+      c.strokeStyle = "#303030"; c.lineWidth = 2;
+      for (let d = -h; d < w + h; d += 10) {
+        c.beginPath(); c.moveTo(d, h * 0.69); c.lineTo(d + h * 0.25, h * 0.94); c.stroke();
+        c.beginPath(); c.moveTo(d, h * 0.94); c.lineTo(d + h * 0.25, h * 0.69); c.stroke();
+      }
+    }, 1, 1);
+    O.kaliteDokuKaydet?.(map); O.kaliteDokuKaydet?.(rough); O.kaliteDokuKaydet?.(bump);
+    const mat = new THREE.MeshPhysicalMaterial({
+      map, roughnessMap: rough, bumpMap: bump, bumpScale: 0.016,
+      roughness: 1.0, metalness: 0.02, clearcoat: 0.88, clearcoatRoughness: 0.12, envMapIntensity: 1.15
+    });
+    tahtaMatBellek.set(renk, mat);
+    return mat;
+  }
+
   function tahtaYap(renk) {
-    const g = new THREE.Group(), l = [];
-    const lay= (y,z,w,h)=>[{z:-1.55,w:w*.37,h:h*.43,y:y+.014},{z:-1.38,w:w*.72,h:h*.7,y},{z:-.65,w:w*.97,h,y},{z:.34,w,h,y},{z:1.09,w:w*.76,h:h*.72,y:y+.05},{z:1.55,w:w*.12,h:h*.38,y:y+.085},{z:1.62,w:.003,h:.004,y:y+.09}].map(q=>({...q,z:q.z+z}));
-    l.push(p(O.govde(lay(.088,0,.57,.072),{n:2.4,seg:24,adim:24}),0x38434a));
-    l.push(p(O.govde(lay(.15,0,.55,.071),{n:2.5,seg:24,adim:24}),renk));
-    for (const x of [-0.16, 0.16]) kureL(l, 0xcdc4ac, x, 0.235, 0.17, 0.057, 0.015, 1.3, 14);
-    for (let i = 0; i < 8; i++) kutu(l, i % 2 ? 0x253a50 : 0x32485e, 0, 0.235, -0.81 + i * 0.115, 0.60, 0.024, 0.089);
-    for (const x of [-0.21, 0.21]) l.push(p(koni(4), 0x2d3945, x, -0.06, -0.91, PI, 0, 0, 0.09, 0.29, 0.25));
-    l.push(p(O.simit(0.12, 0.02, PI, 12), 0xebda91, 0, 0.20, -1.29, PI / 2, 0, PI));
-    const board=O.mKumas.clone();board.roughness=.66;
-    for (let i=0;i<15;i++) kutu(l,i%2?0x6a675d:0x7b7568,0,0.251,-.83+i*.057,.56,.012,.014);
-    g.add(ag(l,true,board)); return g;
+    const g = new THREE.Group();
+    const ist = [
+      { z: -1.56, w: 0.22, h: 0.032, y: 0.145, n: 2.3 },
+      { z: -1.36, w: 0.42, h: 0.048, y: 0.135, n: 2.5 },
+      { z: -0.68, w: 0.56, h: 0.068, y: 0.130, n: 2.6 },
+      { z:  0.22, w: 0.58, h: 0.072, y: 0.136, n: 2.6 },
+      { z:  0.96, w: 0.47, h: 0.060, y: 0.168, n: 2.5 },
+      { z:  1.42, w: 0.25, h: 0.044, y: 0.215, n: 2.3 },
+      { z:  1.65, w: 0.06, h: 0.024, y: 0.255, n: 2.1 },
+      { z:  1.70, w: 0.005, h: 0.005, y: 0.264, n: 2.0 }
+    ];
+    const geo = O.govde(ist, { n: 2.5, seg: 28, adim: 32, alt: 0.72 });
+    // Üstten düzlemsel UV: u = en (-0.58..0.58 -> 0..1), v = boy (kuyruk -1.56 -> 0, burun +1.70 -> 1)
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, sinirla(pos.getX(i) / 1.16 + 0.5, 0, 1), sinirla((pos.getZ(i) + 1.56) / 3.26, 0, 1));
+    }
+    uv.needsUpdate = true;
+    const govde = new THREE.Mesh(geo, tahtaMalzeme(renk));
+    govde.castShadow = true; govde.receiveShadow = true;
+    g.add(govde);
+    // Alt 3 thruster yüzgeci + kuyruk leash halkası
+    const ek = [];
+    for (const [fx, fz, fh] of [[-0.22, -0.96, 0.24], [0.22, -0.96, 0.24], [0, -1.26, 0.27]]) {
+      const f = new THREE.ConeGeometry(0.11, fh, 10, 4);
+      const fv = f.attributes.position;
+      for (let i = 0; i < fv.count; i++) { const t = fv.getY(i) / fh + 0.5; fv.setXYZ(i, fv.getX(i) * 0.22, fv.getY(i), fv.getZ(i) * 1.15 - 0.10 * t); }
+      f.computeVertexNormals();
+      ek.push(p(f, 0x1e252c, fx, 0.01, fz, PI, 0, fx * 0.22));
+    }
+    ek.push(p(O.simit(0.05, 0.012, PI, 12), 0x262c32, 0, 0.18, -1.42, PI / 2, 0, PI));
+    g.add(ag(ek, false, O.mPlastik));
+    return g;
   }
   function slotYap() {
     const g = new THREE.Group(), a = [], b = [], c = [], d = [];
@@ -171,11 +288,26 @@ export default function sorfKur(O) {
         }
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => surucuDurus(q, ks[i], i ? ks[i].D : O.D, ks[i].sersem > 0 ? 1 : 0));
-      if (!iki) { kamAyarla(kamB[0], ks[0], 7.5, 4.2, 8, 0.4); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
-      else { ks.forEach((s, i) => kamAyarla(kamB[i], s, 7.5, 4.2, 8, 0.4)); O.hPoz.set(0, 8, ks[0].z - 14); O.hBak.set(0, 0, ks[0].z + 10); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 5, geri: 7.5, ileri: 8, hep: true, kameralar: kamB }); }
+      // FPS: sörf tahtasının üstünde ayakta, burun ve desen aşağı-ön görüşte, ileri (+z) bakış
+      const fpsKam = (k, s, i) => {
+        const bob = Math.sin(zm * 3 + i) * 0.04;
+        const y = s.y + 1.32 + bob;
+        k.poz.set(s.x - s.dir * 0.14, y, s.z - 0.76);
+        k.bak.set(s.x - s.dir * 1.15, s.y + 0.44 + bob * 0.5, s.z + 10.5);
+      };
+      if (!iki) { fpsKam(kamB[0], ks[0], 0); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
+      else {
+        ks.forEach((s, i) => fpsKam(kamB[i], s, i));
+        O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak);
+        O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 1.32, geri: 0.76, ileri: 10.5, hep: true, bol: true, kameralar: kamB });
+      }
     }
     return {
       id: iki ? "sorf2" : "sorf", esi: iki ? "sorf" : undefined, ad: iki ? "Sörf Yarışı" : "Sörf", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      fpsPoz(i) {
+        const s = ks[i]; if (!s) return null;
+        return { tutus: "sorf", egim: s.dir, hava: sinirla(s.y * 0.65 + Math.max(0, s.vy) * 0.08, 0, 1), sersem: s.sersem > 0 };
+      },
       ipucu: iki ? "Tahta kendi gider: gövdenizi sağa sola yatırarak kayın, ellerinizi hızla kaldırıp zıplayın. Bütün pistte serbestsiniz: süre bitince çok puan alan kazanır" : "Tahta kendi gider: gövdeni sağa sola yatırarak kay. Ellerini hızla kaldır: zıpla. Kayaların ve yüzgeçlerin üstünden atla, istiridyeleri topla",
       ogretici: [
         { tr: "Gövdeni sağa ya da sola yatır", a: Object.assign({}, PZ.onde, { egim: -0.3 }), b: Object.assign({}, PZ.onde, { egim: 0.3 }), efekt: "🏄↔️", sonuc: "Sağa sola kayarsın" },
@@ -191,7 +323,7 @@ export default function sorfKur(O) {
         ks.forEach((s, i) => { Object.assign(s, { x: s.cx, z: 0, a: 0, y: 0, vy: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, sersem: 0, zipT: 0, mesafe: 0, inci: 0, nz: 25, slot: 0, rng: tohum(7777), en: { onc: null, e: 0 } }); if (!iki) kaynakSifirla(s); });
         if (iki) kaynakSifirla(ort); yerlesHepsi();
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.2, 0, 0.42, PI));
-        const z = O.Z(); sure = iki ? 60 : (z.kolay ? 70 : z.zor ? 52 : 60); bitti = false; bitirildi = false; bitisT = 0; O.fov(68); sahne_(0.016); yaz();
+        const z = O.Z(); sure = iki ? 60 : (z.kolay ? 70 : z.zor ? 52 : 60); bitti = false; bitirildi = false; bitisT = 0; O.fov(72); O.kamHiz(60); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("dalgaDongu", 0); },
       bekle(dt) { sahne_(dt); },
