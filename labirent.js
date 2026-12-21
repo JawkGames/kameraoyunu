@@ -63,7 +63,7 @@ export function labirentDurum(kolay = false, zor = false, rast = Math.random) {
     can: kolay ? 4 : 3, sure: kolay ? 600 : zor ? 360 : 480, tam: 0, gec: 0, son: "", olay: "",
     kapi1: 0, kapi2: 0, kopru: 0, salter: "duvar", kepenk: 0, buhar: 1, vana: 0, kapak: Array(6).fill(0), anahtar: "yok", cikisKapi: 0,
     dogru: Math.floor(rast() * 6), semboller: sira, ipucuGor: 0, kontrol: GIRIS.slice(), gorundu: false, uyandi: false,
-    lamba: { x: 0, y: 0, ax: 0, ay: 0 }, el: { var: false, nx: 0.3, ny: -0.6, gx: 0.3, gy: -0.6, uz: 0 },
+    uzD: {}, lamba: { x: 0, y: 0, ax: 0, ay: 0 }, el: { var: false, nx: 0.3, ny: -0.6, gx: 0.3, gy: -0.6, uz: 0 },
     hedef: null, tutT: 0, surukle: null, korku: 0, korkuT: 0, korkuSay: 0, korkuSira: 1 + Math.floor(rast() * 3),      // ilk 3 yanlış kapaktan birinde korkutma
     av: { ...merkez(GOLGE_YUVA), a: 0, t: 0, adim: 0, yol: [], aktif: false, bekle: 0, isikta: 0, ofke: 0 },
     zorluk: kolay ? 0.82 : zor ? 1.2 : 1
@@ -354,11 +354,20 @@ export default function labirentKur(O) {
   function mesajYaz(m, t = 2.4) { mesaj = m; mesajT = t; }
 
   // ---------- girdi ----------
+  // Dönüş yalnız belden yana eğilme: gövde çizgisi (kalça ortası → omuz ortası) dikeyden EGIL_OLU (30°, saat 11-1 arası) fazla yatınca
+  // başlar, EGIL_TAM daha yatınca tam (1) olur. Yürüme yalnız bacaklar (ayak bileği / diz); kollar, baş, gövde kayması sayılmaz.
+  const EGIL_OLU = Math.PI / 6, EGIL_TAM = Math.PI * 25 / 180;
   const YAT_DON = Math.PI / 2, YAT_HIS = 0.08, FARE_DON = 0.0026;      // FARE_DON: fare pikseli başına dönüş (rad)
   function poz(P, dt) {
     if (!s || !P?.var) return;
-    s.ad = O.adimHiz(s.adD, P, dt); s.egim = O.yatis(P); s.kam = 0.4;
     const gen = Math.max(P.tgen || P.gen || 0.2, 0.05), oran = P.oran || 1;
+    const bacak = (P.ayakSol.g > 0.4 || P.dizSol.g > 0.4) && (P.ayakSag.g > 0.4 || P.dizSag.g > 0.4);
+    if (bacak) { O.uzuvHiz(s.uzD, P, dt, "sira"); s.ad = s.uzD.eL + s.uzD.eR; } else { O.uzuvSifirla(s.uzD); s.ad = 0; }      // bacaklar görünmüyor: yürüme yok
+    if (P.kalcaG > 0.5) {      // + sağa yatık (P aynalı: x büyüdükçe oyuncunun sağı)
+      const aci = Math.atan2((P.ox - P.kalcaX) * oran, Math.max(0.02, P.kalcaY - P.oy)), fazla = Math.abs(aci) - EGIL_OLU;
+      s.egim = fazla > 0 ? Math.sign(aci) * Math.min(1, fazla / EGIL_TAM) : 0;
+    } else s.egim = 0;
+    s.kam = 0.4;
     const L = P.sol, R = P.sag;
     if (L?.g > 0.3) {      // sol el: lamba (bilek omuza göre)
       const lx = (L.x - L.sx) / gen, ly = (L.sy - L.y) / (gen * oran);
@@ -377,7 +386,7 @@ export default function labirentKur(O) {
     const yan = (Number(!!(t.a || t.A)) - Number(!!(t.d || t.D))) * 0.75, fareDx = O.fareAl();
     let gaz = 0, donus = yonTus * 2.0 * dt - fareDx * FARE_DON;
     if (ileri || geri) gaz = Number(ileri) - Number(geri) * 0.6;
-    else if (O.kameraKontrol()) { s.kam = Math.max(0, s.kam - dt); if (s.kam > 0) gaz = kis((s.ad - 0.12) / 1.3, 0, 1); }
+    else if (O.kameraKontrol()) { s.kam = Math.max(0, s.kam - dt); if (s.kam > 0) gaz = kis((s.ad - 0.1) / 0.9, 0, 1); }      // s.ad: iki bacağın toplamı 0..2
     if (!yonTus && !fareDx && O.kameraKontrol() && s.kam > 0) {      // Saklambaç dönüşü: yatış açısı kadar döner, yatık bekleyince dönmez
       const e = s.egim; let r = s.yatRef || 0;
       if (e * r < 0) r = 0;
