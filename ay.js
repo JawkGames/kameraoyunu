@@ -41,6 +41,16 @@ export default function ayKur(O) {
       kutu(l, 0x2d3035, yan * 0.83, 1.063, -0.84, 0.19, 0.34, 0.71);
       for (let j = 0; j < 5; j++) kutu(l, 0xa8894a, yan * 0.954, 1.058, -1.065 + j * 0.109, 0.034, 0.23, 0.049);
     }
+    for(const side of [-1,1]){
+      K.cevre.boruL(l,0xa6a49b,side*.68,1.06,.98,side*.52,1.88,.45,.044);
+      K.cevre.boruL(l,0xb5b3aa,side*.52,1.88,.45,side*.59,1.76,-.68,.047);
+      K.cevre.boruL(l,0x989994,side*.59,1.76,-.68,side*.76,1.08,-1.02,.045);
+      kutu(l,0x343c3e,side*.56,1.18,1.36,.29,.22,.094);
+      kutu(par,0xe9f9ff,side*.56,1.18,1.415,.227,.135,.017);
+      kutu(l,0xb29964,side*.81,.88,-.27,.24,.27,.45);
+      for(let j=0;j<5;j++)kutu(l,0x494b48,side*.942,.771+j*.05,-.27,.014,.014,.38);
+    }
+    K.cevre.boruL(l,0xbdbcb1,-.52,1.88,.45,.52,1.88,.45,.043);
     K.cevre.arkaDonanim(l, 0, 0.96, -1.37, 1.43, 0x9c3a2a);
     const metal=K.cevre.dogal.clone();Object.assign(metal,yuzeyDokulari(THREE,"denizCelik"),{roughness:.84,metalness:.42,bumpScale:.014});
     const shell=new THREE.Mesh(birlestir(l,true),metal);shell.castShadow=true;shell.receiveShadow=true;
@@ -74,7 +84,7 @@ export default function ayKur(O) {
         ? new THREE.MeshStandardMaterial({color:0x96918b,map:doku,normalMap:ayPbr.normalMap,normalScale:new THREE.Vector2(.75,.75),roughnessMap:ayPbr.roughnessMap,roughness:1})
         : new THREE.MeshStandardMaterial({color:0x7c7671,map:doku,roughness:1}));out.position.y=-1.13;g.add(out);
       const dn = K.cevre.gezegen("dunya", 22);
-      dn.position.set(-68, 44, 142); dn.rotation.y = 1.4; g.add(dn);
+      dn.position.set(-43,25,105); dn.rotation.y = 1.4; g.add(dn);
       const o = [];
       // Çarpma havzasının çevresindeki püskürük kaya parçaları.
       for (const [x, z, r] of KRATER) {

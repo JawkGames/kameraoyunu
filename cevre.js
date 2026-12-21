@@ -759,14 +759,16 @@ export default function cevreKur(O) {
             else camAgacParca(l, x, z, 1 + i % 3 * 0.23);
             kayaL(l, x - yan * 2.7, z + 1.8, 0.7 + i % 3 * 0.23);
             caliL(l, x - yan * 4, z - 1.9, 0.72);
-            if (i % 4 === 1) {
-              const zK = z + 1.8, xK = x - yan * 2.4;
-              kasaL(l, xK, zK, 0.78); kasaL(l, xK - yan, zK + 1.12, 0.62);
+            if(i<10){
+              const xK=yan*(7.35+i%3*.86);
+              O.N.kayaL(l,xK,-.29,z+.46,1.38+i%3*.48,.72+i%4*.39,1.51,0x645e55,true,i*.59);
+              cayirL(l,xK-yan*.78,z-1.2,.83+i%4*.12);
+              if(i%3===1)boruL(l,0x534535,xK-yan*.81,.17,z-1.6,xK+yan*1.18,.36,z+.95,.179);
             }
           }
           for (let i = 0; i < 7; i++) {      // arka orman kuşağı: sık iğne yapraklılar + kayalık çıkıntılar (yeşil kubbe tepe yok)
             const x = yan * (27 + i % 3 * 6), z = 8 - i * BOY / 7;
-            for (let j = 0; j < 5; j++) uzakCamL(l, x + yan * (j % 2) * 3.5 + Math.sin(j * 2.3 + i) * 2.5, z - j * 2.9, 1.45 + (i + j) % 3 * 0.32, i+j+.7);
+            for (let j = 0; j < 3; j++) uzakCamL(l, x + yan * (j % 2) * 3.5 + Math.sin(j * 2.3 + i) * 2.5, z - j * 2.9, 1.45 + (i + j) % 3 * 0.32, i+j+.7);
             O.N.kayaL(l, x - yan * 3, 0, z - 4, 3.2 + i % 2, 2.2 + i % 3 * 0.6, 3.6, 0x6f6a61);
             O.N.kayaL(l, x - yan * 1.2, 0, z - 6.2, 1.6, 1.1, 1.8, 0x7c766c, false);
           }

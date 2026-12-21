@@ -47,7 +47,7 @@ export default function uzayKur(O) {
       K.cevre.boruL(l, ALTIN, sn*0.31,0.68,0.36,sn*0.235,0.69,1.25,0.029);
       kureL(l, LACI, sn*0.71,0.45,-0.69,0.20,0.11,0.42,16);
       for (let j=0; j<5; j++) kutu(l,0x55595f,sn*0.71,0.554,-0.48-j*0.093,0.256,0.024,0.04);
-      const al = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.4, 18), new THREE.MeshBasicMaterial({ color: 0x8be9ff, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
+      const al = new THREE.Mesh(new THREE.ConeGeometry(0.2, 1.4, 18), new THREE.MeshBasicMaterial({ color: 0xffa24b, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending }));
       al.position.set(sn * 0.7, 0.24, -2.65); al.rotation.x = -PI / 2; tahrik.add(al);
     }
     g.userData.alev = tahrik;
@@ -158,7 +158,10 @@ export default function uzayKur(O) {
       yildizP = new THREE.BufferGeometry(); yildizP.setAttribute("position", new THREE.BufferAttribute(pos, 3));
       yildiz = new THREE.Points(yildizP, new THREE.PointsMaterial({ color: 0xffffff, size: 0.10, sizeAttenuation: true, fog: false, transparent: true, opacity: 0.68 }));
       g.add(yildiz);
-      const gz = K.cevre.gezegen("halkali", 14); gz.position.set(-55, -70, 95); g.add(gz);
+      const gz = K.cevre.gezegen("halkali",14); gz.scale.setScalar(1.32); gz.position.set(23,-23,77); g.add(gz);
+      const disc=O.dokuYap(96,96,(c,w,h)=>{const a=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);a.addColorStop(0,"#fff5df");a.addColorStop(.19,"#ffbe76b0");a.addColorStop(.46,"#ee813130");a.addColorStop(1,"#d9730000");c.fillStyle=a;c.fillRect(0,0,w,h);});
+      const gunes=new THREE.Sprite(new THREE.SpriteMaterial({map:disc,transparent:true,depthWrite:false,fog:false}));
+      gunes.position.set(-32,-15,68);gunes.scale.set(10,10,1);g.add(gunes);
       for (const [r,w,renk] of [[15.8,.44,0x9e866d],[16.32,.33,0xc3a98d],[16.72,.67,0xa18c75],[17.54,1.34,0xbca892],[19.12,.48,0x917c67],[19.73,.94,0xbfaf9b],[20.88,.21,0x9e8d77]]) {
         const halka = new THREE.Mesh(new THREE.RingGeometry(r,r+w,72),
           new THREE.MeshBasicMaterial({color:renk,side:THREE.DoubleSide,fog:false,transparent:true,opacity:0.46}));

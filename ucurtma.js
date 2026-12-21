@@ -2,6 +2,7 @@
 // Yerinde yürü: uçurtma ileri uçar. Yumrukları yana çevir: sağa sola. Eller yukarı: yüksel, aşağı: alçal.
 // Altın halkalardan geç, kuşlara çarpma. 2 kişi: iki uçurtma yan yana, çok halka toplayan kazanır.
 import ortakKur from "./yeniOrtak.js";
+import { kiyisalSu } from "./tekne.js";
 export default function ucurtmaKur(O) {
   const K = ortakKur(O);
   const { THREE, R, PI, p, sil, kure, koni, birlestir, sinirla } = O;
@@ -44,6 +45,13 @@ export default function ucurtmaKur(O) {
       const zemin = new THREE.Mesh(new THREE.PlaneGeometry(200, uzunluk), K.cevre.yuzey("cim", 200, uzunluk, 0xb2be9b));
       zemin.rotation.x = -PI / 2; zemin.position.z = N * ADIM / 2; zemin.receiveShadow = true; g.add(zemin);
       const o = [], patika = [];
+      const deniz=new THREE.Mesh(new THREE.PlaneGeometry(164,uzunluk),kiyisalSu(O,4,18,{color:0x476f7a,bumpScale:.035}));
+      deniz.rotation.x=-PI/2;deniz.position.set(111,.026,N*ADIM/2);g.add(deniz);
+      for(let i=0;i<24;i++){const z=i*11.4,x=29+Math.sin(i*.79)*4;
+        o.push(p(K.cevre.tasGeo,i%2?0xa49b87:0x8e887a,x,-.02,z,.14,i*.35,.08,4.4,1.95+i%3*.51,7.2));
+        K.cevre.cayirL(o,x-5.3,z,.79);K.cevre.cayirL(o,x-6.5,z+1.4,.92);
+        kutu(patika,0xa69d87,x-1,.012,z,8,.018,12);}
+
       for (let i = -5; i < N; i++) {
         const z = i * ADIM;
         const x = 7 + Math.sin(i * 0.29) * 4.5;

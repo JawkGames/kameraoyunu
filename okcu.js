@@ -736,7 +736,23 @@ export default function okcuKur(O, Y) {
           O.cevre.evL(l, s * x, z, 1.7, 1.35, 1.48, 0xc9bca5, renk, 0);
         }
       }
-      // Ön planda sevimli çiçek ve çalı öbekleri
+      // Kapaktaki taş seyir önü: kalın ve bölünmüş parmaklıklar, içeride yağmurluklu pazar çatısı.
+      for(const s of [-1,1]){
+        for(let j=0;j<4;j++){
+          const z=2.0-j*.49;
+          l.push(p(yKutu(.62,.45,.44,.028),j%2?0x817b70:0x8b8478,s*(4.51+.1*j),.233,z,0,.03*j),
+                 p(yKutu(.66,.12,.45,.018),0xa19888,s*(4.52+.1*j),.49,z,0,.02*j));
+        }
+        const x=s*5.9,z=-5.85;
+        const tente = new THREE.Group();
+        for(const dx of [-.76,.76])for(const dz of [-.66,.66]){
+          const direk = new THREE.Mesh(new THREE.CylinderGeometry(.038,.045,1.74,6), new THREE.MeshStandardMaterial({color:0x554a3a,roughness:.97}));
+          direk.position.set(x+dx,.87,z+dz);tente.add(direk);
+        }
+        const kumas = new THREE.Mesh(new THREE.BoxGeometry(1.68,.063,1.65),new THREE.MeshStandardMaterial({color:s>0?0x7b6152:0x6e7771,roughness:.85}));
+        kumas.rotation.x=.12; kumas.position.set(x,1.77,z);tente.add(kumas);grup.add(tente);
+      }
+      // Ön planda doğal taş öbekleri
       for (const [cx, cz] of [[-2.4, 0.8], [-3.2, 1.2], [2.5, 0.9], [3.4, 1.1], [-4.8, 0.7], [4.9, 0.8]]) O.N.kayaL(l, cx, 0, cz, 0.28, 0.2, 0.26, 0x7c776e);      // ön planda kaya öbekleri
       for (let i = 0; i < 16; i++) { const s = i % 2 ? 1 : -1, x = s * (8.5 + Math.random() * 10), z = -4 - Math.random() * 14, m = new THREE.Mesh(Math.random() < 0.5 ? agacGeo : camGeo, mPlastik); m.position.set(x, 0, z); m.scale.setScalar(0.9 + Math.random() * 0.6); m.castShadow = true; grup.add(m); }
       // Tepelerin arkasında daha soğuk bir sıra, yakın yamaçta dağınık kuru taşlar.

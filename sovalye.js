@@ -85,6 +85,44 @@ export default function sovalyeKur(O) {
       bar.position.set(bx, 0.58, bz); bar.rotation.y = ry; bar.castShadow = bar.receiveShadow = true; g.add(bar);
     }
 
+    // Kapaktaki iç avlu: ıslak kesme taş, tonoz gölgeleri ve eskitilmiş sancaklar.
+    const taslar=[], kumas=[], kemer=[], derz=[];
+    const kut=(l,c,x,y,z,w,h,d,ry=0)=>l.push(p(new THREE.BoxGeometry(w,h,d),c,x,y,z,0,ry,0));
+    for(let j=0;j<25;j++)for(let i=0;i<19;i++){
+      const x=(i-9)*1.22+(j%2)*.59,z=3-j*1.31;
+      const u=((i*19+j*13)%23)/23;
+      kut(taslar,[0x766f66,0x898076,0x655f5b,0x9a9083][(i+j*7)%4],x,.015+u*.006,z,1.19,.018,1.27);
+      if((i*17+j*29)%13===0)kut(derz,0x625f59,x,.027,z,.37+u*.47,.002,.34+u*.41);
+    }
+    const kX=[-7.3,-4.5,4.5,7.3], zz=-33;
+    for(let j=0;j<kX.length;j++){
+      const x=kX[j];
+      kut(kemer,0x211e1d,x,1.48,zz,1.24,2.92,.04);
+      for(const dx of [-.71,.71]){
+        kut(kemer,0x7f7264,x+dx,1.06,zz+.07,.22,2.12,.24);
+        kut(kemer,0x9b8972,x+dx,2.05,zz+.13,.34,.17,.28);
+      }
+      for(let q=0;q<10;q++){
+        const a=(q+.5)*PI/10;
+        kemer.push(p(new THREE.BoxGeometry(.21,.34,.24),q%2?0xa08d76:0x807264,x+Math.cos(a)*.72,2.13+Math.sin(a)*.74,zz+.13,0,0,a-PI/2));
+      }
+    }
+    for(const x of [-9.2,-3.65,3.65,9.2]){
+      const sec=Math.abs(x)>6;
+      kut(kumas,0x513c2f,x,5.4,-33,1.6,.075,.10);
+      const g0=new THREE.PlaneGeometry(sec?1.08:.84,2.4,9,12), v=g0.attributes.position;
+      for(let j=0;j<v.count;j++){
+        const x=v.getX(j), y=v.getY(j);
+        v.setXYZ(j,x,y + (y<-.9?.12*Math.cos(x*13):0),.055*Math.sin(x*17+y*.5));
+      }
+      g0.computeVertexNormals(); kumas.push(p(g0,sec?0x6c2e26:0x544a38,x,4.14,-32.9));
+    }
+    const mat=(base,params)=>Object.assign(base.clone(),params,{vertexColors:true});
+    const batch=(parts,m)=>{const obj=new THREE.Mesh(birlestir(parts,true),m);obj.receiveShadow=true;g.add(obj);};
+    batch(taslar,mat(M.zemin,{roughness:.69,envMapIntensity:.46}));
+    batch(derz,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.18,envMapIntensity:.76,metalness:.1}));
+    batch(kemer,mat(M.duvar,{}));
+    batch(kumas,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.91,side:THREE.DoubleSide}));
     // Meşale mangalları (sıcak ateş ışığı)
     alevler = []; isiklar = [];
     for (const [tx, tz] of [[-5.6, -4.5], [5.6, -4.5], [-6.2, -16], [6.2, -16]]) {

@@ -183,6 +183,19 @@ export default function bowlingKur(O) {
       kutu(tesis,0x4b5252,0,.77,24.59,8.2,1.52,.36);
       kutu(tesis,0x292c2e,0,.24,24.36,6.7,.54,.09);
       for(let j=-13;j<=13;j++) kutu(tesis,0x525955,j*.27,1.11,24.34,.028,.63,.043);
+      const salon=[], camKure=new THREE.SphereGeometry(.28,14,10);
+      for(const yan of [-1,1]){
+        kutu(salon,0x30231a,yan*5.45,2.9,9.7,.36,6.9,31);
+        kutu(salon,0x614630,yan*5.22,.44,9.7,.17,.87,31);
+        for(let j=0;j<8;j++){
+          const x=yan*2.7,z=-2.7+j*3.8;
+          kutu(tesis,0x665545,x,5.51,z,.036,2.44,.036);
+          kutu(tesis,0x715b43,x,4.36,z,.24,.15,.24);
+          par.push(p(camKure,0xffca8e,x,4.10,z));
+          if(j%2===0){kutu(salon,0x584030,yan*4.52,.43,z,1.19,.85,2.47);kutu(salon,0x795d43,yan*4.38,.88,z,1,.17,2.33);}
+        }
+      }
+      g.add(sporAg(O,salon,"ceviz",{},false));
       g.add(sporAg(O,o,"boya"),sporAg(O,tesis,"metal"),ag(par,false,O.mParlak));
       ok = new THREE.Mesh(new THREE.PlaneGeometry(0.125, 22), new THREE.MeshBasicMaterial({ color: 0xbca570, transparent: true, opacity: 0.46 })); ok.rotation.x = -PI / 2; ok.position.set(0, 0.04, 6.8); g.add(ok);
     }

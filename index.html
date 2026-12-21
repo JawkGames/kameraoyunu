@@ -502,7 +502,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.24";
+const SURUM = "0.25";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1400,6 +1400,8 @@ const isikRenkleri = {      // gerçekçi gün ışığı: güneş beyaza yakın
   orman:  [0xf2e7ca, 1.72, 0xa6baba, 0x5c5b48, 0.68],
   hangar: [0xe4dfd0, 1.57, 0xa7b6bd, 0x6e675b, 0.66],
   atolye: [0xe7e1ce, 1.83, 0xc6d2d2, 0x655d51, 0.65],
+  aksamYol: [0xf2caba, 1.20, 0xabc2e0, 0x534f52, 0.61],
+  sehirMotor: [0xe0e8eb, 1.72, 0xb3cadb, 0x657078, 0.73],
   pist:   [0xcbd6db, 1.65, 0xbacbd3, 0x626656, 0.84],
   sehir:  [0xffeedb, 2.4, 0xb8c6d4, 0x77716a, 0.66],
   dag:    [0xfff4e4, 2.3, 0xb6c7da, 0x8c939a, 0.68],
@@ -1669,7 +1671,8 @@ const yolDokuYap = n => dokuYap(512, 512, (c, w, h) => {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const u = x / w, kenar = Math.min(u, 1 - u), cim = Math.max(0, 1 - kenar / 0.05) * (0.6 + 0.4 * Math.sin(y * 0.21 + x * 0.05));
     const v = 0.85 + (r() - 0.5) * 0.25, o = (y * w + x) * 4;
-    img.data[o] = (112 * (1 - cim) + 62 * cim) * v; img.data[o + 1] = (88 * (1 - cim) + 82 * cim) * v; img.data[o + 2] = (62 * (1 - cim) + 42 * cim) * v; img.data[o + 3] = 255;
+    const nem = .91+.08*Math.sin(x*.10+Math.sin(y*.1)*2.6)+.055*Math.sin(y*.19+x*.22);
+    img.data[o] = (89 * (1 - cim) + 51 * cim) * v*nem; img.data[o + 1] = (74 * (1 - cim) + 69 * cim) * v*nem; img.data[o + 2] = (60 * (1 - cim) + 46 * cim) * v*nem; img.data[o + 3] = 255;
   }
   c.putImageData(img, 0, 0);
   for (let i = 0; i < n; i++) {      // şerit ortasında ayakla ezilmiş koyu iz (oyuncu şeritleri okur, boya yok)
@@ -1684,8 +1687,9 @@ const yolDokuYap = n => dokuYap(512, 512, (c, w, h) => {
   for (let k = 0; k < 900; k++) { c.fillStyle = `rgba(${r() < 0.5 ? "165,150,128" : "55,42,30"},${0.25 + r() * 0.35})`; c.fillRect(r() * w, r() * h, 1 + r() * 2.5, 1 + r() * 2); }      // toprak taneleri
 }, 1, ZEMIN_BOY / YOL_KARO);
 const yolDoku = yolDokuYap(3), yolDoku5 = yolDokuYap(5);
+let kosuZeminSeti;
 const yol = new THREE.Mesh(new THREE.PlaneGeometry(yolEn(3), ZEMIN_BOY),
-  new THREE.MeshStandardMaterial({ map: yolDoku, roughness: 0.96, metalness: 0, envMapIntensity: 0.2 }));
+  new THREE.MeshStandardMaterial({ map: yolDoku, normalScale:new THREE.Vector2(.53,.53),roughness:0.86,metalness:0,envMapIntensity:.23 }));
 yol.rotation.x = -PI / 2; yol.position.set(0, 0.012, zemin.position.z); yol.receiveShadow = true;
 sahne.add(yol);
 const KENAR_SEG = 4.0, KENAR_TUR = KENAR_SEG * 2;
@@ -2040,87 +2044,38 @@ function karakterYap(tip) {
       else Object.assign(K, { sagOmuz: omuz, sagDirsek: dirsek, sagKalca: ust, sagDiz: diz });
     }
   } else if (tip === "kotu") {
-    // Kötü boksör (boks rakibi): kırmızı mohikan, siyah haydut maskesi, çatık kaş, asık surat, iri omuzlar, şampiyon kemeri
-    const ten = 0xe0a37a, cene = 0xc98c66, sac = 0xc0182a, sacAcik = 0xe6293d, atlet = 0x4d2769, sort = 0x252b45, bot = 0x1d1d26, kemer = 0xf52a38;
-    // Gövde: dokuma atlet + kuru kafa amblemi + şort + kırmızı şampiyon kemeri ve altın tokası
-    const gDok = [
-      p(kure(22), atlet, 0, 0.3, 0, 0, 0, 0, 0.345, 0.325, 0.265),
-      p(simit(0.185, 0.02, PI * 2, 22), kemer, 0, 0.485, -0.02, PI / 2 + 0.28, 0, 0),
-      p(kure(20), sort, 0, 0.03, 0, 0, 0, 0, 0.335, 0.205, 0.275),
-      p(simit(0.312, 0.044, PI * 2, 28), kemer, 0, 0.135, 0, PI / 2, 0, 0, 1, 1, 0.86),
-      // Göğüsteki kuru kafa + çapraz kemikler
-      p(kapsul(0.014, 0.16), 0xffffff, 0, 0.305, -0.254, 0, 0, 0.72),
-      p(kapsul(0.014, 0.16), 0xffffff, 0, 0.305, -0.254, 0, 0, -0.72),
-      p(kure(12), 0xffffff, 0, 0.325, -0.262, 0, 0, 0, 0.068, 0.064, 0.03),
-      p(yKutu(0.078, 0.04, 0.028, 0.01), 0xffffff, 0, 0.268, -0.262),
-      p(kure(8), sort, -0.024, 0.334, -0.288, 0, 0, 0, 0.017),
-      p(kure(8), sort, 0.024, 0.334, -0.288, 0, 0, 0, 0.017),
-      p(koni(6), sort, 0, 0.305, -0.29, 0, 0, 0, 0.01, 0.018, 0.01),
-      p(yKutu(0.01, 0.028, 0.012, 0.002), sort, -0.018, 0.265, -0.276),
-      p(yKutu(0.01, 0.028, 0.012, 0.002), sort, 0.018, 0.265, -0.276)
-    ];
-    for (const sx of [-1, 1]) for (let i = 0; i < 5; i++) {
-      gDok.push(p(yKutu(0.046, 0.026, 0.026, 0.007), 0xebe2d1, sx * (0.234 + (i % 2) * 0.012), 0.185 + i * 0.055, -0.189, 0, -sx * 0.27, sx * -0.45));
-    }
-    gDok.push(p(yKutu(0.09, 0.083, 0.02, 0.012), 0xe73747, 0.223, 0.306, -0.207),
-      p(yKutu(0.062, 0.023, 0.012, 0.006), 0xffeac4, 0.223, 0.309, -0.219));
-    ag(gDok, govde, mDokuma);
-    ag([p(kure(16), ten, 0, 0.5, 0, 0, 0, 0, 0.2, 0.105, 0.165), p(sil(14), ten, 0, 0.58, 0, 0, 0, 0, 0.102, 0.12, 0.102)], govde, mTen);
-    // Şampiyon kemeri altın plakası + perçinler
+    // Boks NPC'si: aynı poz iskeleti, gerçek yüz oranları ve sade idman kıyafeti.
+    const ten=0xad795e,cene=0x99694f,atlet=0x272c33,sort=0x252b30,bot=0x191d21,kemer=0x59514b;
     ag([
-      p(yKutu(0.15, 0.095, 0.032, 0.014), 0, 0, 0.135, -0.275),
-      p(kure(10), 0, -0.11, 0.135, -0.262, 0, 0, 0, 0.028, 0.028, 0.016),
-      p(kure(10), 0, 0.11, 0.135, -0.262, 0, 0, 0, 0.028, 0.028, 0.016)
-    ], govde, mMetal);
-
-    // Kafa: yumuşak ten + sakal gölgesi + 3D kulaklar + altın halka küpe + parlak siyah maske + sarkan bağlar + katmanlı kırmızı mohikan
-    const bTen = [
-      p(kure(28), ten, 0, 0.02, 0, 0, 0, 0, 0.33, 0.312, 0.312),
-      p(kure(20), cene, 0, -0.125, -0.045, 0, 0, 0, 0.272, 0.192, 0.252),
-      p(simit(0.078, 0.015, PI, 14), 0x7a2a22, 0, -0.172, -0.302, 0.2, 0, 0),
-      p(kure(12), 0xd08865, 0, -0.04, -0.33, 0, 0, 0, 0.052, 0.044, 0.048),
-      p(yKutu(0.102, 0.018, 0.018, 0.006), 0xff9aa8, 0.17, -0.06, -0.282, 0, -0.5, 0.9)
-    ];
-    for (const k of [-1, 1]) {
-      bTen.push(
-        p(kure(12), ten, k * 0.324, 0, 0, 0, -k * 0.2, 0, 0.05, 0.072, 0.054),
-        p(kure(8), cene, k * 0.332, 0, -0.008, 0, 0, 0, 0.028, 0.042, 0.025)
-      );
+      p(kure(24),atlet,0,.308,.01,0,0,0,.337,.318,.194),
+      p(kure(18),sort,0,.04,0,0,0,0,.306,.217,.201),
+      p(simit(.29,.021,PI*2,26),kemer,0,.139,0,PI/2,0,0,1,.72,1),
+      ...[-1,1].flatMap(x=>[
+        p(kapsul(.021,.20),0x434a50,x*.232,.447,-.123,0,-x*.15,x*.11),
+        p(kapsul(.011,.24),0x515056,x*.213,.25,-.145,0,0,x*.24)
+      ])
+    ],govde,mDokuma);
+    ag([p(kure(18),ten,0,.52,0,0,0,0,.183,.103,.154),
+      p(sil(14),ten,0,.666,.015,0,0,0,.087,.26,.084)],govde,mTen);
+    const face=[p(kure(30),ten,0,.055,.01,0,0,0,.155,.220,.151),
+      p(kure(24),cene,0,-.038,-.036,0,0,0,.139,.147,.116),
+      p(kure(18),ten,0,-.096,-.066,0,0,0,.104,.088,.092),
+      p(kure(14),0xae765f,0,-.017,-.152,0,0,0,.034,.056,.049),
+      p(kure(14),0xb87f63,0,-.043,-.181,0,0,0,.037,.022,.026),
+      p(kure(16),0x744c3f,0,-.105,-.153,.025,0,0,.058,.008,.022)];
+    const eyes=[], hair=[p(kure(28),0x282521,0,.165,.026,0,0,0,.159,.128,.151)];
+    for(const q of [-1,1]){
+      face.push(p(kure(16),ten,q*.147,.005,.012,0,0,0,.023,.045,.034),
+        p(kure(14),0x996851,q*.072,.052,-.126,0,q*.22,0,.051,.026,.027));
+      eyes.push(p(kure(16),0xcec2b4,q*.068,.038,-.145,0,q*.24,0,.028,.012,.014),
+        p(kure(12),0x433930,q*.064,.038,-.156,0,0,0,.0105,.011,.006),
+        p(kapsul(.009,.04),0x362b25,q*.070,.074,-.143,0,q*.16,PI*.5+q*.11));
+      hair.push(p(kure(20),0x312923,q*.135,.093,.028,0,0,q*.18,.032,.095,.123));
     }
-    ag(bTen, bas, mTen);
-    ag([p(simit(0.026, 0.007, PI * 2, 14), 0, -0.335, -0.065, -0.005, 0, PI / 2, 0)], bas, mMetal);
-    // Mat siyah haydut (domino) maskesi: iki göz deliği, burun köprüsü, ince arka bağ ve sarkan uçlar; çatık kaşlar; parlak gözler ayrı malzemede
-    const maske = 0x1c1526, bMaske = [
-      p(simit(0.318, 0.022, PI * 2, 28), maske, 0, 0.06, 0, PI / 2, 0, 0),
-      p(kure(14), maske, 0, 0.07, -0.3, 0, 0, 0, 0.055, 0.038, 0.03),
-      p(kure(10), maske, 0, 0.06, 0.328, 0, 0, 0, 0.045),
-      p(yKutu(0.05, 0.145, 0.02, 0.008), maske, -0.045, -0.01, 0.355, 0.35, 0, -0.32),
-      p(yKutu(0.05, 0.145, 0.02, 0.008), maske, 0.045, -0.01, 0.355, 0.35, 0, 0.32)
-    ], bGoz = [];
-    for (const k of [-1, 1]) {
-      bMaske.push(
-        p(kure(20), maske, k * 0.125, 0.066, -0.276, 0, -k * 0.32, k * 0.18, 0.13, 0.085, 0.05),      // maske kanadı (göz çevresi)
-        p(yKutu(0.17, 0.045, 0.045, 0.014), 0x2a1f2e, k * 0.118, 0.158, -0.298, 0, 0, k * 0.45)      // çatık kaş
-      );
-      bGoz.push(
-        p(kure(16), 0xffffff, k * 0.118, 0.06, -0.318, 0, 0, 0, 0.066, 0.048, 0.03),
-        p(kure(12), 0x8f3818, k * 0.11, 0.055, -0.342, 0, 0, 0, 0.034, 0.034, 0.016),
-        p(kure(10), 0x1a1422, k * 0.11, 0.055, -0.352, 0, 0, 0, 0.02, 0.02, 0.012),
-        p(kure(6), 0xffffff, k * 0.11 + 0.012, 0.066, -0.36, 0, 0, 0, 0.009)
-      );
-    }
-    ag(bMaske, bas, mPlastik); ag(bGoz, bas, mGoz);
-    // Sivri, geriye taralı katmanlı kırmızı mohikan
-    const moh = [];
-    for (let i = 0; i < 7; i++) {
-      const z = -0.22 + i * 0.075, h = 0.25 - Math.abs(i - 2.5) * 0.022;
-      moh.push(
-        p(koni(10), sac, 0, 0.33 - Math.abs(i - 2.5) * 0.018, z, -0.32, 0, 0, 0.07, h, 0.085),
-        p(koni(8), sacAcik, 0, 0.36 - Math.abs(i - 2.5) * 0.018, z + 0.012, -0.32, 0, 0, 0.028, h * 0.75, 0.05)
-      );
-    }
-    ag(moh, bas, mDokuma);
-
+    for(let i=0;i<12;i++){const x=(i-5.5)*.023;
+      hair.push(p(kure(12),[0x2b2823,0x3a3128,0x3e342a][i%3],x,.231+Math.cos(x*9)*.029,-.045,.16,0,.21,.033,.037,.102));}
+    bas.position.y=.83;
+    ag(face,bas,mTen);ag(eyes,bas,mGoz);ag(hair,bas,mDokuma);
     // Kollar (pazu bandı + sarılı beyaz bilek bandajı) ve Bacaklar (şeritli şort + bağcıklı boks botları)
     for (const k of [-1, 1]) {
       const omuz = grup(govde, k * 0.38, 0.46, 0);
@@ -4336,6 +4291,13 @@ function tabanDoku(o) {
 const TABAN_PURUZ = { parke: 0.62, beton: 0.7, kar: 0.85, asfalt: 0.9 };
 function zeminHarita(doku, puruz) { const m = zemin.material; m.map = doku || zeminDoku; m.bumpMap = m.map; m.roughness = doku ? (puruz || 0.9) : 0.92; m.envMapIntensity = doku ? 0.2 : 0.25; }
 function kosuGoster(b, n = 3) {      // n: şerit sayısı (3 ya da 5); geniş yolda kenar bariyeri ve süsler dışarı açılır
+  if(b&&!kosuZeminSeti){
+    kosuZeminSeti=pbrSeti(THREE,"toprakCakil",3,ZEMIN_BOY/8);
+    yol.material.normalMap=kosuZeminSeti.normalMap;
+    yol.material.roughnessMap=kosuZeminSeti.roughnessMap;
+    yol.material.needsUpdate=true;
+    dokuButcesi.kaydet(kosuZeminSeti.normalMap);dokuButcesi.kaydet(kosuZeminSeti.roughnessMap);
+  }
   const k = yolEn(n) / yolEn(3);
   yol.material.map = n === 5 ? yolDoku5 : yolDoku; yol.scale.x = k; kenarAg.scale.x = k;
   yol.visible = kenarAg.visible = b; susGoster(b, null, (k - 1) * 3.4);
@@ -4969,6 +4931,7 @@ function dongu(damga) {
   if (adim) {
     zeminDoku.offset.y = (zeminDoku.offset.y + adim / ZEMIN_KARO) % 1; yolDoku.offset.y = (yolDoku.offset.y + adim / YOL_KARO) % 1; yolDoku5.offset.y = yolDoku.offset.y;
     kenarAg.position.z = (kenarAg.position.z + adim) % KENAR_TUR;
+    if(yol.visible&&kosuZeminSeti){kosuZeminSeti.normalMap.offset.y=yolDoku.offset.y;kosuZeminSeti.roughnessMap.offset.y=yolDoku.offset.y;}
     if (susGorunur) for (const s of susler) { s.ag.position.z += adim; if (s.ag.position.z > 16) susYerlestir(s, s.ag.position.z - SUS_TUR); }
     O.cevre.seritKaydir(adim);      // kenar ağaç / ev / dağ şeritleri de dünyayla akar (v5.169)
   }

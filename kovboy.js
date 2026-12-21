@@ -409,6 +409,20 @@ export default function kovboyKur(O, Y) {
         { z:-96,en:154,tepe:25,renk:0x967361,faz:.54,mesa:true },
         { z:-68,en:118,tepe:15,renk:0x87634e,faz:1.27,mesa:true }
       ], 131704);
+      // Tozlu ana yol: teker izi ve sertleşmiş alçak çamur sırtları; oyun alanı aynı.
+      for(let j=0;j<51;j++){
+        const z=4-j*.79;
+        for(const s of [-1,1]){
+          const x=s*(1.25+.11*Math.sin(j*.36))+.08*Math.sin(j*.47);
+          kerpic.push(p(yKutu(.13+dekor()*.12,.008,.73,.003),
+            [0x9a8064,0x8b7258,0xa98d6b,0xb09370][j%4],x,.008,z,0,.07*Math.cos(j*.31),0));
+          if(j%4===0) {
+            const sx=s*(4.2+dekor()*.1);
+            l.push(p(yKutu(.11,1.04,.12,.01),TAHTA_K,sx,.735,z),
+                   p(yKutu(.12,.11,2.91,.014),TAHTA_A,sx,1.2,z-1.35));
+          }
+        }
+      }
       // Tabakalı yol kenarı: taş, kuru çalı ve ince çakıl açık yolu kapatmaz.
       for (let j = 0; j < 42; j++) {
         const x = (j % 2 ? -1 : 1) * (3.8+dekor()*.36), z = 2-dekor()*41;

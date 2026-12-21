@@ -16,7 +16,7 @@ export default function denizaltiKur(O) {
   const pas = mat({roughness:.84,metalness:.12});
   const karanlikCam = mat({roughness:.24, metalness:.18,envMapIntensity:.16});
   const lampMat = new THREE.MeshBasicMaterial({vertexColors:true, toneMapped:false});
-  let kayaBump, tabanMat, kayaMat, optic, yipranmisCelik;
+  let kayaBump, tabanMat, kayaMat, optic, yipranmisCelik, enkazMat;
   // Mevcut parçaların ölçülerini koru; gövdedeki dikey tuz çizgileri ve oksit yalnız malzeme.
   function dokuluGemi(l) {
     yipranmisCelik ||= mat({roughness:.97,metalness:.19, ...yuzeyDokulari(THREE,'denizCelik'),bumpScale:.016});
@@ -49,6 +49,57 @@ export default function denizaltiKur(O) {
       c.putImageData(img,0,0);
     }, 2, 2);
   }
+  // Wreck surfaces share one textured draw, with the skin torn at both ribs and along the beam.
+  function enkazYap(x, y, z, yaw, buyuk=1) {
+    const tum=[],metal=[], g=new THREE.Group(), n=15, m=18;
+    const renkler=[0x6d5948,0x423f34,0x604637,0x3d4238,0x735943];
+    const profile=(t,a)=>{
+      const r=.78+.88*Math.sin(t*PI)**.74, h=.33+.79*Math.sin(t*PI)**.78;
+      return [Math.cos(a)*r+.18*Math.sin(t*PI*2),.31+Math.sin(a)*h,t*9.6-4.8];
+    };
+    const P=[], V=[], C=[], I=[], tone=new THREE.Color();
+    for(let j=0;j<=n;j++)for(let k=0;k<=m;k++){
+      const t=j/n, a=k/m*PI*1.68-PI*.34;
+      const q=profile(t,a);q[2]+=(j===0||j===n)?.32*Math.sin(k*1.46+j):0;
+      P.push(...q);V.push(t*3,k/m*1.7);tone.set(renkler[(j+3*k+(j*k%3))%renkler.length]).toArray(C,C.length);
+      if(j<n&&k<m&&(j>2||k<6||k>10)&&(k<7||k>10||j%5<2)&&(j<11||k>2||k%2===0)){
+        const v=j*(m+1)+k;I.push(v,v+1,v+m+1,v+1,v+m+2,v+m+1);
+      }
+    }
+    const geo=new THREE.BufferGeometry();
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(P,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(V,2));
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(C,3));geo.setIndex(I);geo.computeVertexNormals();
+    enkazMat ||= mat({...yuzeyDokulari(THREE,'denizCelik'),side:THREE.DoubleSide,bumpScale:.049,roughness:.88,metalness:.26});
+    const kabuk=new THREE.Mesh(geo,enkazMat);kabuk.name='Yırtık paslı gövde';g.add(kabuk);
+    for(let j=1;j<9;j++){
+      const t=j/9;
+      for(let k=1;k<13;k++){
+        if((j*3+k)%9===0) continue;
+        const q=profile(t,(k-1)/13*PI*1.69-PI*.34), a=profile(t,k/13*PI*1.69-PI*.34);
+        K.cevre.boruL(metal,renkler[(j+k*2)%5],...q,...a,.043+(j%2)*.014);
+      }
+      for(const s of [-1,1]){
+        const q=profile(t,s<0?PI*.98:PI*.03);
+        if(j%2!==0) tum.push(p(O.simit(.14,.027,PI*2,12),0x867159,q[0]+s*.015,q[1],q[2],0,PI/2,0));
+      }
+    }
+    for(const s of [-1,1]){
+      for(let i=0;i<4;i++){
+        const z0=-3.5+i*2.12;
+        kutu(metal,renkler[(i+3)%5],s*(1.36+i*.07),-.14+i*.05,z0,.29,.06,1.53,0,s*(i*.16+.10),-.19*s);
+        boruBag(metal,0x766857,s*.48,.32,z0,s*1.52,.15,z0-.39,.044);
+      }
+    }
+    kutu(metal,0x584940,0,-.23,.3,.29,.29,8.57);
+    kutu(metal,0x6d5744,0,.06,1.73,1.76,.073,3.54,0,.10,.09);
+    for(const s of [-1,1]) {
+      const q=new THREE.CatmullRomCurve3([[s*.7,.52,-2.8],[s*1.52,.89,-1.25],[s*2.23,.20,.85],[s*2.81,-.23,2.02]].map(p=>new THREE.Vector3(...p)));
+      tum.push(p(new THREE.TubeGeometry(q,12,.032,6,false),0x443e32));
+    }
+    const donanim=new THREE.Mesh(birlestir(metal,true),enkazMat);g.add(donanim,ag(tum,false,pas));
+    g.position.set(x,y,z);g.rotation.set(-.05,yaw,-.13);g.scale.setScalar(buyuk);return g;
+  }
+  function boruBag(l,renk,x1,y1,z1,x2,y2,z2,r){K.cevre.boruL(l,renk,x1,y1,z1,x2,y2,z2,r);}
   function optik() {
     if(optic) return optic;
     const shader=new THREE.ShaderMaterial({
@@ -410,16 +461,19 @@ export default function denizaltiKur(O) {
           }
           c.putImageData(img,0,0);
         },42,42);
-        tabanMat=new THREE.MeshStandardMaterial({map, bumpMap:map,bumpScale:.31, color:0x6b7973, roughness:.98,envMapIntensity:.012});
+        tabanMat=new THREE.MeshStandardMaterial({map, bumpMap:map,bumpScale:.31, color:0x7a887e, vertexColors:true, roughness:.98,envMapIntensity:.012});
         kayaMat=mat({bumpMap:kayaDokusu(),bumpScale:.76,roughness:.94,envMapIntensity:.04});
       }
       const geo=new THREE.PlaneGeometry(480,480,100,100).rotateX(-PI/2);
-      const a=geo.attributes.position;
+      const a=geo.attributes.position, renk=[], c=new THREE.Color();
       for(let i=0;i<a.count;i++){
         const x=a.getX(i), z=a.getZ(i), d=Math.hypot(x,z);
+        const q=.5+.5*Math.sin(x*.21+Math.sin(z*.14)*1.5)*Math.cos(z*.19+x*.07);
+        const v=.58+.24*q+.12*Math.cos(z*.27+x*.31)**2;
         a.setY(i,-.31-.36*Math.sin(x*.14+z*.06)**2-.19*Math.sin(z*.24-x*.07)**2-Math.min(8,Math.max(0,d-SINIR)*.11));
+        c.setRGB(v*.92,v*1.02,v*.97).toArray(renk,renk.length);
       }
-      geo.computeVertexNormals();
+      geo.setAttribute("color",new THREE.Float32BufferAttribute(renk,3));geo.computeVertexNormals();
       const zem=new THREE.Mesh(geo,tabanMat); zem.receiveShadow=true; g.add(zem);
       // Near rock silhouettes preserve the established navigable footprint. Extra ridges only beyond the map.
       const ars=[...KAYA,[-68,6,21,23],[-30,71,23,19],[67,37,21,24],[58,-66,20,27],[-72,-50,19,26],[9,-70,19,15],[3,85,27,27]];
@@ -441,17 +495,13 @@ export default function denizaltiKur(O) {
         }
         if(n%6===0 || n%11===3) yosun(yesil,x,-.66,z,1.45+seed*2.5,n);
       }
-      // Ribbed, buried wreck; the old geometry was a uniformly bright platform.
-      kutu(o,0x393c36,20,.07,-6,2.8,.51,9.65);
-      for (let i=0;i<11;i++) {
-        const z=-10.2+i*.83,w=.95+Math.sin(i/10*PI)*1.22;
-        for(const yan of [-1,1]) {
-          if((i+yan)%6===0) continue;
-          kutu(o,i%2?0x50493f:0x413c35,20+yan*w*.82,1.09,z,.15,2.19+(i%3)*.18,.20,0,0,-yan*(.29+.045*(i%3)));
-        }
-        if(i%3===1) kutu(o,0x554c41,20.2,1.46,z,w*1.42,.115,.54,0,i*.06,-.13);
+      // Buried close wreck remains below the same travel envelope; larger fragments are beyond the turn boundary.
+      g.add(enkazYap(20,-.17,-6,.14),enkazYap(-67,3.7,-33,-.82,3.1),enkazYap(61,1.9,38,.62,2.75));
+      for(let n=0;n<38;n++){
+        const a=n*2.399963,r=1.8+(n%13)*.49,x=20+Math.cos(a)*r,z=-6+Math.sin(a)*r;
+        N?.kayaL?.(o,x,-.55,z,.44+n%7*.11,.24,.37+n%5*.09,n%3?0x70756c:0x3e4a46,false);
+        if(n%4===0)yosun(yesil,x,-.52,z,.75+(n%7)*.19,173+n);
       }
-      for(let j=0;j<6;j++) kutu(o,0x4a4137,18.6+j*.58,.14,-1.1+(j%2)*.31,.21,.12,4.25,0,.15*j,-.04);
       g.add(ag(o,false,mat({roughness:.95})),ag(yesil,false,mat({side:THREE.DoubleSide,roughness:1})));
       let seed=4173;
       const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);

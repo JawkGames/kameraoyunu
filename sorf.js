@@ -64,8 +64,28 @@ export default function sorfKur(O) {
     return g;
   }
 
+  // Dış hat üzerinde kırılan dalga: fizik yoluna değmez, köpük ve camgöbeği sırt tek mesh.
+  let dalgaModel;
+  function kirilanDalga(){
+    if(dalgaModel)return dalgaModel;
+    const P=[],UV=[],C=[],I=[],c=new THREE.Color(),U=23,V=12;
+    for(let i=0;i<=U;i++)for(let j=0;j<=V;j++){
+      const u=i/U,v=j/V, puf=Math.sin(u*PI)**1.65, h=1.7*puf*(.87+.13*Math.cos(u*12.6));
+      const a=v*2.78, y=(1-Math.cos(a))*.85*h;
+      const x=-.48*v-Math.sin(a)*.91*h+y*.33;
+      P.push(x,y-.19,(u-.5)*12+v*.7);UV.push(u*2.88,v*.45);
+      c.set(v>.83?0xc5ddd0:v>.64?0x72a69e:v>.3?0x2c7972:0x335259).multiplyScalar(.88+.145*Math.sin(u*22+v*7)+.1*puf).toArray(C,C.length);
+      if(i<U&&j<V){const k=i*(V+1)+j;I.push(k,k+1,k+V+1,k+V+1,k+1,k+V+2);}
+    }
+    const g=new THREE.BufferGeometry();
+    g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(UV,2));g.setIndex(I);g.computeVertexNormals();
+    const {map}=kiyisalSu(O,1,1);
+    const mat=new THREE.MeshStandardMaterial({ vertexColors:true,bumpMap:map,bumpScale:.082,side:THREE.DoubleSide,roughness:.48,metalness:.08,envMapIntensity:.39 });
+    return dalgaModel={g,mat};
+  }
+
   function oyun(iki) {
-    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, su, ort;
+    let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, su, ort, kirilmalar=[];
     // alan (eskisinden %25 dar). 2 kişi (v5.170): tek ortak geniş pist (ALAN), ikisi de her yerde serbest; engeller, elmaslar ve su ortak.
     // Soldaki kişi (Ponçik) ekranın solunda başlar: kamera +z'ye baktığı için sol = +x
     const SERIT = iki ? 8.6 : 6.75, ALAN = iki ? SERIT * 2 : SERIT, SU_EK = 10;
@@ -76,6 +96,13 @@ export default function sorfKur(O) {
       su = kiyisalSu(O,5,15,{bumpScale:.12});
       const taban = new THREE.Mesh(new THREE.PlaneGeometry(740, 1000), kiyisalSu(O,40,68,{bumpScale:.06})); taban.rotation.x = -PI / 2; taban.position.set(0, -0.2, 365); g.add(taban);
       const sahil = [];
+      const {g:gom,mat}=kirilanDalga();kirilmalar=[];
+      for(let i=0;i<6;i++){
+        const m=new THREE.Mesh(gom,mat), yon=i%2?1:-1;
+        m.position.x=yon*(ALAN+2.4+(i%3)*1.36);m.rotation.y=yon===1?0:Math.PI;
+        m.scale.set(1.08+i*.053,.66+(i%3)*.25,1.16+(i%2)*.18);
+        kirilmalar.push(m);g.add(m);
+      }
       for (const yan of [-1, 1]) for (let i = 0; i < 23; i++) {
         const x = yan * (43 + i % 3 * 5), z = -12 + i * 35;
         sahil.push(p(kure(18), 0xd5b587, x, -0.36, z, 0, 0.36, 0, 5.3, 1.1, 8.5));
@@ -126,7 +153,9 @@ export default function sorfKur(O) {
       if (iki) { O.solYaz(AD[0] + " 🏄 " + pu(ks[0])); O.sagYaz(AD[1] + " 🏄 " + pu(ks[1])); hud("⏱ " + sn); } else hud("⏱ " + sn + "   🏄 " + Math.round(ks[0].mesafe) + " m   💎 " + ks[0].inci);
     }
     function sahne_(dt) {
-      const zm = O.zaman();
+      const zm = O.zaman(), merkez=Math.min(...ks.map(s=>s.z));
+      const sayfa=Math.floor((merkez+12)/128)*128;
+      kirilmalar.forEach((m,i)=>{m.position.z=sayfa+Math.floor(i/2)*40+8+(i%2)*8; m.position.y=Math.sin(zm*.92+i*.63)*.12;m.scale.y=(.66+(i%3)*.25)*(1+.085*Math.sin(zm*.83+i));});
       ks.forEach((s, i) => {
         s.g.position.set(s.x, s.y + Math.sin(zm * 3 + i) * 0.04, s.z); s.g.rotation.set(-s.vy * 0.03, s.dir * -0.35, s.dir * 0.25);
         if (s.su) { const zs = iki ? Math.min(ks[0].z, ks[1].z) : s.z; s.su.position.set(0, 0, zs + 60); s.suMat.map.offset.y = -zs / 36; }      // 2 kişide su geride kalana göre (öndeki de suyun içinde)

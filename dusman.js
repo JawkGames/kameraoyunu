@@ -312,6 +312,38 @@ export default function dusmanKur(O, Y) {
           for(let q=0;q<9;q++)C.kutu(tek,0x535d5c,x,.33+q*.37,z+6.1,4.2,.044,.069,s*.14);
         }
       }
+      // Yakın hangar portalı: servis şeritlerine taşmadan gerçek bir iç/dış eşiği kurar.
+      const metal=[], cam=[], lambalar=[], genH=iki?25:23, derin=iki?20:23;
+      const askiZ=3;
+      for(const s of [-1,1]){
+        const x=s*genH*.5;
+        C.kutu(metal,0x38404a,x,3.72,askiZ,.46,7.45,.73);
+        C.kutu(metal,0x746047,x,.25,askiZ,.81,.50,1.06);
+        C.kutu(metal,0x323c43,x,2.34,askiZ-derin*.48,.15,4.68,derin);
+        for(let i=0;i<9;i++){
+          const z=askiZ-i*2.52;
+          C.kutu(metal,0x47545e,x-s*.12,3.51,z,.44,7.02,.117);
+          if(i%2===0) C.kutu(cam,0x405966,x-s*.20,5.54,z,.026,1.43,1.92);
+          C.kutu(l,0x9b8553,s*(gen/2+.47),.024,z,.12,.011,1.89);
+        }
+      }
+      for(const z of [4,-5,-14,-23]){
+        C.kutu(metal,0x35424b,0,7.21,z,genH,.44,.38);
+        C.kutu(metal,0x475057,0,7.74,z-3,genH,.09,8.2);
+        for(const x of [-6,-3,3,6]) C.kutu(lambalar,iki?0xffe8b8:0xc2deff,x,6.94,z,1.84,.047,.18);
+      }
+      const kapakBeton=new THREE.Mesh(new THREE.PlaneGeometry(genH,28),C.yuzey("tas",genH,28,0x747a7b));
+      kapakBeton.material.roughness=.44;
+      kapakBeton.material.envMapIntensity=.80;
+      kapakBeton.rotation.x=-PI/2;kapakBeton.position.set(0,.020,-8);
+      kapakBeton.receiveShadow=true;
+      const islak = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.21,metalness:.04,envMapIntensity:.72});
+      const leke = [];
+      for(let i=0;i<34;i++){
+        const x=((i*13)%33-16)*.62,z=5-(i*2.21)%25;
+        C.kutu(leke,i%3?0x5b666d:0x6d7371,x,.023,z,.5+i%7*.11,.002,.7+i%5*.18);
+      }
+      grup.add(kapakBeton,ag(metal,false),ag(cam,false,O.mCam),ag(lambalar,false,O.mParlak),ag(leke,false,islak));
       const mDuvar=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94,envMapIntensity:.16});
       C.kaplama.uygula(mDuvar,"tas","mimari");
       const facade=new THREE.Mesh(O.birlestir(duvar),mDuvar);facade.receiveShadow=true;

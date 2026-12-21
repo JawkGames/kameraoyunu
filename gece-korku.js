@@ -144,6 +144,28 @@ function dokuYap(O,kind,klinik) {
         c.fillStyle='rgba(40,51,48,.27)'; c.fillRect(x,y,b,1.7);c.fillRect(x,y,1.7,b);
       }
     }
+    if(klinik&&duvar){
+      const q=rng(462187);
+      // Dulled oil paint separates in broad sheets, exposing mineral plaster instead of repeated pixel speckles.
+      for(let h1=0;h1<31;h1++){
+        const x=q()*w,y=q()*h,size=3+q()**1.7*43,ps=[];
+        for(let j=0;j<13;j++){
+          const a=j/13*Math.PI*2,r=.54+q()*.59;
+          ps.push([Math.cos(a)*size*r,Math.sin(a)*size*r*(.58+h1%5*.15)]);
+        }
+        for(const ux of [-w,0,w])for(const uy of [-h,0,h]){
+          if(Math.abs(x+ux-w*.5)>w*.5+size||Math.abs(y+uy-h*.5)>h*.5+size)continue;
+          c.beginPath();for(const [xx,yy] of ps)c.lineTo(x+ux+xx,y+uy+yy);c.closePath();
+          c.fillStyle=h1%4?'rgba(115,111,101,.74)':'rgba(195,190,169,.80)';c.fill();
+          c.strokeStyle=h1%3?'rgba(220,217,195,.67)':'rgba(81,87,82,.71)';c.lineWidth=.58+size*.013;c.stroke();
+          if(h1%2===0){
+            c.strokeStyle='rgba(73,81,76,.52)';c.lineWidth=.65;c.beginPath();
+            const [a,b]=ps[h1%ps.length];c.moveTo(x+ux+a,y+uy+b);
+            c.lineTo(x+ux+a*.61+4,y+uy+b*1.37-4);c.lineTo(x+ux+a*.82+8,y+uy+b*1.95-9);c.stroke();
+          }
+        }
+      }
+    }
     for(let j=0;j<49;j++){
       const x=r()*w,y=r()*h,b=5+r()*46;
       for(const u of [-w,0,w])for(const v of [-h,0,h]){
@@ -235,6 +257,25 @@ function mekanKur(O,plan,yuz) {
       box(met,0x8c9690,side*.256,1.05,0,.031,.046,1.27);
     }
   };
+  function arsivDolabi(x,z,dx,dz,sira) {
+    const ry=dx?Math.PI/2:0;
+    const b=(l,c,a,y,dep,w,h,d)=>kutu(l,c,x+dz*a-dx*dep,y,z+dx*a-dz*dep,w,h,d,ry);
+    // Odaların kenarından oynamayı gerektirmeyen sabit dosya rafı; koridorun ortası boş.
+    b(met,0x5a6460,0,.99,0,.88,1.86,.18); b(det,0x262f2b,0,1.11,.102,.76,1.51,.023);
+    for(const y of [.33,.76,1.18,1.61,1.92]){
+      b(met,0x717970,0,y,.07,.85,.051,.38);
+      b(det,0x848a7b,0,y-.023,.252,.81,.028,.026);
+    }
+    for(const x0 of [-.42,.42]) b(met,0x657168,x0,.99,.093,.047,1.84,.353);
+    const dosya=[0xb9aa86,0xa68c70,0xada183,0x817c66,0xc3b999];
+    for(let j=0;j<3;j++)for(let i=0;i<11;i++){
+      if((i+j*3+sira)%7===0)continue;
+      const dx2=-.345+i*.066, h=.14+.02*((i*j+i+3*j)%7), y=[.33,.76,1.18][j];
+      b(det,dosya[(i+j*3+sira)%5],dx2,y+.029+h*.5,.165+(i%3)*.018,.049,h,.172);
+      if(i%3===0) b(det,0xd2cab2,dx2,y+.042+h*.24,.259+(i%3)*.018,.037,.021,.008);
+    }
+    for(let j=0;j<2;j++) b(det,0x857e69,j*.28-.2,.13,.13,.257,.145,.35);
+  }
   // Kapalı hacim: sadece walkable grid, hissedilen modüller 2,65 m.
   for(let ix=0;ix<liste.length;ix++) {
     const [gx,gz]=liste[ix], {x,z}=asama(plan,[gx,gz]), s=HUCRE,f=fon[ix%fon.length];
@@ -370,6 +411,10 @@ function mekanKur(O,plan,yuz) {
       kutu(met,0x514940,x+.38,.004,z-.23,.47,.021,.70);
       for(let j=0;j<7;j++)kutu(det,0x30302a,x+.38,.018,z-.49+j*.088,.405,.005,.038);
     }
+    if(k && (ix===0||ix===5||ix%13===9)) {
+      const duvarYonu=[[1,0],[-1,0],[0,-1],[0,1]].find(([dx,dz])=>!acik(gx+dx,gz+dz));
+      if(duvarYonu){const [dx,dz]=duvarYonu;arsivDolabi(x+dx*1.18,z+dz*1.18,dx,dz,ix);}
+    }
     if(k && (ix===2 || (ayrim && ix%8===0))) {
       const w=ADIMLAR.find(([dx,dz])=>!acik(gx+dx,gz+dz));
       if(w){
@@ -428,6 +473,15 @@ function mekanKur(O,plan,yuz) {
     const {x,z}=asama(plan,plan.giris);
     kutu(det,0x81887c,x-1.00,.55,z+.45,.38,1.12,1.15);
     kutu(met,0x888b78,x-.99,1.12,z+.45,.43,.08,1.28);
+    for(let i=0;i<4;i++) kutu(det,[0xaa9878,0xbeb39b,0x908c71,0xb7a386][i],x-1.04+i*.024,1.168+i*.018,z+.64-i*.052,.238,.018,.30,-.09+i*.146);
+    kutu(det,0xb0a68a,x-1.09,1.172,z+.21,.19,.023,.213,.17);
+    // Wheeled infusion stand sits behind the counter, not on the crossing line.
+    boru(met,0x8b9183,x-.95,1.01,z+.95,.026,2,0,0);
+    kutu(met,0x828c7f,x-.95,1.99,z+.95,.26,.027,.038);
+    for(const side of [-1,1]){
+      kutu(det,0x3c463e,x-.95+side*.11,.075,z+.95,.10,.113,.086);
+      kutu(met,0x768278,x-.95,1.81,z+.95+side*.076,.042,.175,.091);
+    }
     panel('B BLOK','ARŞİV / MÜŞAHEDE',x-1.236,1.72,z+.88,Math.PI/2,0x85a293,1.02);
     // İlk bakışta mekânı tanıtan sedye ve buzlu bölme; açık hücre merkezinden uzak.
     sedye(x-.96,z+1.26,0);

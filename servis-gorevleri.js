@@ -38,17 +38,26 @@ export default function servisGorevleri(O) {
 
   function cephe(g, _, iki) {
     const metal = [], beton = [], uzak = [];
-    const camD = O.dokuYap(192, 128, (c,w,h) => {
-      const gr = c.createLinearGradient(0,0,w*.4,h);
-      gr.addColorStop(0,"#7c92a3");gr.addColorStop(.55,"#526e80");gr.addColorStop(1,"#2c475c");
+    const camD = O.dokuYap(384, 256, (c,w,h) => {
+      const gr = c.createLinearGradient(0,0,w*.84,h);
+      gr.addColorStop(0,"#b8c1ca");gr.addColorStop(.17,"#d7c2a0");gr.addColorStop(.50,"#677a85");gr.addColorStop(1,"#344b60");
       c.fillStyle=gr;c.fillRect(0,0,w,h);
-      for(let i=0;i<21;i++){
-        const x=i*w/20, y=98+Math.sin(i*2.98)*16;
-        c.fillStyle=i%4===0?"#77858b":"#3d5869";c.fillRect(x,y,5+i%4,h-y);
-        c.fillStyle="rgba(199,190,154,.44)";
-        for(let j=0;j<5;j++)if((i+j*7)%5>2)c.fillRect(x+2,y+j*4,1,1);
+      // Different building profiles, inset dark glass, and a sloping street reflected far below.
+      for(let i=0;i<23;i++){
+        const x=i*w/22, y=h*(.39+.31*(Math.sin(i*15.79)*.5+.5)), bw=w*(.036+(i%4)*.007);
+        c.fillStyle=["#657785","#4e5e6d","#637075","#858b88"][i%4];c.fillRect(x,y,bw,h-y);
+        c.fillStyle="#9b9f9b";c.fillRect(x,y,bw,2);c.fillRect(x+bw-2,y,2,h-y);
+        for(let j=1;j<15;j++){
+          const fy=y+(h-y)*j/15;
+          c.fillStyle=j%5===0?"rgba(201,180,149,.62)":"rgba(36,53,68,.45)";
+          c.fillRect(x+2,fy,bw-4,1.5);
+        }
       }
-      c.fillStyle="rgba(222,234,235,.16)"; c.fillRect(w*.36,0,2,h); c.fillRect(0,h*.67,w,1);
+      const glow=c.createRadialGradient(w*.22,h*.29,0,w*.22,h*.29,w*.55);
+      glow.addColorStop(0,"rgba(247,201,137,.68)");glow.addColorStop(.42,"rgba(222,192,149,.21)");glow.addColorStop(1,"rgba(220,185,122,0)");
+      c.fillStyle=glow;c.fillRect(0,0,w,h);
+      c.fillStyle="rgba(222,234,235,.18)";c.fillRect(w*.36,0,2,h);
+      c.strokeStyle="rgba(184,215,231,.24)";c.beginPath();c.moveTo(0,h*.56);c.lineTo(w,h*.70);c.stroke();
     });
     const kirD = O.dokuYap(160, 128, (c,w,h) => {
       const gr = c.createLinearGradient(0,0,0,h);
@@ -60,7 +69,7 @@ export default function servisGorevleri(O) {
         c.fillRect(x,y,1+i%2,5+i%49);
       }
     });
-    const ortakCam = mat("cam", 0xd8e4ec, { map:camD, roughness:.31, metalness:.13, emissive:0x274251, emissiveIntensity:.24 });
+    const ortakCam = mat("cam", 0xcbdbe9, { map:camD, roughness:.21, metalness:.22, emissive:0x365065, emissiveIntensity:.32 });
     const kir = [], isik = [];
     for(const [x,y] of PANO) {
       levha(g,3.21,2.48,ortakCam,x,y,0);
@@ -86,6 +95,13 @@ export default function servisGorevleri(O) {
       kutu(metal,0x8b7d61,x,-.18,2.55,.06,.275,1.63);
       for(const z of [1.66,3.3]){kutu(metal,0x787b70,x,-.51,z,.071,.98,.081);sil(metal,0x414c52,x,4.4,z,.022,9.5,0,0,12);}
       kutu(metal,0x584e39,x,-.65,1.82,.35,.54,.35);
+    }
+    for(const x of [-4.9,4.9]){
+      kutu(metal,0x596267,x,-.31,2.45,.28,.69,.23);
+      kutu(metal,0xb18144,x,-.071,2.48,.32,.18,.31);
+      for(let j=0;j<4;j++)kutu(metal,0x333c40,x-.14+j*.086,-.08,2.646,.026,.14,.026,0,0,-.35);
+      C.boruL(metal,0x5f686e,x,-.03,2.68,x+.19,8.76,2.68,.028);
+      C.boruL(metal,0xbc965a,x+.094,-.03,2.67,x+.266,8.76,2.67,.011);
     }
     for(let i=0;i<18;i++){
       const x = (i%2?-1:1)*(13 + i%6*4.9 + (i>>2)*1.72), z=18-i*7.4;
@@ -158,7 +174,22 @@ export default function servisGorevleri(O) {
       vertexShader:"varying float iler; void main(){iler=clamp(-position.z/115.0,0.0,1.0);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}",
       fragmentShader:"varying float iler; uniform float parlak; void main(){gl_FragColor=vec4(.87,.83,.62,(1.0-iler)*parlak);}"
     }),0,3.06,-.25);
-    const optik=ekle(g,new THREE.SphereGeometry(.32,20,14),new THREE.MeshBasicMaterial({color:0xffeac0}),0,3.06,1);
+    const optik=new THREE.Group(), bronz=mat("metal",0xb6935c,{metalness:.61,roughness:.42});
+    const glass=new THREE.MeshPhysicalMaterial({color:0xebc383,transparent:true,opacity:.47,roughness:.28,
+      metalness:.18,clearcoat:.61,side:THREE.DoubleSide,depthWrite:false,emissive:0x8f5927,emissiveIntensity:.36});
+    ekle(optik,new THREE.CylinderGeometry(.32,.40,.13,24),bronz,0,-.46,0);
+    ekle(optik,new THREE.CylinderGeometry(.36,.32,.10,24),bronz,0,.43,0);
+    for(let i=0;i<11;i++){
+      const y=-.41+i*.077,r=.298+.14*Math.sin(i*PI/10);
+      const ring=ekle(optik,new THREE.TorusGeometry(r,.026,6,28),i%3===0?bronz:glass,0,y,0);
+      ring.rotation.x=PI/2;
+    }
+    ekle(optik,new THREE.SphereGeometry(.18,16,10),new THREE.MeshBasicMaterial({color:0xffe9b8}),0,0,0);
+    const cage=[];
+    for(let j=0;j<4;j++){
+      const a=j*PI/2+PI*.25;sil(cage,0x7f7359,Math.cos(a)*.43,0,Math.sin(a)*.43,.015,.89,0,0,9);
+    }
+    sabit(optik,cage,"metal");g.add(optik);
     const gemi=new THREE.Group(), ust=[];
     // Cross sections taper to the stem and transom; all bands share the same continuous hull.
     const profil=[
@@ -238,7 +269,7 @@ export default function servisGorevleri(O) {
       isaret.position.set(rota,.19,z);isaret.material.color.set(s.dogru?renkler.hazir:renkler.bekle);
       isaret.scale.setScalar(uzak/36);
       beam.rotation.y=-s.aci; beam.material.uniforms.parlak.value=s.dogru?.28:.17;
-      optik.position.set(Math.sin(s.aci)*.4,3.06,1-Math.cos(s.aci)*.45);
+      optik.position.set(Math.sin(s.aci)*.24,3.06,1-Math.cos(s.aci)*.24);optik.rotation.y=-s.aci;
       bas.position.set(Math.sin(s.aci)*uzak,.19,-Math.cos(s.aci)*uzak); bas.scale.setScalar(uzak/50);
       deniz.offset.y=zaman*.033; deniz.offset.x=zaman*.013;
     }};
@@ -306,6 +337,35 @@ export default function servisGorevleri(O) {
       kutu(metal,0x6b6c64,x,.06,0,.61,.085,4.30);
       kutu(boya,0xa39164,x,.11,0,.61,.027,4.13);
     }
+    for(const yan of [-1,1]){
+      const x=yan*4.52,z=1.73;
+      kutu(boya,yan<0?0x633c37:0x4b5761,x,.71,z, .83,1.21,.65);
+      kutu(metal,0x777d83,x,1.36,z,.89,.105,.74);
+      for(let j=0;j<5;j++){
+        kutu(metal,0x555d63,x,.36+j*.173,z+.339,.69,.12,.037);
+        kutu(metal,0x9aa4aa,x,.387+j*.173,z+.364,.29,.024,.042);
+      }
+      for(const z1 of [2.19,2.73]){
+        sil(metal,0x53585c,x,.12,z1,.089,.058,0,0,13);
+        C.boruL(metal,0x474d50,x,.083,z1,x-.79*yan,.062,z1+.17,.022);
+      }
+      for(const z1 of [-2.82,-2.12]){
+        sil(metal,0x3a4046,x,.37,z1,.347,.216,0,PI*.5,24);
+        sil(metal,0xa2a4a6,x-yan*.121,.37,z1,.218,.033,0,PI*.5,22);
+        for(let j=0;j<5;j++){
+          const a=j*PI*.4;
+          C.boruL(metal,0x6b7073,x-yan*.148,.37,z1,x-yan*.148,.37+.195*Math.sin(a),z1+.195*Math.cos(a),.016);
+        }
+      }
+    }
+    // Tire chalk and dull oil scars bleed into the concrete, outside the working markers.
+    const scars=[];
+    for(let j=0;j<42;j++){
+      const x=Math.sin(j*4.52)*5.68,z=Math.sin(j*6.2)*6.7;
+      if(Math.abs(x)<1.8)continue;
+      kutu(scars,[0x424b54,0x64594f,0x5a5c5d][j%3],x,.002,z,.13+.62*(j%5)/5,.007,.065+.22*(j%6)/6,0,j*.61,0);
+    }
+    g.add(K.ag(scars,false,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.69,metalness:.11,transparent:true,opacity:.37})));
     sabit(g,beton,"beton");sabit(g,metal,"metal");sabit(g,boya,"boya");
     g.add(K.ag(lamba,false,new THREE.MeshBasicMaterial({vertexColors:true})));
     const spotD=O.dokuYap(96,96,(c,w,h)=>{
@@ -331,10 +391,25 @@ export default function servisGorevleri(O) {
     }
     sabit(araba,aerokit,"metal");
     const teker = araba.userData.tekerler.map(({m},j) => {
-      const x=m.position.x*1.41,z=m.position.z*1.41;
+      const x=m.position.x*1.41,z=m.position.z*1.41, y=m.position.y*1.41+.16, yan=Math.sign(x);
+      const porya=new THREE.Group(), pad=[];
+      sil(pad,0x525859,0,0,0,.229,.088,0,PI*.5,30);
+      sil(pad,0xb4b6b3,yan*.053,0,0,.257,.039,0,PI*.5,32);
+      sil(pad,0x575c5c,yan*.081,0,0,.12,.037,0,PI*.5,22);
+      kutu(pad,0x8a4539,-yan*.012,.093,-.199,.15,.18,.15);
+      for(let k=0;k<14;k++){
+        const a=k*PI/7;
+        sil(pad,0x596063,yan*.077,Math.cos(a)*.203,Math.sin(a)*.203,.012,.008,0,PI*.5,7);
+        if(k<5){
+          const b=k*PI*.4;
+          sil(pad,0x898d90,yan*.107,Math.cos(b)*.079,Math.sin(b)*.079,.021,.036,0,PI*.5,9);
+        }
+      }
+      sabit(porya,pad,"metal");
+      porya.position.set(x-yan*.10,y,z);porya.visible=false;g.add(porya);
       const lamba=halka(.32,.029,renkler.sol);
       lamba.position.set(x+Math.sign(x)*.39,.99,z);lamba.rotation.x=-PI/2;g.add(lamba);
-      return {x,z,lamba,m,j};
+      return {x,z,lamba,m,j,porya,basX:m.position.x};
     });
     const panel=new THREE.Group();panel.position.set(0,.63,3.25);panel.rotation.x=-.40;g.add(panel);
     ekle(panel,new THREE.BoxGeometry(3.35,.46,.138),mat("metal",0x252e31),0,0,-.035);
@@ -356,12 +431,15 @@ export default function servisGorevleri(O) {
       saat.position.x=l*(s.faz/PIT_DONGU-.5);
       saat.material.color.set(s.hata>0?renkler.hata:uygun?0xe1ffe7:0xefefe2);
       yonIsik.forEach((a,j)=>a.material.color.set(s.bitti?renkler.hazir:pitTaraf(s)===(j?1:-1)?renkler.bekle:renkler.sol));
-      teker.forEach(({m,lamba,j})=>{
+      teker.forEach(({m,lamba,j,porya,basX})=>{
         const i=PIT_SIRA.indexOf(j);
         lamba.material.color.set(i<s.adim?renkler.hazir:o===j?(uygun?renkler.hazir:renkler.bekle):renkler.sol);
         lamba.material.opacity=o===j?.94:i<s.adim?.72:.38;
         lamba.scale.setScalar(o===j?1.02+.058*Math.sin(zaman*5):.86);
-        m.rotation.x=o===j?s.somun*PI/3:0;
+        const servis=o===j, ayrik=servis?Math.min(1,Math.abs(s.somun)*1.1+.65):0;
+        m.position.x=basX+Math.sign(basX)*.58*ayrik;
+        m.rotation.x=servis?s.somun*PI/3:0;
+        porya.visible=servis;
       });
       alet.visible=o!==undefined;
       if(o!==undefined){

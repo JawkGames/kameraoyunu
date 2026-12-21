@@ -98,7 +98,7 @@ export default function hokeyKur(O) {
     }
     const led = [], lambalar = [[],[]];
     for (const yan of [-1,1]) {
-      const ton = yan<0 ? 0xc57c69 : 0x7baac1;
+      const ton = yan<0 ? 0x75c3ce : 0x59aabc;
       for (const sx of [-1,1]) {
         const x = sx*(GX+0.18);
         kutu(led,ton,x,0.402,yan*2.6,0.125,0.027,5.09);
@@ -149,6 +149,21 @@ export default function hokeyKur(O) {
         kutu(par,0x9d7957,x,-0.91,yon*9.76,2.87,0.08,0.07);
       }
     }
+    const cerceve=[], cam=[];
+    for(const yan of [-1,1]){
+      for(let j=0;j<8;j++){
+        const z=-10.7+j*3.05;
+        kutu(cerceve,0x25343e,yan*7.2,2.9,z,.20,9.25,.16);
+        for(let k=0;k<3;k++)kutu(cam,[0x516c78,0x638392,0x597784][(j+k)%3],yan*7.24,1+k*2.45,z+1.52,.06,2.30,2.92);
+      }
+      for(const h of [-.30,2.22,4.66,7.12])kutu(cerceve,0x29373e,yan*7.14,h,0,.14,.16,22.1);
+    }
+    for(const z of [-6.2,0,6.2]){
+      kutu(cerceve,0x313c42,0,5.31,z,9.8,.26,.31);
+      kutu(cerceve,0x313c42,0,4.24,z,3.2,.24,.54);
+      kutu(par,0xe7ddc6,0,4.09,z,3.04,.035,.42);
+    }
+    g.add(sporAg(O,cerceve,"metal",{},false),sporAg(O,cam,"cam",{roughness:.33},false));
     g.add(sporAg(O,d,"ceviz"),ag(par,false,O.mParlak));
     return lambalar;
   }

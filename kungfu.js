@@ -235,6 +235,38 @@ export default function kungfuKur(O, Y) {
       const bahce = new THREE.Mesh(O.birlestir(kaya,true),dekorMalzeme(O,"tas",.046));
       bahce.receiveShadow = true;
       grup.add(cephe,bahce,ag(agaclar,false,O.cevre.dogal));
+      // Kapağın endüstriyel antrenman bölümü: mat çelik pencere kafesi, tuğla bölme, deri torbalar.
+      const gym=[], cam=[], tas=[], deri=[];
+      for(const s of [-1,1]){
+        const x=s*5.76;
+        for(let i=0;i<4;i++){
+          const z=1.1-i*2.75;
+          gym.push(p(yKutu(.19,5.1,.18,.018),0x353a3d,x,2.55,z));
+          tas.push(p(yKutu(.21,1.02,2.62,.02),0x8e7769,x,0.51,z-1.37));
+          for(const y of [1.28,2.6,3.46])gym.push(p(yKutu(.10,.105,2.72,.013),0x41494b,x,y,z-1.37));
+          if(i<3){
+            cam.push(p(yKutu(.031,1.91,2.50,.009),0x627980,x,2.35,z-1.37));
+            for(const dz of [-.66,.0,.66])gym.push(p(yKutu(.086,2.19,.039,.01),0x3c4243,x-s*.04,2.32,z-1.37+dz));
+          }
+        }
+        // Elde görünen ekipmana değil, yalnızca salonun boş yan şeridine yerleşir.
+        for(const z of [-2.5,-7.15]){
+          const xx=s*4.58;
+          deri.push(p(yKutu(.69,1.63,.62,.235),0x694b3c,xx,1.96,z));
+          for(const y of [1.36,2.57])deri.push(p(yKutu(.706,.062,.638,.024),0x896353,xx,y,z));
+          for(const dx of [-.20,.20]){
+            for(let j=0;j<8;j++){
+              const Y=2.75+j*.107;
+              gym.push(p(O.simit(.038,.008,PI*2,8),0x5d5f61,xx+dx*(1-j*.090),Y,z,0,(j%2)*PI/2));
+            }
+          }
+        }
+      }
+      const hangarCam=new THREE.MeshStandardMaterial({vertexColors:true,color:0xadcae1,metalness:.1,roughness:.42});
+      const gymMat=dekorMalzeme(O,"tas",.043);
+      const deriMat=dekorMalzeme(O,"tahta",.024);deriMat.roughness=.83;
+      grup.add(ag(gym,false,O.cevre.dogal),ag(cam,false,hangarCam),
+        new THREE.Mesh(O.birlestir(tas,true),gymMat),new THREE.Mesh(O.birlestir(deri,true),deriMat));
       // asılı kâğıt fenerler (kendi ışığıyla parlar, hafifçe sallanır)
       for (const s of [-1, 1]) for (const z of [1.5, -4, -9.5]) {
         const f = new THREE.Group(); f.position.set(s * 5.6, 3.65, z); f.userData.f = z + s;

@@ -19,7 +19,7 @@ export default function parkKur(O) {
     function dunya(g) {
       const doku = O.dokuYap(512, 512, (c, w, h) => { c.fillStyle = "#4b5360"; c.fillRect(0, 0, w, h); for (let i = 0; i < 1800; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.08)"; c.fillRect(Math.random() * w, Math.random() * h, 3, 3); } c.strokeStyle = "rgba(255,255,255,.35)"; c.setLineDash([22, 18]); c.lineWidth = 4; c.beginPath(); c.moveTo(0, h / 2); c.lineTo(w, h / 2); c.stroke(); });
       doku.wrapS = doku.wrapT = THREE.RepeatWrapping; doku.repeat.set(4, 4);
-      const asf = new THREE.Mesh(new THREE.PlaneGeometry(SINIR * 2 + 3, SINIR * 2 + 3), new THREE.MeshStandardMaterial({ map: doku, roughness: 0.9 })); asf.rotation.x = -PI / 2; asf.receiveShadow = true; K.cevre.kaplama.uygula(asf.material, "asfalt"); g.add(asf);
+      const asf = new THREE.Mesh(new THREE.PlaneGeometry(SINIR * 2 + 3, SINIR * 2 + 3), new THREE.MeshPhysicalMaterial({map:doku,roughness:.56,clearcoat:.49,clearcoatRoughness:.24,envMapIntensity:.62})); asf.rotation.x = -PI / 2; asf.receiveShadow = true; K.cevre.kaplama.uygula(asf.material, "asfalt"); g.add(asf);
       const cim = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), K.cevre.yuzey("cim", 240, 240, 0xb2be9b)); cim.rotation.x = -PI / 2; cim.position.y = -0.03; g.add(cim);
       const o = [];
       for (const yan of [-1,1]) for (const dikey of [true,false]) {
@@ -42,6 +42,11 @@ export default function parkKur(O) {
       K.cevre.evL(o, 5, -20.8, 4.9, 2.6, 3.3, 0xa2977f, 0x474f4f);
       for (const x of [-9, 1, 10]) K.cevre.bankL(o, x, -18.15, 0, 0.88);
       for (let i = 0; i < 16; i++) K.cevre.cayirL(o, (i % 2 ? -1 : 1) * (18.8 + i % 3 * 0.3), -13 + i * 1.8, 0.73);
+      for(const yan of [-1,1])for(let i=0;i<3;i++){
+        const q=K.cevre.arabaYap([0x636975,0xc6cac8,0x383c3e][(i+(yan>0?1:0))%3],"kulup");
+        q.position.set(yan*(SINIR+3.6),.045,-11.4+i*8);
+        q.rotation.y=yan<0?0:PI;g.add(q);
+      }
       g.add(ag(o)); ufukDekor(g, SINIR + 8, "park");
       // Hizalanma açıklığıyla aynı yerde: gerçek yol boyası ve yerdeki P simgesi.
       const boyaDoku = O.dokuYap(128, 192, (c, w, h) => {

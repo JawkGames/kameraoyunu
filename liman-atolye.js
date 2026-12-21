@@ -198,7 +198,20 @@ export default function limanAtolye(O) {
   }
   function limanAlan(g, iki) {
     const gen = iki ? 32 : 21, o = [], m = [], b = [];
-    const kiyi = yer(gen+24,24,C.yuzey("tas",gen+24,24,0xd8cfba),0,0,3);
+    const kiyiMat=sporMat(O,"beton",{vertexColors:false,color:0x858581,roughness:.76,metalness:.08,envMapIntensity:.55});
+    const kiyi = yer(gen+24,24,kiyiMat,0,0,3);
+    const islak=O.dokuYap(256,128,(c,w,h)=>{
+      for(let i=0;i<32;i++){
+        const x=noise(i+88)*w,y=noise(i+249)*h,r=8+noise(i+912)*19;
+        const grad=c.createRadialGradient(x,y,1,x,y,r);
+        grad.addColorStop(0,i%3===0?"rgba(214,174,109,.26)":"rgba(136,157,172,.27)");
+        grad.addColorStop(.56,"rgba(93,122,140,.13)");
+        grad.addColorStop(1,"rgba(80,120,140,0)");
+        c.fillStyle=grad;c.fillRect(x-r,y-r,r*2,r*2);
+      }
+    });
+    const wet=yer(gen+21,21,new THREE.MeshBasicMaterial({map:islak,transparent:true,depthWrite:false}),0,.012,3);
+    wet.renderOrder=1;g.add(wet);
     const deniz = yer(170,140,C.suMalzeme(C.suDoku(9,7),{ color:0x38555e, roughness:.34, metalness:.26, bumpScale:.055, envMapIntensity:.62 }),0,-.8,-79);
     const ripple=O.dokuYap(512,192,(c,w,h) => {
         for (let i=0;i<600;i++){
@@ -214,6 +227,25 @@ export default function limanAtolye(O) {
     g.add(deniz,su,kiyi);
     kutu(b,0x6d6c64,0,-.71,-8.72,gen+24,1.50,.42);
     kutu(m,0x414443,0,.12,-8.28,gen+20,.18,.13);
+    const dockLights=[], poleRust=[];
+    for(const x of [-gen*.78,gen*.78]){
+      for(const z of [-14.3,-21]){
+        for(const side of [-1,1]){
+          C.boruL(poleRust,0x706553,x+side*1.8,-.84,z,x+side*1.8,10.9,z,.13);
+          C.boruL(m,0x555752,x+side*1.8,4.8,z,x-side*1.8,10.7,z,.073);
+        }
+        C.boruL(poleRust,0x837253,x-2.8,10.80,z,x+2.8,10.80,z,.14);
+        for(const d of [-1.55,1.55]){
+          kutu(m,0x4b514f,x+d,10.49,z,.30,.22,.35);
+          kutu(dockLights,0xe9bb79,x+d,10.39,z,.24,.044,.28);
+        }
+      }
+    }
+    for(let j=0;j<30;j++){
+      const x=(j-14.5)*1.51,z=-8.13;
+      kutu(o,j%3===2?0x8e734c:0xb7a069,x,.011,z,.72,.008,.12,0,(j%2)*.33,0);
+    }
+    g.add(kboya(poleRust),K.ag(dockLights,false,new THREE.MeshBasicMaterial({vertexColors:true})));
     for (let x=-gen/2-8;x<=gen/2+8;x+=2.65) {
       kutu(b,0x7a7770,x,.19,-8.65,.56,.38,.90);
       kutu(m,0x414343,x,.35,-8.63,.31,.64,.37);
@@ -412,6 +444,23 @@ export default function limanAtolye(O) {
 
   function hatIstasyon(g,cx) {
     const a=onGrup(g,cx,0,0), b=[],m=[],o=[],lastik=[];
+    // Yellow extractor mouths and maintenance walkway dressing sit behind each existing chute.
+    const sac=[], hurda=[];
+    for(let i=0;i<KANAL.length;i++){
+      const x=KANAL[i],e=ETIKET[i];
+      for(const yan of [-1,1]){
+        kutu(sac,0x9a7b35,x+yan*.82,1.51,9.31,.19,1.18,.21,0,0,yan*.24);
+        kutu(m,0x565c5c,x+yan*.89,1.45,9.46,.086,1.2,.09,0,0,yan*.24);
+      }
+      kutu(sac,0xc09b47,x,2.091,9.21,1.87,.14,.28);
+      kutu(sac,e.renk,x,.91,9.55,1.77,.51,.095);
+      kutu(m,0x7b7766,x,.633,9.6,1.80,.085,.092);
+      for(let j=0;j<12;j++){
+        const sx=x+(noise(j+i*47)-.5)*1.29,sz=9.02+noise(j+i*19+189)*.38, y0=.68+noise(j*3+45)*.13;
+        kutu(hurda,[0x777877,0x786455,0x596467][j%3],sx,y0,sz,.08+noise(j+19)*.16,.05+noise(j+127)*.07,.10+noise(j+91)*.18,(j%3)*.28,j*.49,(j%5)*.24);
+      }
+    }
+    a.add(kboya(sac),kmetal(hurda));
     // Güç muhafazası, gerçek rulolu yataklar ve dağıtım kanalları.
     const y = 1.23, cizgiler = [];
     kutu(m,0x424e50,0,.77,-5.25,2.42,.24,13.66);

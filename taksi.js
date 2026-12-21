@@ -71,6 +71,11 @@ export default function taksiKur(O) {
 
   function dunya(g) {
     const yer = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), K.cevre.yuzey("asfalt", 600, 600, 0x92918d)); yer.rotation.x = -PI / 2; yer.receiveShadow = true; g.add(yer);
+    yer.material.roughness=.36;yer.material.metalness=.06;yer.material.envMapIntensity=.65;
+    const yagGeo=new THREE.BufferGeometry();
+    yagGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(116*6),3));
+    const yagmur=new THREE.LineSegments(yagGeo,new THREE.LineBasicMaterial({color:0xcbd3d3,transparent:true,opacity:.20,depthWrite:false}));
+    yagmur.frustumCulled=false;g.add(yagmur);g.userData.yagmur=yagmur;
     const o = [], duvarlar = [];
     // Merkez çizgisi kavşakta ve yaya geçidinde kesiliyor, omuzda düşük kontrastlı beyaz kenar çizgisi.
     for (const c of YOLLAR) {
@@ -174,7 +179,13 @@ export default function taksiKur(O) {
     hud(mesajT > 0 ? sonYaz : y);
   }
   function sahne_(dt) {
-    const zm = O.zaman();
+    const zm = O.zaman(), yagmur=grup.userData.yagmur;
+    if(yagmur){const a=yagmur.geometry.attributes.position;
+      yagmur.position.set(s.x,0,s.z);yagmur.visible=(O.grafikDuzeyi?.value??0)<3;
+      if(yagmur.visible)for(let i=0;i<116;i++){
+        const h=((i*11.71-zm*14)%6+6)%6,x=(i*13.71)%22-11,z=(i*23.31)%24-12;
+        a.setXYZ(i*2,x,h,z);a.setXYZ(i*2+1,x+.10,h+.41,z+.04);}
+      a.needsUpdate=true;}
     taksi.position.set(s.x, s.kaldirim || 0, s.z); taksi.rotation.set(0, s.a, s.sal * 0.05); K.cevre.tekerDondur(taksi.children[0], -s.v * dt);
     trafik.forEach(t => { t.g.position.set(t.x, 0, t.z); t.g.rotation.y = t.ry; });
     const h = durum === "tasi" ? hedef : yolcu; if (h) { ok.visible = true; ok.position.set(s.x, 2.72 + (s.kaldirim || 0), s.z); ok.rotation.y = Math.atan2(h.x - s.x, h.z - s.z); ok.userData.renk.setHex(durum === "tasi" ? BIRAKIS : ALIS); } else ok.visible = false;

@@ -163,6 +163,17 @@ export default function yilanKur(O) {
           K.cevre.kayaL(kaya,Math.cos(a-.07)*(q+2),Math.sin(a-.07)*(q+2),.77+i%6*.09);
         }
       }
+      const yapraklar=[], taslar=[],l=new THREE.BufferGeometry();
+      l.setAttribute("position",new THREE.Float32BufferAttribute([-.14,0,0,0,.032,-.085,.15,0,0,0,.012,.088,0,.035,0],3));
+      l.setIndex([0,4,1,1,4,2,2,4,3,3,4,0]);l.computeVertexNormals();
+      const tas=new THREE.IcosahedronGeometry(1,0);
+      for(let j=0;j<530;j++){
+        const x=-17.22+(j*149.177)%34.44,z=-17.22+(j*j*46.1147)%34.44,a=j*2.39996;
+        if(Math.abs(x+.49*z+Math.sin(z*.34)*1.88)<.95&&j%4!==0)continue;
+        yapraklar.push(O.p(l,[0x715943,0x846943,0x8c7454,0x564b36,0x6b714b][j%5],x,.032,z,0,a,0,.49+j%7*.18));
+        if(j%4===0)taslar.push(O.p(tas,[0x696b61,0x7c7c70,0x545a55][j%3],x,.036,z,.08*a,a,.03,.048+j%5*.018,.023+j%4*.009,.046+j%7*.013));
+      }
+      g.add(ag(yapraklar,false,K.cevre.dogal),sporAg(O,taslar,"beton",{},false));
       g.add(ag(t,false,K.cevre.dogal),sporAg(O,kaya,"beton",{},false));
     }
     function yilanKurIc(i) {

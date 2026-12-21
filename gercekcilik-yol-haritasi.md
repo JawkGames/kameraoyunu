@@ -30,3 +30,19 @@ Son GitHub tabanı v0.15 `f1fa084`: Gokart'ın v0.14 ıslak pist/PBR revizyonu v
 | Terk Edilmiş Hastane | Tanınabilir ekipman az, ışık fazla yeşil, gözcü soyut | Başlangıç ve koridorlarda sedye ile buzlu pencere, nötr hastane ışığı, paltolu gözcü | Çatlamış boya, arşiv ve tedavi odası eşyaları |
 
 Takip sırası: Araba ve Motor (kapakla uyumlu araç/pist kimlikleri), diğer tek/çift kişilik modların kapak-oyun eşleştirmesi. Her turda önce sahneyi gerçek girişte aç, aynı kadrajı tekrar çek ve farklı kalite kademelerinde elemanların okunmasını doğrula; fiziksel Android testi yapılmadığı sürece FPS sonucu sayılmaz.
+
+
+## v0.25 — Sanat referanslarından tam portföy geçişi
+
+Amaç kapakları yeniden boyamak değil, kapaktaki nesne ve ortamı gerçek oyun kamerasından tanınır kılmak. 57 tekli ve 41 çiftli menü girdisinin her biri aşağıdaki görsel geçişe bağlıdır. Kapaklar değiştirilmedi, kontroller/puanlama korunuyor. Gerçek zamanlı sahneler referans illüstrasyonun birebir kopyası değildir.
+
+| Sahne grubu | Oyun kimlikleri |
+|---|---|
+| Şehir yolu ve pist | `araba`, `araba2`, `motor`, `motor2`, `gokart`, `gokart2` |
+| Stüdyo ve boks | `boks`, `dans`, `dans2`, `kirma` |
+| Orman, kar, nehir ve saha | `kosu`, `kosu2`, `kus`, `vurus`, `duvar`, `kaleci`, `davul`, `kayak`, `kayak2`, `yuzme`, `yuzme2`, `durkalk`, `durkalk2`, `ip`, `kano`, `kano2` |
+| Korku ve açık su | `karanliklabirent`, `karanliklabirent2`, `terkedilmishastane`, `terkedilmishastane2`, `denizalti`, `denizalti2`, `sorf`, `sorf2`, `tekne` |
+| Tesisler, arenalar ve parkur | `sovalye`, `dusman`, `dusman2`, `kovboy`, `okcu`, `kungfu`, `sumo`, `sumo2`, `cim`, `cim2`, `saklambac`, `tank` |
+| Yapı, salon ve denge oyunları | `bowling`, `bowling2`, `hokey`, `hokey2`, `kule`, `kule2`, `tirmanis`, `tirmanis2`, `ziplama`, `ziplama2`, `pence`, `pence2`, `park`, `park2`, `hafiza`, `hafiza2`, `ipcambazi`, `ip2`, `yilan`, `yilan2` |
+| Keşif araçları ve servis | `balon`, `balon2`, `ay`, `ay2`, `uzay`, `uzay2`, `tren`, `tren2`, `ucurtma`, `ucurtma2`, `kepce`, `kepce2`, `gazete`, `itfaiye`, `taksi` |
+| Modern görevler | `aglasalinis`, `aglasalinis2`, `helikurtarma`, `helikurtarma2`, `yamac`, `yamac2`, `limanvinci`, `limanvinci2`, `ayirmahatti`, `ayirmahatti2`, `cephebakimi`, `cephebakimi2`, `fenernobeti`, `fenernobeti2`, `pitservisi`, `pitservisi2` |

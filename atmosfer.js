@@ -5,6 +5,8 @@ const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu a
   orman: { sis:0xaab9b1, uzak:[41,147], gok:["#577176","#93a8a6","#b3c0b8"], sirt:[0x374d43,0x697d78], relief:32, bulut:.7 },
   hangar: { sis:0x89908c, uzak:[42,123], gok:["#4e5d63","#78898b","#9da6a1"], sirt:[0x515e56,0x687876], relief:18, bulut:.62 },
   atolye: { sis:0x686967, uzak:[27,84], gok:["#303738","#5a625f","#686967"] },
+  aksamYol: { sis:0x7e8995, uzak:[31,149], gok:["#3a4c67","#66758e","#cb937e"], bulut:.82 },
+  sehirMotor: { sis:0x8698a3, uzak:[33,159], gok:["#334c6a","#8ba4b8","#aeb9bc"], bulut:.86 },
   pist: { sis: 0x98a6a9, uzak: [32, 132], gok: ["#475660", "#84919a", "#a3afb1"], sirt: [0x48594b, 0x647478], relief: 7, bulut: .92 },
   sehir: { sis: 0xbcc5ca, uzak: [78, 175], gok: ["#4d76a3", "#93b1c9", "#c6ced2"], sirt: [0x4d5b52, 0x737f8a] },
   dag: { sis: 0xc3ccd4, uzak: [87, 206], gok: ["#4373a9", "#8fb0cf", "#c9d2da"], sirt: [0x4f5e66, 0x7f8f9c] },
@@ -22,7 +24,9 @@ const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu a
 
 const OYUN_TEMALARI = {
   pist: "gokart",
-  sehir: "araba motor park taksi gazete itfaiye tren",
+  aksamYol: "araba",
+  sehirMotor: "motor",
+  sehir: "park taksi gazete itfaiye tren",
   dag: "kano kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
   col: "kovboy kepce",
   savas: "tank sovalye",

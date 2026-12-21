@@ -84,9 +84,22 @@ export default function cimKur(O) {
       g.add(ag(c, false));
       const t = []; for (let i = 0; i < 30; i++) { const a = i / 30 * PI * 2, r = YARI + 9 + (i % 3) * 5; agacL(t, Math.cos(a) * r, Math.sin(a) * r, 1.3 + (i % 4) * 0.25); if (i % 3 === 0) caliL(t, Math.cos(a + 0.1) * (YARI + 5), Math.sin(a + 0.1) * (YARI + 5), 1.1); } g.add(ag(t, false));
       ufukDekor(g, YARI + 12, "park");
-      // bahçe ev: arkada
-      const e = [];
-      K.cevre.evL(e, 0, -YARI - 14, 15, 5.7, 8.5, 0xd7bd9a, 0x9d624b);
+      // Köklü park arazisi: uzakta taş malikâne ve gölge veren yakın sıra ağaçlar.
+      const e = [], taclar=[];
+      const Z=-YARI-17;
+      K.cevre.evL(e, 0, Z, 14.8, 7.2, 7.4, 0xb3ab9b, 0x62605a);
+      for(const s of [-1,1]){
+        K.cevre.evL(e,s*10.35,Z-.35,5.85,6.06,7.05,0xa59d8d,0x66635d);
+        kutu(e,0x988d79,s*4.36,.31,Z+4.12,4.48,.58,2.26);
+        for(let i=0;i<3;i++)kutu(e,0x787262,s*4.36,.11+i*.10,Z+5.37-i*.18,4.55,.13,2.35-i*.45);
+      }
+      for(const [x,z,k] of [[-23,14,1.98],[20,1,1.83],[-24,-9,2.32],[24,-13,2.44],[-19,-20,1.67],[15,-24,1.87]]) {
+        K.cevre.yaprakAgacParca(taclar,x,z,k);
+        K.cevre.cayirL(taclar,x+.66,z+.15,.91);
+      }
+      const ant = new THREE.Mesh(new THREE.CircleGeometry(8.2,36),new THREE.MeshStandardMaterial({color:0x475c54,roughness:.31,metalness:.09,envMapIntensity:.76}));
+      ant.rotation.x=-PI/2;ant.position.set(27.8,.027,-16.7);ant.scale.y=.48;g.add(ant);
+      g.add(ag(taclar,false,K.cevre.dogal));
       g.add(ag(e, true, K.cevre.dogal));
       // engeller
       const o = [], suKap = [];

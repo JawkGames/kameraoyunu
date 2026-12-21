@@ -152,10 +152,19 @@ export default function trenKur(O) {
         const x = (i % 2 ? -1 : 1) * (9 + (i % 12) * 1.91), z = -33 - (i % 3) * 1.15;
         K.cevre.cayirL(o, x, z, 0.85);
       }
-      g.add(ag(o)); ufukDekor(g, SINIR + 10, "park");
+      const aplik=[];
+      for(const x of [-22,-16,-10,-4,4,10,16,22]){
+        kutu(o,0x5d5e56,x,.076,-22.2,5.65,.14,2.3);
+        kutu(o,0x5a5a51,x,3.25,-22.7,5.66,.13,3.24);
+        kutu(o,0x434942,x,1.57,-23.91,.14,2.99,.15);
+        K.cevre.boruL(o,0x49463c,x,2.35,-23.91,x,3.15,-22.68,.043);
+        kutu(aplik,0xffc27f,x,3.158,-23.03,.33,.042,.24);
+        K.cevre.bankL(o,x+.51,-22.12,0,.74);
+      }
+      g.add(ag(o),ag(aplik,false,O.mParlak)); ufukDekor(g, SINIR + 10, "park");
     }
     function trenKur(i) {
-      const t = oyuncuYeni(i); t.g = lokoYap(iki ? O.boya(i) : 0x994c46); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(iki ? O.boya(i) : 0x994c46); m.visible = false; grup.add(m); t.vag.push(m); }
+      const t = oyuncuYeni(i); t.g = lokoYap(iki ? O.boya(i) : 0x354a42); grup.add(t.g); t.vag = []; for (let k = 0; k < MAXV; k++) { const m = vagonYap(iki ? O.boya(i) : 0x354a42); m.visible = false; grup.add(m); t.vag.push(m); }
       return t;
     }
     function trenSifirla(t, i) {

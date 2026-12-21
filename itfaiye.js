@@ -103,6 +103,13 @@ export default function itfaiyeKur(O) {
     for (let i = 0; i < 5; i++) {
       silL(l, i % 2 ? 0x8a7a50 : KROM, -0.46 + 0.105 * i, 1.37, -2.714, 0.069, 0.075, PI / 2, 0, 12);
     }
+    for(let j=0;j<11;j++)kutu(l,0x32353a,0,.795+j*.034,2.931,1.39,.014,.015);
+    for(const x of [-.76,.76]){
+      kutu(l,0xc4c4bf,x,1.043,2.936,.42,.23,.032);
+      kutu(par,0xffe4ae,x,1.047,2.956,.337,.136,.014);
+    }
+    kutu(l,0x262b30,0,1.874,2.10,1.34,.038,.29);
+    for(const x of [-1,1])for(let j=0;j<4;j++)kutu(par,x>0?0xd5242c:0x398af8,x*(.135+j*.127),1.91,2.10,.109,.065,.22);
     K.cevre.arkaDonanim(l, 0.0, 0.86, -2.68, 2.03, 0xc07a1c);
     g.add(K.cevre.kaportaAg(l), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     return g;
@@ -233,7 +240,7 @@ export default function itfaiyeKur(O) {
       }, 24, 256));
       const yol = zeminYap(1, (c, w, h) => { c.fillStyle = "#565b64"; c.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { c.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,.07)" : "rgba(0,0,0,.12)"; c.fillRect(Math.random() * w, Math.random() * h, 2, 2); } c.fillStyle = "#eeeeee"; c.fillRect(0, h * 0.04, w, h * 0.03); c.fillRect(0, h * 0.93, w, h * 0.03); }, 1, 256);
       yol.scale.set(140, 11, 1); yol.position.set(0, 0.02, 2.2);
-      K.cevre.kaplama.uygula(yol.material, "asfalt"); g.add(yol);
+      K.cevre.kaplama.uygula(yol.material, "asfalt"); yol.material.roughness=.37; yol.material.envMapIntensity=.54; g.add(yol);
       const saha = [];
       // Taş meydandaki servis oluğu ve hortum/kaldırım koruyucusu görseldir; oyun alanı değişmez.
       kutu(saha, 0x333938, 0, 0.028, -3.35, 32, 0.03, 0.26);

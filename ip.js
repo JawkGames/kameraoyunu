@@ -55,6 +55,13 @@ export default function ipKur(O) {
       const dere = new THREE.Mesh(yatak,K.cevre.suMalzeme(K.cevre.suDoku(1,14)));
       dere.position.set(0,-38.94,50);g.add(dere);
 
+      const d=O.dokuYap(96,48,(c,w,h)=>{const a=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);a.addColorStop(0,"rgba(193,208,216,.32)");a.addColorStop(1,"rgba(170,190,198,0)");c.fillStyle=a;c.fillRect(0,0,w,h);});
+      O.kaliteDokuKaydet?.(d);
+      const sisMat=new THREE.MeshBasicMaterial({map:d,transparent:true,depthWrite:false,toneMapped:false,side:THREE.DoubleSide,opacity:.68});
+      const sisGeo=new THREE.PlaneGeometry(35,11);
+      for(let i=0;i<11;i++){const m=new THREE.Mesh(sisGeo,sisMat);
+        m.position.set(Math.sin(i*3.8)*17,-19+i%3*3.2,4+i*11.8);
+        m.rotation.set(-.46+i%3*.14,.48*Math.sin(i*2.66),.04*i);g.add(m);}
       const zemin = []; kutu(zemin, 0x88806f, 0, -2.5, -2.5, iki ? 16 : 10, 5, 6); g.add(ag(zemin, false, kayaMalzeme));
       for(const yan of [-1,1]){
         const x=yan*(iki?7.66:4.68);

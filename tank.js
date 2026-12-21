@@ -914,6 +914,21 @@ export default function tankKur(O, Y) {
           ayrinti.push(p(sil(5), 0x4a4139, x + s * uz * .26, h * y, z + s * .16, tip * .4, a, -.65 * s, .041, uz, .04));
         }
       }
+      // Siluette çok katlı yıkık şehir. Yalnız ufuk dekoru; mevcut sınır ve fizik aynı.
+      for(const s of [-1,1])for(let j=0;j<6;j++){
+        const x=s*(31.5+j*3.7),z=-32+j*14.5,h=7.4+(j*7)%8, w=7.5+(j*5)%5;
+        const a=s*(-.98+j*.079);
+        duvar(x,z,a,w,h,[0x82776a,0x7d7267,0x958d7e][j%3],j%4===2?2:1);
+        const ca=Math.cos(a),sa=Math.sin(a);
+        for(let i=0;i<5;i++){
+          const u=(i-2)*w*.18,px=x+u*ca+.46*sa,pz=z-u*sa+.46*ca;
+          if((i+j)%5===0)continue;
+          duvarlar.push(p(yKutu(.32,h*.78,.38,.022),0x8a8072,px,h*.39,pz,0,a,0));
+          for(const y of [h*.27,h*.51,h*.67]){
+            ayrinti.push(p(yKutu(w*.13,.11,.22,.018),0x615a50,px,y,pz,0,a,0));
+          }
+        }
+      }
       const kaplama = new THREE.MeshStandardMaterial({
         ...yuzeyDokulari(THREE, "tankTas", .075), vertexColors: true,
         roughness: .99, envMapIntensity: .12, bumpScale: .066

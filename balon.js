@@ -30,7 +30,14 @@ export default function balonKur(O) {
     for(let i=-5;i<=5;i++){const h=.36+i*.056;kutu(l,i%2?0x8c6745:0x755338,0,h,.584,1.13,.023,.012);kutu(l,i%2?0x8c6745:0x755338,0,h,-.584,1.13,.023,.012);for(const side of [-1,1])kutu(l,0x806044,side*.583,h,0,.012,.023,1.13);}
     for(const x of [-.48,.48])for(const z of [-.48,.48]) silL(l,0x4f4538,x,.405,z,.035,.69,0,0,7);
     l.push(p(sil(12), 0x3a2a2a, 0, 2.52, 0, 0, 0, 0, 0.5, 0.02, 0.5)); koniL(l, renk2, 0, 2.0, 0, 0.45, 0.6, 8);
-    kutu(l, R.ahsap, 0, 0.4, 0, 1.15, 0.7, 1.15); kutu(l, R.koyuAhsap, 0, 0.77, 0, 1.25, 0.08, 1.25); for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
+    kutu(l,0x604633,0,.12,0,1.13,.18,1.13);
+    for(const side of [-1,1]){
+      kutu(l,0x72543a,0,.45,side*.535,1.13,.61,.096);
+      kutu(l,0x72543a,side*.535,.45,0,.096,.61,1.13);
+      for(let j=-9;j<=9;j++){const u=j*.058;kutu(l,j%2?0xa17a53:0x765136,u,.435,side*.59,.018,.61,.012);kutu(l,j%2?0x92704a:0x705033,side*.59,.435,u,.012,.61,.018);}
+      K.cevre.boruL(l,0x704c2f,-.59,.785,side*.59,.59,.785,side*.59,.052);
+      K.cevre.boruL(l,0x704c2f,side*.59,.785,-.59,side*.59,.785,.59,.052);
+    }  for (const sx of [-1, 1]) for (const sz of [-1, 1]) silL(l, R.gri, sx * 0.5, 1.45, sz * 0.5, 0.025, 1.5, sz * 0.2, -sx * 0.2, 4);
     silL(l, R.gri, 0, 1.9, 0, 0.12, 0.3, 0, 0, 6);
     const alev = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.9, 7), new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.9, fog: false })); alev.position.y = 2.65; g.userData.alev = alev;
     const zarf=ag(kumas,true,fabric);
@@ -64,6 +71,10 @@ export default function balonKur(O) {
         tepe.setAttribute("color", new THREE.Float32BufferAttribute(renkler, 3)); tepe.computeVertexNormals();
         const m = new THREE.Mesh(tepe, K.cevre.dogal); m.position.set(x, 0, z); m.receiveShadow = true; g.add(m);
       }
+      const ufuk=[];
+      for(let k=0;k<16;k++){const a=k*PI/8,r=106+(k%3)*29;
+        ufuk.push(p(K.cevre.tasGeo,[0x69766c,0x5b6461,0x92958a][k%3],Math.sin(a)*r,-1,Math.cos(a)*r,.06,k*.38,.04,20+k%3*8,18+k%5*7,24+k%3*8));}
+      g.add(ag(ufuk,false,K.cevre.dogal));
       const gol=new THREE.Mesh(new THREE.CircleGeometry(9,48),kiyisalSu(O,2,2,{color:0x779b97,bumpScale:.035}));gol.rotation.x=-PI/2;gol.position.set(-2,.036,-2);g.add(gol);
       for (let i = 0; i < 6; i++) { const x = 8 + (i % 3) * 6, z = 14 + Math.floor(i / 3) * 6; evL(o, x, z, 2.8, 2.2, 2.5, [0xd8cfc0, 0xc9b48f, 0x9fb1bd][i % 3], [0x6b3a2e, 0x4a4f55, 0x7a4b35][i % 3], (i % 2) * 0.4); }
       for (let i = 0; i < 40; i++) { const a = i / 40 * 6.28; silL(o, i % 2 ? R.kirmizi : R.beyaz, Math.cos(a) * (SINIR + 3), 0.4, Math.sin(a) * (SINIR + 3), 0.4, 0.8, 0, 0, 6); }
@@ -112,7 +123,7 @@ export default function balonKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); balonlar = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = balonYap(iki ? O.boya(i) : 0xe51127, R.sari); grup.add(s.g); balonlar.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = balonYap(iki&&i?0x555a61:0x9a4033,iki&&i?0x827968:0xc8a079); grup.add(s.g); balonlar.push(s); }
         halkalar = []; for (let i = 0; i < 9; i++) { const m = halkaYap(); grup.add(m); halkalar.push({ m, x: 0, y: 0, z: 0, ry: 0, canli: true, bekle: 0 }); }
         kuslar = []; for (let i = 0; i < 3; i++) { const m = kusYap(); grup.add(m); kuslar.push({ m, x: 0, y: 0, z: 0, dx: 1, dz: 0, hiz: 8, ph: 0 }); }
       },

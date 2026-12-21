@@ -85,6 +85,22 @@ export default function tekneKur(O) {
     silL(metal, 0x4a5c66, 0, 2.24, -0.19, 0.06, 0.94);
     kutu(l, 0xeae7d7, 0, 2.7, -0.18, 1.07, 0.14, 0.21);
     kureL(par, 0xfff3bb, 0, 2.26, 0.06, 0.17, 0.16, 0.14, 12);
+    // Trawler silhouette: mast stays, twin pulley gantry and rope drums fastened to the deck.
+    const rope=[];
+    for(const x of [-.62,.62]){
+      K.cevre.boruL(metal,0x64696b,x,.83,-1.76,x*.77,2.85,-1.40,.048);
+      K.cevre.boruL(metal,0x766f5e,x,.80,-1.91,x*.74,2.52,-.66,.036);
+      K.cevre.boruL(rope,0x9a927c,x*.72,2.65,-1.43,x,.35,-2.02,.012);
+      K.cevre.boruL(rope,0x817d6a,0,2.51,-.20,x,.90,1.91,.008);
+      l.push(p(O.simit(.19,.041,PI*2,16),0x635b48,x,1.13,-1.79,PI/2,0,0));
+      for(let i=0;i<5;i++)l.push(p(O.simit(.158+i*.005,.013,PI*2,14),0xa18f6e,x,1.12+i*.027,-1.78,PI/2,0,0));
+      kutu(metal,0x736752,x,.83,-1.45,.15,.10,.51);
+    }
+    K.cevre.boruL(metal,0x696d6a,-.48,2.77,-1.39,.48,2.77,-1.39,.049);
+    K.cevre.boruL(metal,0x555c60,0,2.12,-.19,0,3.12,-.28,.025);
+    K.cevre.boruL(metal,0xa69d85,-.45,3.01,-.28,.45,3.01,-.28,.023);
+    for(const x of [-.41,.41])kureL(par,0xffffcd,x,2.65,-1.44,.073,.055,.044,10);
+    g.add(ag(rope,false,K.cevre.dogal));
     g.add(K.cevre.kaportaAg(l), ag(metal), ag(cam, false, O.mCam), ag(par, false, O.mParlak));
     return g;
   }
@@ -145,17 +161,23 @@ export default function tekneKur(O) {
     ],
     kur() {
       grup = grupYap(); dunya(grup); tekne = tekneYap(); grup.add(tekne); s = oyuncuYeni(0);
-      const a = new THREE.Group(), l = [], hl = [];
-      for (let i = 0; i <= 8; i++) { const t = i / 8 * PI * 2; hl.push([Math.cos(t) * 2.2, Math.sin(t) * 2.2]); }
-      for (let i = 0; i < 8; i++) { const [x1, z1] = hl[i], [x2, z2] = hl[i + 1], mx = (x1 + x2) / 2, mz = (z1 + z2) / 2; kutu(l, 0xf4e6b0, mx, 0, mz, 0.12, 0.12, Math.hypot(x2 - x1, z2 - z1) + 0.1, Math.atan2(x2 - x1, z2 - z1)); silL(l, R.kirmizi, x1, 0.12, z1, 0.14, 0.3, 0, 0, 6); }
-      const lines=[];
-      for(let i=-10;i<=10;i++){const x=i*.19,r=Math.sqrt(2.12*2.12-x*x);
-        lines.push(x,.015,-r,x,-.112,0,x,-.112,0,x,.015,r);
-        lines.push(-r,.015,x,0,-.112,x,0,-.112,x,r,.015,x);
+      const a = new THREE.Group(), l = [], lines=[];
+      // Visual net sags beneath the tow lines. The actual 2.3 m catch radius remains unchanged.
+      const ust=(t)=>[Math.sin(t)*2.15,.061,Math.cos(t)*2.07];
+      for(let i=0;i<32;i++){
+        const t=i/32*PI*2, q=ust(t), u=ust((i+1)/32*PI*2);
+        K.cevre.boruL(l,0xaa9f80,...q,...u,.025);
+        if(i%2===0)kureL(l,i%6?0xbaa77b:0x806044,q[0],.082,q[2],.108,.069,.097,8);
+        const r1=ust(t+PI*.18),r2=ust(t+PI*.44),r3=ust(t+PI*.68);
+        lines.push(...q,r1[0]*.70,-.23,r1[2]*.73,r1[0]*.70,-.23,r1[2]*.73,r2[0]*.43,-.48,r2[2]*.46,
+          r2[0]*.43,-.48,r2[2]*.46,r3[0]*.21,-.57,r3[2]*.22,r3[0]*.21,-.57,r3[2]*.22,0,-.59,-.22);
+      }
+      for(const x of [-.64,.64]){
+        K.cevre.boruL(l,0x918575,x,.23,2.87,x*1.14,.10,2.41,.024);
+        K.cevre.boruL(l,0x918575,x*1.14,.10,2.41,x*1.66,.061,1.83,.024);
       }
       const netGeo=new THREE.BufferGeometry();netGeo.setAttribute("position",new THREE.Float32BufferAttribute(lines,3));
-      const net=new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({color:0x839f96,transparent:true,opacity:.52}));
-      for(const x of [-.64,.64])K.cevre.boruL(l,0x918575,x,.23,2.65,x*1.66,.03,1.83,.025);
+      const net=new THREE.LineSegments(netGeo,new THREE.LineBasicMaterial({color:0x8fafa5,transparent:true,opacity:.69,depthWrite:false}));
       a.add(ag(l, false, K.cevre.dogal),net); ag_ = a; grup.add(a);
       for (let i = 0; i < 9; i++) suruKur(i);
     },

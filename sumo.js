@@ -114,11 +114,41 @@ export default function sumoKur(O) {
         c.fillStyle = i % 3 ? "rgba(205,180,145,.11)" : "rgba(18,17,16,.18)";
         c.fillRect(rast()*w,rast()*h,1.1+rast()*1.8,1.1+rast());
       }
+      // Kalın lastik izleri: merkezden eşiklere uzanan eski kavisler beton üzerinde kalır.
+      for(let j=0;j<28;j++){
+        const a=rast()*PI*2, rr=w*(.18+rast()*.18);
+        c.lineWidth=2+rast()*4;
+        c.strokeStyle=j%4?"rgba(37,37,35,.30)":"rgba(198,181,147,.17)";
+        c.beginPath();c.ellipse(cx+(rast()-.5)*70,cy+(rast()-.5)*66,rr,rr*(.61+rast()*.25),a,a,rast()*1.1+a+.4);c.stroke();
+      }
       c.lineWidth = 6; c.strokeStyle = "#c0a477"; c.beginPath(); c.arc(cx,cy,w * 0.464,0,PI*2); c.stroke();
       c.lineWidth = 2; c.strokeStyle = "#b8ae96"; c.beginPath(); c.arc(cx,cy,w * 0.198,0,PI*2); c.stroke();
       c.fillStyle = "#c1b89f"; c.fillRect(cx - 14,cy - 1.2,28,2.4); c.fillRect(cx - 1.2,cy - 14,2.4,28);
     });
     const ust_ = new THREE.Mesh(new THREE.CircleGeometry(SAHNE_R, 48), new THREE.MeshStandardMaterial({ map: top, roughness: 0.85 })); ust_.rotation.x = -PI / 2; ust_.position.y = YUK + 0.011; ust_.receiveShadow = true; K.cevre.kaplama.uygula(ust_.material, "tas"); g.add(ust_);
+    // Kapaktaki kapalı bakım salonu: pencereli metal duvar, I-kirişler ve floresanlar.
+    const at=[], cam=[], aydin=[], R0=SAHNE_R+9.5;
+    for(const s of [-1,1]){
+      for(let i=-4;i<=4;i++){
+        const u=i*5.5;
+        kutu(at,0x4b4c47,s*R0,1.35,u,.28,2.7,5.43);
+        kutu(at,0x53616a,s*R0,6.56,u,.27,3.15,5.42);
+        kutu(cam,0x96a5a4,s*R0,3.96,u,.04,2.16,5.28);
+        for(const dz of [-2.67,-.88,.88,2.67])kutu(at,0x424a4d,s*(R0-.10),3.98,u+dz,.16,2.4,.095);
+        kutu(at,0x676f6c,s*R0,4.0,u,.11,.073,5.24);
+        kutu(at,0x8b806d,u,1.00,s*R0,5.43,2.0,.33);
+        kutu(at,0x444b4f,u,5.89,s*R0,5.43,6.1,.23);
+      }
+      for(const z of [-22,-11,0,11,22]){
+        kutu(at,0x4a5052,s*R0,4.34,z,.59,8.7,.51);
+      }
+    }
+    for(const z of [-22,-11,0,11,22]){
+      kutu(at,0x55595a,0,8.78,z,R0*2,.52,.47);
+      kutu(at,0x323e45,0,9.36,z,R0*2,.065,10.97);
+      for(const x of [-17,-9,0,9,17])kutu(aydin,0xf3ecd7,x,8.47,z,3.30,.047,.26);
+    }
+    g.add(ag(at,false),ag(cam,false,O.mCam),ag(aydin,false,O.mParlak));
     // Arena dışındaki basamaklı oturma sıraları ve çevre ışıkları.
     const harf = [0x665c4e, 0x4d5d62, 0x716454, 0x555b54, 0x61554e, 0x6b6d67];
     for (let i = 0; i < 28; i++) {

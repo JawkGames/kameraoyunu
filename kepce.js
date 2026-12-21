@@ -59,7 +59,12 @@ export default function kepceKur(O) {
       kutu(kv, 0x46494b, yan * 1.005, -0.16, 0.46, 0.07, 0.36, 0.91);
       silL(kv, 0x6d7072, yan * 1.055, -0.1, 0.14, 0.10, 0.055, 0, PI / 2, 16);
     }
-    kova.add(ag(kv));
+    for(let j=0;j<6;j++){const x=-.85+j*.34;
+      kutu(kv,0x8d8980,x,-.389,.33,.053,.025,.94,0,0,.015);
+      kutu(kv,0x74716a,x,-.48,1.048,.105,.06,.28,-.14);
+    }
+    const kovaMat=K.cevre.dogal.clone();kovaMat.roughness=.74;kovaMat.metalness=.33;
+    kova.add(ag(kv,false,kovaMat));
     const kum = kumYap(0.85, 0.50, 0.50); kum.position.set(0, -0.28, 0.4); kum.castShadow = true; kova.add(kum);
     return { g, kol, kova, kum };
   }
@@ -194,7 +199,12 @@ export default function kepceKur(O) {
         kutu(d, 0x796650, -29, 0.8 + j * 1.35, -23.58, 0.63, 0.09, 0.13);
         kutu(d, 0xa88747, -29, j * 1.55 + 1, -24.32, 0.59, 1.5, 0.075, 0, 0, j % 2 ? 0.37 : -0.37);
       }
-      g.add(ag(d));
+      const taslar=[];
+      for(let i=0;i<18;i++){const a=Math.PI*.97+i*.13;
+        for(let j=0;j<4;j++){const r=YARI+7+j*4,x=Math.cos(a)*r,z=Math.sin(a)*r;
+          taslar.push(p(K.cevre.tasGeo,[0x85817a,0x77746e,0x95928a,0x777670][j],x,j*2.55-1,z,.06,a,.09*j,4.8+j,3+j*.61,5.4+j));}}
+      const m=ag(taslar,false,K.cevre.dogal.clone());
+      K.cevre.kaplama.uygula(m.material,"kaya","zy");g.add(m,ag(d));
       // kum yığınları: 1 kişide üç yığın, 2 kişide karşı duvarın ortasında tek büyük kum tepesi
       const yer = iki ? [[0, -YARI + 9, 1.6]] : YIGIN.map(([x, z]) => [x, z, 1]);
       yiginlar = yer.map(([x, z, b]) => {

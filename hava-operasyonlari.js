@@ -22,7 +22,7 @@ export default function havaOperasyonlari(O) {
   const roofZ=i=>i*23;
   const finishSwing=roofZ(roofHeights.length-1);
   const gates=Array.from({length:12},(_,i)=>({x:Math.sin(i*.82+.37)*10.6,y:55-i*3.42+Math.sin(i*1.19)*2,z:26+i*22}));
-  let pbr=null;
+  let pbr=null, fuselagePbr=null;
   function stoneMaterial(){
     if(!pbr){pbr=terrain.clone();const d=pbrSeti(THREE,"pistBeton",1,1);Object.assign(pbr,{map:d.map,roughnessMap:d.roughnessMap,normalMap:d.normalMap,roughness:.92,normalScale:new THREE.Vector2(.58,.58)});}
     return pbr;
@@ -59,10 +59,13 @@ export default function havaOperasyonlari(O) {
   }
   function city(g){
     const roadPbr=pbrSeti(THREE,"pistAsfalt",14,48);
-    const road=new THREE.Mesh(new THREE.PlaneGeometry(109,392),new THREE.MeshStandardMaterial({color:0x767a7d,map:roadPbr.map,normalMap:roadPbr.normalMap,normalScale:new THREE.Vector2(.85,.85),roughnessMap:roadPbr.roughnessMap,roughness:.92}));
+    const road=new THREE.Mesh(new THREE.PlaneGeometry(109,392),new THREE.MeshStandardMaterial({color:0x767a7d,map:roadPbr.map,normalMap:roadPbr.normalMap,normalScale:new THREE.Vector2(.78,.78),roughnessMap:roadPbr.roughnessMap,roughness:.41,metalness:.16,envMapIntensity:.85}));
     road.rotation.x=-PI/2;road.position.set(0,-.02,126);road.receiveShadow=true;g.add(road);
     const paints=[0x81796d,0x945f51,0x657072,0x777c74,0x766e67,0x59696e,0x9b816f];
     const glass=[0x485b61,0x35444a,0x29373e,0x394648,0x726347];
+    const cityGlow=[], cityGlass=[], lamp=[], urbanSteel=[], puddles=[];
+    const nightGlass=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.37,envMapIntensity:.85});
+    const officeLight=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.66,emissive:0xdbb889,emissiveIntensity:.39});
     const facade=(body,detail,x,z,w,h,d,type,near)=>{
       const tone=paints[type%paints.length],metal=type%3===1,loft=type%3===2;
       kutu(body,tone,x,h*.50,z,w,h,d);
@@ -78,7 +81,7 @@ export default function havaOperasyonlari(O) {
           const depth=d*.5+.035;
           for(let j=-1;j<=1;j++){
             const lx=j*w*.26;
-            kutu(detail,glass[(j+type+4)%4],x+lx,h*.53,z+face*depth,w*.239,h*.80,.036);
+            kutu(cityGlass,glass[(j+type+4)%4],x+lx,h*.53,z+face*depth,w*.239,h*.80,.036);
             if(j!==1)kutu(detail,0x778080,x+lx+w*.09,h*.53,z+face*(depth+.015),.047,h*.82,.024);
           }
           for(let y=2.75;y<h-.8;y+=3.15)kutu(detail,0x666c65,x,y,f,w*.89,.106,.06);
@@ -88,7 +91,10 @@ export default function havaOperasyonlari(O) {
             if(loft)kutu(detail,0x6e6254,x,y-1.05,f,w+.12,.145,.137);
             for(let col=0;col<cols;col++){
               const u=x+((col+.5)/cols-.5)*w*.87;
-              kutu(detail,(row*11+col*7+type+face+1)%13===0?0x8a7250:glass[(row+col+type)%4],u,y,f,step*(loft?.77:.57),loft?1.93:1.35,.038);
+              const lit=(row*11+col*7+type+face+1)%9<2;
+              const ww=step*(loft?.77:.57), hh=loft?1.93:1.35;
+              kutu(lit?cityGlow:cityGlass,lit?(row%2?0xb2986f:0x977648):glass[(row+col+type)%4],u,y,f,ww,hh,.038);
+              if(lit)kutu(detail,0x5f5548,u,y,f+face*.023,.049,hh,.025);
               if(loft)kutu(detail,0x7e7567,u,y,f+face*.023,.054,1.98,.045);
             }
           }
@@ -152,8 +158,22 @@ export default function havaOperasyonlari(O) {
         if(i%2===0)facade(l,detail,side*53,z+4,12,21+(i%5)*2.9,15,type+4,false);
       }
       for(const laneEdge of [-9.8,9.8])for(let j=0;j<3;j++)kutu(detail,0x827a62,laneEdge,.022,z-8+j*7,.11,.023,2.75);
+      if(i>=0){
+        for(const side of [-1,1]){
+          const u=side*(11.7+Math.sin(i)*.28),v=z+(i%2?-5:5);
+          cyl(urbanSteel,0x404c50,u,.04,v,u,5.8,v,.081);
+          cyl(urbanSteel,0x586067,u,5.8,v,u-side*1.46,5.38,v,.056);
+          kutu(urbanSteel,0x56514a,u-side*1.35,5.37,v,.46,.115,.22,0,0,side*.12);
+          kutu(lamp,0xd7a866,u-side*1.40,5.30,v,.33,.03,.16);
+          const span=2.4+(i%4)*.6;
+          kutu(puddles,side===1?0x7c7662:0x667582,u-side*1.14,-.012,v-span,.79,.005,span,0,side*.14);
+        }
+      }
       scenery(l,g,true);scenery(detail,g);
     }
+    g.add(ag(cityGlass,false,nightGlass),ag(cityGlow,false,officeLight),ag(urbanSteel,false,terrain),
+      ag(lamp,false,new THREE.MeshBasicMaterial({vertexColors:true})),
+      ag(puddles,false,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.19,metalness:.22,transparent:true,opacity:.31})));
     pad(g,roofX(roofHeights.length-1),roofHeights.at(-1)+.247,finishSwing,1,true);
   }
 
@@ -191,6 +211,17 @@ export default function havaOperasyonlari(O) {
     flooded.computeVertexNormals();
     const doku=C.suDoku(5,18), water=C.suMalzeme(doku,{color:0x6b7e78,roughness:.60,bumpScale:.046,envMapIntensity:.19,side:THREE.DoubleSide});
     g.add(new THREE.Mesh(flooded,water));
+    const shelf=new THREE.Mesh(new THREE.PlaneGeometry(110,232),C.suMalzeme(C.suDoku(13,19),
+      {color:0x536b78,roughness:.31,normalScale:new THREE.Vector2(.40,.40),bumpScale:.061,envMapIntensity:.49}));
+    shelf.rotation.x=-PI/2;shelf.position.set(-81,.008,64);g.add(shelf);
+    // Breakers cling to the outer ledge rather than the flyable rescue pads.
+    const foam=[];
+    const crest=new THREE.PlaneGeometry(1,1).rotateX(-PI/2);
+    for(let j=0;j<89;j++){
+      const z=-17+j*2.0, x=-27.3-(j%3)*1.44+Math.sin(j*.78)*1.3;
+      foam.push(p(crest,[0xa2b6b9,0x829caa,0x6f8c9e][j%3],x,.024,z,0,Math.sin(j)*.36,0,.29+(j%5)*.11,1,.90+(j%4)*.52));
+    }
+    g.add(ag(foam,false,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.48,depthWrite:false})));
     for(let j=0;j<45;j++){
       const z=7+j*3.0, x=streamX(z), w=8.8+Math.sin(z*.13)*2.32+Math.sin(z*.25)*.94;
       for(const s of [-1,1]){
@@ -254,7 +285,12 @@ export default function havaOperasyonlari(O) {
     win.push(p(glass,0x536d75));
     for(const s of [-1,1]){
       kutu(l,color,s*.659,.27,-.18,.13,.30,1.54);
-      kutu(l,GRAPH,s*.67,.57,-.38,.09,.36,.59);
+      kutu(l,GRAPH,s*.67,.57,-.38,.091,.36,.59);
+      kutu(l,0xe0ded1,s*.707,.59,-.38,.017,.365,.046);
+      kutu(l,0x3a4142,s*.713,.161,-.22,.025,.083,.69);
+      kutu(l,0x6b7170,s*.737,.38,-.58,.024,.041,.19);
+      for(const z of [-.69,.45])cyl(l,0x808681,s*.728,.13,z,s*.728,.49,z,.017);
+      cyl(l,0x455458,s*.745,-.013,.41,s*.745,-.013,.91,.039);
       kutu(l,0xb38758,s*.713,.174,-.19,.073,.085,1.69);
       for(let k=0;k<4;k++)kutu(l,0x343731,s*.653,.62,-.91+k*.083,.058,.12,.039);
       kureL(l,0x6c6960,s*.35,.80,-.54,.15,.123,.56,13);
@@ -271,7 +307,14 @@ export default function havaOperasyonlari(O) {
     for(let i=0;i<4;i++){const a=i*PI/2;kutu(blades,i%2?0x4f504e:0x63645d,Math.sin(a)*1.36,0,Math.cos(a)*1.36,.145,.029,2.55,a);kutu(blades,PAPER,Math.sin(a)*2.62,0,Math.cos(a)*2.62,.15,.03,.17,a);}
     rotor.add(ag(blades,false,terrain));rotor.position.set(0,1.48,-.3);
     const tb=[];kutu(tb,GRAPH,0,0,0,.08,.056,1.02);kutu(tb,GRAPH,0,0,0,.08,1.02,.056);tail.add(ag(tb,false,terrain));tail.position.set(.09,1.19,-3.48);
-    g.add(ag(l,true,terrain),ag(win,false,O.mCam),rotor,tail);
+    if(!fuselagePbr){
+      const d=pbrSeti(THREE,"denizCelik",1,1);
+      fuselagePbr=new THREE.MeshStandardMaterial({vertexColors:true,map:d.map,roughnessMap:d.roughnessMap,
+        normalMap:d.normalMap,normalScale:new THREE.Vector2(.38,.38),roughness:.63,metalness:.22,envMapIntensity:.53});
+    }
+    const body=fitUV(new THREE.Mesh(O.birlestir(l,true),fuselagePbr),.21);
+    body.castShadow=true;body.receiveShadow=true;
+    g.add(body,ag(win,false,O.mCam),rotor,tail);
     return {g,rotor,tail};
   }
   function ridgeHeight(x,z){
@@ -324,11 +367,23 @@ export default function havaOperasyonlari(O) {
       a.setXYZ(i,x,land,z);
       const uv=geom.attributes.uv;uv.setXY(i,(x+land*.67)*.24,(z+land*.44)*.24);
       const wet=.46+.21*Math.sin(z*.05+x*.18)+.19*Math.cos(z*.23+x*.20);
-      col.set(0x938c7b).lerp(new THREE.Color(0x655f56),clamp(wet+.095*Math.sin(land*2+z*.48),0,1)).toArray(rgb,rgb.length);
+      const snow=clamp((Math.abs(x)-25)*.04,0,.68)*clamp(.21+.48*Math.sin(x*.08+z*.19)+.32*Math.sin(z*.37),0,.78);
+      col.set(0xa09b8f).lerp(new THREE.Color(0x686d65),clamp(wet+.095*Math.sin(land*2+z*.48),0,1))
+        .lerp(new THREE.Color(0xc2c9cd),snow).toArray(rgb,rgb.length);
     }
     geom.computeVertexNormals();geom.setAttribute("color",new THREE.Float32BufferAttribute(rgb,3));
     const rockMat=cliffSurface();
     const b=new THREE.Mesh(geom,rockMat);b.receiveShadow=true;g.add(b);
+    // The canyon stream is cut into the rendered valley only; authored gate and collision surfaces are unchanged.
+    const stream=new THREE.PlaneGeometry(1,1,4,131),sv=stream.getAttribute("position");
+    for(let j=0;j<sv.count;j++){
+      const z=sv.getY(j)*316+126, w=1.56+.66*Math.sin(z*.08)+.40*Math.cos(z*.19);
+      const x=Math.sin(z*.022)*5+Math.sin(z*.057)*2.05+sv.getX(j)*2*w;
+      sv.setXYZ(j,x,ridgeHeight(x,z)+.14,z);
+      stream.attributes.uv.setXY(j,sv.getX(j)*.23,z*.19);
+    }
+    stream.computeVertexNormals();
+    g.add(new THREE.Mesh(stream,C.suMalzeme(C.suDoku(3,20),{color:0x6d8991,roughness:.39,bumpScale:.061,metalness:.12,side:THREE.DoubleSide})));
     for(let k=0;k<7;k++){
       const l=[], talus=[];
       for(let i=0;i<10;i++){const s=i%2?1:-1,x=s*(17+i%3*6),z=k*43+Math.sin(i*1.93)*19;
@@ -361,7 +416,7 @@ export default function havaOperasyonlari(O) {
     };
     const frame=[];
     for(const s of [-1,1]){
-      l.push(p(wing(s),0x414b49,0,0,0));
+      l.push(p(wing(s),s===1?new THREE.Color(color).lerp(new THREE.Color(0x7f5c46),.48).getHex():0x53514b,0,0,0));
       cyl(frame,color,s*.51,.151,.555,s*1.34,.146,.474,.073);
       cyl(frame,GRAPH,s*.14,.144,.62,s*.53,.15,.55,.069);
       cyl(frame,color,s*1.19,.052,-.045,s*.47,.012,-.72,.046);

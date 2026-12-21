@@ -112,7 +112,12 @@ export default function gazeteKur(O) {
         const m = ag(l, false, O.mBoya); m.position.set(yan * 0.22, yan * 0.174, 0);
         pedal.add(m); tabanlar.push(m);
       }
-      pedal.add(ag(pd, true, O.mBoya));
+      const koli=[];
+      for(let i=0;i<12;i++){const x=Math.sin(i*2.1)*.019,z=-1.098+Math.cos(i*2.4)*.017;
+        kutu(koli,i%3?0xcbc0aa:0xaaa08f,x,1.07+i*.024,z,.60,.026,.395);
+        kutu(koli,0x817868,x,1.068+i*.024,z-.201,.58,.006,.006);}
+      for(const x of [-.17,.17])kutu(koli,0x8a7755,x,1.356,-1.10,.022,.009,.416);
+      g.add(ag(koli,true,K.cevre.dogal));pedal.add(ag(pd,true,O.mBoya));
       g.add(C.kaportaAg(boya), ag(celik, true, O.mBoya), ag(kaucuk, true), ag(aksesuar, true), ag(isik, false, O.mParlak), on, gidon, pedal);
       on.add(ag(onBoya, true, O.mBoya), ag(onCelik, true, O.mBoya), ag(far, false, O.mParlak));
       gidon.add(ag(gidonCeligi, true, O.mBoya), ag(gidonLastigi, true));

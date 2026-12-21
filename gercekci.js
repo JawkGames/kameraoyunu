@@ -168,6 +168,9 @@ export function gercekAracKur(O) {
       tavan: [-0.16, 0.86], on: [-0.69, -0.20], yan: [-0.52, 1.08], arka: [0.80, 1.27]
     }
   };
+  // GT: otomobil yarışına özel arka omuz ile daha alçak coupé tavanı.
+  MODEL.gt={...MODEL.spor,govde:MODEL.spor.govde.map(q=>q.z>0?{...q,wm:q.wm+.064,ws:q.ws+.022,yT:q.yT-.014}:q),
+    kabin:MODEL.spor.kabin.map(q=>q.yT-q.yB>.13?{...q,yT:q.yT-.064}:q)};
   MODEL.kart = MODEL.kulup = MODEL.spor;
   MODEL.taksi = MODEL.ralli = MODEL.sedan;
   const TEKER = { x: 0.84, z: 1.08, r: 0.35, en: 0.27 };
@@ -267,6 +270,13 @@ export function gercekAracKur(O) {
       L.krom.push(p(new THREE.BoxGeometry(0.42, 0.075, 0.04), 0, s * 0.56, yA - 0.04, onZ + 0.04, 0, s * 0.12, 0));
       L.far.push(p(new THREE.BoxGeometry(0.38, 0.03, 0.04), 0, s * 0.56, yA - 0.035, onZ + 0.02, 0, s * 0.12, 0));
       L.stop.push(p(new THREE.BoxGeometry(0.34, 0.06, 0.03), 0, s * 0.52, yA + 0.08, arkaZ - 0.03, 0, -s * 0.14, 0));
+      if(ad==="gt"){
+        L.stop.push(p(new THREE.BoxGeometry(.238,.038,.036),0,s*.65,yA+.042,arkaZ+.013,0,-.13*s,.079*s));
+        L.siyah.push(p(new THREE.BoxGeometry(.21,.097,.076),0,s*.60,.38,arkaZ+.009,0,-.09*s));
+        L.boya.push(p(new THREE.BoxGeometry(.42,.034,.055),renk,s*.51,yA+.21,arkaZ-.28,0,-.09*s));
+        // İnce kapı birleşimi ve arka çamurluk hava çizgisi.
+        L.siyah.push(p(new THREE.BoxGeometry(.018,.021,.72),0,s*.918,.53,.24));
+      }
       // egzoz
       L.krom.push(p(new THREE.CylinderGeometry(0.045, 0.045, 0.12, 12).rotateX(PI / 2), 0, s * 0.42, 0.27, arkaZ - 0.02));
     }

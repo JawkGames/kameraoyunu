@@ -121,6 +121,16 @@ export default function penceKur(O) {
         }
       }
       for(let j=0;j<22;j++) kutu(baglanti,0x7c847c,s.cx-3.69+j*.35,.21,BZ+.91,.091,.16,.04);
+      for(const z of [-2.55,2.55]){
+        kutu(baglanti,0x303c42,s.cx,YUK+.99,z,8.47,.27,.27);
+        kutu(baglanti,0x6d7372,s.cx,YUK+1.125,z,8.47,.046,.21);
+        for(let j=0;j<13;j++)kutu(l,j%2?0x80613a:0x394044,s.cx-3.46+j*.57,YUK+.97,z+.14,.25,.16,.034,0,0,-.39);
+      }
+      for(const yan of [-1,1])for(let j=0;j<6;j++){
+        const z=-2.49+j*.94;
+        kutu(baglanti,0x5f6769,s.cx+yan*4.57,.28,z,.084,.291,.59);
+        kutu(par,0x95b8b8,s.cx+yan*4.44,5.39,z,.035,.042,.66);
+      }
       grup.add(sporAg(O,l,"boya"),sporAg(O,baglanti,"metal"),ag(par,false,O.mParlak),sporAg(O,cam,"cam",{roughness:.39},false));
       s.cam = new THREE.Group(); grup.add(s.cam); const tl = []; kutu(tl, 0x9aa5b1, 0, YUK + 1.0, 0, 0.95, 0.36, 0.95); s.kar = ag(tl, true, O.mBoya); s.kar.position.set(0, 0, 0); s.cam.add(s.kar);
       const kl = []; silL(kl, 0x545d60, 0, 0, 0, 0.29, 0.40, 0, 0, 16);

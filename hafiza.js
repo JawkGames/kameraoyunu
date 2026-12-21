@@ -25,7 +25,7 @@ export default function hafizaKur(O) {
   function maymunYap() {
     const M = O.N.mankenYap(), g = M.g;
     // Eğitim düzeneği oyun karakteri değil: aynı eklem/pivot geometrisine kalibreli ölçüm yüzeyi.
-    const mankenMat=sporMat(O,"boya",{roughness:.61,bumpScale:.006,envMapIntensity:.37});
+    const mankenMat=sporMat(O,"metal",{roughness:.43,bumpScale:.006,envMapIntensity:.61,metalness:.56});
     const yuzler=[];
     g.traverse(o=>{if(o.isMesh) yuzler.push(o);});
     for(const o of yuzler) {
@@ -102,6 +102,15 @@ export default function hafizaKur(O) {
         for(const [dx,z,sx,sz] of [[0,1.6-1.3,2.58,.024],[0,1.6+1.3,2.58,.024],[-1.28,1.6,.024,2.58],[1.28,1.6,.024,2.58]])
           kutu(metal,0x87918d,x+dx,.015,z,sx,.019,sz);
         for(let j=-6;j<=6;j++) kutu(metal,0x737e7b,x+j*.196,.016,2.62,j%3===0?.025:.012,.016,j%3===0?.19:.095);
+      }
+      kutu(duvar,0x283034,0,4.04,-5.98,6.02,6.73,.22);
+      for(const yan of [-1,1]){
+        kutu(metal,0x383e41,yan*3.1,3.43,-5.84,.142,5.63,.157);
+        kutu(par,0xcddee5,yan*3.1,3.44,-5.75,.056,5.03,.039);
+        kutu(metal,0x303a40,yan*6.1,.129,-3.87,3.4,.17,.29);
+        kutu(par,0xd2e1e9,yan*6.1,.217,-3.87,3.23,.03,.058);
+        kutu(metal,0x3f4445,yan*6.5,6.63,-2.3,6.36,.26,.324);
+        for(let j=0;j<4;j++)kutu(par,0xb6c1c8,yan*(3.83+j*1.62),6.47,-2.3,1.2,.024,.18);
       }
       g.add(sporAg(O,duvar,"beton"),sporAg(O,metal,"metal"),sporAg(O,dokuma,"dokuma"),ag(par,false,O.mParlak));
       maymun = maymunYap(); maymun.position.set(0, 0.36, 0); const mk = new THREE.Group(); mk.position.y = 0.36; mk.add(maymun); maymun.position.y = 0; g.add(mk);

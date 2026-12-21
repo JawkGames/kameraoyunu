@@ -20,8 +20,11 @@ export default function ziplamaKur(O) {
       koridorMat=sporMat(O,"metal",{metalness:.34,roughness:.68,bumpScale:.013});
       panelGeo=[0,1,2].map(tip=>{
         const l=[], tint=[0x687778,0x9b4d3b,0x667078][tip];
-        l.push(p(O.yKutu(2.29,.155,1.37,.052),0x555e61,0,.176,0));
-        kutu(l,tip===1?0x854839:0x686d66,0,.263,0,2.14,.04,1.18);
+        for(const yan of [-1,1]){
+          l.push(p(O.yKutu(2.29,.155,.159,.027),0x555e61,0,.176,yan*.602));
+          l.push(p(O.yKutu(.154,.155,1.22,.026),0x555e61,yan*1.066,.176,0));
+        }
+        for(const x of [-.77,0,.77])kutu(l,tip===1?0x854839:0x485456,x,.203,0,.065,.085,1.18);
         for(const yan of [-1,1]){
           kutu(l,tint,0,.253,yan*.645,2.2,.114,.121);
           kutu(l,tint,yan*1.092,.25,0,.127,.11,1.19);
@@ -163,6 +166,15 @@ export default function ziplamaKur(O) {
       const kayaMat=K.cevre.dogal.clone();kayaMat.color.setHex(0x969285);
       K.cevre.kaplama.uygula(kayaMat,"kaya","xy");
       const yamac=new THREE.Mesh(yamacGeo(),kayaMat);yamac.receiveShadow=true;g.add(yamac);
+      for(const yan of [-1,1]){
+        const x=yan*(iki?18.4:11.5);
+        for(let d=0;d<7;d++){const y=2.75+d*5.4;
+          for(const q of [-.81,.81])kutu(yapilar,0x424c50,x+q,y,-5.6,.19,5.5,.19);
+          K.cevre.boruL(yapilar,0x5d534a,x-.81,y-2.6,-5.51,x+.81,y+2.6,-5.51,.072);
+          kutu(yapilar,0x555d5d,x,y+2.48,-5.4,2.69,.19,2.0);
+        }
+        kutu(yapilar,0x743e32,x,39.72,-5.7,3.4,3.98,3.4);
+      }
       g.add(ag(o,false),sporAg(O,alt,"beton"),sporAg(O,yapilar,"metal",{},false));
       kuslar = [0, 1, 2].map(i => {
         const kus = K.cevre.kusYap(i === 1 ? 0x6a7187 : 0xa9a8ad, 0xf0e8d6);

@@ -297,6 +297,13 @@ export default function tirmanisKur(O) {
             .17*a,.08,.01,.16,.094,.056));
         }
       }
+      const katman=[];
+      for(const x0 of iki?[-11,11]:[-6.35,6.35])for(let j=0;j<26;j++){
+        const y=.45+j*1.83,x=x0+Math.sin(j*2.41)*.83;
+        katman.push(p(kayaAna,[0x788179,0x8c8f86,0x686d68,0x939087][j%4],x,y,-.31,.38,j*.42,.17,1.12+j%3*.27,.48+j%3*.16,.43));
+        for(let k=0;k<3;k++)katman.push(p(kayaMinik,[0x9d9d8e,0x888d77,0xa3a397][k],x+(k-1)*.32,y+.20-k*.13,-.063,.19,.55*k,.27,.37,.12,.23));
+      }
+      g.add(sporAg(O,katman,"beton",{},false));
       g.add(ag(bitki,false,K.cevre.dogal),sporAg(O,yontu,"beton",{},false));
       g.add(ag(dk, false));
     }

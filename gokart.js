@@ -80,6 +80,44 @@ export default function gokartKur(O) {
     return g;
   }
 
+  let serpintiGeo;
+  function lastikSerpintisi(){
+    if(!serpintiGeo) {
+      const pos=[], tane=[];
+      for(let i=0;i<88;i++){
+        pos.push(i%2===0?-.82:.82,.13,-.99);
+        tane.push((i*.618033)%1, (i*.754877)%1);
+      }
+      serpintiGeo=new THREE.BufferGeometry();
+      serpintiGeo.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+      serpintiGeo.setAttribute("tane",new THREE.Float32BufferAttribute(tane,2));
+    }
+    const mat=new THREE.ShaderMaterial({
+      uniforms:{zaman:{value:0},hiz:{value:0}},
+      vertexShader:`
+        uniform float zaman,hiz; attribute vec2 tane; varying float alfa;
+        void main(){
+          float a=fract(zaman*(1.85+tane.y*.45)+tane.x);
+          vec3 p=position; p.z-=a*(.46+hiz*.09)*(1.+tane.y);
+          p.x+=sign(position.x)*a*(tane.y-.37)*.55;
+          p.y+=a*(1.-a)*(.20+hiz*.09)*(1.+tane.y);
+          vec4 v=modelViewMatrix*vec4(p,1.);
+          alfa=(1.-a)*smoothstep(2.,10.,hiz)*(.19+.20*tane.y);
+          gl_PointSize=clamp((6.+a*13.)/max(2.,-v.z),1.,4.);
+          gl_Position=projectionMatrix*v;
+        }`,
+      fragmentShader:`
+        varying float alfa; void main(){
+          float a=1.-smoothstep(.12,.49,length(gl_PointCoord-.5));
+          gl_FragColor=vec4(.55,.63,.67,alfa*a);
+          #include <colorspace_fragment>
+        }`,
+      transparent:true,depthWrite:false
+    });
+    const p=new THREE.Points(serpintiGeo,mat);p.visible=false;p.frustumCulled=false;
+    return p;
+  }
+
   function oyun(iki) {
     let grup, karts = [], kamB = [kamYeni(), kamYeni()], geri, bitis, bitisT, bitirildi, sira = [], t0, kritik = [];
     let islak = false, islakUniform = { value: 0 }, yagmur = null, yagmurPos = null, islakBtn = null;
@@ -404,7 +442,12 @@ export default function gokartKur(O) {
     }
     function sahne_(dt) {
       const zm = O.zaman();
-      karts.forEach((k, i) => { k.g.position.set(k.x, Math.abs(k.v) > 1 ? Math.sin(zm * 40 + i) * 0.01 : 0, k.z); k.g.rotation.set(0, k.a, k.sal * 0.1); K.cevre.tekerDondur(k.g, k.v * dt); });
+      karts.forEach((k, i) => {
+        k.g.position.set(k.x, Math.abs(k.v) > 1 ? Math.sin(zm * 40 + i) * .01 : 0, k.z);
+        k.g.rotation.set(0,k.a,k.sal*.1);K.cevre.tekerDondur(k.g,k.v*dt);
+        k.su.visible=islak && k.v>2 && (O.grafikDuzeyi?.value??0)<3;
+        if(k.su.visible){k.su.material.uniforms.zaman.value=zm+i*.39;k.su.material.uniforms.hiz.value=k.v;}
+      });
       yagmurGuncelle(dt);
       if (!iki) { kamAyarla(kamB[0], karts[0], 5.3, 2.15, 7.2, 0.82); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { kamAyarla(kamB[0], karts[0], 5.7, 2.45, 7.0, 0.66); kamAyarla(kamB[1], karts[1], 5.7, 2.45, 7.0, 0.66); O.hPoz.set(0, 60, 40); O.hBak.set(0, 0, 0); O.ikiTakip({ x: karts[0].x, z: karts[0].z }, { x: karts[1].x, z: karts[1].z }, { y: 6, geri: 8, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
@@ -427,7 +470,7 @@ export default function gokartKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya(grup); karts = []; const n = iki ? 2 : 4;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(iki ? O.boya(i) : RENK[i]); s.bot = !iki && i > 0; grup.add(s.g); karts.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = kartYap(iki ? O.boya(i) : RENK[i]); s.su=lastikSerpintisi();s.g.add(s.su); s.bot = !iki && i > 0; grup.add(s.g); karts.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();

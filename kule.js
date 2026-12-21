@@ -9,21 +9,15 @@ export default function kuleKur(O) {
   const { us, kutu, silL, kureL, koniL, ag, grupYap, agacL, caliL, bulutL, oyuncuYeni, surus, girdiOku, kamYeni, hud, hudSifirla, surucuDurus, PZ } = K;
   const T = s => O.t(s);
   const AD = O.oyuncuAdlari, BY = 0.8, BD = 4, W0 = 4.2, YAYIL = 5.6, HAVUZ = 80;
-  const kasa = [p(O.yKutu(1,1,1,0.065),0xffffff)];
-  for (const yan of [-1,1]) {
-    kutu(kasa,0x55585c,0,-0.34,yan*0.497,0.896,0.052,0.009);      // döşeme kirişi
-    for (const x of [-0.411,0.411]) {
-      kutu(kasa,0x2f3a44,x,0.015,yan*0.494,0.2,0.5,0.027);      // pencere
-      kutu(kasa,0x626d70,x,0.018,yan*0.513,0.025,0.488,0.009);
-      for (const y of [-0.231,0.26]) kutu(kasa,0x8d9093,x,y,yan*0.507,0.22,0.02,0.012);
-    }
+  // Fizik zarfına dokunmadan istifi gerçekçi kereste paketi olarak çiz.
+  const kasa=[];
+  for(let j=-1;j<=1;j++){
+    const z=j*.332,t=[0xdfc3a4,0xe9d0ad,0xe4c8a9][j+1];
+    kasa.push(p(O.yKutu(.995,.64,.311,.018),t,0,.17,z));
+    for(const x of [-.31,.31])kasa.push(p(O.yKutu(.18,.33,.283,.012),0xad8c6a,x,-.315,z));
   }
-  for(const yan of [-1,1]) for(const z of [-.34,.34]){
-    kutu(kasa,0x777773,yan*.493,-.29,z,.015,.063,.174);
-    kutu(kasa,0x3e494d,yan*.502,0.032,z,.013,.39,.185);
-  }
-  const kutuG = birlestir(kasa,true);
-  const blokMat=sporMat(O,"beton",{roughness:.98,bumpScale:.014});
+  const kutuG=birlestir(kasa,true);
+  const blokMat=sporMat(O,"ceviz",{roughness:.84,bumpScale:.019});
 
   function vincYap() {
     const l = [];
@@ -45,7 +39,7 @@ export default function kuleKur(O) {
 
   function oyun(iki) {
     let grup, ks = [], kamB = [kamYeni(), kamYeni()], sure, bitti, bitisT, bitirildi, mesaj, mesajT;
-    const palet = [0x9a9790, 0x8a5a44, 0x5c7283, 0xb5ab98, 0x6b6e70, 0xa66f4f, 0x7c8a7a];      // prefabrik kat modülleri: beton, tuğla, cam-çelik, kumtaşı, çelik, terakota
+    const palet = [0xf1d8b8,0xe7c9a9,0xecd0ad,0xdab899,0xecd1b2,0xf5dec1,0xe3c6a8];      // prefabrik kat modülleri: beton, tuğla, cam-çelik, kumtaşı, çelik, terakota
     const renkAl = n => new THREE.Color(palet[n % palet.length]);
     function dunya(g) {
       const yer = new THREE.Mesh(new THREE.PlaneGeometry(300, 300), K.cevre.yuzey("cim", 300, 300, 0xb2be9b)); yer.rotation.x = -PI / 2; g.add(yer);
@@ -85,6 +79,21 @@ export default function kuleKur(O) {
           kaba.push(p(g0,0xa19c8e,x,.84,-5.97,PI/2));
         }
       }
+      const cam=[], led=[];
+      kutu(kaba,0x3b4343,0,9.2,-15.9,41.2,18.4,.42);
+      kutu(kaba,0x3e4444,0,18.6,-2.4,41.2,.24,27.5);
+      for(const yan of [-1,1]){
+        kutu(kaba,0x3b4345,yan*21,9.1,-2.4,.39,18.2,27.5);
+        for(let j=0;j<8;j++){const z=-14.7+j*3.58;
+          kutu(sahaMetal,0x494d49,yan*20.63,9.12,z,.36,18.25,.27);
+          kutu(cam,0x7f969b,yan*20.74,10.98,z+1.67,.12,4.22,3.10);
+        }
+      }
+      for(let j=0;j<5;j++){const z=-13+j*5.6;
+        kutu(sahaMetal,0x424b52,0,17.83,z,41,.45,.37);
+        for(const x of [-10.25,0,10.25])kutu(led,0xe5d6bc,x,17.56,z,4.2,.051,.28);
+      }
+      g.add(sporAg(O,cam,"cam",{roughness:.44},false),ag(led,false,O.mParlak));
       g.add(ag(o),sporAg(O,sahaMetal,"metal"),sporAg(O,kaba,"beton"));
     }
     function kuleYap(i) {
