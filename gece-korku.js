@@ -167,12 +167,20 @@ function dokuYap(O,kind,klinik) {
 
 function malzemeler(O,klinik) {
   const {THREE}=O;
+  const pbrDuvar=O.pbrSeti?.(klinik ? "pistBeton" : "duvarTugla", 1, 1);
+  const pbrTaban=O.pbrSeti?.("pistBeton", 1, 1);
   const dogal=k=>{
     const map=dokuYap(O,k,klinik);
-    return new THREE.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale:klinik?.021:.038,roughness:.92,envMapIntensity:.11});
+    const pbr=k==='duvar' ? pbrDuvar : pbrTaban;
+    return pbr
+      ? new THREE.MeshStandardMaterial({vertexColors:true,map,normalMap:pbr.normalMap,normalScale:new THREE.Vector2(klinik?.55:.85,klinik?.55:.85),roughnessMap:pbr.roughnessMap,roughness:.90,envMapIntensity:.14})
+      : new THREE.MeshStandardMaterial({vertexColors:true,map,bumpMap:map,bumpScale:klinik?.021:.038,roughness:.92,envMapIntensity:.11});
   };
-  return {duvar:dogal('duvar'),taban:dogal('taban'),demir:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.73,metalness:.28,envMapIntensity:.18}),
-    detay:new THREE.MeshStandardMaterial({vertexColors:true,roughness:.91,metalness:.03}),
+  const demir=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.66,metalness:.38,envMapIntensity:.24});
+  const detay=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.88,metalness:.05,envMapIntensity:.14});
+  O.triplanarPbrUygula?.(demir, { olcek: 0.9, ton: 0.14, puruz: 0.24, kabarti: 0.028, ao: 0.14, anahtar: "korkuDemir" });
+  O.triplanarPbrUygula?.(detay, { olcek: 0.55, ton: 0.16, puruz: 0.22, kabarti: 0.032, ao: 0.16, anahtar: "korkuDetay" });
+  return {duvar:dogal('duvar'),taban:dogal('taban'),demir,detay,
     lamba:new THREE.MeshBasicMaterial({vertexColors:true}), ince:new THREE.BoxGeometry(1,1,1)};
 }
 

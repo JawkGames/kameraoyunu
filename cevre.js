@@ -14,7 +14,8 @@ export default function cevreKur(O) {
   const koniL = (l, renk, x, y, z, r, h, seg = 10) => l.push(p(koni(seg), renk, x, y, z, 0, 0, 0, r, h, r));
 
   // Parlak yüzeyler (cam, boyalı metal) oyunlara özgü kalır.
-  const dogal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, envMapIntensity: 0.22 });
+  const dogal = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, envMapIntensity: 0.24 });
+  O.triplanarPbrUygula?.(dogal, { olcek: 0.36, ton: 0.18, puruz: 0.22, kabarti: 0.042, ao: 0.16, anahtar: "dogal" });
   const mid = new THREE.Vector3(), yon = new THREE.Vector3(), dikey = new THREE.Vector3(0, 1, 0);
   const donus = new THREE.Euler(), yerelDonus = new THREE.Euler(0, 0, 0, "YXZ"), q = new THREE.Quaternion();
   const dalGeo = new THREE.CylinderGeometry(0.44, 1, 1, 8);
@@ -35,6 +36,7 @@ export default function cevreKur(O) {
       donus.x, donus.y, donus.z, r, boy, r));
   }
   const yuzeyler = new Map();
+  const yuzeyPbrEs = { asfalt: "pistAsfalt", tas: "pistBeton", salon: "pistBeton", kum: "toprakCakil" };
   function yuzey(tur, en, boy = en, renk = 0xffffff) {
     const anahtar = [tur, en, boy, renk].join("/");
     if (yuzeyler.has(anahtar)) return yuzeyler.get(anahtar);
@@ -66,7 +68,11 @@ export default function cevreKur(O) {
       }
     }, en / 12, boy / 12);
     O.kaliteDokuKaydet?.(doku);
-    const m = new THREE.MeshStandardMaterial({ color: renk, map: doku, bumpMap: doku, bumpScale: tur === "cim" ? 0.12 : 0.065, roughness: 0.91, envMapIntensity: 0.25 });
+    const pbrAd = yuzeyPbrEs[tur];
+    const pbr = pbrAd && O.pbrSeti ? O.pbrSeti(pbrAd, Math.max(1, en / 12), Math.max(1, boy / 12)) : null;
+    const m = pbr
+      ? new THREE.MeshStandardMaterial({ color: renk, map: doku, normalMap: pbr.normalMap, normalScale: new THREE.Vector2(0.85, 0.85), roughnessMap: pbr.roughnessMap, roughness: 0.90, envMapIntensity: 0.28 })
+      : new THREE.MeshStandardMaterial({ color: renk, map: doku, bumpMap: doku, bumpScale: tur === "cim" ? 0.12 : 0.065, roughness: 0.91, envMapIntensity: 0.25 });
     kaplama.uygula(m, tur);
     yuzeyler.set(anahtar, m);
     return m;

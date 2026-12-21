@@ -69,7 +69,10 @@ export default function ayKur(O) {
       }
       ground.setAttribute("color",new THREE.Float32BufferAttribute(colors,3));ground.computeVertexNormals();
       const m=new THREE.Mesh(ground,new THREE.MeshStandardMaterial({map:doku,vertexColors:true,roughness:1}));m.receiveShadow=true;g.add(m);
-      const out=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-PI/2),new THREE.MeshStandardMaterial({color:0x7c7671,roughness:1}));out.position.y=-1.13;g.add(out);
+      const ayPbr=O.pbrSeti?.("toprakCakil", 40, 40);
+      const out=new THREE.Mesh(new THREE.PlaneGeometry(500,500).rotateX(-PI/2),ayPbr
+        ? new THREE.MeshStandardMaterial({color:0x96918b,map:doku,normalMap:ayPbr.normalMap,normalScale:new THREE.Vector2(.75,.75),roughnessMap:ayPbr.roughnessMap,roughness:1})
+        : new THREE.MeshStandardMaterial({color:0x7c7671,map:doku,roughness:1}));out.position.y=-1.13;g.add(out);
       const dn = K.cevre.gezegen("dunya", 22);
       dn.position.set(-68, 44, 142); dn.rotation.y = 1.4; g.add(dn);
       const o = [];

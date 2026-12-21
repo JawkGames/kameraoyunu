@@ -315,7 +315,9 @@ export default function dusmanKur(O, Y) {
       const mDuvar=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.94,envMapIntensity:.16});
       C.kaplama.uygula(mDuvar,"tas","mimari");
       const facade=new THREE.Mesh(O.birlestir(duvar),mDuvar);facade.receiveShadow=true;
-      const sac=new THREE.Mesh(O.birlestir(tek),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.78,metalness:.22,envMapIntensity:.25}));
+      const sacMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.74,metalness:.30,envMapIntensity:.28});
+      O.triplanarPbrUygula?.(sacMat, { olcek: 0.85, ton: 0.14, puruz: 0.24, kabarti: 0.026, ao: 0.12, anahtar: "hangarSac" });
+      const sac=new THREE.Mesh(O.birlestir(tek),sacMat);
       sac.receiveShadow=true;
       grup.add(ag(l,false),facade,sac);
     }

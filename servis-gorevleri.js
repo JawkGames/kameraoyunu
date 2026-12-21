@@ -188,8 +188,10 @@ export default function servisGorevleri(O) {
     hulGeo.setAttribute("position",new THREE.Float32BufferAttribute(vtx,3));
     hulGeo.setAttribute("color",new THREE.Float32BufferAttribute(hullColors,3));
     hulGeo.setIndex(ix);hulGeo.computeVertexNormals();
-    ekle(gemi,hulGeo,new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,
-      roughness:.65,metalness:.28,side:THREE.DoubleSide}),0,0,0);
+    const hulMat=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,
+      roughness:.62,metalness:.34,side:THREE.DoubleSide,envMapIntensity:.45});
+    O.triplanarPbrUygula?.(hulMat, { olcek: 0.75, ton: 0.14, puruz: 0.22, kabarti: 0.026, ao: 0.10, anahtar: "gemiGovde" });
+    ekle(gemi,hulGeo,hulMat,0,0,0);
     const kupeste=[];
     for(let i=0;i<profil.length;i++) {
       const [x,w]=profil[i];

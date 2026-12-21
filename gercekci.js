@@ -3,6 +3,7 @@
 // 2) gercekAracKur: gerçekçi araba gövdesi (kesitlerden örülen yumuşak kaporta, koyu cam, kauçuk lastik, alaşım jant, LED stop).
 //    Bütün araba oyunları (yarış, park, taksi, gokart, trafik) aynı modeli kullanır: değişiklik tek yerden yapılır.
 'use strict';
+import { pbrSeti } from "./asinma-dokulari.js";
 
 // ---------------------------------------------------------------------------------------------
 //  HDR (Radiance RGBE) okuyucu: dış kütüphane yok. Yarım kayan noktalı doku döner (telefonlarda desteklenir).
@@ -183,23 +184,28 @@ export function gercekAracKur(O) {
   function boya(renk) {
     const oyuncu = renk?.oyuncu, anahtar = oyuncu !== undefined ? "o" + oyuncu : new THREE.Color(renk).getHex();
     if (!boyalar.has(anahtar)) {
-      const m = new THREE.MeshPhysicalMaterial({ color: gercekRenk(renk), metalness: 0.5, roughness: 0.34, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.05 });
+      const m = new THREE.MeshPhysicalMaterial({ color: gercekRenk(renk), metalness: 0.52, roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.055, envMapIntensity: 1.15 });
+      O.triplanarPbrUygula?.(m, { olcek: 2.1, ton: 0.035, puruz: 0.08, kabarti: 0.006, ao: 0.08, anahtar: "aracBoya" });
       if (oyuncu !== undefined) { m.userData.oyuncu = oyuncu; m.userData.gercekRenk = gercekRenk; }      // boyaGuncelle oyuncu rengi değişince yeniler
       boyalar.set(anahtar, m);
     }
     return boyalar.get(anahtar);
   }
+  const lastikPbr = pbrSeti(THREE, "kaucukLastik", 4, 1);
+  const jantPbr = pbrSeti(THREE, "fircaMetal", 2, 2);
   const M = {
-    cam: new THREE.MeshPhysicalMaterial({ color: 0x080b0e, metalness: 0.3, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.3 }),
-    siyah: new THREE.MeshStandardMaterial({ color: 0x141517, roughness: 0.62, metalness: 0.1, envMapIntensity: 0.5 }),
-    lastik: new THREE.MeshStandardMaterial({ color: 0x171717, roughness: 0.92, metalness: 0, envMapIntensity: 0.25, side: THREE.DoubleSide }),
-    jant: new THREE.MeshStandardMaterial({ color: 0xb9bec4, roughness: 0.3, metalness: 1, envMapIntensity: 1.1 }),
-    disk: new THREE.MeshStandardMaterial({ color: 0x55585c, roughness: 0.45, metalness: 0.9 }),
-    krom: new THREE.MeshStandardMaterial({ color: 0xd4d7db, roughness: 0.16, metalness: 1, envMapIntensity: 1.3 }),
+    cam: new THREE.MeshPhysicalMaterial({ color: 0x070a0d, metalness: 0.25, roughness: 0.04, clearcoat: 1, clearcoatRoughness: 0.02, envMapIntensity: 1.45 }),
+    siyah: new THREE.MeshStandardMaterial({ color: 0x181a1d, roughness: 0.68, metalness: 0.08, envMapIntensity: 0.45 }),
+    lastik: new THREE.MeshStandardMaterial({ color: 0x222326, map: lastikPbr.map, normalMap: lastikPbr.normalMap, normalScale: new THREE.Vector2(0.9, 0.9), roughnessMap: lastikPbr.roughnessMap, roughness: 0.92, metalness: 0.02, envMapIntensity: 0.28, side: THREE.DoubleSide }),
+    jant: new THREE.MeshStandardMaterial({ color: 0xc2c7ce, normalMap: jantPbr.normalMap, normalScale: new THREE.Vector2(0.45, 0.45), roughnessMap: jantPbr.roughnessMap, metalnessMap: jantPbr.metalnessMap, roughness: 0.34, metalness: 0.94, envMapIntensity: 1.2 }),
+    disk: new THREE.MeshStandardMaterial({ color: 0x62666b, normalMap: jantPbr.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), roughnessMap: jantPbr.roughnessMap, roughness: 0.48, metalness: 0.9 }),
+    kaliper: new THREE.MeshStandardMaterial({ color: 0x9b2c24, roughness: 0.42, metalness: 0.35, envMapIntensity: 0.8 }),
+    krom: new THREE.MeshStandardMaterial({ color: 0xd6d9de, roughness: 0.16, metalness: 1, envMapIntensity: 1.35 }),
     stop: new THREE.MeshBasicMaterial({ color: 0xff2318, toneMapped: false }),
     far: new THREE.MeshBasicMaterial({ color: 0xf4f7ff, toneMapped: false }),
-    plaka: new THREE.MeshStandardMaterial({ color: 0xe9e9e4, roughness: 0.5 })
+    plaka: new THREE.MeshStandardMaterial({ color: 0xe2e2dc, roughness: 0.56 })
   };
+  O.triplanarPbrUygula?.(M.siyah, { olcek: 1.4, ton: 0.08, puruz: 0.16, kabarti: 0.02, ao: 0.10, anahtar: "aracTrim" });
 
   // ---- Geometri önbelleği (model başına bir kez örülür) ----
   const geoOnbellek = new Map();
@@ -221,6 +227,7 @@ export function gercekAracKur(O) {
     G.lastik = new THREE.LatheGeometry(pr.map(([r, y]) => new THREE.Vector2(r, y)), 28).rotateZ(PI / 2);
     G.jantIc = new THREE.CylinderGeometry(0.225, 0.225, W * 0.9, 24, 1, true).rotateZ(PI / 2);
     G.disk = new THREE.CylinderGeometry(0.17, 0.17, 0.03, 20).rotateZ(PI / 2);
+    G.kaliper = new THREE.BoxGeometry(0.055, 0.11, 0.075);
     const kollar = [];
     for (let i = 0; i < 5; i++) {
       const a = i * PI * 2 / 5;
@@ -237,9 +244,10 @@ export function gercekAracKur(O) {
   const tekerGrup = (G, yan) => {
     const g = new THREE.Group();
     const lastik = new THREE.Mesh(G.lastik, M.lastik), ic = new THREE.Mesh(G.jantIc, M.siyah), disk = new THREE.Mesh(G.disk, M.disk), kol = new THREE.Mesh(G.kollar, M.jant);
-    disk.position.x = -yan * 0.04; kol.position.x = yan * (TEKER.en / 2 - 0.035);
+    const kal = new THREE.Mesh(G.kaliper, M.kaliper);
+    disk.position.x = -yan * 0.04; kal.position.set(-yan * 0.02, 0.03, 0.13); kol.position.x = yan * (TEKER.en / 2 - 0.035);
     lastik.castShadow = true;
-    g.add(lastik, ic, disk, kol);
+    g.add(lastik, ic, disk, kal, kol);
     return g;
   };
 

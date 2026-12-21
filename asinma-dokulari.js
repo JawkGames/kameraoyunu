@@ -11,6 +11,11 @@ const tarifler = {
   pistAsfalt: { seed: 51823, base: [74,77,82], stain: [52,54,58], edge: [92,94,98], core: [44,45,48], wear: [110,113,118], limit:.66, rough: 214, type: 5 },
   pistBeton: { seed: 28109, base: [176,172,165], stain: [132,128,120], edge: [152,148,140], core: [112,108,101], wear: [194,190,183], limit:.68, rough: 222, type: 6 },
   servisCelik: { seed: 64217, base: [62,67,74], stain: [46,49,54], edge: [128,96,74], core: [156,162,168], wear: [182,186,192], limit:.76, rough: 148, type: 7 },
+  kaucukLastik: { seed: 41077, base: [34,36,40], stain: [52,50,47], edge: [62,61,58], core: [22,23,26], wear: [78,76,72], limit:.74, rough: 224, type: 9 },
+  fircaMetal: { seed: 73121, base: [176,181,188], stain: [126,132,140], edge: [204,208,214], core: [96,102,110], wear: [222,226,232], limit:.78, rough: 108, type: 10 },
+  toprakCakil: { seed: 55103, base: [118,104,84], stain: [78,68,54], edge: [148,136,116], core: [64,56,46], wear: [164,154,136], limit:.66, rough: 234, type: 11 },
+  duvarTugla: { seed: 31991, base: [142,134,124], stain: [98,92,84], edge: [164,158,148], core: [76,72,66], wear: [180,174,164], limit:.70, rough: 226, type: 12 },
+  ahsapPlaka: { seed: 47219, base: [128,96,68], stain: [84,62,42], edge: [152,118,86], core: [62,46,32], wear: [166,136,104], limit:.72, rough: 204, type: 13 },
 };
 const clamp = n => Math.max(0, Math.min(1,n));
 const mix = (a,b,f) => a + (b-a)*f;
@@ -96,7 +101,7 @@ export function pbrSeti(THREE, tur, tekrarX=1, tekrarY=tekrarX) {
   const t=tarifler[tur];
   if(!t) throw new RangeError('Bilinmeyen PBR yüzeyi: '+tur);
   const N=BOY, albedo=new Uint8ClampedArray(N*N*4), rough=new Uint8ClampedArray(N*N*4), metal=new Uint8ClampedArray(N*N*4), height=new Float32Array(N*N);
-  const hasMetal = t.type === 7;
+  const hasMetal = t.type === 7 || t.type === 10;
   for(let y=0,p=0,i=0;y<N;y++) for(let x=0;x<N;x++,p++,i+=4) {
     const u=(x+.5)/N, v=(y+.5)/N, s=t.seed;
     const coarse=noise(u,v,4,4,s), mid=noise(u,v,12,12,s+1), fine=noise(u,v,32,32,s+3), grit=noise(u,v,64,64,s+7);
@@ -147,6 +152,77 @@ export function pbrSeti(THREE, tur, tekrarX=1, tekrarY=tekrarX) {
       rough[i]=rough[i+1]=rough[i+2]=Math.round(r*255);
       const mVal=Math.round(clamp(scuff*.92)*255);
       metal[i]=metal[i+1]=metal[i+2]=mVal;
+    } else if(t.type===9) {
+      // kaucukLastik: kauçuk mikro dokusu, ince sırt kanalları ve tozlu aşınma
+      const groove=Math.sin((u*12+Math.abs(v-.5)*2.4)*Math.PI*2);
+      const rib=smooth(-.25,.35,groove);
+      const dust=smooth(.55,.88,coarse*.5+mid*.3+fine*.2)*.35;
+      const micro=(grit-.5)*8+(grain-.5)*5;
+      for(let c=0;c<3;c++){
+        let col=mix(t.core[c],t.base[c],rib*.75+.25)+micro;
+        col=mix(col,t.stain[c],dust);
+        albedo[i+c]=col;
+      }
+      height[p]=rib*.55+(grit-.5)*.22+(fine-.5)*.18;
+      const r=clamp((t.rough/255)+dust*.08-rib*.06+(grit-.5)*.06);
+      rough[i]=rough[i+1]=rough[i+2]=Math.round(r*255);
+    } else if(t.type===10) {
+      // fircaMetal: yönlü fırçalanmış metal, ince çizikler ve yüksek metalness
+      const brush=noise(u,v,4,64,s+19)*.65+noise(u,v,8,32,s+29)*.35;
+      const scratch=smooth(.86,.97,noise(u,v,24,6,s+31))*.5;
+      for(let c=0;c<3;c++){
+        let col=mix(t.stain[c],t.base[c],brush*.7+.25)+(grain-.5)*6;
+        col=mix(col,t.wear[c],scratch);
+        albedo[i+c]=col;
+      }
+      height[p]=(brush-.5)*.32-scratch*.25;
+      const r=clamp((t.rough/255)+(brush-.5)*.16-scratch*.14+(coarse-.5)*.08);
+      rough[i]=rough[i+1]=rough[i+2]=Math.round(r*255);
+      const mVal=Math.round(clamp(0.86+(brush-.5)*.12)*255);
+      metal[i]=metal[i+1]=metal[i+2]=mVal;
+    } else if(t.type===11) {
+      // toprakCakil: çakıl, toprak ve mineral taneleri
+      const pebble=smooth(.58,.86,fine*.55+grit*.45);
+      const damp=smooth(.45,.82,coarse*.6+mid*.4)*.45;
+      const speck=(grain-.5)*14+(grit-.5)*12;
+      for(let c=0;c<3;c++){
+        let col=mix(t.base[c],t.stain[c],damp)+speck;
+        col=mix(col,t.edge[c],pebble*.55);
+        albedo[i+c]=col;
+      }
+      height[p]=pebble*.62+(mid-.5)*.45+(grit-.5)*.25;
+      const r=clamp((t.rough/255)-damp*.14+pebble*.06+(grit-.5)*.05);
+      rough[i]=rough[i+1]=rough[i+2]=Math.round(r*255);
+    } else if(t.type===12) {
+      // duvarTugla: yatay/düşey derzli mimari beton/tuğla bloklar
+      const row=Math.floor(v*8), colIdx=Math.floor((u+(row%2)*.5)*4);
+      const fu=(u+(row%2)*.5)*4-colIdx, fv=v*8-row;
+      const mortar=(fu<.045||fu>.955||fv<.08||fv>.92)?1:0;
+      const blockTone=hash(colIdx%4,row%8,s+37);
+      const weather=smooth(.42,.85,coarse*.5+mid*.35+fine*.15)*.4;
+      for(let c=0;c<3;c++){
+        let col=mix(t.base[c],t.edge[c],blockTone*.55)+(grit-.5)*10;
+        col=mix(col,t.stain[c],weather);
+        if(mortar) col=mix(col,t.core[c],.75);
+        albedo[i+c]=col;
+      }
+      height[p]=mortar ? -.45 : (mid-.5)*.3+(fine-.5)*.25+(blockTone-.5)*.15;
+      const r=clamp((t.rough/255)+mortar*.08+weather*.06+(grit-.5)*.05);
+      rough[i]=rough[i+1]=rough[i+2]=Math.round(r*255);
+    } else if(t.type===13) {
+      // ahsapPlaka: doğal damarlı ahşap tahtalar
+      const plank=Math.floor(u*5), pu=u*5-plank;
+      const seam=(pu<.035||pu>.965)?1:0;
+      const ring=Math.sin((pu*14+noise(u,v,6,18,s+41)*4.2+plank*2.1)*Math.PI*2)*.5+.5;
+      const tone=hash(plank,1,s+43);
+      for(let c=0;c<3;c++){
+        let col=mix(t.stain[c],t.base[c],ring*.55+tone*.35)+(grain-.5)*7;
+        if(seam) col=mix(col,t.core[c],.82);
+        albedo[i+c]=col;
+      }
+      height[p]=seam ? -.55 : (ring-.5)*.28+(fine-.5)*.16;
+      const r=clamp((t.rough/255)+seam*.12-(ring-.5)*.09+(coarse-.5)*.08);
+      rough[i]=rough[i+1]=rough[i+2]=Math.round(r*255);
     } else {
       const f=coarse*.5+mid*.3+fine*.2;
       for(let c=0;c<3;c++) albedo[i+c]=mix(t.stain[c],t.base[c],f);
@@ -157,7 +233,7 @@ export function pbrSeti(THREE, tur, tekrarX=1, tekrarY=tekrarX) {
   }
   // OpenGL +Y tangent-space normal map from seamless central differences
   const normal=new Uint8ClampedArray(N*N*4);
-  const strength = t.type===5 ? 1.8 : t.type===6 ? 1.35 : 1.1;
+  const strength = t.type===5 ? 1.8 : t.type===11 ? 2.1 : t.type===12 ? 1.7 : t.type===6 ? 1.35 : t.type===9 ? 1.6 : 1.1;
   for(let y=0,i=0;y<N;y++) for(let x=0;x<N;x++,i+=4) {
     const hL=height[y*N+wrap(x-1,N)], hR=height[y*N+wrap(x+1,N)];
     const hD=height[wrap(y+1,N)*N+x], hU=height[wrap(y-1,N)*N+x];
@@ -186,4 +262,31 @@ export function pbrSeti(THREE, tur, tekrarX=1, tekrarY=tekrarX) {
   if(hasMetal) sonuc.metalnessMap = makeTex(metal, tur+' · metalness', false);
   textures.set(key,sonuc);
   return sonuc;
+}
+
+// Ortak dünya-uzayı triplanar mikro-yüzey dokusu (R: albedo/ton, G: mikro kabartı, B: pürüzlülük kırılımı)
+const triCache=new WeakMap();
+export function triplanarDetayDokusu(THREE) {
+  if(triCache.has(THREE)) return triCache.get(THREE);
+  const N=BOY, buf=new Uint8ClampedArray(N*N*4);
+  for(let y=0,i=0;y<N;y++) for(let x=0;x<N;x++,i+=4) {
+    const u=(x+.5)/N, v=(y+.5)/N;
+    const c=noise(u,v,4,4,901), m=noise(u,v,12,12,907), f=noise(u,v,32,32,911), g=noise(u,v,64,64,919);
+    const grain=hash(x,y,929);
+    const albedoVar=clamp(c*.44+m*.30+f*.18+grain*.08);
+    const bumpVal=clamp(m*.35+f*.40+g*.20+grain*.05);
+    const roughVar=clamp(c*.52+f*.28+g*.20);
+    buf[i]=Math.round(albedoVar*255);
+    buf[i+1]=Math.round(bumpVal*255);
+    buf[i+2]=Math.round(roughVar*255);
+    buf[i+3]=255;
+  }
+  const tex=new THREE.DataTexture(buf,N,N);
+  tex.name='triplanar · mikro detay';
+  tex.colorSpace=THREE.NoColorSpace;
+  tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  tex.minFilter=THREE.LinearMipmapLinearFilter; tex.magFilter=THREE.LinearFilter;
+  tex.generateMipmaps=true; tex.anisotropy=4; tex.needsUpdate=true;
+  triCache.set(THREE,tex);
+  return tex;
 }

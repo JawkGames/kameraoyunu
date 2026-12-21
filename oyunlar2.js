@@ -556,8 +556,12 @@ export default function oyunlar2Kur(O) {
           for (let i = 1; i < 12; i++) { const z = -E + i * E / 6; C.boruL(l, 0xe9e6dd, ax0, ay0, z, ax1, ay1, z, 0.008); }
           return birlestir(l);
         })();
-        for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(trGeo, new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:.14,envMapIntensity:.2})); m.castShadow = true; grup.add(m); trambolinler.push(m); }
-        for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(balonGeo(0xc2b78c), new THREE.MeshStandardMaterial({vertexColors:true,roughness:.67,metalness:.15,envMapIntensity:.16})); m.castShadow = true; grup.add(m); balonlar.push(m); }
+        const trMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.86,metalness:.14,envMapIntensity:.2});
+        const balMat = new THREE.MeshStandardMaterial({vertexColors:true,roughness:.67,metalness:.15,envMapIntensity:.18});
+        O.triplanarPbrUygula?.(trMat, { olcek: 0.7, ton: 0.14, puruz: 0.20, kabarti: 0.028, ao: 0.12, anahtar: "o2Tram" });
+        O.triplanarPbrUygula?.(balMat, { olcek: 0.9, ton: 0.12, puruz: 0.18, kabarti: 0.022, ao: 0, anahtar: "o2Balon" });
+        for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(trGeo, trMat); m.castShadow = true; grup.add(m); trambolinler.push(m); }
+        for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(balonGeo(0xc2b78c), balMat); m.castShadow = true; grup.add(m); balonlar.push(m); }
         const servis=[];
         for(const zz of [-6.7,6.7]){
           C.bankL(servis,13.3,zz,zz>0?PI:0);

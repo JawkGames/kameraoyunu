@@ -41,11 +41,17 @@ export function profilStudyosu(O) {
     for(const dx of [-.78,.78])ekle(metal,0x303436,x+dx,.26,2.16,.12,.52,.63);
     ekle(parcalar,0x373d41,x,.90,2.45,1.72,.32,.37);
   }
-  ag(parcalar,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83,envMapIntensity:.18}));
-  ag(metal,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.59,metalness:.44,envMapIntensity:.24}));
+  const benchMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.83,envMapIntensity:.18});
+  const metalMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.54,metalness:.52,envMapIntensity:.32});
+  O.triplanarPbrUygula?.(benchMat, { olcek: 0.8, ton: 0.12, puruz: 0.18, kabarti: 0.022, ao: 0.12, anahtar: "studyoBank" });
+  O.triplanarPbrUygula?.(metalMat, { olcek: 1.2, ton: 0.10, puruz: 0.18, kabarti: 0.016, ao: 0.08, anahtar: "studyoMetal" });
+  ag(parcalar,benchMat);
+  ag(metal,metalMat);
   ag(isiklar,new THREE.MeshBasicMaterial({vertexColors:true,toneMapped:false}));
-  const platform=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),new THREE.MeshStandardMaterial({
-    color:0x353936,roughness:.86,envMapIntensity:.2}));
+  const platPbr=O.pbrSeti?.("pistBeton", 2, 2);
+  const platform=new THREE.Mesh(new THREE.CircleGeometry(3.5,64),platPbr
+    ? new THREE.MeshStandardMaterial({color:0x4b4f4c,map:platPbr.map,normalMap:platPbr.normalMap,normalScale:new THREE.Vector2(.6,.6),roughnessMap:platPbr.roughnessMap,roughness:.86,envMapIntensity:.24})
+    : new THREE.MeshStandardMaterial({color:0x353936,roughness:.86,envMapIntensity:.2}));
   platform.rotation.x=-PI/2; platform.position.y=.006;sahne.add(platform);
   const hat=new THREE.Mesh(new THREE.RingGeometry(3.48,3.5,64),new THREE.MeshBasicMaterial({color:0x696d67}));
   hat.rotation.x=-PI/2;hat.position.y=.007;sahne.add(hat);

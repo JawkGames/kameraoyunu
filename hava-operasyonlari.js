@@ -12,6 +12,7 @@ export default function havaOperasyonlari(O) {
   const beaconMaterial=new THREE.MeshBasicMaterial({color:0xe0b675});
   const beaconGeometry=new THREE.SphereGeometry(.14,8,6);
   const terrain=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.94});
+  O.triplanarPbrUygula?.(terrain, { olcek: 0.28, ton: 0.16, puruz: 0.20, kabarti: 0.036, ao: 0.14, anahtar: "havaTerrain" });
   const markerMaterial=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.74,emissive:0x927044,emissiveIntensity:.19});
   const crates=[
     [-12,.2,23],[12,1.7,41],[-10,1,58],[1,3,78],[15,.4,95],[-13,2.9,114]
@@ -57,8 +58,9 @@ export default function havaOperasyonlari(O) {
     scenery(l,g);
   }
   function city(g){
-    const road=new THREE.Mesh(new THREE.PlaneGeometry(109,392),new THREE.MeshStandardMaterial({color:0x343939,roughness:.99}));
-    road.rotation.x=-PI/2;road.position.set(0,-.02,126);g.add(road);
+    const roadPbr=pbrSeti(THREE,"pistAsfalt",14,48);
+    const road=new THREE.Mesh(new THREE.PlaneGeometry(109,392),new THREE.MeshStandardMaterial({color:0x767a7d,map:roadPbr.map,normalMap:roadPbr.normalMap,normalScale:new THREE.Vector2(.85,.85),roughnessMap:roadPbr.roughnessMap,roughness:.92}));
+    road.rotation.x=-PI/2;road.position.set(0,-.02,126);road.receiveShadow=true;g.add(road);
     const paints=[0x81796d,0x945f51,0x657072,0x777c74,0x766e67,0x59696e,0x9b816f];
     const glass=[0x485b61,0x35444a,0x29373e,0x394648,0x726347];
     const facade=(body,detail,x,z,w,h,d,type,near)=>{
@@ -215,8 +217,9 @@ export default function havaOperasyonlari(O) {
       kutu(l,0x9e917c,31,.084,z,.1,.023,3.2);
       if(i%3===0){C.binaL(l,38,z-3,7.1,4.3+i%2,7.7,[0x8a8b7a,0x978779,0x767e7e][i%3],0,0,false);}
     }
-    const asphalt=new THREE.Mesh(new THREE.PlaneGeometry(18,26),new THREE.MeshStandardMaterial({color:0x666861,roughness:.94}));
-    asphalt.rotation.x=-PI/2;asphalt.position.set(0,.012,-7);g.add(asphalt);pad(g,0,.045,-5,1.24);
+    const padAsf=pbrSeti(THREE,"pistAsfalt",3,4), padBet=pbrSeti(THREE,"pistBeton",2,2);
+    const asphalt=new THREE.Mesh(new THREE.PlaneGeometry(18,26),new THREE.MeshStandardMaterial({color:0x9c9e98,map:padAsf.map,normalMap:padAsf.normalMap,normalScale:new THREE.Vector2(.8,.8),roughnessMap:padAsf.roughnessMap,roughness:.90}));
+    asphalt.rotation.x=-PI/2;asphalt.position.set(0,.012,-7);asphalt.receiveShadow=true;g.add(asphalt);pad(g,0,.045,-5,1.24);
     C.binaL(l,-16,-6,8,4.9,14,0xc3b6a1,0,0,true);
     C.binaL(l,15,-13,4,3.2,9,0xb4a890,0,0,true);
     scenery(l,g);
@@ -224,7 +227,7 @@ export default function havaOperasyonlari(O) {
     g.add(fitUV(new THREE.Mesh(O.birlestir(outerRock,true),cliffSurface()),.13));
     return crates.map(([x,y,z],i)=>{
       const at=new THREE.Group(), hoist=new THREE.Group(),pl=[],load=[];
-      const flat=new THREE.Mesh(new THREE.CylinderGeometry(2.91,3.45,Math.max(.12,y),24),new THREE.MeshStandardMaterial({color:0x73766a,roughness:.99}));
+      const flat=new THREE.Mesh(new THREE.CylinderGeometry(2.91,3.45,Math.max(.12,y),24),new THREE.MeshStandardMaterial({color:0xa8aba2,map:padBet.map,normalMap:padBet.normalMap,normalScale:new THREE.Vector2(.75,.75),roughnessMap:padBet.roughnessMap,roughness:.94}));
       for(let k=0;k<5;k++){const a=k*2.4+z;pl.push(p(C.tasGeo,k%2?0x6c6a60:0x868477,x+Math.sin(a)*3.06,Math.max(.03,y*.23) ,z+Math.cos(a)*3.06,.18,a,.1,.47,.53+y*.12,.77));}
       const rim=new THREE.Mesh(new THREE.RingGeometry(2.6,2.85,40),new THREE.MeshBasicMaterial({color:GATE,side:THREE.DoubleSide}));
       flat.position.set(x,y*.5-.017,z);rim.rotation.x=-PI/2;rim.position.set(x,y+.026,z);g.add(flat,rim);

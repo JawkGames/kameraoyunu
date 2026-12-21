@@ -143,7 +143,9 @@ export default function uzayKur(O) {
     }
     tas.setAttribute("color",new THREE.Float32BufferAttribute(renk,3));
     tas.computeVertexNormals();
-    return new THREE.Mesh(tas,new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.91}));
+    const tasMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.91});
+    O.triplanarPbrUygula?.(tasMat, { olcek: 0.7, ton: 0.22, puruz: 0.20, kabarti: 0.048, ao: 0, anahtar: "uzayTas" });
+    return new THREE.Mesh(tas,tasMat);
   }
 
   function oyun(iki) {

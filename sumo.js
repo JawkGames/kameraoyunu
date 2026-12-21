@@ -14,7 +14,8 @@ export default function sumoKur(O) {
   const PALET_UC = 1.50, PALET_R = 0.437;
   const PALET_BOY = PALET_UC * 4 + 2 * PI * PALET_R, PALET_N = 32;
   const paletPulu = new THREE.BoxGeometry(0.78, 0.105, 0.22);
-  const paletM = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, metalness: 0.35, roughness: 0.7 });      // çelik palet
+  const paletM = new THREE.MeshStandardMaterial({ color: 0x2b2c2e, metalness: 0.42, roughness: 0.66, envMapIntensity: 0.45 });      // çelik palet
+  O.triplanarPbrUygula?.(paletM, { olcek: 1.5, ton: 0.14, puruz: 0.24, kabarti: 0.032, ao: 0.12, anahtar: "sumoPalet" });
   const paletMatris = new THREE.Matrix4();
 
   function paletDondur(arac, mesafe) {

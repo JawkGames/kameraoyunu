@@ -101,6 +101,7 @@ export default function kepceKur(O) {
   }
   // Akan kum parçaları: kovadan kasaya düşer, düşerken uzar, inince yayılıp kasaya karışır
   const blopMat = new THREE.MeshStandardMaterial({ color: KUM, roughness: 0.96, metalness: 0 });
+  O.triplanarPbrUygula?.(blopMat, { olcek: 0.9, ton: 0.18, puruz: 0.18, kabarti: 0.04, ao: 0.10, anahtar: "kepceKum" });
   const blopGeo = O.N.kayaGeo.clone().scale(0.42, 0.42, 0.42);
   // Tek parça, kenarlarda dağılan eğimli mineral yığını; içbükey gölgeler geometriyle oluşur.
   const heapGeo = (() => {
@@ -125,6 +126,7 @@ export default function kepceKur(O) {
     return g;
   })();
   const kumMat = new THREE.MeshStandardMaterial({ color: 0xc39f6a, vertexColors: true, roughness: 0.96, envMapIntensity: 0.17 });
+  O.triplanarPbrUygula?.(kumMat, { olcek: 0.65, ton: 0.18, puruz: 0.20, kabarti: 0.042, ao: 0.15, anahtar: "kepceYigin" });
   K.cevre.kaplama.uygula(kumMat, "kum");
   function kumYap(r, h, rz) { const m = new THREE.Mesh(heapGeo, kumMat); m.scale.set(r, h, rz); m.receiveShadow = true; return m; }
   function alanYap(g, x, z, renk, r) {

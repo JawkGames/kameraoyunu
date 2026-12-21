@@ -781,6 +781,7 @@ export default function tankKur(O, Y) {
     function yikintiKur() {
       const r = tohumlu(377025), taslar = [], duvarlar = [], ayrinti = [];
       const duvarMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0.04, envMapIntensity: 0.15 });
+      O.triplanarPbrUygula?.(duvarMat, { olcek: 0.4, ton: 0.18, puruz: 0.20, kabarti: 0.042, ao: 0.16, anahtar: "tankDuvar" });
       const kaya = O.N.kayaGeo;
       const duvar = (x, z, a, w, h, ton, tur) => {
         const y = new THREE.Shape();

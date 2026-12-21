@@ -199,7 +199,7 @@ export default function limanAtolye(O) {
   function limanAlan(g, iki) {
     const gen = iki ? 32 : 21, o = [], m = [], b = [];
     const kiyi = yer(gen+24,24,C.yuzey("tas",gen+24,24,0xd8cfba),0,0,3);
-    const deniz = yer(170,140,new THREE.MeshStandardMaterial({ color:0x405e66, roughness:.50, metalness:.22 }),0,-.8,-79);
+    const deniz = yer(170,140,C.suMalzeme(C.suDoku(9,7),{ color:0x38555e, roughness:.34, metalness:.26, bumpScale:.055, envMapIntensity:.62 }),0,-.8,-79);
     const ripple=O.dokuYap(512,192,(c,w,h) => {
         for (let i=0;i<600;i++){
           const x=noise(i+5)*w,y=noise(i+117)*h,l=2+noise(i+311)*24;
