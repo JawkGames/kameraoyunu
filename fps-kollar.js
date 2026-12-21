@@ -2,8 +2,8 @@ import { fpsLambaYap } from "./fps-lamba.js";
 // Kamera önü modeli: tek geometri seti, sol/sağ ve bölünmüş ekranda paylaşılır.
 // Kumaş, eldiven ve sert pedler ayrı UV'li malzemelerdir; son doku geçişi bunları değiştirebilir.
 const ARAC_VE_OZEL = new Set([
-  "araba","motor","gokart","park","tank","kepce","denizalti","dusman","boks","sovalye","okcu",
-  "helikurtarma","yamac"
+  "araba","motor","gokart","park","tank","kepce","denizalti","dusman","boks","sovalye",
+  "helikurtarma"
 ]);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 
@@ -121,6 +121,10 @@ const STIL = {
   lamba:  { renk:[0x999283,0xb8aa99,0xa28e78],kivrim:.94 },
   klinik: { renk:[0xa8bac3,0xaabcca,0xa9aead],kivrim:.30 },
   salin:  { renk:[0x929ea5,0x9aafb1,0xa6b8b8],kivrim:.91 },
+  kurek:  { renk:[0x37413c,0x2b2f2c,0x4d524c],kivrim:.95 },
+  kayak:  { renk:[0x2d3a4a,0x26292d,0x6b2d28],kivrim:.92 },
+  parasut:{ renk:[0x3d4549,0x2a2c2b,0x585b55],kivrim:.9 },
+  hokey:  { renk:[0x50555a,0x6f6a5d,0x5a5b55],kivrim:.55 },
   motor:  { renk:[0x25272b,0x1d1f23,0x3c4048],kivrim:.96 },
   zirh:   { renk:[0x565754,0x626461,0x9b9d99],kivrim:1,metal:true }
 };

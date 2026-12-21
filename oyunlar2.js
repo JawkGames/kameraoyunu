@@ -4,7 +4,6 @@
 import yarisIkili from "./ikili.js";
 import { eskiSahneDekoru } from "./legacy-dekor.js";
 import dusmanKur from "./dusman.js";
-import okcuKur from "./okcu.js";
 import tankKur from "./tank.js";
 import cevreKur from "./cevre.js";
 export default function oyunlar2Kur(O) {
@@ -198,7 +197,7 @@ export default function oyunlar2Kur(O) {
       O.kosuBakisYaz(O.hPoz, O.hBak, x, py, 0, cm * 0.55, yon);      // birinci şahıs: kayakçının göz hizası
     }
     return {
-      id: "kayak", ad: "Kayak", fpsPoz: () => ({ egil: comel * 0.55 }), elSerbest: true, elGerek: false, ipucu: "Sağa sola yatarak kay. Çömel: hızlan. Zıpla: tümsekten uç",
+      id: "kayak", ad: "Kayak", fpsPoz: () => O.ekipman.kayak.poz(comel * 0.6, O.zaman(), yon), elSerbest: true, elGerek: false, ipucu: "Sağa sola yatarak kay. Çömel: hızlan. Zıpla: tümsekten uç",
       ogretici: [
         { tr: "Gövdeni sağa ya da sola yatır", a: Pz("yanaAsagi", { egim: -0.3 }), b: Pz("yanaAsagi", { egim: 0.3 }), efekt: "⛷️↔️", sonuc: "Kayakçı o yöne kayar" },
         { tr: "Dizlerini bük, çömel", a: Pz("onde"), b: Pz("onde", { cok: 0.8 }), efekt: "⛷️💨", sonuc: "Hızlanırsın" },
@@ -346,7 +345,8 @@ export default function oyunlar2Kur(O) {
       O.hPoz.set(x - 0.42 * sn, gozY, 0.42 * cs); O.hBak.set(x + 12 * sn, gozY - 0.75, -12 * cs);
     }
     return {
-      id: iki ? "kano2" : "kano", esi: iki ? "kano" : undefined, ikiKisi: iki, ad: "Kürek Çek", elSerbest: true, elGerek: true,
+      id: iki ? "kano2" : "kano", esi: iki ? "kano" : undefined, ikiKisi: iki, ad: "Kürek Çek",
+      fpsPoz: () => { const f = t => Math.sin(Math.max(0, kurekT[t]) / 0.55 * PI); return O.ekipman.kurek.poz(f("sol"), f("sag"), O.zaman()); }, elSerbest: true, elGerek: true,
       ipucu: iki ? "Soldaki kürek çekince sandal sağa, sağdaki çekince sola döner. Birlikte çekin: hızlanın!" : "Sol el sol kürek: sağa döner. Sağ el sağ kürek: sola. İkisi birlikte: hızlan",
       ogretici: [
         { tr: "Sol elin sol kürek: aşağı ve geri çek", a: Pz("duz", { lu: -1.9, ll: -2.4 }), b: Pz("duz", { lu: -0.5, ll: -0.3 }), efekt: "🚣↪️", sonuc: "Sandal sağa döner" },
@@ -466,6 +466,7 @@ export default function oyunlar2Kur(O) {
         grup.visible = true; O.zeminGoster(false); kiyiDk.offset.y = 0; suDk.offset.y = 0; sandal.visible = true;kayaKiyi.sifirla();
         for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0;
         sandal.scale.setScalar(iki ? 1.5 : 1);      // iki kişilikte büyük sandal
+        kurekler.sol.visible = kurekler.sag.visible = iki;      // 1 kişilikte kürek oyuncunun elinde (FPS çift palalı kürek)
         if (iki) { ks = O.oyuncular(); ks.forEach(k => O.karakterTak(k, grup, 0, 0.12, 0.35, 0.85, 0)); tk.forEach(t => { t.hazir = true; t.a.var = t.b.var = false; }); }
         else O.karakterTak(O.karakter(), grup, 0, 0.05, 0.25, 1, 0);
         susler.forEach((s, i) => s.m.position.set(s.yon * (GEN + 2.5 + Math.random() * 10), 0, 10 - i * 4.4));
@@ -876,5 +877,5 @@ export default function oyunlar2Kur(O) {
 
   const ORTAK = { kolAci, kolYumusat, kolYaz, Pz, cimDoku, agac, cam, kaya, us, sar, ag, grupYap, kalp };      // ayrı dosyadaki oyunların ortak yardımcıları
   return [kayak(), kano(), kosuIkili(), kayakIkili(), kano(true),
-    ...[dusmanKur, okcuKur, tankKur].flatMap(kur => kur(O, ORTAK))];
+    ...[dusmanKur, tankKur].flatMap(kur => kur(O, ORTAK))];
 }

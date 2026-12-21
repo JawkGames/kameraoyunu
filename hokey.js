@@ -14,6 +14,9 @@ export default function hokeyKur(O) {
   const { us, kutu, silL, kureL, ag, grupYap, oyuncuYeni, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
   const AD = O.oyuncuAdlari, GX = 3.0, GZ = 5.2, KALE = 1.05, SR = 0.42, PR = 0.3, HEDEF = 5, ILERI = 2.6, YER = -2.3;
+  const KAM_Y = 1.5, KAM_GERI = 1.35, KAM_EGIM = Math.tan(0.227), TOPUZ_Y = 0.45, KAM_FOV = 60;
+  // Kamera önü katmanında topuzun yeri: kameradan topuza açı eksi bakış eğimi, 0.5 birim uzakta (katman ve oyun kamerası aynı 60° görüş)
+  const TOPUZ_ACI = Math.atan((KAM_Y - TOPUZ_Y) / KAM_GERI) - Math.atan(KAM_EGIM), TOPUZ_EKRAN = [0, -0.5 * Math.sin(TOPUZ_ACI), -0.5 * Math.cos(TOPUZ_ACI)];
   // GX / GZ: oyun alanının yarı eni / yarı boyu • SR tokmak, PR disk yarıçapı • ILERI: tokmağın atılınca gittiği yol • YER: salon zemini
 
   function tokmakYap(renk) {
@@ -187,8 +190,9 @@ export default function hokeyKur(O) {
       if (bot) bot.g.position.set(bot.x, 0, bot.z);
       disk.position.y = 0.01;
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => oyuncuDurus(q, ks[i], i ? ks[i].D : O.D));
-      // Birinci şahıs: masanın başında, kendi tokmağının arkasında ayakta
-      ks.forEach((s, i) => { const y = yon(i); kamB[i].poz.set(s.x * 0.55, 2.7, -y * (GZ + 1.5)); kamB[i].bak.set(s.x * 0.3, -0.35, y * 1.8); });
+      // Birinci şahıs: göz tokmağın arkasında ve üstünde (KAM_Y, KAM_GERI), bakış KAM_EGIM kadar aşağı.
+      // Tokmak topuzu ekranda hep aynı yerde kalır; sağ el kamera önünde topuzu kavrar (fps-ekipman.js tokmak).
+      ks.forEach((s, i) => { const y = yon(i); kamB[i].poz.set(s.x, KAM_Y, s.z - y * KAM_GERI); kamB[i].bak.set(s.x, KAM_Y - KAM_EGIM * 10, s.z - y * KAM_GERI + y * 10); });
       if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { O.hPoz.set(10.9, 10.9, 0); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6.2, geri: 5, ileri: 4, hep: true, bol: true, kameralar: kamB }); }
     }
@@ -226,7 +230,7 @@ export default function hokeyKur(O) {
       s.vx = (s.x - ox) / Math.max(dt, 1e-3); s.vz = (s.z - oz) / Math.max(dt, 1e-3);
     }
     return {
-      id: iki ? "hokey2" : "hokey", esi: iki ? "hokey" : undefined, ad: iki ? "Hokey Düellosu" : "Masa Hokeyi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
+      id: iki ? "hokey2" : "hokey", esi: iki ? "hokey" : undefined, fpsPoz: i => O.ekipman.tokmak.poz(TOPUZ_EKRAN, Math.min(1, ks[i]?.ileri || 0), O.zaman()), ad: iki ? "Hokey Düellosu" : "Masa Hokeyi", ikiKisi: iki, elSerbest: true, elGerek: true, ayakGerek: false,
       ipucu: iki ? "Gövdenizi sağa sola yatırarak tokmağı götürün. Kollarınızı yukarı kaldırınca tokmak ileri atılır: ne kadar hızlı kaldırırsanız o kadar sert vurur. Diski rakibin kalesine sokun, 5 golü ilk atan kazanır" : "Gövdeni sağa sola yatırarak tokmağı götür. Kollarını yukarı kaldır: tokmak ileri atılır, ne kadar hızlı kaldırırsan o kadar sert vurur. Diski robotun kalesine sok",
       ogretici: [
         { tr: "Gövdeni sağa sola yatır: tokmak o yana gider", a: { ...PZ.duz, egim: -0.3 }, b: { ...PZ.duz, egim: 0.3 }, efekt: "🏒↔️", sonuc: "" },
@@ -243,7 +247,7 @@ export default function hokeyKur(O) {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
         ks.forEach((s, i) => Object.assign(s, { x: 0, z: taban(i), a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, vx: 0, vz: 0, ileri: 0, yukari: 0, atHiz: 10, kalkHiz: 0, oncElH: 0, tusX: 0, tusYukari: false, en: { onc: null, e: 0 } }));
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].kok, 0, 0, 0, 0.8, 0)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
-        const z = O.Z(); sure = z.kolay ? 120 : z.zor ? 90 : 100; gol = [0, 0]; dur = 0; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; merkez(-1); O.fov(58); sahne_(0.016); yaz();
+        const z = O.Z(); sure = z.kolay ? 120 : z.zor ? 90 : 100; gol = [0, 0]; dur = 0; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; merkez(-1); O.fov(KAM_FOV); sahne_(0.016); yaz();
       },
       kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },

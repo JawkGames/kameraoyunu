@@ -436,6 +436,7 @@ import geceKorku from "./gece-korku.js";
 import havaOperasyonlari from "./hava-operasyonlari.js";
 import sovalyeKur from "./sovalye.js";
 import { fpsKollarKur } from "./fps-kollar.js";
+import { fpsEkipmanKur } from "./fps-ekipman.js";
 import atmosferKur from "./atmosfer.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
 import { profilStudyosu } from "./sunum-gorsel.js";
@@ -443,7 +444,6 @@ import { kareButcesiKur, dokuButcesiKur } from "./grafik-kalite.js";
 import { hdrYukle, gercekCimDoku, gercekZeminDoku, govdeOr } from "./gercekci.js";
 import { nesneKur } from "./nesne.js";
 import oyunlariKur from "./oyunlar.js";
-import saklambac from "./saklambac.js";
 import kepce from "./kepce.js";
 import ip from "./ip.js";
 import park from "./park.js";
@@ -482,7 +482,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.29";
+const SURUM = "0.30";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -930,116 +930,54 @@ const SES_YOL = {
   elmas: "assets/ses/elmaslar/elmas.mp3",
   geriSayim: "assets/ses/genel/geriSayim.mp3",
   adim: ["assets/ses/genel/adim1.mp3", "assets/ses/genel/adim2.mp3", "assets/ses/genel/adim3.mp3"],
-  saksiKir: "assets/ses/oyunlar/saksiKir.mp3",
-  bardakKir: "assets/ses/oyunlar/bardakKir.mp3",
-  surahiKir: "assets/ses/oyunlar/surahiKir.mp3",
-  kutuKir: "assets/ses/oyunlar/kutuKir.mp3",
   // genel: düğme, zıplama, kaybetme/kazanma, kalp, düdük
   tikla: "assets/ses/genel/tikla.mp3", zipla: "assets/ses/genel/zipla.mp3", kaybet: "assets/ses/genel/kaybet.mp3", kazan: "assets/ses/genel/kazan.mp3",
-  kalp: "assets/ses/genel/kalp.mp3", yanlis: "assets/ses/genel/yanlis.mp3", dogru: "assets/ses/genel/dogru.mp3", basari: "assets/ses/genel/basari.mp3", bonus: "assets/ses/genel/bonus.mp3", seviye: "assets/ses/genel/seviye.mp3", dudukKisa: "assets/ses/genel/dudukKisa.mp3", dudukUzun: "assets/ses/genel/dudukUzun.mp3",
+  kalp: "assets/ses/genel/kalp.mp3", yanlis: "assets/ses/genel/yanlis.mp3", basari: "assets/ses/genel/basari.mp3", bonus: "assets/ses/genel/bonus.mp3", seviye: "assets/ses/genel/seviye.mp3", dudukKisa: "assets/ses/genel/dudukKisa.mp3", dudukUzun: "assets/ses/genel/dudukUzun.mp3",
   // oyunlara özel
-  kaza: "assets/ses/oyunlar/kaza.mp3", yumruk: "assets/ses/oyunlar/yumruk.mp3", topVur: "assets/ses/oyunlar/topVur.mp3", topYakala: "assets/ses/oyunlar/topYakala.mp3",
-  kanat: "assets/ses/oyunlar/kanat.mp3", zil: "assets/ses/oyunlar/zil.mp3", guard: "assets/ses/oyunlar/guard.mp3", sandalCarp: "assets/ses/oyunlar/sandalCarp.mp3", girdap: "assets/ses/oyunlar/girdap.mp3", donusum: "assets/ses/oyunlar/donusum.mp3", bayrak: "assets/ses/oyunlar/bayrak.mp3", hizBonus: "assets/ses/oyunlar/hizBonus.mp3", suyaAtla: "assets/ses/oyunlar/suyaAtla.mp3",
+  kaza: "assets/ses/oyunlar/kaza.mp3", yumruk: "assets/ses/oyunlar/yumruk.mp3",
+  kanat: "assets/ses/oyunlar/kanat.mp3", zil: "assets/ses/oyunlar/zil.mp3", guard: "assets/ses/oyunlar/guard.mp3", sandalCarp: "assets/ses/oyunlar/sandalCarp.mp3", girdap: "assets/ses/oyunlar/girdap.mp3", bayrak: "assets/ses/oyunlar/bayrak.mp3", hizBonus: "assets/ses/oyunlar/hizBonus.mp3",
   kurek: ["assets/ses/oyunlar/kurek1.mp3", "assets/ses/oyunlar/kurek2.mp3"],
-  kulac: ["assets/ses/oyunlar/kulac1.mp3", "assets/ses/oyunlar/kulac2.mp3", "assets/ses/oyunlar/kulac3.mp3"],
   gol: ["assets/ses/oyunlar/gol1.mp3", "assets/ses/oyunlar/gol2.mp3", "assets/ses/oyunlar/gol3.mp3"],
   kosuCarp: ["assets/ses/oyunlar/kosuCarp1.mp3", "assets/ses/oyunlar/kosuCarp2.mp3"],
   halka: "assets/ses/oyunlar/halka.mp3", ruzgarItme: "assets/ses/oyunlar/ruzgarItme.mp3",
-  kusCarp: ["assets/ses/oyunlar/kusCarp1.mp3", "assets/ses/oyunlar/kusCarp2.mp3"],
-  topSek: ["assets/ses/oyunlar/topSek1.mp3", "assets/ses/oyunlar/topSek2.mp3"],
-  trambolin: "assets/ses/oyunlar/trambolin.mp3",
-  balonPatla: ["assets/ses/oyunlar/balonPatla1.mp3", "assets/ses/oyunlar/balonPatla2.mp3"],
-  balonPatlaTek: "assets/ses/oyunlar/balonPatla1.mp3", balonPatla3: "assets/ses/oyunlar/balonPatla3.mp3", balonSonme: "assets/ses/oyunlar/balonSonme.mp3",      // sadece gerçek balon patlaması (Okçu: "pop" varyasyonu çalmaz)
-  duvarCarp: "assets/ses/oyunlar/duvarCarp.mp3", golYeme: "assets/ses/oyunlar/golYeme.mp3",
+  kusCarp: ["assets/ses/oyunlar/kusCarp1.mp3", "assets/ses/oyunlar/kusCarp2.mp3"],      // sadece gerçek balon patlaması (Okçu: "pop" varyasyonu çalmaz)
+  duvarCarp: "assets/ses/oyunlar/duvarCarp.mp3",
   kayakCarp: "assets/ses/oyunlar/kayakCarp.mp3", rampa: "assets/ses/oyunlar/rampa.mp3", kayakInis: "assets/ses/oyunlar/kayakInis.mp3",
   yakalandi: "assets/ses/oyunlar/yakalandi.mp3",
   // Kovboy, Okçu, Kung Fu
-  silah: ["assets/ses/oyunlar/silah1.mp3", "assets/ses/oyunlar/silah2.mp3"], teneke: "assets/ses/oyunlar/teneke.mp3", duelloZil: "assets/ses/oyunlar/duelloZil.mp3",
-  yayGer: "assets/ses/oyunlar/yayGer.mp3", okAt: "assets/ses/oyunlar/okAt.mp3", okSapla: "assets/ses/oyunlar/okSapla.mp3", okYere: "assets/ses/oyunlar/okYere.mp3", okTahta: "assets/ses/oyunlar/okTahta.mp3", okZeplin: "assets/ses/oyunlar/okZeplin.mp3",
-  savur: "assets/ses/oyunlar/savur.mp3", ipucuBoing: "assets/ses/oyunlar/ipucuBoing.mp3", tekme: "assets/ses/oyunlar/tekme.mp3", kungfuSavur: "assets/ses/oyunlar/kungfuSavur.mp3",
-  ipAtla: ["assets/ses/oyunlar/ipAtla1.mp3", "assets/ses/oyunlar/ipAtla2.mp3"],
-  ipTakil: "assets/ses/oyunlar/ipTakil.mp3", nakavt: "assets/ses/oyunlar/nakavt.mp3", boksHazir: "assets/ses/oyunlar/boksHazir.mp3",
-  davulKick: "assets/ses/oyunlar/davulKick.mp3", davulTom: "assets/ses/oyunlar/davulTom.mp3", metronom: "assets/ses/oyunlar/metronom.mp3",
+  silah: ["assets/ses/oyunlar/silah1.mp3", "assets/ses/oyunlar/silah2.mp3"], teneke: "assets/ses/oyunlar/teneke.mp3",
+  savur: "assets/ses/oyunlar/savur.mp3", tekme: "assets/ses/oyunlar/tekme.mp3", nakavt: "assets/ses/oyunlar/nakavt.mp3", boksHazir: "assets/ses/oyunlar/boksHazir.mp3",
   // döngü sesleri (sesDongu ile çalar)
-  taksiMotor: "assets/ses/oyunlar/taksiMotor.ogg",
   arabaMotor: "assets/ses/oyunlar/arabaMotor.ogg", motorMotor: "assets/ses/oyunlar/motorMotor.ogg", ruzgar: "assets/ses/oyunlar/ruzgar.ogg",
   kosuZipla: "assets/ses/oyunlar/kosuZipla.mp3",      // Oyuncak Koşusu zıplama
   patlama: "assets/ses/oyunlar/patlama.mp3",      // Kır Geç: bomba patlaması
   dinoIsir: "assets/ses/oyunlar/dinoIsir.mp3",      // koşu: dinozor ısırması
   dinoAdim: ["assets/ses/oyunlar/dinoAdim1.mp3", "assets/ses/oyunlar/dinoAdim2.mp3"],      // koşu: dinozorun ağır adımları
   durKalkSarki: "assets/ses/oyunlar/durKalkSarki.mp3",      // Dur-Kalk: yeşil ışıkta çalan robot şarkısı
-  durKalkDur: "assets/ses/oyunlar/durKalkDur.mp3",      // Dur-Kalk: kırmızı ışıkta robotun dönüş / durma uyarısı
   tankPalet: "assets/ses/oyunlar/tankPalet.ogg", heliPervane: "assets/ses/oyunlar/heliPervane.ogg",      // Düşman Savar: yaklaşan tank / helikopter döngüsü
   ucakGecis: "assets/ses/oyunlar/ucakGecis.mp3",      // Düşman Savar: uçağın yaklaşıp geçişi
-  // Saklambaç sesleri (kapı, zemin bazlı adımlar, merdiven, eğilme, çalı, başlama, sıcak-soğuk, bulundu)
+  // Kapı sesi (Terk Edilmiş Hastane)
   kapiAc: ["assets/ses/oyunlar/kapiAc1.mp3", "assets/ses/oyunlar/kapiAc2.mp3"],
-  kapiKapa: ["assets/ses/oyunlar/kapiKapa1.mp3", "assets/ses/oyunlar/kapiKapa2.mp3"],
-  konteynerAc: "assets/ses/oyunlar/konteynerAc.mp3", konteynerKapa: "assets/ses/oyunlar/konteynerKapa.mp3",
-  adimCim: ["assets/ses/oyunlar/adimCim1.mp3", "assets/ses/oyunlar/adimCim2.mp3", "assets/ses/oyunlar/adimCim3.mp3"],
-  adimTahta: ["assets/ses/oyunlar/adimTahta1.mp3", "assets/ses/oyunlar/adimTahta2.mp3"],
-  adimSu: ["assets/ses/oyunlar/adimSu1.mp3", "assets/ses/oyunlar/adimSu2.mp3"],
-  merdiven: ["assets/ses/oyunlar/merdiven1.mp3", "assets/ses/oyunlar/merdiven2.mp3"],
-  egilme: "assets/ses/oyunlar/egilme.mp3",
-  caliHisirti: ["assets/ses/oyunlar/caliHisirti1.mp3", "assets/ses/oyunlar/caliHisirti2.mp3"],
-  saklambacBasla: "assets/ses/oyunlar/saklambacBasla.mp3", aramaBasla: "assets/ses/oyunlar/aramaBasla.mp3",
-  sicakPing: "assets/ses/oyunlar/sicakPing.mp3", bulundu: "assets/ses/oyunlar/bulundu.mp3",
   // Yeni oyunların özel sesleri
   sureBitti: "assets/ses/genel/sureBitti.mp3",
   tankAtes: "assets/ses/oyunlar/tankAtes.mp3",
   oyuncakEz: ["assets/ses/oyunlar/oyuncakEz1.mp3", "assets/ses/oyunlar/oyuncakEz2.mp3"],
   metalCarp: ["assets/ses/oyunlar/metalCarp1.mp3", "assets/ses/oyunlar/metalCarp2.mp3"],
   kumKaz: ["assets/ses/oyunlar/kumKaz1.mp3", "assets/ses/oyunlar/kumKaz2.mp3"],
-  kepceDolu: "assets/ses/oyunlar/kepceDolu.mp3", kumDok: "assets/ses/oyunlar/kumDok.mp3",
-  bisikletPedal: "assets/ses/oyunlar/bisikletPedal.ogg",
-  gazeteAt: ["assets/ses/oyunlar/gazeteAt1.mp3", "assets/ses/oyunlar/gazeteAt2.mp3"],
-  gazeteTeslim: "assets/ses/oyunlar/gazeteTeslim.mp3",
-  camKir: ["assets/ses/oyunlar/camKir1.mp3", "assets/ses/oyunlar/camKir2.mp3"],
-  kopekHav: "assets/ses/oyunlar/kopekHav.mp3", kagitAl: "assets/ses/oyunlar/kagitAl.mp3",
-  suSikma: "assets/ses/oyunlar/suSikma.ogg", yanginAlarm: "assets/ses/oyunlar/yanginAlarm.mp3",
-  suDoldur: "assets/ses/oyunlar/suDoldur.mp3", atesSondu: "assets/ses/oyunlar/atesSondu.mp3", binaYandi: "assets/ses/oyunlar/binaYandi.mp3",
-  sumoGong: "assets/ses/oyunlar/sumoGong.mp3", hamleAtil: "assets/ses/oyunlar/hamleAtil.mp3", asagiDus: "assets/ses/oyunlar/asagiDus.mp3",
-  cimBic: ["assets/ses/oyunlar/cimBic1.mp3", "assets/ses/oyunlar/cimBic2.mp3", "assets/ses/oyunlar/cimBic3.mp3"],
+  kepceDolu: "assets/ses/oyunlar/kepceDolu.mp3", kumDok: "assets/ses/oyunlar/kumDok.mp3", asagiDus: "assets/ses/oyunlar/asagiDus.mp3",
   ipAdim: ["assets/ses/oyunlar/ipAdim1.mp3", "assets/ses/oyunlar/ipAdim2.mp3"],
-  hafizaNota1: "assets/ses/oyunlar/hafizaNota1.mp3", hafizaNota2: "assets/ses/oyunlar/hafizaNota2.mp3", hafizaNota3: "assets/ses/oyunlar/hafizaNota3.mp3",
-  hafizaHata: "assets/ses/oyunlar/hafizaHata.mp3",
   parkTamam: "assets/ses/oyunlar/parkTamam.mp3",
-  penceIn: "assets/ses/oyunlar/penceIn.mp3",
-  pelusTut: ["assets/ses/oyunlar/pelusTut1.mp3", "assets/ses/oyunlar/pelusTut2.mp3"],
-  odulBirak: "assets/ses/oyunlar/odulBirak.mp3",
-  superZipla: "assets/ses/oyunlar/superZipla.mp3", bulutPuf: "assets/ses/oyunlar/bulutPuf.mp3",
   bowlingAt: "assets/ses/oyunlar/bowlingAt.mp3",
   lobutDevril: ["assets/ses/oyunlar/lobutDevril1.mp3", "assets/ses/oyunlar/lobutDevril2.mp3"],
-  tirmanAdim: ["assets/ses/oyunlar/tirmanAdim1.mp3", "assets/ses/oyunlar/tirmanAdim2.mp3", "assets/ses/oyunlar/tirmanAdim3.mp3"],
-  kayaUyar: "assets/ses/oyunlar/kayaUyar.mp3", kayaSek: "assets/ses/oyunlar/kayaSek.mp3", kayaCarp: "assets/ses/oyunlar/kayaCarp.mp3",
-  blokKoy: ["assets/ses/oyunlar/blokKoy1.mp3", "assets/ses/oyunlar/blokKoy2.mp3"],
-  blokKes: "assets/ses/oyunlar/blokKes.mp3", kuleYikil: "assets/ses/oyunlar/kuleYikil.mp3",
   hokeyVur: ["assets/ses/oyunlar/hokeyVur1.mp3", "assets/ses/oyunlar/hokeyVur2.mp3"],
   hokeyBant: "assets/ses/oyunlar/hokeyBant.mp3", tokmakKay: "assets/ses/oyunlar/tokmakKay.mp3",
   masaGol: "assets/ses/oyunlar/masaGol.mp3", masaGolYeme: "assets/ses/oyunlar/masaGolYeme.mp3",
-  yilanYe: ["assets/ses/oyunlar/yilanYe1.mp3", "assets/ses/oyunlar/yilanYe2.mp3"],
-  yilanTisla: ["assets/ses/oyunlar/yilanTisla1.mp3", "assets/ses/oyunlar/yilanTisla2.mp3"],
-  kuyrukKop: "assets/ses/oyunlar/kuyrukKop.mp3",
   kamyonFren: "assets/ses/oyunlar/kamyonFren.mp3", bolumTamam: "assets/ses/oyunlar/bolumTamam.mp3",
-  penceTut: "assets/ses/oyunlar/penceTut.mp3", penceTur: "assets/ses/oyunlar/penceTur.mp3",
-  kuleMukemmel: "assets/ses/oyunlar/kuleMukemmel.mp3",
-  ayKristal: "assets/ses/oyunlar/ayKristal.mp3", kraterSarsinti: "assets/ses/oyunlar/kraterSarsinti.mp3",
-  sorfTopla: "assets/ses/oyunlar/sorfTopla.mp3",
+  ayKristal: "assets/ses/oyunlar/ayKristal.mp3",
   aracCarp: ["assets/ses/oyunlar/aracCarp1.mp3", "assets/ses/oyunlar/aracCarp2.mp3"],
-  ufoSes: "assets/ses/oyunlar/ufoSes.ogg", ufoAtes: "assets/ses/oyunlar/ufoAtes.mp3", uzayGuc: "assets/ses/oyunlar/uzayGuc.mp3",
-  trenCuf: "assets/ses/oyunlar/trenCuf.ogg", trenDuduk: "assets/ses/oyunlar/trenDuduk.mp3",
-  vagonEkle: "assets/ses/oyunlar/vagonEkle.mp3", vagonKop: "assets/ses/oyunlar/vagonKop.mp3",
   uzayMotor: "assets/ses/oyunlar/uzayMotor.ogg",
-  lazerAtes: ["assets/ses/oyunlar/lazerAtes1.mp3", "assets/ses/oyunlar/lazerAtes2.mp3"],
-  goktasiKir: "assets/ses/oyunlar/goktasiKir.mp3", uzayHasar: "assets/ses/oyunlar/uzayHasar.mp3",
-  dalgaDongu: "assets/ses/oyunlar/dalgaDongu.ogg",
-  sorfZipla: "assets/ses/oyunlar/sorfZipla.mp3", suyaInis: "assets/ses/oyunlar/suyaInis.mp3", dalgaCarp: "assets/ses/oyunlar/dalgaCarp.mp3",
   denizaltiMotor: "assets/ses/oyunlar/denizaltiMotor.ogg",
-  inciAl: "assets/ses/oyunlar/inciAl.mp3", suAltiCarp: "assets/ses/oyunlar/suAltiCarp.mp3", mayinPatla: "assets/ses/oyunlar/mayinPatla.mp3",
-  taksiKorna: "assets/ses/oyunlar/taksiKorna.mp3", yolcuBin: "assets/ses/oyunlar/yolcuBin.mp3", kasaPara: "assets/ses/oyunlar/kasaPara.mp3",
-  balonAlev: "assets/ses/oyunlar/balonAlev.ogg",
-  ayZipla: "assets/ses/oyunlar/ayZipla.mp3", ayInis: "assets/ses/oyunlar/ayInis.mp3",
-  agAt: "assets/ses/oyunlar/agAt.mp3",
-  balikTut: ["assets/ses/oyunlar/balikTut1.mp3", "assets/ses/oyunlar/balikTut2.mp3"]
+  inciAl: "assets/ses/oyunlar/inciAl.mp3", suAltiCarp: "assets/ses/oyunlar/suAltiCarp.mp3", mayinPatla: "assets/ses/oyunlar/mayinPatla.mp3"
 };
 const SES_MODLARI = ["all", "effects", "mute"], SES_MOD_ANAHTAR = "ig_audio_mode";
 let sesModu = SES_MODLARI[0];
@@ -4439,7 +4377,8 @@ function yeniOrtam(o) {
   return yeniAmbiyanslar.get(ayar.ortam);
 }
 const fpsKollar = fpsKollarKur(O);
-const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...park(O), ...ip(O),
+O.ekipman = fpsEkipmanKur(THREE);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
+const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...park(O), ...ip(O),
   ...geceKorku(O), ...havaOperasyonlari(O)];
 // Koşu patikasının kenarına ortak ağaçlar (cevre.js) eklenir: kaya, eğrelti, kütük ve harabelerle birlikte orman
 { const C = O.cevre; SUS.push(C.yaprakAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.camAgacGeo()); }

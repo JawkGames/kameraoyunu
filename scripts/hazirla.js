@@ -16,7 +16,7 @@ if (adim === "www") {
   const www = path.join(kok, "www");
   fs.rmSync(www, { recursive: true, force: true });
   fs.mkdirSync(www);
-  for (const f of ["index.html", "fps-kollar.js", "fps-lamba.js", "sovalye.js", "cevre.js", "kaplama.js", "atmosfer.js", "asinma-dokulari.js", "grafik-kalite.js", "sunum-gorsel.js", "yeni-portfoy.js", "gece-korku.js", "hava-operasyonlari.js", "gerilim-ambiyans.js", "legacy-dekor.js", "manzara-dekoru.js", "spor-dokulari.js", "yaris-sehir.js", "oyunlar.js", "oyunlar2.js", "ikili.js", "dusman.js", "vucut.js", "efekt.js", "okcu.js", "tank.js", "saklambac.js", "yeniOrtak.js", "kepce.js", "ip.js", "park.js", "bowling.js", "hokey.js", "denizalti.js", "gokart.js", "poz-isci.js", "cocuk.js", "gercekci.js", "nesne.js"]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
+  for (const f of ["index.html", "fps-kollar.js", "fps-ekipman.js", "fps-lamba.js", "sovalye.js", "cevre.js", "kaplama.js", "atmosfer.js", "asinma-dokulari.js", "grafik-kalite.js", "sunum-gorsel.js", "yeni-portfoy.js", "gece-korku.js", "hava-operasyonlari.js", "gerilim-ambiyans.js", "legacy-dekor.js", "manzara-dekoru.js", "spor-dokulari.js", "yaris-sehir.js", "oyunlar.js", "oyunlar2.js", "ikili.js", "dusman.js", "vucut.js", "efekt.js", "tank.js", "yeniOrtak.js", "kepce.js", "ip.js", "park.js", "bowling.js", "hokey.js", "denizalti.js", "gokart.js", "poz-isci.js", "cocuk.js", "gercekci.js", "nesne.js"]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
   const eskiKapaklar = path.join(kok, "assets", "ikon");
   fs.cpSync(path.join(kok, "assets"), path.join(www, "assets"), { recursive: true,
     filter: dosya => dosya !== eskiKapaklar }); // v0.10+ menüsü vektör çizimlerini kullanır; eski ~9 MB arşivi paketleme

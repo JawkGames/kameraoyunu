@@ -406,30 +406,6 @@ export default function havaOperasyonlari(O) {
       arch.add(ag(l,false,markerMaterial));arch.position.set(x,y,z);g.add(arch);return arch;
     });
   }
-  function suit(color){
-    const pkg=new THREE.Group(),l=[];
-    const wing=(side)=>{
-      const b=new THREE.BufferGeometry(), xyz=[];
-      const c=[[0,.15,1.04],[side*1.34,.14,.48],[side*1.16,-.02,-.12],[side*.24,-.10,-1.02],[side*.37,.03,.06]];
-      for(let i=0;i<3;i++){const a=c[i],d=c[i+1];xyz.push(...a,...d,...c[4],...a,...c[4],...d);}
-      b.setAttribute("position",new THREE.Float32BufferAttribute(xyz,3));b.computeVertexNormals();return b;
-    };
-    const frame=[];
-    for(const s of [-1,1]){
-      l.push(p(wing(s),s===1?new THREE.Color(color).lerp(new THREE.Color(0x7f5c46),.48).getHex():0x53514b,0,0,0));
-      cyl(frame,color,s*.51,.151,.555,s*1.34,.146,.474,.073);
-      cyl(frame,GRAPH,s*.14,.144,.62,s*.53,.15,.55,.069);
-      cyl(frame,color,s*1.19,.052,-.045,s*.47,.012,-.72,.046);
-      cyl(frame,PAPER,s*.99,.018,.14,s*.34,-.06,-.82,.026);
-      cyl(frame,GRAPH,s*.12,-.03,.16,s*.25,-.09,-.96,.094);
-    }
-    kureL(frame,0x303637,0,.12,.34,.24,.17,.48,14);
-    kureL(frame,0x474744,0,.19,.91,.146,.138,.197,12);
-    kureL(frame,0x88918a,0,.18,1.036,.105,.092,.047,9);
-    kutu(frame,0x857663,0,.30,.23,.29,.13,.37);
-    pkg.add(ag(l,false,terrain),ag(frame,true,terrain));return pkg;
-  }
-
   const STYLES={
     swing:{id:"aglasalinis",name:"Ağla Salınış",race:"Ağla Salınış Yarışı",length:76, hint:"Eller yukarı: halatı kancaya tak. İndir: ivmeyle sonraki çatıya atıl. Yana eğil: hizalan. Klavye: W/↑ halat, A D/← → yön.", emoji:"↗", fov:68},
     heli:{id:"helikurtarma",name:"Helikopter Kurtarma",race:"Helikopter Kurtarma Yarışı",length:114, hint:"Yumruklarla yana, sağ el daha yüksekken ileri, sol el daha yüksekken geri git. İki eli birlikte kaldırıp indirerek yüksekliği ayarla. Hedefin üstünde sabitken kolları yana açıp vinci tut. Klavye: oklar veya WASD, Q/E ya da U/O yükseklik, Boşluk/Enter vinç.",emoji:"🚁",fov:65},
@@ -501,7 +477,7 @@ export default function havaOperasyonlari(O) {
     const initial=(s)=>{const i=s.i;
       Object.assign(s,{x:kind==="swing"?roofX(0):0,z:kind==="heli"?-4:0,y:kind==="swing"?roofHeights[0]+.31:kind==="heli"?5:59,
         vx:0,vy:0,vz:kind==="heli"?0:kind==="wing"?12:7,score:0,done:false,checkpoint:0,lastAnchor:-1,snap:null,
-        winch:0,condition:"",target:0,airoff:0,lean:0,hand:.48,shift:0,open:false,cam:0,holdPrev:false,grace:0,bank:0});
+        winch:0,condition:"",target:0,airoff:0,lean:0,fren:0,hand:.48,shift:0,open:false,cam:0,holdPrev:false,grace:0,bank:0});
       s.cable.mesh.visible=false;
       s.markerMesh.visible=false;
       s.anchors?.forEach(o=>o.visible=true);
@@ -614,6 +590,7 @@ export default function havaOperasyonlari(O) {
       s.y=damp(s.y,59-.156*s.z+s.airoff,3.8,dt);
       s.vy=damp(s.vy,(s.y-prevY)/Math.max(dt,1/240),5,dt);
       s.bank=damp(s.bank,in_.x*.37,4.5,dt);
+      s.fren=damp(s.fren||0,in_.hold?1:in_.dive?-1:0,6,dt);
       while(s.target<gates.length&&s.z>=gates[s.target].z){
         const q=gates[s.target],hit=Math.hypot(s.x-q.x,s.y-q.y)<2.95;
         if(hit){s.score+=45;O.cal("halka",.58,.86+s.target*.018);}
@@ -653,9 +630,10 @@ export default function havaOperasyonlari(O) {
             s.markerMesh.rotation.x=-PI/2;s.markerMesh.scale.setScalar(1+Math.sin(O.zaman()*2)*.044);
           }
         } else s.visual.rotation.set(clamp(-s.vy*.049,-.23,.24),Math.atan2(s.vx,Math.max(1,s.vz))*.89,s.bank);
-        const camera=views[s.i], dx=kind==="heli"?0:s.vx*.23;
-        camera.poz.set(x-dx,y+(kind==="heli"?6.7:kind==="wing"?3.2:3.5),z-(kind==="heli"?12:kind==="wing"?10.2:8.8));
-        camera.bak.set(x+dx,y+(kind==="heli"?-3:kind==="wing"?-.9:1.4),z+(kind==="heli"?12:kind==="wing"?15:11));
+        const camera=views[s.i];
+        if(kind==="heli"){camera.poz.set(x,y+6.7,z-12);camera.bak.set(x,y-3,z+12);}
+        else if(kind==="wing"){camera.poz.set(x,y+.3,z);camera.bak.set(x+s.vx*.35,y-.9,z+12);}      // paraşütteki pilotun gözü
+        else {const goz=y+1.63;camera.poz.set(x,goz,z+.12);camera.bak.set(x+s.vx*.25,goz+(s.snap?1.1:-.3),z+10);}      // salınan oyuncunun gözü
       }
       O.hPoz.copy(views[0].poz);O.hBak.copy(views[0].bak);
       if(two){
@@ -669,13 +647,16 @@ export default function havaOperasyonlari(O) {
     }
     return {
       id,esi:two?cfg.id:undefined,ad:two?cfg.race:cfg.name,ikiKisi:two,elSerbest:true,elGerek:true,ipucu:cfg.hint,
+      fpsPoz:i=>{const s=players[i];return kind==="wing"&&s?O.ekipman.parasut.poz(s.fren||0,s.bank/.37,O.zaman()):undefined;},
       ogretici:kind==="swing"?[{tr:"Elleri yukarı kaldır: halata tutun",a:PZ.yukari,b:PZ.yukari,efekt:"↗",sonuc:"İndirince ivmeyle ileri uçarsın"}]:kind==="wing"?[{tr:"Vücudunu yana yatır: uçuşu yönlendir",a:PZ.direL,b:PZ.direR,efekt:"◈",sonuc:"Eller yukarı hava frenini açar"}]:[{tr:"Kolları yana aç: vinci indir",a:O.PZ.yana,b:O.PZ.yana,efekt:"🚁",sonuc:"İşaretin tam üstünde bir süre sabit dur"}],
       kur(){
         g=grupYap();players=[];views=[];
         for(let i=0;i<n;i++){
           const laneX=lane(i),world=new THREE.Group();
           world.position.x=laneX;g.add(world);
-          const model=kind==="swing"?avatar(i):kind==="heli"?helicopter(O.boya(i)):{g:suit(two?O.boya(i):RED)};
+          const model=kind==="swing"?avatar(i):kind==="heli"?helicopter(O.boya(i)):{g:new THREE.Group()};
+          // Salınış ve yamaç paraşütü birinci şahıstır: oyuncunun gövdesi çizilmez, kamera başındadır (eller ve paraşüt kamera önünde)
+          model.g.visible=kind==="heli";
           const target=kind==="heli"?helipadWorld(world):null,anchors=kind==="wing"?cliffWorld(world):null;
           if(kind==="swing")city(world);
           const markerMesh=new THREE.Mesh(new THREE.TorusGeometry(kind==="heli"?2.05:.75,.055,8,36),new THREE.MeshBasicMaterial({color:GATE}));
