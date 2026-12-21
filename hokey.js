@@ -187,7 +187,8 @@ export default function hokeyKur(O) {
       if (bot) bot.g.position.set(bot.x, 0, bot.z);
       disk.position.y = 0.01;
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => oyuncuDurus(q, ks[i], i ? ks[i].D : O.D));
-      ks.forEach((s, i) => { const y = yon(i); kamB[i].poz.set(s.x * 0.35, 6.2, -y * (GZ + 5.2)); kamB[i].bak.set(s.x * 0.2, -0.4, y * 1.2); });
+      // Birinci şahıs: masanın başında, kendi tokmağının arkasında ayakta
+      ks.forEach((s, i) => { const y = yon(i); kamB[i].poz.set(s.x * 0.55, 2.7, -y * (GZ + 1.5)); kamB[i].bak.set(s.x * 0.3, -0.35, y * 1.8); });
       if (!iki) { O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); }
       else { O.hPoz.set(10.9, 10.9, 0); O.hBak.set(0, 0, 0); O.ikiTakip({ x: ks[0].x, z: ks[0].z }, { x: ks[1].x, z: ks[1].z }, { y: 6.2, geri: 5, ileri: 4, hep: true, bol: true, kameralar: kamB }); }
     }

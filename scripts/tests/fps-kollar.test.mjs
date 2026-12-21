@@ -12,7 +12,7 @@ function cizerYap(en=804,boy=452) {
 }
 test('araçta, menüde ve kendi el ekipmanı olan modlarda kol katmanı çizilmez',()=>{
   const fps=fpsKollarKur({THREE}),r=cizerYap();
-  for(const id of ['gokart','taksi2','boks','sovalye','uzay2','tank'])
+  for(const id of ['gokart','park2','boks','sovalye','okcu','tank'])
     assert.equal(fps.ciz(r,{id},'oyun',{},1),false);
   assert.equal(fps.ciz(r,{id:'kosu'},'menu',{},1),false);
   assert.equal(r.agirlik,0);

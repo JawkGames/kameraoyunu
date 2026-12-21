@@ -434,8 +434,6 @@ import { yeniGorev, yeniSoz } from "./yeni-portfoy.js";
 import { GERILIM_SES_YOL, gerilimAmbiyans } from "./gerilim-ambiyans.js";
 import geceKorku from "./gece-korku.js";
 import havaOperasyonlari from "./hava-operasyonlari.js";
-import limanAtolye from "./liman-atolye.js";
-import servisGorevleri from "./servis-gorevleri.js";
 import sovalyeKur from "./sovalye.js";
 import { fpsKollarKur } from "./fps-kollar.js";
 import atmosferKur from "./atmosfer.js";
@@ -447,30 +445,12 @@ import { nesneKur } from "./nesne.js";
 import oyunlariKur from "./oyunlar.js";
 import saklambac from "./saklambac.js";
 import kepce from "./kepce.js";
-import gazete from "./gazete.js";
-import itfaiye from "./itfaiye.js";
-import sumo from "./sumo.js";
-import cim from "./cim.js";
-import ucurtma from "./ucurtma.js";
 import ip from "./ip.js";
-import hafiza from "./hafiza.js";
 import park from "./park.js";
-import pence from "./pence.js";
-import ziplama from "./ziplama.js";
 import bowling from "./bowling.js";
-import tirmanis from "./tirmanis.js";
-import kule from "./kule.js";
 import hokey from "./hokey.js";
-import tren from "./tren.js";
-import yilan from "./yilan.js";
-import uzay from "./uzay.js";
-import sorf from "./sorf.js";
 import denizalti from "./denizalti.js";
-import taksi from "./taksi.js";
-import balon from "./balon.js";
 import gokart from "./gokart.js";
-import ay from "./ay.js";
-import tekne from "./tekne.js";
 import oyunlar2Kur from "./oyunlar2.js";
 import cocukKit from "./cocuk.js";
 import menuKapagi, { fotoKapakKonumu } from "./assets/ui/kart-kapak.js";
@@ -502,7 +482,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.27";
+const SURUM = "0.28";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -4459,8 +4439,8 @@ function yeniOrtam(o) {
   return yeniAmbiyanslar.get(ayar.ortam);
 }
 const fpsKollar = fpsKollarKur(O);
-const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...yilan(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O),
-  ...geceKorku(O), ...havaOperasyonlari(O), ...limanAtolye(O), ...servisGorevleri(O)];
+const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...park(O), ...ip(O),
+  ...geceKorku(O), ...havaOperasyonlari(O)];
 // Koşu patikasının kenarına ortak ağaçlar (cevre.js) eklenir: kaya, eğrelti, kütük ve harabelerle birlikte orman
 { const C = O.cevre; SUS.push(C.yaprakAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.yaprakAgacGeo(), C.camAgacGeo(), C.camAgacGeo()); }
 const teklerMenu = TUM_OYUNLAR.filter(o=>!o.ikiKisi && !o.gizli);

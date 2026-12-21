@@ -5,11 +5,6 @@ export const YENI_GOREVLER = Object.freeze({
   aglasalinis:        {tema:"cati",   ortam:"cati",     guc:.58, puan:[40,120,250]},
   helikurtarma:       {tema:"deniz",  ortam:"cati",     guc:.35, puan:[75,225,450]},
   yamac:              {tema:"dag",   ortam:"cati",     guc:.65, puan:[45,180,360]},
-  limanvinci:         {tema:"sahilsis", altGorunur:false, ortam:"liman",  guc:.62, puan:[15,35,55]},
-  ayirmahatti:        {tema:"hangar", ortam:"liman",    guc:.42, puan:[20,60,118]},
-  cephebakimi:        {tema:"sehir", altGorunur:false,  ortam:"cati",     guc:.44, puan:[200,400,600]},
-  fenernobeti:        {tema:"sahilsis", altGorunur:false, ortam:"fener",  guc:.75, puan:[100,275,475]},
-  pitservisi:         {tema:"atolye", ortam:"liman",    guc:.36, puan:[75,175,275]},
 });
 export const yeniGorev = id => YENI_GOREVLER[String(id ?? "").replace(/2$/, "")];
 
