@@ -440,9 +440,10 @@ export default function geceKorku(O) {
       !!(O.tus[ok]||O.tus[hf]||O.tus[hf.toUpperCase()]);
     function kumanda(s,i,dt) {
       const g=Number(tusBas('ArrowUp','w',i))-Number(tusBas('ArrowDown','s',i));
-      let d=Number(tusBas('ArrowRight','d',i))-Number(tusBas('ArrowLeft','a',i));
+      // +Z'ye bakarken pozitif dünya açısı ekranda sola döner.
+      const don=Number(tusBas('ArrowLeft','a',i))-Number(tusBas('ArrowRight','d',i));
       const hizli=klinik&&(iki?(i===0?O.tus.q:O.tus.End):!!O.tus.Shift);
-      if(g||d)return [g,d,hizli];
+      if(g||don)return [g,don,hizli];
       if(O.kameraKontrol()){
         s.kam=Math.max(0,s.kam-dt);
         if(s.kam>0)return [kis((s.ad-.12)/1.30,0,1),-s.egim,s.ad>1.86];
@@ -451,7 +452,7 @@ export default function geceKorku(O) {
       const q=O.isaretci;
       if(q?.basili && (!iki || Number(q.x>=.5)===i)) {
         const x=iki?(q.x*2)%1:q.x;
-        if(x<.35||x>.65)d=x<.35?-.81:.81;
+        const d=x<.35?.81:x>.65?-.81:0;
         return [d?0:q.y>.77?-.60:1,d,klinik&&q.y<.25];
       }
       return [0,0,false];
