@@ -365,8 +365,8 @@ export default function labirentKur(O) {
       s.lamba.x = kis((lx + 0.25) / 0.9, -1, 1); s.lamba.y = kis((ly + 0.55) / 1.1, -1, 1);
     }
     if (R?.g > 0.3) {      // sağ el: öne uzatınca imleç (bilek omuza göre ekran konumu)
-      const k = (R.x - R.sx) / gen, vv = (R.sy - R.y) / (gen * oran), uz = R.z && R.sz ? (R.sz - R.z) / gen : 0;
-      s.el.var = vv > -0.85 || uz > 0.9;
+      const k = (R.x - R.sx) / gen, vv = (R.sy - R.y) / (gen * oran);
+      s.el.var = true;      // el doğrudan oyuncunun sağ eline bağlı: görünürken hep ekranda, nereye giderse oraya
       s.el.gx = kis(0.25 + k * 0.8, -0.95, 0.95); s.el.gy = kis(-0.05 + vv * 0.6, -0.95, 0.9);
     } else s.el.var = false;
   }

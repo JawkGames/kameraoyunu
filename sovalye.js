@@ -13,7 +13,11 @@ export default function sovalyeKur(O) {
   let grup, fpsGrup, kilicGrup, kalkanGrup, dusmanlar = [], alevler = [], isiklar = [];
   let can = 100, skor = 0, kombo = 0, dalga = 1, kesilen = 0, sure = 0, dogmaT = 0;
   let kalkanAcik = false, savurma = { t: 0, yon: 0, vurdu: false };
-  let oncekiEl = { sx: 0.5, sy: 0.5, lx: 0.5, ly: 0.5, hazir: false };
+  // Kamera: kılıç sağ ele, kalkan sol ele doğrudan bağlı (ElHedef: bilek omuza göre, oyuncunun gövde genişliğiyle ölçeklenir).
+  // Vuruş yalnız kılıç namlusu askere gerçekten değerken ve namlu ucu savrulurken sayılır (namluTara).
+  const elHedef = { sag: null, sol: null }, _a = new THREE.Vector3(), _b = new THREE.Vector3();
+  let ucOnce = null, savurSesT = 0;
+  const VURUS_HIZ = 3.2, NAMLU_R = 0.36, DUR_Z = 0.95;      // m/sn namlu ucu hızı, askerin gövde yarıçapı + namlu payı, askerin durduğu z
   let bitti = false;
 
   const ZIRH_RENK = [0x4c5259, 0x5d574f, 0x3f474e];
@@ -252,33 +256,43 @@ export default function sovalyeKur(O) {
     O.cal("hokeyVur", 0.72, yon === 0 ? 0.85 : 1.05);
   }
 
-  function darbeKontrol() {
-    let vurulan = 0;
+  // Bir askere kılıç değdi: hasar, geri itme, puan
+  function askerVur(d) {
+    d.can -= 1; d.sersem = 0.35; d.z -= 1.35; d.vurT = 0.4;
+    O.parAt(d.x, 1.35, d.z + 1.35, 12, 0xffd27a, 4.5, 0.11);
+    O.cal("aracCarp", 0.62, 1.25 + Math.random() * 0.2);
+    O.sarsinti(0.18);
+    if (d.can <= 0) {
+      d.durum = "olu"; d.t = 0;
+      kesilen++; kombo++;
+      skor += 25 + Math.min(50, kombo * 5);
+      if (kesilen % 5 === 0) dalga++;
+      O.cal("nakavt", 0.55, 1.1);
+    } else if (d.durum === "hazirlan") { d.durum = "yuru"; d.t = 0; }
+  }
+  // Namlu boyunca 9 nokta: savrulurken (uç hızı VURUS_HIZ üstü) gövdesine değen her asker bir kez vurulur
+  function namluTara(dt) {
+    kilicGrup.updateWorldMatrix(true, false);
+    const uc = kilicGrup.localToWorld(_b.set(0, 1.4, 0.02));
+    const hiz = ucOnce ? uc.distanceTo(ucOnce) / Math.max(dt, 1e-3) : 0;
+    ucOnce = (ucOnce || new THREE.Vector3()).copy(uc);
+    savurSesT -= dt;
+    if (hiz > VURUS_HIZ * 1.3 && savurSesT <= 0 && savurma.t <= 0) { O.cal("hokeyVur", 0.55, 1); savurSesT = 0.35; }      // elle savurma sesi
+    if (hiz < VURUS_HIZ) return;
     for (const d of dusmanlar) {
-      if (d.durum === "olu") continue;
-      if (d.z > -3.6 && d.z < 2.2) {
-        // Yön toleransı geniş ama doğru yön kritik hasar verir
-        const hizali = savurma.yon === 0 || (savurma.yon < 0 && d.x <= 0.9) || (savurma.yon > 0 && d.x >= -0.9);
-        if (!hizali && Math.abs(d.x) > 1.2) continue;
-        d.can -= 1;
-        d.sersem = 0.35;
-        d.z -= 1.35;
-        vurulan++;
-        O.parAt(d.x, 1.35, d.z, 12, 0xffd27a, 4.5, 0.11);
-        O.cal("aracCarp", 0.62, 1.25 + Math.random() * 0.2);
-        O.sarsinti(0.18);
-        if (d.can <= 0) {
-          d.durum = "olu"; d.t = 0;
-          kesilen++; kombo++;
-          skor += 25 + Math.min(50, kombo * 5);
-          if (kesilen % 5 === 0) dalga++;
-          O.cal("nakavt", 0.55, 1.1);
-        } else {
-          if (d.durum === "hazirlan") { d.durum = "yuru"; d.t = 0; }
-        }
+      if (d.durum === "olu" || d.vurT > 0) continue;
+      for (let i = 0; i <= 8; i++) {
+        kilicGrup.localToWorld(_a.set(0, 0.25 + i * 0.145, 0.02));
+        if (_a.y > 0.3 && _a.y < 2.0 && Math.hypot(_a.x - d.x, _a.z - d.z) < NAMLU_R) { askerVur(d); break; }
       }
     }
-    if (vurulan === 0) kombo = 0;
+  }
+  // Kamerada elin yeri (fpsGrup yerel): bilek omuza göre; dirsek-bilek çizgisi namlunun eğimi
+  function elYeri(h, yon, gen, oran) {
+    if (!h || h.g < 0.4) return null;
+    const k = (h.x - h.sx) / gen * yon, vv = (h.sy - h.y) / (gen * oran), on = h.z && h.ez ? sinirla((h.ez - h.z) / gen, 0, 1.2) : 0;
+    const fx = h.x - h.ex, fy = (h.ey - h.y) * oran;
+    return { x: yon * (0.3 + k * 0.42), y: sinirla(-0.12 + vv * 0.3, -0.56, 0.4), z: -0.62 - on * 0.3, egim: Math.atan2(fx, Math.max(0.02, fy)), on, kalk: vv };
   }
 
   function hudYaz() {
@@ -290,11 +304,11 @@ export default function sovalyeKur(O) {
     ad: "Şövalye Kılıcı",
     elSerbest: true,
     elGerek: true,
-    ipucu: "Sağ/sol kolunu savurarak gelen ortaçağ askerlerini kılıçla kes! Sol elini göğsüne/yukarı kaldırıp kalkanla saldırıları engelle. Klavye: A/D/W kes, S kalkan.",
+    ipucu: "Kılıç sağ elinde, kalkan sol elinde: elin nereye giderse onlar da gider. Kılıcı askere değdirerek savur. Sol elini göğsüne kaldırınca kalkan saldırıyı engeller.",
     ogretici: [
-      { tr: "Elini sağa veya sola savur: kılıç darbesi", a: PZ.onde, b: PZ.direR, efekt: "⚔️", sonuc: "Yaklaşan şövalyeleri kesersin" },
+      { tr: "Sağ elini askere doğru savur: kılıç darbesi", a: PZ.onde, b: PZ.direR, efekt: "⚔️", sonuc: "Yaklaşan şövalyeleri kesersin" },
       { tr: "Elini yukarıdan aşağı indir: ağır darbe", a: PZ.yukari, b: PZ.onde, efekt: "💥", sonuc: "Zırhlı askerlerin savunmasını kırar" },
-      { tr: "İki elini göğsünde/yüzünde topla: çelik kalkan", a: PZ.onde, b: PZ.yukari, efekt: "🛡️", sonuc: "Düşman kılıcını engelleyip sersemletirsin" }
+      { tr: "Sol elini göğsüne kaldır: çelik kalkan", a: PZ.onde, b: PZ.yukari, efekt: "🛡️", sonuc: "Düşman kılıcını engelleyip sersemletirsin" }
     ],
     kur() {
       grup = grupYap();
@@ -310,7 +324,7 @@ export default function sovalyeKur(O) {
       dusmanlar = [];
       can = 100; skor = 0; kombo = 0; dalga = 1; kesilen = 0; sure = 0; dogmaT = 0.6;
       kalkanAcik = false; savurma = { t: 0, yon: 0, vurdu: false };
-      oncekiEl.hazir = false; bitti = false;
+      elHedef.sag = elHedef.sol = null; ucOnce = null; bitti = false;
       O.fov(64);
       O.hPoz.set(0, 1.72, 2.85);
       O.hBak.set(0, 1.52, -4.5);
@@ -337,6 +351,7 @@ export default function sovalyeKur(O) {
 
       // Klavye kontrolleri (kamera yokken veya ek olarak)
       if (!O.kameraKontrol()) {
+        elHedef.sag = elHedef.sol = null;
         kalkanAcik = !!(O.tus.s || O.tus.ArrowDown);
         if (O.tus.a || O.tus.ArrowLeft) kilicSavur(-1);
         else if (O.tus.d || O.tus.ArrowRight) kilicSavur(1);
@@ -348,7 +363,6 @@ export default function sovalyeKur(O) {
         savurma.t -= dt;
         const p_ = 1 - Math.max(0, savurma.t / 0.34);
         const yay = Math.sin(p_ * PI);
-        if (!savurma.vurdu && p_ >= 0.38) { savurma.vurdu = true; darbeKontrol(); }
         if (savurma.yon === 0) {
           kilicGrup.position.set(0.18, -0.10 - yay * 0.32, -0.82 - yay * 0.45);
           kilicGrup.rotation.set(-0.25 - yay * 1.45, 0.05, 0.05);
@@ -357,6 +371,12 @@ export default function sovalyeKur(O) {
           kilicGrup.position.set(0.32 * y - y * yay * 0.82, -0.26, -0.82 - yay * 0.42);
           kilicGrup.rotation.set(-0.45 - yay * 0.65, y * (0.3 - yay * 1.65), y * (0.35 + yay * 0.95));
         }
+      } else if (elHedef.sag) {      // kamera: kılıç sağ ele doğrudan bağlı
+        const e = elHedef.sag, y = us(dt, 22);
+        kilicGrup.position.lerp(_a.set(e.x, e.y, e.z), y);
+        kilicGrup.rotation.x += (-0.45 - e.on * 0.7 - kilicGrup.rotation.x) * y;
+        kilicGrup.rotation.y += (0.1 - kilicGrup.rotation.y) * y;
+        kilicGrup.rotation.z += (sinirla(-e.egim, -1.6, 1.6) - kilicGrup.rotation.z) * y;
       } else {
         const nefes = Math.sin(zm * 2.8) * 0.014;
         kilicGrup.position.lerp(new THREE.Vector3(0.42, -0.34 + nefes, -0.78), us(dt, 14));
@@ -366,9 +386,13 @@ export default function sovalyeKur(O) {
       }
 
       // Kalkan pozisyonu
-      const kHedef = kalkanAcik ? new THREE.Vector3(-0.14, -0.12, -0.58) : new THREE.Vector3(-0.46, -0.34, -0.72);
-      kalkanGrup.position.lerp(kHedef, us(dt, 16));
+      const kHedef = elHedef.sol ? _a.set(elHedef.sol.x, elHedef.sol.y + 0.12, elHedef.sol.z + 0.06)      // kamera: kalkan sol ele bağlı
+        : kalkanAcik ? _a.set(-0.14, -0.12, -0.58) : _a.set(-0.46, -0.34, -0.72);
+      kalkanGrup.position.lerp(kHedef, us(dt, elHedef.sol ? 22 : 16));
       kalkanGrup.rotation.y += ((kalkanAcik ? 0.08 : 0.42) - kalkanGrup.rotation.y) * us(dt, 16);
+
+      dusmanlar.forEach(d => { d.vurT = Math.max(0, (d.vurT || 0) - dt); });
+      namluTara(dt);
 
       // Düşman doğurma
       dogmaT -= dt;
@@ -400,7 +424,7 @@ export default function sovalyeKur(O) {
           d.x += (0 - d.x) * Math.min(1, dt * 0.45);
           d.g.position.set(d.x, Math.abs(Math.sin(zm * 7 + i)) * 0.05, d.z);
           d.kol.rotation.x = Math.sin(zm * 7 + i) * 0.22;
-          if (d.z >= 0.45) { d.durum = "hazirlan"; d.t = 0; d.vurdu = false; O.cal("boksHazir", 0.6, 0.82); }
+          if (d.z >= DUR_Z) { d.durum = "hazirlan"; d.t = 0; d.vurdu = false; O.cal("boksHazir", 0.6, 0.82); }
         } else if (d.durum === "hazirlan") {
           // Kılıcı yukarı kaldırır — oyuncuya kalkan veya kesme fırsatı verir
           d.kol.rotation.x = sinirla(-d.t * 2.6, -1.65, 0);
@@ -445,30 +469,12 @@ export default function sovalyeKur(O) {
       if (y < 0.34) kilicSavur(0);
       else kilicSavur(x < 0.5 ? -1 : 1);
     },
-    poz(P, dt) {
-      if (!P || !P.var) return;
-      const d = Math.max(0.016, dt || 0.033);
-      const sol = P.sol, sag = P.sag;
-      // İki el göğüs/yüz önünde yakın -> kalkan
-      if (sol?.g > 0.4 && sag?.g > 0.4) {
-        const yakin = Math.hypot(sol.x - sag.x, sol.y - sag.y) < 0.24 && sol.y < P.oy + 0.05 && sag.y < P.oy + 0.05;
-        kalkanAcik = yakin;
-      } else kalkanAcik = false;
-
-      if (sag?.g > 0.4 && sol?.g > 0.4) {
-        if (oncekiEl.hazir) {
-          const vxR = (sag.x - oncekiEl.sx) / d, vyR = (sag.y - oncekiEl.sy) / d;
-          const vxL = (sol.x - oncekiEl.lx) / d, vyL = (sol.y - oncekiEl.ly) / d;
-          const hizR = Math.hypot(vxR, vyR), hizL = Math.hypot(vxL, vyL);
-          const esik = 1.15 / Math.max(0.4, O.has());
-          if (!kalkanAcik && (hizR > esik || hizL > esik)) {
-            const vx = hizR >= hizL ? vxR : vxL, vy = hizR >= hizL ? vyR : vyL;
-            if (vy > Math.abs(vx) * 1.15) kilicSavur(0);
-            else kilicSavur(vx > 0 ? -1 : 1); // ayna kamera yönü
-          }
-        }
-        oncekiEl = { sx: sag.x, sy: sag.y, lx: sol.x, ly: sol.y, hazir: true };
-      }
+    poz(P) {      // iki el doğrudan: sağ bilek kılıcı, sol bilek kalkanı taşır; sol el göğüs hizasına kalkınca kalkan savunur
+      if (!P || !P.var) { elHedef.sag = elHedef.sol = null; return; }
+      const gen = Math.max(P.tgen || P.gen || 0.2, 0.05), oran = P.oran || 1;
+      elHedef.sag = elYeri(P.sag, 1, gen, oran);
+      elHedef.sol = elYeri(P.sol, -1, gen, oran);
+      kalkanAcik = !!elHedef.sol && elHedef.sol.kalk > -0.55;
     },
     onizle() {
       this.ac();
