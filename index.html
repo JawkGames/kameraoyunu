@@ -502,7 +502,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.20";
+const SURUM = "0.21";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -2408,6 +2408,10 @@ function cocukYerlestir(id, yedek) {
   try { const t = cocukBul(id), K = kit.cocukYap(t); K.tip = t.cinsiyet; sahne.add(K.kok); return K; }
   catch (e) { console.error("çocuk yapılamadı: " + id, e); return yedek ? yedek() : null; }
 }
+// Oyuncu iskeleti poz, çarpışma ve ekipman bağlantısı için yaşar; eski gövde hiçbir kamera veya gölgede çizilmez.
+function oyuncuGovdesiniGizle(k) {
+  k.kok.traverse(n => { if (n.isMesh || n.isSprite || n.isLine) { n.layers.mask = 0; n.castShadow = false; n.userData.kameraOyuncuGovdesi = true; } });
+}
 function cocukGiydir(K, id) {
   const t = cocukBul(id), eski = K && K.cocuk;
   if (!t || !eski) return false; if (eski.id === id) return true;
@@ -2417,6 +2421,7 @@ function cocukGiydir(K, id) {
 const ucuncuId = () => (COCUKLAR.find(c => TANIM[c.id] && c.id !== cocukId[0] && c.id !== cocukId[1]) || COCUKLAR.find(c => TANIM[c.id] && c.id !== cocukId[0]) || { id: cocukId[0] }).id;      // 3. oyuncak: seçilmemiş bir çocuk
 const KARAKTER = { kiz: cocukYerlestir(cocukId[0], () => cocukYerlestir("poncik", () => karakterYap("kiz"))), erkek: cocukYerlestir(cocukId[1], () => cocukYerlestir("zipir", () => karakterYap("erkek"))) };
 YUVA.forEach((y, i) => { if (KARAKTER[y].cocuk) cocukId[i] = KARAKTER[y].cocuk.id; });
+Object.values(KARAKTER).forEach(oyuncuGovdesiniGizle);
 // Oyuncak dinozor (koşuda arkadan kovalar): detaylı T-Rex — pullu kuyruk, sırt dikenleri, parlak kehribar gözler, açılıp kapanan çene, dişler ve pençeler. Önü -z.
 function dinoYap() {
   const yesil = 0x5b5a3c, acik = 0x8e8466, koyu = 0x33331f, dis = 0xe6dcc0;      // gerçekçi: zeytin-kahve pullu deri, koyu sırt bantları, sararmış dişler
@@ -4008,7 +4013,18 @@ let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun
 // ekran ortadan ikiye ayrılır. Ayrılırken her yarı ortak kameranın aynı açısıyla başlar (setViewOffset: iki yarı birlikte tam ortak görüntüyü verir),
 // sonra yavaşça kendi oyuncusuna yaklaşır. BOL_SURE saniye yakın kalırlarsa iki kamera ortak kameraya döner ve aynı açıda tek görüntüde birleşir.
 const ciz2 = new THREE.Vector2();
-function kameraCiz(k) { atmosfer.izle(k); cizer.render(sahne, k); }
+function kameraCiz(k, oyuncu = aktif?.ikiKisi ? -1 : 0) {
+  atmosfer.izle(k); cizer.render(sahne, k);
+  // Ortak 2P kamerada tek kişiye ait kolları bütün ekranın üstüne çizme.
+  if (oyuncu >= 0) fpsKollar.ciz(cizer, aktif, durum, oyuncu === 0 ? D : fpsSagDurus(), zaman, oyuncu, gunes);
+}
+function fpsSagDurus() {
+  const k=KARAKTER.erkek;
+  fpsSag.lKolX=k.solOmuz.rotation.x; fpsSag.rKolX=k.sagOmuz.rotation.x;
+  fpsSag.lKolZ=k.solOmuz.rotation.z; fpsSag.rKolZ=k.sagOmuz.rotation.z;
+  return fpsSag;
+}
+const fpsSag = {};
 const bolV = new THREE.Vector3(), bolD = new THREE.Vector3(), bolF = new THREE.Vector3(), bolP = new THREE.Vector3(), bolB = new THREE.Vector3();
 const yumusak = x => x * x * (3 - 2 * x);
 function ikiKamGuncelle(ist, dt, kk, w, h) {
@@ -4061,7 +4077,7 @@ function ekranCiz(dt, kk) {
     cizer.setViewport(x0, 0, yari, h); cizer.setScissor(x0, 0, yari, h);
     // İkinci kamera aynı dünya ve güneşi kullanır.
     cizer.shadowMap.autoUpdate = yer === 0;
-    kameraCiz(c);
+    kameraCiz(c, i);
   }
   cizer.shadowMap.autoUpdate = true;
   cizer.setScissorTest(false); cizer.setViewport(0, 0, w, h);
@@ -4326,8 +4342,7 @@ function kosuGoster(b, n = 3) {      // n: şerit sayısı (3 ya da 5); geniş y
 function nesneKopya(k) { if (k.isObject3D) return k.clone(); const m = new THREE.Mesh(k, k.userData.kosuEngel ? kosuEngelMat(k.userData.kosuEngel) : mPlastik); m.castShadow = m.receiveShadow = true; return m; }
 // Kapalı gerçekçi arabaya (gercekci.js, userData.kapaliArac) binen sürücü koyu camın arkasında kalır: gösterilmez (başı tavandan taşmasın).
 function kapaliAracMi(e) { let v = false; e.traverse(n => { if (n.userData.kapaliArac) v = true; }); return v; }
-const oyuncuKarakterMi = k => k === KARAKTER.kiz || k === KARAKTER.erkek;
-function karakterTak(k, ebeveyn, x, y, z, olcek, yon) { ebeveyn.add(k.kok); k.kok.position.set(x, y, z); k.kok.scale.setScalar(olcek); k.kok.rotation.set(0, yon || 0, 0); k.kok.visible = !oyuncuKarakterMi(k) && !kapaliAracMi(ebeveyn); }
+function karakterTak(k, ebeveyn, x, y, z, olcek, yon) { ebeveyn.add(k.kok); k.kok.position.set(x, y, z); k.kok.scale.setScalar(olcek); k.kok.rotation.set(0, yon || 0, 0); k.kok.visible = !kapaliAracMi(ebeveyn); }
 function karakterSifirla() {
   for (const t in KARAKTER) {
     const k = KARAKTER[t]; sahne.add(k.kok); k.kok.position.set(0, 0, 0); k.kok.scale.setScalar(1); k.kok.rotation.set(0, 0, 0);
@@ -4474,7 +4489,6 @@ function yeniOrtam(o) {
   return yeniAmbiyanslar.get(ayar.ortam);
 }
 const fpsKollar = fpsKollarKur(O);
-kamera.add(fpsKollar.kok);
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), saklambac(O), ...kepce(O), ...gazete(O), ...itfaiye(O), ...sumo(O), ...cim(O), ...tekne(O), ...ay(O), ...gokart(O), ...balon(O), ...taksi(O), ...denizalti(O), ...sorf(O), ...uzay(O), ...tren(O), ...yilan(O), ...hokey(O), ...kule(O), ...tirmanis(O), ...bowling(O), ...ziplama(O), ...pence(O), ...park(O), ...hafiza(O), ...ip(O), ...ucurtma(O),
   ...geceKorku(O), ...havaOperasyonlari(O), ...limanAtolye(O), ...servisGorevleri(O)];
 // Koşu patikasının kenarına ortak ağaçlar (cevre.js) eklenir: kaya, eğrelti, kütük ve harabelerle birlikte orman
@@ -4524,7 +4538,7 @@ if (UygulamaEk) UygulamaEk.addListener("backButton", geriTusu);
 function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisini kur ve göster
   if (aktif && aktif !== o) { yeniOrtam(aktif)?.kapat(); if (aktif.yerlesik) { sifirla(); kosuGoster(false); } else aktif.kapat(); }
   K = KARAKTER[o.ikiKisi ? "kiz" : secili];      // 2 kişilikte her zaman kız solda, erkek sağda
-  karakterSifirla(); aktif = o;
+  karakterSifirla(); fpsKollar.sifirla(); aktif = o;
   if(yeniGorev(o.id)) document.body.dataset.gorev=o.id; else delete document.body.dataset.gorev;
   oyunSesleri(o); yildizlar.visible = false; dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
@@ -4948,7 +4962,6 @@ function dongu(damga) {
   if (sarsinti > 0) { sarsinti -= dt; kamera.position.x += (Math.random() - 0.5) * sarsinti * 0.7; kamera.position.y += (Math.random() - 0.5) * sarsinti * 0.7; }
   kamera.lookAt(kamBak);
   if (Math.abs(kamera.fov - hFov) > 0.05) { kamera.fov = yaklas(kamera.fov, hFov, kk); kamera.updateProjectionMatrix(); }
-  fpsKollar.guncelle(aktif, durum, D, zaman, aktif?.yerlesik);
   ekranCiz(dt, kk);
 
   const oyunOlculur = kaliteSabit === null && tercih === "auto" && durum === "oyun" && geriSayT <= 0 && !duraklat && !durdu();
