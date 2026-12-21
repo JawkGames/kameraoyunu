@@ -47,6 +47,14 @@ export function labirentPlan() {
   };
 }
 
+// Yanlış kapak korkutur mu: şansa bağlı. İlk korkutma ilk 3 yanlıştan birinde, sonraki her biri bir öncekinden sonraki 2 yanlıştan birinde.
+// Anahtar bulunduktan (doğru kapak açıldıktan) sonra korkutma yok.
+export function yanlisKapak(s, rast = Math.random) {
+  if (s.anahtar !== "yok") return false;
+  if (++s.korkuSay < s.korkuSira) return false;
+  s.korkuSay = 0; s.korkuSira = 1 + Math.floor(rast() * 2);
+  return true;
+}
 // Oyun durumu: dinamik geçilebilirlik bayraklara bağlı.
 export function labirentDurum(kolay = false, zor = false, rast = Math.random) {
   const sira = SEMBOL.slice(); for (let i = sira.length - 1; i > 0; i--) { const j = Math.floor(rast() * (i + 1)); [sira[i], sira[j]] = [sira[j], sira[i]]; }
@@ -56,7 +64,7 @@ export function labirentDurum(kolay = false, zor = false, rast = Math.random) {
     kapi1: 0, kapi2: 0, kopru: 0, salter: "duvar", kepenk: 0, buhar: 1, vana: 0, kapak: Array(6).fill(0), anahtar: "yok", cikisKapi: 0,
     dogru: Math.floor(rast() * 6), semboller: sira, ipucuGor: 0, kontrol: GIRIS.slice(), gorundu: false, uyandi: false,
     lamba: { x: 0, y: 0, ax: 0, ay: 0 }, el: { var: false, nx: 0.3, ny: -0.6, gx: 0.3, gy: -0.6, uz: 0 },
-    hedef: null, tutT: 0, surukle: null, korku: 0, korkuT: 0,
+    hedef: null, tutT: 0, surukle: null, korku: 0, korkuT: 0, korkuSay: 0, korkuSira: 1 + Math.floor(rast() * 3),      // ilk 3 yanlış kapaktan birinde korkutma
     av: { ...merkez(GOLGE_YUVA), a: 0, t: 0, adim: 0, yol: [], aktif: false, bekle: 0, isikta: 0, ofke: 0 },
     zorluk: kolay ? 0.82 : zor ? 1.2 : 1
   };
@@ -333,7 +341,7 @@ export default function labirentKur(O) {
       yap: () => {
         s.kapak[i] = 0.01; O.cal("kapakAc", 0.7, 0.9 + Math.random() * 0.2);
         if (i === s.dogru) { s.anahtar = "kapakta"; anahtarM.visible = true; const n = duvarNokta([1 + i, 10], [0, 1], 1.0, 0.2); anahtarM.position.set(n.x, n.y, n.z); anahtarM.rotation.y = n.ry; }
-        else { korkut(); if (s.av.aktif) { s.av.ofke = 6; s.av.t = 0; } }
+        else { if (yanlisKapak(s)) korkut(); if (s.av.aktif) { s.av.ofke = 6; s.av.t = 0; } }
       } }));
     return L;
   }
@@ -396,6 +404,8 @@ export default function labirentKur(O) {
         if (g?.tur === "cevir") { const a = gt * 7; s.el.gx = e.nx + Math.cos(a) * 0.14; s.el.gy = e.ny + Math.sin(a) * 0.14; }
       }
     }
+    if (s.klvOnce && !s.klv) s.el.var = false;      // otomatik uzanma bitti: el iner (kamera açıksa poz yine yazar)
+    s.klvOnce = !!s.klv;
     return [gaz, donus, yan];
   }
   // ekran (ndc) konumu
@@ -534,24 +544,26 @@ export default function labirentKur(O) {
   }
   function golgeCiz(dt) {
     const av = s.av;
-    v.beden.visible = av.aktif || s.gorunT > 0;
+    v.beden.visible = (av.aktif && av.bekle <= 0) || s.gorunT > 0;      // yakaladıktan sonra yuvada beklerken görünmez
     if (s.gorunT > 0) {      // köprüden önce uzakta bir an görünür (14,3)
       s.gorunT -= dt; const c = merkez([14, 3]); v.beden.position.set(c.x, 0, c.z); v.beden.rotation.y = -Math.PI / 2; v.canlandir(0, 0, "yuru", dt);
-      if (s.gorunT <= 0) v.beden.visible = av.aktif;
+      if (s.gorunT <= 0) v.beden.visible = av.aktif && av.bekle <= 0;
       return;
     }
     if (!av.aktif) return;
     v.beden.position.set(av.x, Math.sin(av.adim * 9) * 0.02, av.z); v.beden.rotation.y = av.a;
     v.canlandir(av.adim, av.bekle > 0 ? 0 : 1, av.isikta ? "isik" : Math.hypot(av.x - s.x, av.z - s.z) < 1.6 ? "saldir" : "yuru", dt);
   }
-  function korkuCiz(dt) {
+  function korkuCiz(dt) {      // jumpscare: gölge yüze atılır, bir an titrer, birden yok olur (yürümez)
     const k = korku;
     if (s.korkuT <= 0) { k.g.visible = false; return; }
     s.korkuT -= dt;
-    const t = 1 - s.korkuT / 0.9, fx = Math.sin(s.a), fz = Math.cos(s.a), uz = 1.15 - yumusak(0, 0.35, t) * 0.6;
-    k.g.visible = true; k.g.position.set(s.x + fx * uz, 1.62 - 1.86 - 0.05, s.z + fz * uz); k.g.rotation.y = s.a + Math.PI;
-    k.canlandir(t * 3, 0, "saldir", dt);
-    O.tehlike(Math.max(0, 1 - t * 1.4) * 0.9);
+    const t = 1 - s.korkuT / 0.9, fx = Math.sin(s.a), fz = Math.cos(s.a), yx = Math.cos(s.a), yz = -Math.sin(s.a);
+    const uz = 1.25 - yumusak(0, 0.22, t) * 0.97, tit = t > 0.22 ? Math.sin(t * 90) * 0.025 : 0;
+    k.g.visible = t < 0.78;
+    k.g.position.set(s.x + fx * uz + yx * tit, 1.62 - 1.8, s.z + fz * uz + yz * tit); k.g.rotation.y = s.a + Math.PI;
+    k.canlandir(0, 0, "saldir", dt);
+    O.tehlike(t < 0.78 ? 0.9 : Math.max(0, 0.9 - (t - 0.78) * 6));
   }
   function kameraYaz() {
     const a = s.a, fx = Math.sin(a), fz = Math.cos(a), y = 1.62 + Math.sin(s.iz * 7.14) * Math.min(0.024, s.adimHiz * 0.009);

@@ -582,7 +582,8 @@ export function mekanKur(O,plan,yuz) {
 // durum 'yuru' (adım + sarkan kollar), 'isik' (ışıkta kalınca kollar yüze kalkar), 'saldir' (pençeler öne açılır).
 export function golgeYap(O) {
   const {THREE,p,kure,kapsul,birlestir}=O;
-  const mat=new THREE.MeshStandardMaterial({vertexColors:true,color:0x0b0b0c,roughness:.40,metalness:.04,envMapIntensity:.55});
+  // Siluet: ışık almayan simsiyah gövde, çevresinde kenarları dağıtan duman lekeleri; yüz, kas, iz yok, ne olduğu seçilmez.
+  const mat=new THREE.MeshBasicMaterial({color:0x010102});
   const RENK=0xffffff, TIRNAK=0x3a3a3a;
   const g=new THREE.Group(), ag=(l,parent)=>{const m=new THREE.Mesh(birlestir(l),mat);m.castShadow=true;parent.add(m);return m;};
   const grupYap=(parent,x,y,z)=>{const q=new THREE.Group();q.position.set(x,y,z);parent.add(q);return q;};
@@ -635,7 +636,7 @@ export function golgeYap(O) {
     bacak.push({kalca,diz,ayak,yon});
   }
   let seg=0;
-  function canlandir(faz=0,hiz=1,durum='yuru',dt=1/60){
+  let canlandir=function(faz=0,hiz=1,durum='yuru',dt=1/60){
     seg+=dt;
     const s=Math.sin(faz*5), c=Math.cos(faz*5), egil=durum==='isik'?.42:durum==='saldir'?.1:.24;
     ust.rotation.x+=(egil-ust.rotation.x)*Math.min(1,dt*6);
@@ -652,6 +653,24 @@ export function golgeYap(O) {
       k.parmak.forEach((b,f)=>b.forEach((q,j)=>{const t=(j?kv*.9:kv*.6)+.08*Math.sin(seg*6+f+j);q.rotation.x+=(t-q.rotation.x)*y;}));      // kıvrık pençeler
     });
   }
+  // duman lekeleri: kemiklere bağlı yumuşak siyah sprite'lar, titreyerek büyüyüp küçülür (kenar belirsizleşir)
+  const duman=[];
+  if(typeof document!=='undefined'){
+    const c=document.createElement('canvas'); c.width=c.height=64; const x=c.getContext('2d');
+    const gr=x.createRadialGradient(32,32,0,32,32,32); gr.addColorStop(0,'rgba(0,0,0,.92)'); gr.addColorStop(.45,'rgba(0,0,0,.6)'); gr.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=gr; x.fillRect(0,0,64,64);
+    const tx=new THREE.CanvasTexture(c);
+    const koy=(par,x0,y0,z0,b)=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthWrite:false,fog:true}));m.position.set(x0,y0,z0);m.scale.setScalar(b);par.add(m);duman.push({m,b,f:Math.random()*9});};
+    for(const [y0,b] of [[.08,.5],[.3,.55],[.5,.6],[.66,.45]]) koy(ust,0,y0,0,b);
+    koy(kafa,0,.13,.01,.42); koy(kafa,0,.22,-.02,.3);
+    kol.forEach(k=>{koy(k.omuz,0,-.2,0,.28);koy(k.dirsek,0,-.22,0,.22);koy(k.bilek,0,-.12,0,.2);});
+    bacak.forEach(b=>{koy(b.kalca,0,-.22,0,.3);koy(b.diz,0,-.22,0,.24);});
+  }
+  const canlan=canlandir;
+  canlandir=(faz,hiz,durum,dt=1/60)=>{
+    canlan(faz,hiz,durum,dt);
+    duman.forEach(d=>{d.f+=dt*(2.2+d.b*3);d.m.scale.setScalar(d.b*(.85+.25*Math.sin(d.f)));d.m.material.opacity=.7+.3*Math.sin(d.f*1.7+1);});
+  };
   canlandir(0,0,'yuru',1);
   return {g,canlandir,kafa,kol};
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { labirentDurum, labirentAdim, yolAra } from '../../labirent.js';
+import { labirentDurum, labirentAdim, yolAra, yanlisKapak } from '../../labirent.js';
 
 const H = 2.65, hucre = s => [Math.round(s.x / H), Math.round(s.z / H)];
 
@@ -45,4 +45,14 @@ test('yana yürüme bakışa dik gider, duvar durdurur', () => {
   const q = labirentDurum(); q.x = 8 * H; q.z = 3 * H; q.a = Math.PI / 2;
   for (let i = 0; i < 120; i++) labirentAdim(q, 1 / 60, 0, 0, -1);
   assert(q.z < 3 * H + 1.2, 'sağdaki duvarda durur');
+});
+
+test('yanlış kapak korkutması şansa bağlı: ilk 3 yanlıştan birinde, sonra 2 içinde; anahtardan sonra yok', () => {
+  for (const r of [0, 0.5, 0.99]) {
+    const s = labirentDurum(false, false, () => r); let son = 0, ilk = true;
+    for (let i = 1; i <= 12; i++) if (yanlisKapak(s, () => r)) { assert(i - son <= (ilk ? 3 : 2)); son = i; ilk = false; }
+    assert(!ilk);
+    s.anahtar = 'kapakta';
+    for (let i = 0; i < 6; i++) assert.equal(yanlisKapak(s, () => r), false);
+  }
 });
