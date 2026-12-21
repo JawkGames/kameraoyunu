@@ -3,7 +3,6 @@
 // öndeki öne, geride kalan kameraya doğru kayar. Kamera ikisini de kadrajda tutar (aradaki mesafe açıldıkça yükselir ve geri çekilir).
 // Çarpan araç birkaç saniye yavaşlar (can yok). Bitişe ilk varan kazanır.
 // c.comelHiz verilirse çömelme var (v5.169): girdi(H, s) s.hedefComel'i (0..1) yazar, çömelen (1 + comelHiz × çömelme) kat hızlı gider; s.comel durus'a gelir.
-import { eskiSahneDekoru } from "./legacy-dekor.js";
 export default function yarisIkili(O, c) {
   const { THREE, sahne, PI, sinirla, rast, Z } = O;
   const T = s => O.t(s), us = (dt, k) => 1 - Math.exp(-dt * k);
@@ -12,13 +11,13 @@ export default function yarisIkili(O, c) {
   const pl = [0, 1].map(() => ({}));
   const havuz = {};
   const al = ad => { const h = havuz[ad] || (havuz[ad] = []); let m = h.pop(); if (!m) { m = O.nesneKopya(c.geo[ad]); grup.add(m); } m.visible = true; return m; };
-  const birak = t => { t.ag.visible = false; havuz[t.ad].push(t.ag); };
+  const birak = t => { t.ag.visible = false; t.ag.rotation.set(0, 0, 0); havuz[t.ad].push(t.ag); }, UZAK = -(c.uzak || 94);
   function ekle(ad, x, z, ek = {}) { const m = al(ad); m.position.set(x, ek.y || 0, z); m.rotation.y = ek.ry || 0; trafik.push({ ag: m, ad, x, z, hiz: ek.hiz || 0, bx: ek.bx || 1.2, bz: ek.bz || 1.5, tur: ek.tur || "engel", alindi: [false, false] }); }
   function yerlestir(dt) {
     const k = O.oyuncular(), t = O.zaman();
     pl.forEach((s, i) => {
       const a = araclar[i]; a.position.set(s.x, 0, s.z); c.aracDurus(a, s, t, dt);
-      a.visible = c.fps || s.dok <= 0 || Math.floor(t * 12) % 2 === 0;
+      a.visible = c.fps || !!c.carp || s.dok <= 0 || Math.floor(t * 12) % 2 === 0;
       const Dd = i ? s.D : O.D; O.durusSifir(Dd); c.durus(Dd, s, k[i], t); if (i) O.durusUygula(k[1], Dd);
     });
     const zOn = Math.min(pl[0].z, pl[1].z), zArka = Math.max(pl[0].z, pl[1].z), ara = zArka - zOn, xm = (pl[0].x + pl[1].x) / 2;
@@ -35,7 +34,7 @@ export default function yarisIkili(O, c) {
       c.kur(grup);
       araclar = [0, 1].map(i => { const g = new THREE.Group(); c.aracYap(g, i); grup.add(g); return g; });
       pl[1].D = O.yeniDurus();
-      bitisG = eskiSahneDekoru(O).yarisBitis(c.yari); grup.add(bitisG);
+      bitisG = O.yol.bitisKapi(c.yari); grup.add(bitisG);
     },
     ac() {
       grup.visible = true; c.ac && c.ac();
@@ -43,7 +42,7 @@ export default function yarisIkili(O, c) {
       const k = O.oyuncular();
       pl.forEach((s, i) => { Object.assign(s, { x: i ? c.yari * 0.4 : -c.yari * 0.4, yon: 0, hedef: 0, d: 0, z: 0, v: 0, yavasT: 0, dok: 0, hizlanT: 0, zip: { hazir: true, bekle: 0 }, py: 0, vy: 0, havada: false, comel: 0, hedefComel: 0 }); c.karakterBagla(araclar[i], k[i], i); });
       sure = 0; sonraki = 0; bitti = false; kutlaT = 0; kazanan = -1; dRef = 0;
-      c.dalga(-50, ekle); c.dalga(-80, ekle);
+      for (let z = -50; z > UZAK; z -= 34) c.dalga(z, ekle);
       O.solYaz(AD[0] + " 0 m"); O.sagYaz(AD[1] + " 0 m"); O.fov(c.fov || 62); if (c.kamHiz) O.kamHiz(c.kamHiz); yerlestir(0);
     },
     kapat() { grup.visible = false; c.kapat && c.kapat(); for (const t of trafik) birak(t); trafik = []; O.elmasListe().length = 0; },
@@ -71,15 +70,15 @@ export default function yarisIkili(O, c) {
       dRef = Math.min(pl[0].d, pl[1].d); const adim = dRef - eski;      // dünya geride kalana göre: geride kalanın altındaki yol hiç bitmez
       if (c.dongu) O.sesDongu(c.dongu, 0.45, 0.85 + 0.45 * sinirla((taban - c.hiz0) / (c.hiz1 - c.hiz0), 0, 1));
       pl.forEach(s => { s.z = -(s.d - dRef); });
-      if (dRef >= sonraki && dRef < c.bitis - 60) { c.dalga(-94 - Math.abs(pl[0].d - pl[1].d), ekle); sonraki = dRef + taban * (2.0 - zor * 0.7) / zr.yogun; }
+      if (dRef >= sonraki && dRef < c.bitis - 60) { c.dalga(UZAK - Math.abs(pl[0].d - pl[1].d), ekle); sonraki = dRef + taban * (2.0 - zor * 0.7) / zr.yogun; }
       for (let i = trafik.length - 1; i >= 0; i--) {
-        const t = trafik[i]; t.z += adim - t.hiz * dt; t.ag.position.z = t.z;
+        const t = trafik[i]; t.z += adim - t.hiz * dt; t.ag.position.z = t.z; const sav = c.trafikEk?.(t, dt);
         pl.forEach((s, j) => {
-          if (t.alindi[j] || Math.abs(t.z - s.z) > t.bz || Math.abs(t.x - s.x) > t.bx) return;
+          if (sav || t.alindi[j] || Math.abs(t.z - s.z) > t.bz || Math.abs(t.x - s.x) > t.bx) return;
           if (t.tur === "bonus") { t.alindi[j] = true; s.hizlanT = 1.2; O.cal("hizBonus", 0.8); O.parAt(t.x, 1.2, t.z, 12, 0xffe066, 5, 0.12); return; }
           if (t.tur === "rampa") { t.alindi[j] = true; if (!s.havada) { s.havada = true; s.vy = 9; O.cal("rampa", 0.8); } return; }
           if (s.dok > 0 || (s.havada && s.py > 0.9)) return;
-          t.alindi[j] = true; s.yavasT = 2.2; s.dok = 2.2; O.cal(c.kaza || "kosuCarp"); O.sarsinti(0.25); O.parAt(s.x, 0.9, s.z, 14, 0xffe066, 5, 0.13);
+          t.alindi[j] = true; c.carp?.(t, s); s.yavasT = 2.2; s.dok = 2.2; O.cal(c.kaza || "kosuCarp"); O.sarsinti(0.25); O.parAt(s.x, 0.9, s.z, 14, 0xffe066, 5, 0.13);
           O.oyuncuYaz(j, "💥 " + T("Çarptın!"));      // yazı çarpan oyuncunun ekran yarısında
         });
         if (t.z > 16) { birak(t); trafik[i] = trafik[trafik.length - 1]; trafik.pop(); }

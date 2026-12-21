@@ -14,7 +14,7 @@ export function parcacikKur(O) {
       void main(){ float d = length( vU ), t = vT.x; vec4 o = vec4( 0. );
         if ( vT.y < .5 ) { float a = smoothstep( 1., 0., abs( vU.x ) ) * smoothstep( 1., .1, abs( vU.y ) ); o = vec4( mix( vC.rgb * 9., vec3( 9., 7.4, 5. ), smoothstep( .5, 1., a ) * ( 1. - t ) ) * a * a * ( 1. - t * t ) * vC.a, 0. ); }
         else if ( vT.y < 1.5 ) { float n = _gur3( vU * 1.7 + vT.z * 31. + t * .7 ), n2 = _gur( vU * 6. + vT.z * 17. ); float a = smoothstep( 1., .1, d + ( n - .5 ) * 1.1 + ( n2 - .5 ) * .16 ) * vC.a * smoothstep( 0., .08, t ) * pow( 1. - t, 1.4 ); o = vec4( vC.rgb * uIsik * ( .72 + n * .55 + vU.y * .16 ) * a, a ); }
-        else if ( vT.y < 2.5 ) { float y = max( 0., 1. - abs( vU.x * vU.y ) * 34. - d * .9 ), c = smoothstep( .34, 0., d ); o = vec4( ( vC.rgb * 4. * y * y + vec3( 7. ) * c * c ) * ( 1. - t ) * ( .6 + .4 * sin( uSaat * 30. + vT.z * 40. ) ) * vC.a, 0. ); }
+        else if ( vT.y < 2.5 ) { float y = max( 0., 1. - abs( vU.x * vU.y ) * 34. - d * .9 ), c = smoothstep( .34, 0., d ); o = vec4( ( vC.rgb * 1.3 * y * y + vec3( 2.2 ) * c * c ) * ( 1. - t ) * ( .6 + .4 * sin( uSaat * 30. + vT.z * 40. ) ) * vC.a, 0. ); }
         else { float n = _gur3( vU * 1.9 + vT.z * 27. - vec2( 0., t * 1.3 ) ), n2 = _gur3( vU * 4.2 + vT.z * 11. + n ); float f = 1.12 - d + ( n - .5 ) * 1.0 + ( n2 - .5 ) * .5; float a = smoothstep( .10, .55, f ) * vC.a; float s = clamp( ( f - .15 ) * 1.25 * ( 1. - t * 1.25 ) + ( 1. - t * 3.4 ) * .5, 0., 1. ); vec3 c = vec3( 1.5, .30, .04 ) * smoothstep( .05, .35, s ) * 2.2 + vec3( 3.2, 1.7, .45 ) * smoothstep( .3, .75, s ) * 1.8 + vec3( 5., 4.2, 2.8 ) * pow( s, 4. ); a *= pow( 1. - t, .9 ); o = vec4( c * a + vec3( .10, .09, .085 ) * uIsik * a * ( 1. - s ), a * mix( .92, .25, s ) ); }
         gl_FragColor = o; }` });
   const ag = new T.Mesh(g, m); ag.frustumCulled = false; ag.renderOrder = 9; ag.name = "parcacik"; ag.visible = false; sahne.add(ag);
@@ -28,7 +28,7 @@ export function parcacikKur(O) {
   const ates = (x, y, z, boy, sure = .5, a = {}) => ekle(x, y, z, { tur: 3, boy, buyu: 1.9, sure, vx: a.vx || 0, vy: (a.vy ?? .8) * boy, vz: a.vz || 0, yer: 0, sur: 1.6, yog: a.yog ?? 1, gec: a.gec || 0, don: .5, sek: 0 });
   // Eski çağrı biçimi (renkten tür seçilir): camgöbeği elmas ışıltısı, sarı / turuncu kıvılcım, beyaz ve toprak tonları toz
   function eski(x, y, z, n, renk, guc = 3, boy = .09) {
-    _r.set(renk); const h = {}; _r.getHSL(h); if (h.h > .42 && h.h < .62 && h.s > .5) return isilti(x, y, z, n + 3, renk, guc, boy * 1.5); if (h.h > .06 && h.h < .17 && h.s > .85 && h.l > .5) return kivilcim(x, y, z, Math.round(n * 1.4), 0xffa648, guc, boy * .6); if (h.s > .75) return kivilcim(x, y, z, n, renk, guc, boy * .6);
+    _r.set(renk); const h = {}; _r.getHSL(h); if (h.h > .42 && h.h < .62 && h.s > .5) return isilti(x, y, z, Math.max(3, n - 1), renk, guc * 1.2, boy); if (h.h > .06 && h.h < .17 && h.s > .85 && h.l > .5) return kivilcim(x, y, z, Math.round(n * 1.4), 0xffa648, guc, boy * .6); if (h.s > .75) return kivilcim(x, y, z, n, renk, guc, boy * .6);
     return toz(x, y, z, Math.ceil(n * .7), renk, guc * .7, boy * 2.6, { yog: h.l > .85 ? .34 : .5 });
   }
   function guncelle(dt, adim = 0) {

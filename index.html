@@ -446,6 +446,7 @@ import { ormanKur } from "./orman.js";
 import { elmasTasi } from "./elmas.js";
 import { insanKur } from "./insan.js";
 import { atesKur } from "./ates.js";
+import { yolKur } from "./yol.js";
 import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
@@ -1294,7 +1295,7 @@ cizer.shadowMap.type = THREE.PCFSoftShadowMap;
 const sahne = new THREE.Scene();
 const SIS_RENK = 0xc4cfd5;          // ufuk rengi: uzak zemin bu puslu açık griye karışır
 sahne.fog = new THREE.Fog(SIS_RENK, 50, 98);
-const kamera = new THREE.PerspectiveCamera(58, 1, 0.1, 400);
+const kamera = new THREE.PerspectiveCamera(58, 1, 0.1, 900);
 sahne.add(kamera);
 
 // Tohumlu rastgele (dokular her açılışta aynı çıksın)
@@ -3751,8 +3752,8 @@ const kamPoz = new THREE.Vector3(0, 1.5, 5), kamBak = new THREE.Vector3(0, 1, 0)
 // Oyun her karede O.ikiTakip(a, b, ayar) çağırır (a, b: { x, z }; ayar: { y, geri, ileri, kameralar, bol }; bol: true = kamera araçla döner, ekran hep bölük); çağırmazsa ekran tektir. Bölünme ekranCiz'de (yakın: tek ortak kamera).
 // gerek: ikisini kadraja sığdırmak için kameranın ne kadar geri çekilmesi gerektiği (1 = hiç). BOL_UZAK üstü uzak, BOL_YAKIN altı yakın sayılır.
 const BOL_UZAK = 1.8, BOL_YAKIN = 1.45, BOL_KMAX = 2.4, BOL_SURE = 5;
-const bolKam = [0, 1].map(() => ({ kam: new THREE.PerspectiveCamera(58, 1, 0.1, 400), poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
-const ortak = { kam: new THREE.PerspectiveCamera(58, 1, 0.1, 400), poz: new THREE.Vector3(), bak: new THREE.Vector3() };
+const bolKam = [0, 1].map(() => ({ kam: new THREE.PerspectiveCamera(58, 1, 0.1, 900), poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
+const ortak = { kam: new THREE.PerspectiveCamera(58, 1, 0.1, 900), poz: new THREE.Vector3(), bak: new THREE.Vector3() };
 let ikiTakipIstek = null, ikiAcik = false, bolT = 0, bolHedef = false, bolSol = 0, bolUzakS = 0, bolYakinS = 0;
 const ikiTakip = (a, b, ayar) => { ikiTakipIstek = { o: [a, b], ayar }; };
 let hFov = 46;
@@ -3967,7 +3968,7 @@ function kosuGoster(b, n = 3) {      // n: şerit sayısı (3 ya da 5): orman pa
   if (b && n === 3 && !dino) { dino = O.orman.trexYap(); for (const ad of ["kutuk", "tasDuvar", "kemer", ...BLOK_ENGEL, ...BLOK_ENGEL]) engelBirak({ ag: engelAl(ad), geoAd: ad }); }      // havuz önceden dolar: oyunda takılma olmaz
 }
 // Havuzlanan engel/araç kopyası: kaynak hazır bir nesneyse (gerçekçi trafik arabası) kopyalanır, geometriyse ortak malzemeyle ağ yapılır.
-function nesneKopya(k) { if (k.isObject3D) return k.clone(); const m = new THREE.Mesh(k, mPlastik); m.castShadow = m.receiveShadow = true; return m; }
+function nesneKopya(k) { if (typeof k === "function") return k(); if (k.isObject3D) return k.clone(); const m = new THREE.Mesh(k, mPlastik); m.castShadow = m.receiveShadow = true; return m; }
 // Kapalı gerçekçi arabaya (gercekci.js, userData.kapaliArac) binen sürücü koyu camın arkasında kalır: gösterilmez (başı tavandan taşmasın).
 function kapaliAracMi(e) { let v = false; e.traverse(n => { if (n.userData.kapaliArac) v = true; }); return v; }
 function karakterTak(k, ebeveyn, x, y, z, olcek, yon) { ebeveyn.add(k.kok); k.kok.position.set(x, y, z); k.kok.scale.setScalar(olcek); k.kok.rotation.set(0, yon || 0, 0); k.kok.visible = !kapaliAracMi(ebeveyn); }
@@ -4127,7 +4128,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar;
+O.fps = fpsKollar; O.yol = yolKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];

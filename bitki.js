@@ -18,8 +18,8 @@ export function bitkiKur(O) {
 
   // ---- Yaprak malzemesi: kart normalleri yuvarlak (arka yüz çevrilmez), rüzgâr, güneşe karşı bakınca parlayan yaprak ----
   const RUZGAR = `float _rz = uSaat; vec3 _rk = ( modelMatrix * _im4 * vec4( 0., 0., 0., 1. ) ).xyz; float _rf = _rz * 1.3 + _rk.x * .21 + _rk.z * .17; float _es = color.b;`;
-  function yaprakIsle(m, { ruzgar = 1, gec = .55, kar = 0, kart = true } = {}) {
-    m.customProgramCacheKey = () => "yaprak" + ruzgar + "|" + gec + "|" + kar + kart;
+  function yaprakIsle(m, { ruzgar = 1, gec = .55, kar = 0, kart = true, oz = 1 } = {}) {
+    m.customProgramCacheKey = () => "yaprak" + ruzgar + "|" + gec + "|" + kar + kart + oz;
     m.onBeforeCompile = s => {
       ortakUniform(s);
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uSaat; varying vec3 vDuN;")
@@ -42,7 +42,8 @@ export function bitkiKur(O) {
         .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>
           #if NUM_DIR_LIGHTS > 0
           { vec3 _L = directionalLights[ 0 ].direction, _V = normalize( vViewPosition ); float _g = pow( saturate( dot( - _V, _L ) ), 3. ) * .9 + .22 * saturate( .5 - .5 * dot( normal, _L ) ); reflectedLight.directDiffuse += diffuseColor.rgb * vec3( 1.05, 1.15, .55 ) * directionalLights[ 0 ].color * _g * ${(gec * .32).toFixed(3)} * vColor.r; }
-          #endif`);
+          #endif
+          ${oz < 1 ? `reflectedLight.directDiffuse *= ${oz.toFixed(2)}; reflectedLight.indirectDiffuse *= ${(.4 + .6 * oz).toFixed(2)};` : ""}`);
       if (kart) s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", "float faceDirection = 1.; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;");
     };
     return m;
@@ -50,7 +51,7 @@ export function bitkiKur(O) {
   const mal = new Map(), al = (k, f) => mal.get(k) || (mal.set(k, f()), mal.get(k));
   const kabuk = tur => al("k:" + tur, () => { const m = V.pbr(tur === "mese" ? "kabukMese" : "kabuk", { tekrar: [2, 1], vertexColors: true, renk: tur === "mese" ? 0xb8b0a4 : 0xc2a896, puruz: 1 }); const e = m.onBeforeCompile; m.customProgramCacheKey = () => "kabukAgac"; m.onBeforeCompile = function (s, r) { e.call(this, s, r); s.vertexShader = s.vertexShader.replace("#include <color_vertex>", "#include <color_vertex>\n #ifdef USE_COLOR\n vColor = vec3( color.r );\n #endif"); }; return m; });
   const yaprak = (tur, a = {}) => al("y:" + tur + JSON.stringify(a), () => { const t = V.doku(`doku/yaprak-${tur}.webp`, { srgb: true, sar: false }); return yaprakIsle(new THREE.MeshStandardMaterial({ name: "yaprak:" + tur, map: t, alphaTest: .32, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .78, metalness: 0, color: a.renk || 0xffffff }), a); });
-  const resim = (ad, a = {}) => al("r:" + ad + JSON.stringify(a), () => { const t = V.doku(`doku/resim-${ad}.webp`, { srgb: true, sar: false }); return yaprakIsle(new THREE.MeshStandardMaterial({ name: "resim:" + ad, map: t, alphaTest: .32, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .9, metalness: 0, color: a.renk || 0xffffff }), { ...a, ruzgar: .5 }); });
+  const resim = (ad, a = {}) => al("r:" + ad + JSON.stringify(a), () => { const t = V.doku(`doku/resim-${ad}.webp`, { srgb: true, sar: false }); return yaprakIsle(new THREE.MeshStandardMaterial({ name: "resim:" + ad, map: t, alphaTest: .32, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .9, metalness: 0, color: a.renk || 0xffffff }), { ...a, ruzgar: .5, oz: .56 }); });      // oz: resimde yaprakların birbirine düşürdüğü gölge yok, ışık o kadar kısılır
   V.ortakMalz = ad => { const [t, d] = ad.slice(1).split(":"); return t === "kabuk" ? kabuk(d) : t === "yaprak" ? yaprak(d) : t === "resim" ? resim(d) : null; };
   // Çok sayıda ağaç: ad "cam1"; yaprak: başka doku (ladinKar), resimAd: uzak kademe resmi
   function agaclar(ad, n, { yaprakTur, resimAd, renk, kar = 0, ...a } = {}) {

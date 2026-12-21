@@ -51,8 +51,9 @@ export function cizimHattiKur(THREE, cizer) {
       s += 2. * ( texture2D( t, vUv + uPx * vec2( 1., 0. ) ).rgb + texture2D( t, vUv - uPx * vec2( 1., 0. ) ).rgb + texture2D( t, vUv + uPx * vec2( 0., 1. ) ).rgb + texture2D( t, vUv - uPx * vec2( 0., 1. ) ).rgb ) + 4. * texture2D( t, vUv ).rgb;
       gl_FragColor = vec4( texture2D( tU, vUv ).rgb + s / 16. * uK, 1. ); }`, { t: { value: null }, tU: { value: null }, uPx: { value: new THREE.Vector2() }, uK: { value: .85 } });
   // Güneş huzmesi: parlak bölgeden güneşin ekrandaki yerine doğru toplanır (çeyrek çözünürlük)
-  const mHuz = mat(`uniform sampler2D t; uniform vec3 uG;
-    void main(){ vec2 y = ( uG.xy - vUv ) / 20.; vec2 u = vUv + y * fract( 52.98 * fract( dot( gl_FragCoord.xy, vec2( .0671, .00584 ) ) ) ); vec3 s = vec3( 0. ); float w = 1.; for ( int i = 0; i < 20; i ++ ) { s += texture2D( t, u ).rgb * w; w *= .93; u += y; } gl_FragColor = vec4( s / 11. * uG.z, 1. ); }`, { t: { value: null }, uG: { value: new THREE.Vector3() } });
+  // iki geçiş: önce uzun adımlar, sonra adım aralarını dolduran kısa adımlar (iz / benek kalmaz)
+  const mHuz = mat(`uniform sampler2D t; uniform vec4 uG;
+    void main(){ vec2 y = ( uG.xy - vUv ) * uG.w / 12.; vec2 u = vUv; vec3 s = vec3( 0. ); float w = 1., a = 0.; for ( int i = 0; i < 12; i ++ ) { s += texture2D( t, u ).rgb * w; a += w; w *= mix( 1., .89, step( .5, uG.w ) ); u += y; } gl_FragColor = vec4( s / a * uG.z, 1. ); }`, { t: { value: null }, uG: { value: new THREE.Vector4() } });
   const mSon = mat(`uniform sampler2D tR; uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tH; uniform vec2 uPx; uniform vec4 uX; uniform vec4 uY; uniform vec3 uGolge; uniform vec3 uIsik; uniform vec3 uZ; uniform float uSaat; uniform vec4 uEk; uniform highp sampler2D tD; uniform vec4 uP; uniform vec2 uAp;
     // Yarı çözünürlüklü AO'yu derinliğe bakarak büyüt: yaprak / gövde kenarından gökyüzüne koyu leke taşmaz
     float aoAl(){ float d = texture2D( tD, vUv ).x; if ( d >= 1. ) return 1.; float z = uP.x * uP.y / ( uP.y - d * ( uP.y - uP.x ) ), s = 0., w = 1e-4; for ( int i = 0; i < 4; i ++ ) { vec4 q = texture2D( tA, vUv + vec2( i < 2 ? -.5 : .5, i == 0 || i == 2 ? -.5 : .5 ) * uAp ); float k = 1. / ( .006 + abs( ( q.y * 255. + q.z ) / 255. * 120. - z ) / z ); s += q.x * k; w += k; } return s / w; }
@@ -85,7 +86,7 @@ export function cizimHattiKur(THREE, cizer) {
     t.ana = rt(w, h, TIP, { depthBuffer: true, samples: kd.ms, depthTexture: dt });
     if (kd.ao) { const aw = Math.round(w * kd.aoOlcek), ah = Math.round(h * kd.aoOlcek); const en = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; t.ao = [rt(aw, ah, THREE.UnsignedByteType, en), rt(aw, ah, THREE.UnsignedByteType, en)]; /* derinlik iki kanala bölünür, ara değer alınamaz */ }
     t.in = []; t.cik = []; let bw = Math.round(w / kd.tasBas), bh = Math.round(h / kd.tasBas); for (let i = 0; i < kd.tas; i++) { t.in.push(rt(bw, bh)); if (i < kd.tas - 1) t.cik.push(rt(bw, bh)); bw = Math.max(2, bw >> 1); bh = Math.max(2, bh >> 1); }
-    if (kd.tas) t.huz = rt(Math.round(w / 4), Math.round(h / 4));
+    if (kd.tas) { t.huz = rt(Math.round(w / 4), Math.round(h / 4)); t.huz2 = rt(Math.round(w / 4), Math.round(h / 4)); }
     hedefler.set(an, t); return t;
   }
   function birak(t) { t.ana.depthTexture?.dispose(); for (const k in t) { const r = t[k]; if (Array.isArray(r)) r.forEach(x => x.dispose()); else r?.dispose?.(); } }
@@ -109,7 +110,7 @@ export function cizimHattiKur(THREE, cizer) {
       const u = mIn.uniforms; let kay = t.ana;
       for (let i = 0; i < t.in.length; i++) { u.t.value = kay.texture; u.uPx.value.set(.9 / kay.width * (i ? 1 : kd.tasBas / 2), .9 / kay.height * (i ? 1 : kd.tasBas / 2)); u.uIlk.value = i ? 0 : 1; u.uE.value.set(g.tasEsik / g.poz, .35 / g.poz); gec(mIn, t.in[i]); kay = t.in[i]; }
       let alt = t.in[t.in.length - 1]; for (let i = t.in.length - 2; i >= 0; i--) { const q = mCik.uniforms; q.t.value = alt.texture; q.tU.value = t.in[i].texture; q.uPx.value.set(1 / alt.width, 1 / alt.height); q.uK.value = .9; gec(mCik, t.cik[i]); alt = t.cik[i]; }
-      if (g.huzme > 0) { v3.copy(gunesYon).multiplyScalar(200).add(kamera.position).project(kamera); const on = v3.z < 1 ? Math.max(0, 1 - Math.max(Math.abs(v3.x), Math.abs(v3.y)) / 1.9) : 0; if (on > .01) { mHuz.uniforms.t.value = t.in[Math.min(1, t.in.length - 1)].texture; mHuz.uniforms.uG.value.set(v3.x * .5 + .5, v3.y * .5 + .5, on); gec(mHuz, t.huz); huz = g.huzme; } }
+      if (g.huzme > 0) { v3.copy(gunesYon).multiplyScalar(200).add(kamera.position).project(kamera); const on = v3.z < 1 ? Math.max(0, 1 - Math.max(Math.abs(v3.x), Math.abs(v3.y)) / 1.9) : 0; if (on > .01) { mHuz.uniforms.t.value = t.in[Math.min(1, t.in.length - 1)].texture; mHuz.uniforms.uG.value.set(v3.x * .5 + .5, v3.y * .5 + .5, on, .92); gec(mHuz, t.huz2); mHuz.uniforms.t.value = t.huz2.texture; mHuz.uniforms.uG.value.z = 1; mHuz.uniforms.uG.value.w = .92 / 12; gec(mHuz, t.huz); huz = g.huzme; } }
     }
     const u = mSon.uniforms; u.tR.value = t.ana.texture; u.tA.value = aoAcik ? t.ao[0].texture : siyah; if (aoAcik) { u.tD.value = t.ana.depthTexture; u.uP.value.copy(mAo.uniforms.uP.value); u.uAp.value.set(1 / t.ao[0].width, 1 / t.ao[0].height); } u.tB.value = kd.tas && g.tasma > 0 ? (t.cik[0] || t.in[0]).texture : siyah; u.tH.value = huz ? t.huz.texture : siyah; u.uPx.value.set(1 / w, 1 / h);
     u.uX.value.set(g.poz, aoAcik ? g.ao : 0, kd.tas ? g.tasma : 0, huz); u.uY.value.set(g.vinyet, g.gren, 0, 0); u.uZ.value.set(g.kontrast, g.doygun, 0); u.uGolge.value.fromArray(g.golgeTon); u.uIsik.value.fromArray(g.isikTon); u.uSaat.value = saat; u.uEk.value.set(kd.keskin ? g.keskin : 0, 0, 0, 0);

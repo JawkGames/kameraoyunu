@@ -107,7 +107,7 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
             : `k = smoothstep( .5 - ${(ikinci.keskin ?? .12).toFixed(3)}, .5 + ${(ikinci.keskin ?? .12).toFixed(3)}, _gur3( ( vUcW.xz + uKay ) * ${(ikinci.sik ?? .35).toFixed(3)} ) + ( uOran - .5 ) + ( _y.r.g - _yuz.r.g ) * .4 );`}
           _yuz.r = mix( _yuz.r, _y.r, k ); _yuz.a = mix( _yuz.a, _y.a, k ); _yuz.n = normalize( mix( _yuz.n, _y.n, k ) ); }` : ""}
         ${karistir ? "{ float g = _gur3( ( vUcW.xz + uKay ) * .045 ); _yuz.r *= .74 + g * .52; _yuz.r *= mix( vec3( 1.04, 1., .95 ), vec3( .96, 1., 1.03 ), _gur( ( vUcW.xz + uKay ) * .021 + 9. ) ); }" : ""}
-        ${islak ? `if ( uIslak > 0. ) { float g = _gur3( ( vUcW.xz + uKay ) * .28 ) + ( 1. - _yuz.a.r ) * .25 - dot( _yuz.r, vec3( .33 ) ) * .12; _su = smoothstep( 1. - uIslak * .86, 1.06 - uIslak * .86, g ); float nem = clamp( uIslak * 1.3, 0., 1. ); _yuz.r *= mix( 1., .58, max( nem * .8, _su ) ); _yuz.a.g = mix( mix( _yuz.a.g, _yuz.a.g * .55, nem ), .04, _su ); _yuz.n = normalize( mix( _yuz.n, normalize( vNormal ), _su * .97 ) ); }` : ""}
+        ${islak ? `if ( uIslak > 0. ) { float g = _gur3( ( vUcW.xz + uKay ) * .28 ) + ( 1. - _yuz.a.r ) * .25 - dot( _yuz.r, vec3( .33 ) ) * .12; _su = smoothstep( .97 - uIslak * .86, 1.10 - uIslak * .86, g ); float nem = clamp( uIslak * 1.3, 0., 1. ); _yuz.r *= mix( 1., .58, max( nem * .8, _su ) ); _yuz.a.g = mix( mix( _yuz.a.g, _yuz.a.g * .55, nem ), .04, _su ); _yuz.n = normalize( mix( _yuz.n, normalize( vNormal ), _su * .97 ) ); }` : ""}
         diffuseColor.rgb *= _yuz.r${koyu !== 1 ? " * float( " + koyu.toFixed(3) + " )" : ""};`)
         .replace("#include <roughnessmap_fragment>", "float roughnessFactor = roughness * _yuz.a.g;")
         .replace("#include <metalnessmap_fragment>", "float metalnessFactor = metalness * _yuz.a.b;")
@@ -144,6 +144,7 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
   const modelVar = ad => modeller.get(ad)?.veri || null;
   // Çok parçalı modelden tek parça (L0 ağları; mil kökte)
   const tekler = new Map(); function tekParca(v, ad) { const k = v.sahne.name + ":" + ad; if (!tekler.has(k)) { const g = new THREE.Group(); for (const p of parcalar(v, 0, ad)) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = m.receiveShadow = true; g.add(m); } tekler.set(k, g); } return tekler.get(k).clone(); }
+  const gizliVeri = (g, k, v) => Object.defineProperty(g.userData, k, { value: v, enumerable: false, configurable: true });      // Object3D.clone() userData'yı JSON'dan geçirir: model orada olmasın
   // Uzak kademe ağları tekil kopyada çizilmez
   // Kopya: grup hemen döner. ayar: olcek, x/y/z, ry, golge, malz(m) → malzemeyi değiştir (klon), hazir(grup, veri)
   function kopya(ad, a = {}) {
@@ -151,9 +152,9 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
     const doldur = v => {
       const s = v.iskelet ? iskeletKopya(v.sahne) : a.tek ? tekParca(v, a.tek) : v.sahne.clone(); const klon = new Map();
       s.traverse(n => { if (!n.isMesh) return; if (/_L\d$/.test(n.name) || /_L\d$/.test(n.parent?.name || "")) { n.visible = false; return; } if (a.golge === false) n.castShadow = false; if (a.malz) { const d = m => { let q = klon.get(m); if (!q) { q = a.malz(m, n) || m; klon.set(m, q); } return q; }; n.material = Array.isArray(n.material) ? n.material.map(d) : d(n.material); } });
-      g.add(s); g.userData.model = s; g.userData.anim = v.anim; g.userData.hazir = true; a.hazir?.(g, v);
+      g.add(s); gizliVeri(g, "model", s); gizliVeri(g, "anim", v.anim); g.userData.hazir = true; a.hazir?.(g, v);
     };
-    const v = modelVar(ad); if (v) doldur(v); else model(ad).then(doldur).catch(e => console.warn(e.message || e)); return g;
+    const v = modelVar(ad); if (v) doldur(v); else gizliVeri(g, "soz", model(ad).then(doldur).catch(e => console.warn(e.message || e))); return g;
   }
   // Animasyon oynatıcı: oy("run") yumuşak geçişle başlatır
   function oynatici(g) {
@@ -165,35 +166,63 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
   function acik(geo) { const g = geo.clone(); for (const h of ["position", "normal", "tangent"]) { const a = g.attributes[h]; if (!a || a.array instanceof Float32Array && !a.isInterleavedBufferAttribute) continue; const b = new Float32Array(a.count * a.itemSize); for (let i = 0; i < a.count; i++) for (let j = 0; j < a.itemSize; j++) b[i * a.itemSize + j] = j ? j === 1 ? a.getY(i) : j === 2 ? a.getZ(i) : a.getW(i) : a.getX(i); g.setAttribute(h, new THREE.BufferAttribute(b, a.itemSize)); } return g; }
   // Modelin tek parça geometri + malzeme listesi (örneklemeli çizim için), dönüşümler geometriye işlenir
   function parcalar(v, kat, parca) {
-    v.sahne.updateMatrixWorld(true); const L = []; v.sahne.traverse(n => { if (!n.isMesh) return; const ust = n.parent && n.parent !== v.sahne && n.parent.name !== v.sahne.name ? n.parent.name : n.name; if (parca && ust.replace(/_L\d$/, "").replace(/_\d+$/, "") !== parca) return; const mt = n.name.match(/_L(\d)$/) || n.parent?.name?.match(/_L(\d)$/); const l = mt ? +mt[1] : 0; if (kat !== undefined && l !== kat) return; const g = acik(n.geometry), o = parca && v.D.parca?.[parca]; g.applyMatrix4(n.matrixWorld); if (o) g.translate(-o.m[0], -o.m[1], -o.m[2]); L.push({ geo: g, mat: n.material, kat: l }); }); return L;
+    v.sahne.updateMatrixWorld(true); const L = []; v.sahne.traverse(n => { if (!n.isMesh) return; const ust = n.parent && n.parent !== v.sahne && n.parent.name !== v.sahne.name ? n.parent.name : n.name; if (parca && ust.replace(/_L\d$/, "").replace(/_\d+$/, "") !== parca) return; const mt = n.name.match(/_L(\d)$/) || n.parent?.name?.match(/_L(\d)$/); const l = mt ? +mt[1] : 0; if (kat !== undefined && l !== kat) return; const g = acik(n.geometry), o = parca && v.D.parca?.[parca]; g.applyMatrix4(n.matrixWorld); if (o) g.translate(-o.m[0], -o.m[1], -o.m[2]); L.push({ geo: g, mat: n.material, kat: l, ad: ust.replace(/_L\d$/, "").replace(/_\d+$/, "") }); }); return L;
+  }
+  // Parça listesi [{ geo, m4?, bas?, say?, teker? }] → tek geometri. teker: dönen tekerleğin mili [y, z] (gölgelendirici aTek niteliğiyle döndürür)
+  function birlestir(L, tekerli = false) {
+    const say = p => Math.min(p.say ?? Infinity, (p.geo.index ? p.geo.index.count : p.geo.attributes.position.count) - (p.bas || 0)); let nv = 0, ni = 0; for (const p of L) { nv += p.geo.attributes.position.count; ni += say(p); }
+    const ad = ["position", "normal", "uv", "uv1", "color", "tangent"].filter(a => L.every(p => p.geo.attributes[a])), g = new THREE.BufferGeometry(), D = {}, v = new THREE.Vector3(), nm = new THREE.Matrix3(), I = new (nv > 65535 ? Uint32Array : Uint16Array)(ni);
+    for (const a of ad) D[a] = { n: L[0].geo.attributes[a].itemSize, d: new Float32Array(nv * L[0].geo.attributes[a].itemSize) }; const T = tekerli ? new Float32Array(nv * 3) : null; let o = 0, k = 0;
+    for (const p of L) { const c = p.geo.attributes.position.count, ters = p.m4 && p.m4.determinant() < 0; if (p.m4) nm.getNormalMatrix(p.m4);
+      for (const a of ad) { const q = p.geo.attributes[a], { n, d } = D[a]; if (!p.m4 && q.array instanceof Float32Array && !q.isInterleavedBufferAttribute) { d.set(q.array.subarray(0, c * n), o * n); continue; }
+        for (let i = 0; i < c; i++) { const b = (o + i) * n; if (a === "position" || a === "normal" || a === "tangent") { v.set(q.getX(i), q.getY(i), q.getZ(i)); if (p.m4) a === "position" ? v.applyMatrix4(p.m4) : a === "normal" ? v.applyMatrix3(nm).normalize() : v.transformDirection(p.m4); d[b] = v.x; d[b + 1] = v.y; d[b + 2] = v.z; if (n > 3) d[b + 3] = q.getW(i); } else { d[b] = q.getX(i); if (n > 1) d[b + 1] = q.getY(i); if (n > 2) d[b + 2] = q.getZ(i); if (n > 3) d[b + 3] = q.getW(i); } } }
+      if (T && p.teker) for (let i = 0; i < c; i++) { T[(o + i) * 3] = p.teker[0]; T[(o + i) * 3 + 1] = p.teker[1]; T[(o + i) * 3 + 2] = 1; }
+      const ix = p.geo.index, b0 = p.bas || 0, s = say(p); for (let i = 0; i < s; i += 3) { const x = ix ? ix.getX(b0 + i) : b0 + i, y = ix ? ix.getX(b0 + i + 1) : b0 + i + 1, z = ix ? ix.getX(b0 + i + 2) : b0 + i + 2; I[k++] = o + x; I[k++] = o + (ters ? z : y); I[k++] = o + (ters ? y : z); } o += c; }
+    for (const a of ad) g.setAttribute(a, new THREE.BufferAttribute(D[a].d, D[a].n)); if (T) g.setAttribute("aTek", new THREE.BufferAttribute(T, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g;
+  }
+  // DURAĞAN SAHNE PİŞİRME: gruptaki bütün kopyalar inince ağlar malzemeye göre tek ağa birleşir (çizim çağrısı = malzeme sayısı). Dönen grup hemen eklenebilir, inince dolar.
+  function pisir(kaynak, { golge = true, hazir } = {}) {
+    const son = new THREE.Group(); son.name = "pisik"; const bek = []; kaynak.traverse(n => { if (n.userData.soz) bek.push(n.userData.soz); });
+    const yap = () => {
+      kaynak.position.set(0, 0, 0); kaynak.updateMatrixWorld(true); const K = new Map(); const gez = n => { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh && !n.isInstancedMesh) { const M = [].concat(n.material), gr = Array.isArray(n.material) ? n.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }]; for (const q of gr) { const m = M[q.materialIndex]; if (!m) continue; const gol = golge && n.castShadow, k = m.uuid + "|" + gol + n.receiveShadow + "|" + ["uv", "uv1", "color", "tangent"].filter(a => n.geometry.attributes[a]).join(); let e = K.get(k); if (!e) K.set(k, e = { m, gol, al: n.receiveShadow, L: [] }); e.L.push({ geo: n.geometry, m4: n.matrixWorld.clone(), bas: q.start, say: q.count }); } } for (const c of n.children) gez(c); }; gez(kaynak);
+      for (const e of K.values()) { const m = new THREE.Mesh(birlestir(e.L), e.m); m.castShadow = e.gol; m.receiveShadow = e.al; m.matrixAutoUpdate = false; son.add(m); } son.userData.hazir = true; hazir?.(son);
+    };
+    if (bek.length) gizliVeri(son, "soz", izle(Promise.allSettled(bek).then(yap), "pişirme")); else yap(); return son;
   }
   let UZ = 1; const kaliteDinle = new Set();      // UZ: grafik kademesine göre uzak sürüme geçiş mesafesi çarpanı
   function kalite(k) { UZ = [1, .75, .5][k] ?? 1; for (const s of SAC) s.kirlet(); for (const f of kaliteDinle) f(k); }
   const SAC = new Set();      // sahnedeki bütün saçılımlar: V.guncelle(kamera) görünenlerin uzak kademesini seçer (her kamera çiziminden önce)
   function guncelle(kamera) { kamera.updateMatrixWorld(); for (const s of SAC) { let g = s.g, v = true; while (g) { if (!g.visible) { v = false; break; } if (!g.parent) { v = g.isScene; break; } g = g.parent; } if (v) s.guncelle(kamera); } }
-  // Çok sayıda aynı nesne: s.koy(i, x, y, z, ry, olcek) ; s.guncelle(kamera) her karede (uzaklığa göre kademe). uzak: [L0→L1, L1→L2, gizle]
-  function sacilim(ad, n, { uzak = [22, 60, 400], golge = true, golgeKat = 2, golgeAl = true, malz } = {}) {
-    const prc = ad.includes(":") ? ad.split(":")[1] : null; if (prc) ad = ad.split(":")[0]; const g = new THREE.Group(); g.name = "s:" + ad + (prc || ""); const V = Array.from({ length: n }, () => ({ x: 0, y: -999, z: 0, ry: 0, o: 0, rx: 0, rz: 0, renk: null })); let kat = null, kirli = true;
-    const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _k = new THREE.Vector3();
+  // Çok sayıda aynı nesne: s.koy(i, x, y, z, ry, olcek) ; uzaklığa göre kademe. uzak: [L0→L1, L1→L2, gizle]. Aynı malzemeli parçalar birleşir (çizim çağrısı = kademe × malzeme).
+  // s.bagla(i, nesne): örnek i, sahnedeki bir Object3D'yi izler (hareketli araçlar); s.boya(i, renk): malz ile userData.boyali işaretlenen malzemenin örnek rengi; teker: t0-t3 parçaları gölgelendiricide döner (uTek açısı)
+  const onbel = new Map();      // birleşik geometriler paylaşılır
+  function sacilim(ad, n, { uzak = [22, 60, 400], golge = true, golgeKat = 2, golgeAl = true, malz, teker, golgesiz } = {}) {
+    const prc = ad.includes(":") ? ad.split(":")[1] : null; if (prc) ad = ad.split(":")[0]; const g = new THREE.Group(); g.name = "s:" + ad + (prc || ""); const V = Array.from({ length: n }, () => ({ x: 0, y: -999, z: 0, ry: 0, o: 0, rx: 0, rz: 0, n: null, renk: null })); let kat = null, kirli = true, bagli = false;
+    const _m = new THREE.Matrix4(), _t = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _k = new THREE.Vector3(), _r = new THREE.Color();
     const doldur = v => {
-      const L = parcalar(v, undefined, prc); if (!L.length) { console.warn("parça yok", ad, prc); return; } const enb = Math.max(...L.map(p => p.kat)); kat = [];
-      for (let k = 0; k <= enb; k++) kat.push({ ag: L.filter(p => p.kat === k).map(p => { const i = new THREE.InstancedMesh(p.geo, malz ? malz(p.mat) : p.mat, n); i.count = 0; i.frustumCulled = false; i.castShadow = golge && k < golgeKat; i.receiveShadow = golgeAl; i.instanceMatrix.setUsage(THREE.DynamicDrawUsage); g.add(i); return i; }), n: 0 });
+      const ank = ad + "|" + (prc || "") + "|" + (teker ? 1 : 0); let G = onbel.get(ank);
+      if (!G) { const L = parcalar(v, undefined, prc); if (!L.length) { console.warn("parça yok", ad, prc); return; } G = []; const enb = Math.max(...L.map(p => p.kat)); for (let k = 0; k <= enb; k++) { const K = new Map(); for (const p of L) { if (p.kat !== k) continue; const a = p.mat.uuid + "|" + ["uv", "color"].filter(q => p.geo.attributes[q]).join(); (K.get(a) || K.set(a, []).get(a)).push(p); if (teker && /^t[0-3]$/.test(p.ad)) p.teker = [v.D.parca[p.ad].m[1], v.D.parca[p.ad].m[2]]; } G.push([...K.values()].map(q => ({ mat: q[0].mat, geo: q.length === 1 && !teker ? q[0].geo : birlestir(q, !!teker) }))); } onbel.set(ank, G); }
+      const mk = new Map(); kat = G.map((L, k) => ({ ag: L.map(p => { let m = mk.get(p.mat); if (!m) { m = malz ? malz(p.mat) || p.mat : p.mat; if (teker) m = tekerli(m, teker); mk.set(p.mat, m); } const i = new THREE.InstancedMesh(p.geo, m, n); i.count = 0; i.frustumCulled = false; i.castShadow = golge && k < golgeKat && !golgesiz?.test(p.mat.name); i.receiveShadow = golgeAl; i.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (m.userData.boyali) { i.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); i.instanceColor.setUsage(THREE.DynamicDrawUsage); } g.add(i); return i; }), n: 0 }));
       kirli = true; g.userData.hazir = true;
     };
     const v = modelVar(ad); if (v) doldur(v); else model(ad).then(doldur).catch(e => console.warn(e.message || e));
+    const gorunur = o => { while (o) { if (!o.visible) return false; if (o.isScene) return true; o = o.parent; } return false; };
     const S = {
-      g, V, koy(i, x, y, z, ry = 0, o = 1, rx = 0, rz = 0) { const q = V[i]; q.x = x; q.y = y; q.z = z; q.ry = ry; q.o = o; q.rx = rx; q.rz = rz; kirli = true; }, sil(i) { V[i].o = 0; kirli = true; },
+      g, V, koy(i, x, y, z, ry = 0, o = 1, rx = 0, rz = 0) { const q = V[i]; q.x = x; q.y = y; q.z = z; q.ry = ry; q.o = o; q.rx = rx; q.rz = rz; kirli = true; }, sil(i) { V[i].o = 0; V[i].n = null; kirli = true; }, boya(i, renk) { V[i].renk = renk; kirli = true; }, bagla(i, nesne, o = 1) { V[i].n = nesne; V[i].o = o; bagli = kirli = true; },
       kaydir(dz) { if (dz) { for (const q of V) q.z += dz; kirli = true; } }, kirlet() { kirli = true; },
       guncelle(kamera) {
         if (!kat) return; g.updateWorldMatrix(true, false); const ge = g.matrixWorld.elements, oz = ge[14], ox = ge[12]; _k.setFromMatrixPosition(kamera.matrixWorld);
-        const sk = g.userData.sk || (g.userData.sk = { x: 1e9, z: 0 }), rx = _k.x - ox, rz = _k.z - oz; if (!kirli && Math.hypot(rx - sk.x, rz - sk.z) < 1) return; sk.x = rx; sk.z = rz; kirli = false; for (const k of kat) k.n = 0;
-        for (const q of V) { if (!q.o) continue; const d = Math.hypot(q.x + ox - _k.x, q.z + oz - _k.z); if (d > uzak[2]) continue; const k = kat[Math.min(kat.length - 1, d < uzak[0] * UZ ? 0 : d < uzak[1] * UZ ? 1 : 2)]; _m.compose(_p.set(q.x, q.y, q.z), _q.setFromEuler(_e.set(q.rx, q.ry, q.rz)), _s.setScalar(q.o)); for (const a of k.ag) a.setMatrixAt(k.n, _m); k.n++; }
-        for (const k of kat) for (const a of k.ag) { a.count = k.n; a.visible = k.n > 0; if (k.n) { a.instanceMatrix.clearUpdateRanges?.(); a.instanceMatrix.needsUpdate = true; } }
+        const sk = g.userData.sk || (g.userData.sk = { x: 1e9, z: 0 }), rx = _k.x - ox, rz = _k.z - oz; if (!kirli && !bagli && Math.hypot(rx - sk.x, rz - sk.z) < 1) return; sk.x = rx; sk.z = rz; kirli = false; for (const k of kat) k.n = 0; if (bagli) _t.copy(g.matrixWorld).invert();
+        for (const q of V) { if (!q.o) continue; let d; if (q.n) { if (!gorunur(q.n)) continue; q.n.updateWorldMatrix(true, false); _m.copy(q.n.matrixWorld); const e = _m.elements; d = Math.hypot(e[12] - _k.x, e[14] - _k.z); if (d > uzak[2]) continue; _m.premultiply(_t); if (q.o !== 1) _m.scale(_s.setScalar(q.o)); } else { d = Math.hypot(q.x + ox - _k.x, q.z + oz - _k.z); if (d > uzak[2]) continue; _m.compose(_p.set(q.x, q.y, q.z), _q.setFromEuler(_e.set(q.rx, q.ry, q.rz)), _s.setScalar(q.o)); }
+          const k = kat[Math.min(kat.length - 1, d < uzak[0] * UZ ? 0 : d < uzak[1] * UZ ? 1 : 2)]; for (const a of k.ag) { a.setMatrixAt(k.n, _m); if (a.instanceColor) a.setColorAt(k.n, _r.set(q.renk ?? 0xffffff)); } k.n++; }
+        for (const k of kat) for (const a of k.ag) { a.count = k.n; a.visible = k.n > 0; if (k.n) { a.instanceMatrix.needsUpdate = true; if (a.instanceColor) a.instanceColor.needsUpdate = true; } }
       }
     }; SAC.add(S); return S;
   }
+  // Tekerlek dönüşü gölgelendiricide: aTek (mil y, mil z, 1) niteliği olan köşeler uTek açısıyla x ekseninde döner
+  function tekerli(m, u) { const q = m.clone(), e = m.onBeforeCompile; q.userData = m.userData; q.customProgramCacheKey = () => m.customProgramCacheKey() + "|teker"; q.onBeforeCompile = function (s, r) { e.call(this, s, r); ortakUniform(s); s.uniforms.uTek = u; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aTek; uniform float uTek; vec2 _tk( vec2 p ){ float a = uTek * aTek.z, c = cos( a ), n = sin( a ); return vec2( p.x * c - p.y * n, p.x * n + p.y * c ); }").replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n objectNormal.yz = _tk( objectNormal.yz );").replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed.yz = _tk( transformed.yz - aTek.xy ) + aTek.xy;"); }; return q; }
   // Oyundan çıkınca ekran kartı belleğini boşalt (resimler bellekte kalır, dönünce yeniden yüklenir)
   function bosalt() { for (const k of resimler.values()) for (const t of k.kopya) t.dispose(); for (const k of modeller.values()) k.veri?.sahne.traverse(n => { if (n.isMesh) { n.geometry.dispose(); for (const m of [].concat(n.material)) for (const h of ["map", "normalMap", "roughnessMap", "emissiveMap"]) m[h]?.dispose(); } }); }
-  const Api = { ortakMalz: () => null, pbr, set, doku, model, modelVar, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
+  const Api = { ortakMalz: () => null, birlestir, pisir, izlenen(S) { SAC.add(S); return S; }, pbr, set, doku, model, modelVar, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
   return Api;
 }
