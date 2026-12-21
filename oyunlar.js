@@ -477,7 +477,15 @@ export default function oyunlariKur(O) {
         grup.add(dekor.parcali([p(yKutu(9.2,.025,9.2,.008),0x3a5874,0,.185,0)],"hali"));
         grup.add(dekor.sporArkasi(19,-8.15,"ring"));
         const g = buyukEldiven(0x315d82), deri=dekor.malzeme("hali",0xffffff,true);
-        eller = [0, 1].map(i => { const m = new THREE.Mesh(dekor.dokuluGeo(g,.42),deri); m.rotation.set(-1.15, i ? PI : 0, 0); m.scale.setScalar(0.62); m.castShadow = true; grup.add(m); return m; });
+        const kolMat = new THREE.MeshStandardMaterial({ color: 0xc89a78, roughness: 0.62, metalness: 0.02 });
+        const bandMat = new THREE.MeshStandardMaterial({ color: 0xd8d5cc, roughness: 0.88, metalness: 0.02 });
+        eller = [0, 1].map(i => {
+          const kok = new THREE.Group();
+          const m = new THREE.Mesh(dekor.dokuluGeo(g,.42),deri); m.rotation.set(-1.15, i ? PI : 0, 0); m.scale.setScalar(0.62); m.castShadow = true; kok.add(m);
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.122, 0.24, 12), bandMat); band.rotation.x = PI * 0.48; band.position.set(0, -0.05, 0.24); kok.add(band);
+          const kol = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.132, 0.72, 12), kolMat); kol.rotation.x = PI * 0.46; kol.position.set(i ? 0.06 : -0.06, -0.14, 0.68); kok.add(kol);
+          grup.add(kok); return kok;
+        });
       },
       ac() {
         grup.visible = true; O.karakter().kok.visible = false; rakip = O.kotu();

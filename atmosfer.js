@@ -23,7 +23,7 @@ const OYUN_TEMALARI = {
   sehir: "araba motor gokart park taksi gazete itfaiye tren",
   dag: "kano kayak tirmanis ipcambazi kus balon ucurtma ziplama kungfu",
   col: "kovboy kepce",
-  savas: "tank",
+  savas: "tank sovalye",
   orman: "kosu durkalk saklambac yilan",
   hangar: "dusman sumo kule",
   atolye: "pence hafiza kirma",

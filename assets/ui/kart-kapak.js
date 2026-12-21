@@ -56,6 +56,14 @@ const alias={savunma:"dusman",buz:"hokey",vurus:"kaleci",tenis:"hokey",surf:"sor
 // The v0.17 jobs and expeditions use the same editorial grid, but each has
 // its own establishing shot. Three cheap vector layers keep the cards crisp.
 const editorials = {
+ sovalye: {
+  colors:['#181517','#3e3633','#d69a4c'],
+  far:'M0 112h28V68h18v18h14V68h18v44h164V68h18v18h14V68h18v44h28v76H0z',
+  solid:'M0 90h64v98H0zM256 90h64v98h-64zM128 118h64v70h-64z',
+  light:'M154 26l6-12 6 12v92h-12z',
+  line:'M160 18v132m-24-30h48m-66 42l22-56h40l22 56M74 162v-48l18-16 18 16v48m118 0v-48l18-16 18 16v48',
+  detail:'M144 134h32m-26 14h20M44 128v26m232-26v26'
+ },
  karanliklabirent: {
   colors:['#10151b','#273642','#c4a171'],
   far:'M0 156l115-37h92l113 37V0h-36L207 61h-92L36 0H0z',
