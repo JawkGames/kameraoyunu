@@ -1,0 +1,1 @@
+{ "name": "varlik-araclari", "private": true, "type": "module", "description": "Model / doku üretim araçları (uygulamaya girmez)", "dependencies": { "@gltf-transform/core": "^4", "@gltf-transform/extensions": "^4", "@gltf-transform/functions": "^4", "meshoptimizer": "*", "sharp": "*", "draco3dgltf": "*", "three": "0.160.0" } }

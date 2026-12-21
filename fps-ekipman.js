@@ -6,7 +6,8 @@
 // Eldiven modelinde kapalı parmakların ortası (fps-kollar.js modelKur): tutulan sapın geçtiği nokta.
 const EL_TUT = [-.006, -.040, -.100];
 
-export function fpsEkipmanKur(T) {
+export function fpsEkipmanKur(O) {
+  const T = O.THREE;
   const v = new T.Vector3(), e = new T.Euler(), yukari = new T.Vector3(0, 1, 0), yon3 = new T.Vector3();
   const mat = (color, roughness = .7, metalness = 0, ek = {}) => new T.MeshStandardMaterial({ color, roughness, metalness, ...ek });
   const silindir = (r, boy, malzeme, n = 12) => new T.Mesh(new T.CylinderGeometry(r, r, boy, n), malzeme);

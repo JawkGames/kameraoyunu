@@ -439,10 +439,13 @@ import sovalyeKur from "./sovalye.js";
 import { fpsKollarKur } from "./fps-kollar.js";
 import { fpsEkipmanKur } from "./fps-ekipman.js";
 import atmosferKur from "./atmosfer.js";
+import { cizimHattiKur } from "./cizim-hatti.js";
+import { varlikKur } from "./varlik.js";
+import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
 import { profilStudyosu } from "./sunum-gorsel.js";
 import { kareButcesiKur, dokuButcesiKur } from "./grafik-kalite.js";
-import { hdrYukle, gercekCimDoku, gercekZeminDoku, govdeOr } from "./gercekci.js";
+import { gercekCimDoku, gercekZeminDoku, govdeOr } from "./gercekci.js";
 import { nesneKur } from "./nesne.js";
 import oyunlariKur from "./oyunlar.js";
 import kepce from "./kepce.js";
@@ -1277,14 +1280,9 @@ addEventListener("click", e => {
 //  ÇİZİCİ, SAHNE, IŞIK
 // =====================================================================================================
 const tuval = $("oyun");
-// Kenar yumuşatma (MSAA) çizici kurulurken seçilir: Low seçiliyse kapalı başlar (zayıf ekran kartında en pahalı adımlardan biri).
-// Grafik ayarı Low'a sonradan alınırsa bu bir sonraki açılışta geçerli olur.
-const aaAcik = (() => { const q = new URLSearchParams(location.search).get("kalite"); if (q !== null) return (parseInt(q) || 0) < 2;
-  try { return localStorage.getItem("ig_grafik") !== "2"; } catch { return true; } })();
-const cizer = new THREE.WebGLRenderer({ canvas: tuval, antialias: aaAcik, powerPreference: "high-performance", stencil: false });
-cizer.toneMapping = THREE.ACESFilmicToneMapping;
-cizer.toneMappingExposure = 1.0;
-// Gerçekçi görünüm: ek doygunluk yok (oyuncak renk güçlendirmesi kaldırıldı), film tonlaması yeterli.
+// Kenar yumuşatma görüntü hattının HDR hedefinde yapılır (cizim-hatti.js); tuvalin kendi MSAA'sı kapalı.
+const cizer = new THREE.WebGLRenderer({ canvas: tuval, antialias: false, powerPreference: "high-performance", stencil: false, depth: false });
+cizer.toneMapping = THREE.NoToneMapping;      // film tonlaması görüntü hattının son adımında
 cizer.shadowMap.enabled = true;
 cizer.shadowMap.type = THREE.PCFSoftShadowMap;
 const sahne = new THREE.Scene();
@@ -1307,7 +1305,8 @@ function dokuYap(w, h, ciz, tx = 1, ty = 1) {
   return t;
 }
 
-const atmosfer = atmosferKur(THREE, sahne, dokuYap);
+const atmosfer = atmosferKur(THREE, sahne, cizer);
+const hat = cizimHattiKur(THREE, cizer);
 // Arka planda kurulup gizlenen oyunlar (ve kapatılan oyunun parçaları) her karede dünya matrisi hesabına girmez:
 // sahnenin doğrudan çocuğu 30 kare üst üste görünmez kalınca uyur, görünür olduğu karede yeniden hesaplanır.
 // (Yanıp sönen parçalar 30 kareye varmadan geri geldiği için etkilenmez.)
@@ -1320,80 +1319,9 @@ sahne.updateMatrixWorld = function (zorla) {
   _matrisGuncelle.call(this, zorla);
 };
 
-// Ortam yansıması (plastik parlaklığı buradan gelir): mavi gök + parlak güneş
-{
-  const os = new THREE.Scene();
-  const kg = new THREE.SphereGeometry(50, 16, 8);
-  const renk = new Float32Array(kg.attributes.position.count * 3), ust = new THREE.Color(0x9fd0ff), alt = new THREE.Color(0xf2dcc0), c = new THREE.Color();
-  for (let i = 0; i < kg.attributes.position.count; i++) {
-    c.copy(alt).lerp(ust, sinirla(kg.attributes.position.getY(i) / 50 * 0.5 + 0.5, 0, 1));
-    renk[i * 3] = c.r; renk[i * 3 + 1] = c.g; renk[i * 3 + 2] = c.b;
-  }
-  kg.setAttribute("color", new THREE.BufferAttribute(renk, 3));
-  os.add(new THREE.Mesh(kg, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide })));
-  const gunesPanel = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.MeshBasicMaterial({ color: new THREE.Color(11, 10.2, 8.6), side: THREE.DoubleSide }));
-  gunesPanel.position.set(22, 26, 14); gunesPanel.lookAt(0, 0, 0); os.add(gunesPanel);
-  const dolgu = new THREE.Mesh(new THREE.PlaneGeometry(16, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color(3, 3.5, 4.2), side: THREE.DoubleSide }));
-  dolgu.position.set(-24, 14, -10); dolgu.lookAt(0, 0, 0); os.add(dolgu);
-  const pm = new THREE.PMREMGenerator(cizer);
-  sahne.environment = pm.fromScene(os, 0.03).texture;
-  pm.dispose();
-  os.children.forEach(m => { m.geometry.dispose(); m.material.dispose(); });
-}
-
-// Gerçek gökyüzü ışığı: fotoğraf HDR (Poly Haven "Quarry 01", CC0) yüklenince yukarıdaki yapay ortamın yerine geçer.
-// Yansımalar (araba boyası, cam, metal) ve dolgu ışığı gerçek gökten gelir.
-hdrYukle(THREE, "assets/hdr/gunduz.hdr", 2.2).then(doku => {
-  const pm = new THREE.PMREMGenerator(cizer);
-  sahne.environment = pm.fromEquirectangular(doku).texture;
-  pm.dispose(); doku.dispose();      // eski ortam silinmez: seçim odası aynı dokuyu tutuyor olabilir
-}).catch(e => console.warn("HDR yüklenemedi", e));
-
-const gokIsigi = new THREE.HemisphereLight();
-sahne.add(gokIsigi);
-const gunes = new THREE.DirectionalLight(0xffefdf, 2.04);
-gunes.position.set(14, 26, -2); gunes.target.position.set(0, 0, -14);
-gunes.castShadow = true;
-gunes.shadow.mapSize.set(1024, 1024);
-Object.assign(gunes.shadow.camera, { left: -16, right: 16, top: 25, bottom: -25, near: 2, far: 70 });
-gunes.shadow.camera.updateProjectionMatrix();
-gunes.shadow.bias = -0.0004; gunes.shadow.normalBias = 0.032;
-sahne.add(gunes, gunes.target);
-// Gölge yüzlerinde düz gri yerine atmosferik yansıma dolgusu (gölgesiz, ek gölge maliyeti yok)
-const dolguIsigi = new THREE.DirectionalLight(0xa8bdd2, 0.34);
-dolguIsigi.position.set(-16, 11, 14);
-sahne.add(dolguIsigi);
-// Aynı iki ışıkla temaya özgü ana ışık ve zeminden yansıyan renk.
-const isikRenkleri = {      // gerçekçi gün ışığı: güneş beyaza yakın sıcak, gök dolgusu soğuk mavi-gri, yerden yansıyan toprak/çim tonu
-  kir:    [0xfff1de, 2.4, 0xb4c6d8, 0x6b6448, 0.62],
-  orman:  [0xf2e7ca, 1.72, 0xa6baba, 0x5c5b48, 0.68],
-  hangar: [0xe4dfd0, 1.57, 0xa7b6bd, 0x6e675b, 0.66],
-  atolye: [0xe7e1ce, 1.83, 0xc6d2d2, 0x655d51, 0.65],
-  aksamYol: [0xf2caba, 1.20, 0xabc2e0, 0x534f52, 0.61],
-  sehirMotor: [0xe0e8eb, 1.72, 0xb3cadb, 0x657078, 0.73],
-  pist:   [0xcbd6db, 1.65, 0xbacbd3, 0x626656, 0.84],
-  sehir:  [0xffeedb, 2.4, 0xb8c6d4, 0x77716a, 0.66],
-  dag:    [0xfff4e4, 2.3, 0xb6c7da, 0x8c939a, 0.68],
-  col:    [0xffe4c2, 2.6, 0xb4c4d2, 0xa88d6c, 0.7],
-  deniz:  [0xfff3e2, 2.4, 0xafc4d6, 0x5f7f84, 0.7],
-  sualti: [0x8eafbd, 0.86, 0x548498, 0x26373a, 0.46],
-  savas:  [0xe6dcd1, 1.42, 0xadb8c0, 0x5e5447, 0.55],
-  tunel:  [0xbbb181, 0.14, 0x7f9a90, 0x302921, 0.16],
-  klinik: [0xbfcbd2, 0.23, 0x97b1b6, 0x44433a, 0.24],
-  cati:   [0xf2d8bb, 0.77, 0x819ab1, 0x48443d, 0.53],
-  sahilsis:[0xe2d6bd, 0.99, 0xa5bbc7, 0x68716c, 0.88],
-  uzay:   [0xe6ecff, 2.6, 0x7d86a8, 0x3c3a48, 0.4],
-  nehir:  [0xaab6bd, 0.62, 0x5f6f78, 0x26291f, 0.40],
-  karAksam: [0xb9c6d8, 0.82, 0x7586a0, 0x737c88, 0.48],
-  salon:  [0xffe6c8, 2.1, 0xd6dbe2, 0x8c7b6c, 0.75]
-};
-atmosfer.isikBagla(ad => {
-  const [ana, guc, ust, alt, dolgu] = isikRenkleri[ad];
-  gunes.color.set(ana); gunes.intensity = guc;
-  gokIsigi.color.set(ust); gokIsigi.groundColor.set(alt); gokIsigi.intensity = dolgu;
-  dolguIsigi.color.set(ust);
-  dolguIsigi.intensity = (ad === "tunel" || ad === "klinik" || ad === "sualti") ? dolgu * 0.28 : dolgu * 0.52;
-});
+// Güneş (üç kademeli gölge), gök, ortam ışığı ve sis: atmosfer.js TEMA tablosu. Oyun değişince görüntü havası da değişir.
+const gunes = atmosfer.golge.isiklar[0], gokIsigi = atmosfer.gokIsigi;
+atmosfer.isikBagla((ad, T) => { hat.gorunum(T.g); hat.gunesYon.set(...(T.gunes.yon || [0, 1, 0])).normalize(); });
 
 // Malzemeler: tek "plastik" ve tek "kumaş" malzeme, renkler köşe rengiyle gelir (az çizim çağrısı)
 const kumasBump = dokuYap(64, 64, (c, w, h) => {
@@ -3892,10 +3820,10 @@ function olcumeGec(devam) {
 //   pr: en yüksek piksel oranı, piksel: çizilen en çok piksel, golge: gölge haritası (0 = gerçek gölge yok, yuvarlak gölge),
 //   kapat: bu kademede kapanan pahalı malzeme katmanları (malzemeKalite), fxIsik: patlama ışığı (her pikselde ek ışık hesabı).
 const KALITE = [
-  { pr: 2, piksel: 3700000, golge: 2048, kapat: [], fxIsik: true },
-  { pr: 1.5, piksel: 1900000, golge: 1024, kapat: ["sheen", "iridescence"], fxIsik: true },
-  { pr: 1, piksel: 900000, golge: 0, kapat: ["sheen", "iridescence", "clearcoat"], fxIsik: false },
-  { pr: 1, piksel: 520000, golge: 0, kapat: ["sheen", "iridescence", "clearcoat"], fxIsik: false }
+  { pr: 2, piksel: 3700000, golge: 2048, kademe: 3, kapat: [], fxIsik: true },
+  { pr: 1.5, piksel: 1700000, golge: 1536, kademe: 2, kapat: ["sheen", "iridescence"], fxIsik: true },
+  { pr: 1, piksel: 900000, golge: 1024, kademe: 1, kapat: ["sheen", "iridescence", "clearcoat"], fxIsik: false },
+  { pr: 1, piksel: 520000, golge: 0, kademe: 0, kapat: ["sheen", "iridescence", "clearcoat"], fxIsik: false }
 ];
 // Fizik malzemelerin ek katmanları kademeye göre açılır/kapanır. Asıl değer malzemenin userData'sında saklanır;
 // kod değeri sonradan değiştirdiyse (ör. kopyalanıp cilası ayarlanan kaporta) yeni değer asıl sayılır.
@@ -3908,6 +3836,7 @@ function malzemeKalite(kok) {
     if (n.isLight && n.userData.dusukKapat) { n.visible = isikAcik; return; }
     const ml = n.material; if (!ml) return;
     for (const m of Array.isArray(ml) ? ml : [ml]) {
+      if (m.envMapIntensity !== undefined && m.userData.ortam === undefined) { m.userData.ortam = 1; m.envMapIntensity = Math.max(m.envMapIntensity, 1); }      // ortam ışığı artık gerçek ölçekte: eski kısılmış değerler düzelir
       if (!m.isMeshPhysicalMaterial) continue;
       const a = m.userData.ekAsil ||= {}, s = m.userData.ekSon ||= {};
       for (const k of EK_KATMAN) {
@@ -3951,10 +3880,12 @@ let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun
 // ekran ortadan ikiye ayrılır. Ayrılırken her yarı ortak kameranın aynı açısıyla başlar (setViewOffset: iki yarı birlikte tam ortak görüntüyü verir),
 // sonra yavaşça kendi oyuncusuna yaklaşır. BOL_SURE saniye yakın kalırlarsa iki kamera ortak kameraya döner ve aynı açıda tek görüntüde birleşir.
 const ciz2 = new THREE.Vector2();
+const vp4 = new THREE.Vector4();
 function kameraCiz(k, oyuncu = aktif?.ikiKisi ? (aktif.fpsOyuncu?.() ?? -1) : 0) {
-  atmosfer.izle(k); cizer.render(sahne, k);
+  atmosfer.izle(k); ORTAK.uSaat.value = zaman; cizer.getViewport(vp4);
   // Ortak 2P kamerada tek kişiye ait kolları bütün ekranın üstüne çizme.
-  if (oyuncu >= 0) fpsKollar.ciz(cizer, aktif, durum, oyuncu === 0 ? D : fpsSagDurus(), zaman, oyuncu, gunes);
+  if (oyuncu >= 0) fpsKollar.hazirla(k, aktif, durum, oyuncu === 0 ? D : fpsSagDurus(), zaman, oyuncu, vp4.z / Math.max(1, vp4.w)); else fpsKollar.gizle();
+  hat.ciz(sahne, k, { x: vp4.x, y: vp4.y, w: vp4.z, h: vp4.w });
 }
 function fpsSagDurus() {
   const k=KARAKTER.erkek;
@@ -4038,13 +3969,7 @@ function kaliteUygula() {
   const k = KALITE[kalite];
   grafikDuzeyi.value = kalite;
   dokuButcesi.ayarla(kalite);
-  gunes.shadow.normalBias = kalite === 0 ? 0.021 : 0.04;
-  gunes.shadow.bias = kalite === 0 ? -0.00028 : -0.0006;
-  gunes.castShadow = k.golge > 0;
-  if (!k.golge || gunes.shadow.mapSize.x !== k.golge) {
-    if (k.golge) gunes.shadow.mapSize.set(k.golge, k.golge);
-    if (gunes.shadow.map) { gunes.shadow.map.dispose(); gunes.shadow.map = null; }
-  }
+  atmosfer.golge.ayarla({ adet: k.kademe, boy: k.golge || 512 }); hat.kalite(kalite);
   malzemeKalite(sahne); malzemeKalite(SEC?.sahne);
   boyutla();
 }
@@ -4425,7 +4350,9 @@ const oyuncuAdlari = {
   get 0() { return cocukMeta(cocukId[0]).ad; },
   get 1() { return cocukMeta(cocukId[1]).ad; }
 };
-const O = { kosuBakisYaz, fpsElYap: (...a) => fpsKollar.elYap(...a), PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, kaliteDokuKaydet: dokuButcesi.kaydet, triplanarPbrUygula, pbrSeti: (tur, tx, ty) => pbrSeti(THREE, tur, tx, ty), boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
+// Taranmış modeller ve yüzeyler (varlik.js)
+const V = varlikKur({ THREE, cizer, dokuKaydet: dokuButcesi.kaydet });
+const O = { V, atmosfer, hat, cizer, kosuBakisYaz, fpsElYap: (...a) => fpsKollar.elYap(...a), PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, kaliteDokuKaydet: dokuButcesi.kaydet, triplanarPbrUygula, pbrSeti: (tur, tx, ty) => pbrSeti(THREE, tur, tx, ty), boya, aracRengi, dinoAdim, dinoKopya:()=>dino.kok.clone(), G, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
@@ -4440,8 +4367,10 @@ function yeniOrtam(o) {
   if (!yeniAmbiyanslar.has(ayar.ortam)) yeniAmbiyanslar.set(ayar.ortam,gerilimAmbiyans(O,ayar.ortam));
   return yeniAmbiyanslar.get(ayar.ortam);
 }
+O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 const fpsKollar = fpsKollarKur(O);
-O.ekipman = fpsEkipmanKur(THREE);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
+O.fps = fpsKollar;
+O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];
 // Koşu patikasının kenarına ortak ağaçlar (cevre.js) eklenir: kaya, eğrelti, kütük ve harabelerle birlikte orman

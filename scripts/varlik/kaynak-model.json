@@ -1,0 +1,57 @@
+{
+ "kol-ceket": {
+  "kaynak": {
+   "ad": "FP Arms",
+   "yazar": "DJMaesen",
+   "url": "https://sketchfab.com/3d-models/8416c380544949bb9b224278819cbe6b",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 14852
+ },
+ "kol-siyah": {
+  "kaynak": {
+   "ad": "First Person arms",
+   "yazar": "DJMaesen",
+   "url": "https://sketchfab.com/3d-models/e3c42c05b22944e5839deb8e003f0987",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 7240
+ },
+ "kol-deri": {
+  "kaynak": {
+   "ad": "Fps Arms throwing",
+   "yazar": "DJMaesen",
+   "url": "https://sketchfab.com/3d-models/99ff0b0e5b144cbfbf67cb34f8ce83bb",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 9900
+ },
+ "gaz-lambasi": {
+  "olcu": [
+   0.099,
+   0.36,
+   0.099
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.0988,
+     0.36,
+     0.0988
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Vintage Oil Lamp",
+   "yazar": "Monsta3D",
+   "url": "https://polyhaven.com/a/vintage_oil_lamp",
+   "lisans": "CC0"
+  },
+  "ucgen": 7208
+ }
+}

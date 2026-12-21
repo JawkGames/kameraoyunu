@@ -1,273 +1,104 @@
+// Ortak gökyüzü, ışık, sis ve görüntü havası. Her oyun TEMA tablosundan beslenir; oyun nesneleri dünya koordinatlarında kalır.
+// Gök: taranmış 360° fotoğraf (assets/gok, scripts/varlik/gok.py). Aynı fotoğraf hem arka plan, hem ortam ışığı / yansıma, hem de uzak sisin rengidir.
 import { yeniGorev } from "./yeni-portfoy.js";
-// Ortak gökyüzü, görüş mesafesi ve uzak manzara. Oyun nesneleri dünya koordinatlarında kalır.
-const TEMALAR = {      // gerçekçi gündüz gökleri: soluk mavi tepe, puslu açık ufuk; sırtlar uzak, sisli orman ve kaya tonlarında
-  kir: { sis: 0xb9c6cc, uzak: [78, 176], gok: ["#4a76a8", "#8fb0cb", "#c4d0d4"], sirt: [0x445a46, 0x6e7e86] },
-  orman: { sis:0xaab9b1, uzak:[41,147], gok:["#577176","#93a8a6","#b3c0b8"], sirt:[0x374d43,0x697d78], relief:32, bulut:.7 },
-  hangar: { sis:0x89908c, uzak:[42,123], gok:["#4e5d63","#78898b","#9da6a1"], sirt:[0x515e56,0x687876], relief:18, bulut:.62 },
-  atolye: { sis:0x686967, uzak:[27,84], gok:["#303738","#5a625f","#686967"] },
-  aksamYol: { sis:0x7e8995, uzak:[31,149], gok:["#3a4c67","#66758e","#cb937e"], bulut:.82 },
-  sehirMotor: { sis:0x8698a3, uzak:[33,159], gok:["#334c6a","#8ba4b8","#aeb9bc"], bulut:.86 },
-  pist: { sis: 0x98a6a9, uzak: [32, 132], gok: ["#475660", "#84919a", "#a3afb1"], sirt: [0x48594b, 0x647478], relief: 7, bulut: .92 },
-  sehir: { sis: 0xbcc5ca, uzak: [78, 175], gok: ["#4d76a3", "#93b1c9", "#c6ced2"], sirt: [0x4d5b52, 0x737f8a] },
-  dag: { sis: 0xc3ccd4, uzak: [87, 206], gok: ["#4373a9", "#8fb0cf", "#c9d2da"], sirt: [0x4f5e66, 0x7f8f9c] },
-  col: { sis: 0xd2c1a7, uzak: [67, 175], gok: ["#5a7fa8", "#a3b8c6", "#dccbb0"], sirt: [0x8a6a52, 0xa08a74] },
-  deniz: { sis: 0xb4c5cc, uzak: [78, 182], gok: ["#3f71a6", "#87abc8", "#bccbd1"], sirt: [0x4c645c, 0x768b92] },
-  tunel: { sis:0x090c0f, uzak:[3.8,15], gok:["#060709","#0b0e11","#090c0f"], sapma:true },
-  klinik: { sis:0x1b2222, uzak:[4.6,34], gok:["#0d1415","#1a2425","#1b2222"], sapma:true },
-  cati: { sis:0x495865, uzak:[39,180], gok:["#25374b","#4a5d70","#727d88"], sirt:[0x344951,0x53676f], relief:16, bulut:.74 },
-  sahilsis: { sis:0x54646a, uzak:[39,180], gok:["#263846","#516478","#68777b"], sirt:[0x465555,0x657679], relief:13, bulut:.58 },
-  sualti: { sis: 0x0b222a, uzak: [9, 57], gok: ["#28434e", "#102e3a", "#0b222a"] },
-  savas: { sis: 0x524e49, uzak: [20, 88], gok: ["#30353a", "#4b4f51", "#665d51"], kapali: true },
-  uzay: { sis: 0x0c0f18, uzak: [48, 210], gok: ["#05070d", "#0d111d", "#0c0f18"] },
-  nehir: { sis: 0x2f3a3d, uzak: [16, 92], gok: ["#161d22", "#2b363d", "#3f4a4e"], sirt: [0x1b2622, 0x303c3a], kapali: true },      // bulutlu akşam nehri: koyu, nemli, sisli
-  karAksam: { sis: 0x4f5965, uzak: [20, 118], gok: ["#18202b", "#344050", "#5a6571"], sirt: [0x26303a, 0x4d5762], kapali: true },      // kararan karlı dağ: soğuk mavi saat
-  salon: { sis: 0x4c5054, uzak: [35, 105], gok: ["#2a2e33", "#4e555b", "#4c5054"] }
+import { GOK } from "./varlik-gok.js";
+import { golgeSisKur, ORTAK } from "./golge-sis.js";
+
+// gok: fotoğraf adı, don: yatay dönüş (derece), guc: gök parlaklığı, ortam: ortam ışığı çarpanı, yerRenk: alttan yansıyan zemin rengi
+// gunes: { yon (yoksa fotoğraftan), renk, siddet, yumusak 0..2 }, golge: kademe mesafeleri, sis: { renk, yakin, uzak, yogun, azal, taban, gok (gökten renk payı), isin }
+// g: görüntü hattı (cizim-hatti.js GORUNUM0): poz pozlama, kontrast, doygun, golgeTon / isikTon renk, tasma ışık taşması, huzme güneş huzmesi
+export const TEMA = {
+  orman: { gok: "sisliCam", don: 20, guc: 1, ortam: .95, yerRenk: [.10, .12, .06], gunes: { yon: [.42, .74, -.52], renk: [1, .93, .80], siddet: 3.4, yumusak: 1 }, golge: [10, 34, 90],
+    sis: { renk: [.62, .68, .66], yakin: 40, uzak: 150, yogun: .010, azal: .05, taban: 0, gok: .85, isin: .16 }, g: { poz: .62, tasma: .10, kontrast: 1.16, doygun: 1.12, golgeTon: [.97, 1.0, 1.03], isikTon: [1.03, 1.0, .96], huzme: .16, vinyet: .26 } },
+  kale: { gok: "aksam", don: 205, guc: .8, ortam: .8, yerRenk: [.16, .13, .10], gunes: { yon: [-.62, .36, -.70], renk: [1, .66, .38], siddet: 4.2 }, golge: [9, 28, 80],
+    sis: { renk: [.42, .38, .36], yakin: 60, uzak: 230, yogun: .006, azal: .06, taban: 0, gok: .7, isin: .35 }, g: { poz: .74, tasma: .14, kontrast: 1.2, doygun: 1.1, golgeTon: [.92, .98, 1.08], isikTon: [1.06, 1.0, .92], vinyet: .32, huzme: .1 } },
+  aksamYol: { gok: "aksam", don: 128, guc: .95, ortam: .95, yerRenk: [.08, .08, .09], gunes: { yon: [-.34, .20, -.92], renk: [1, .58, .30], siddet: 3.6 }, golge: [14, 42, 120],
+    sis: { renk: [.46, .42, .44], yakin: 70, uzak: 330, yogun: .0036, azal: .03, taban: 0, gok: .9, isin: .5 }, g: { poz: .72, tasma: .16, kontrast: 1.18, doygun: 1.16, golgeTon: [.93, .98, 1.08], isikTon: [1.07, 1.0, .91], huzme: .22, vinyet: .28 } },
+  sehirGunduz: { gok: "gunduzBulut", don: 40, guc: 1, ortam: .95, yerRenk: [.12, .12, .12], gunes: { yon: [.55, .62, -.42], renk: [1, .95, .86], siddet: 10.5 }, golge: [12, 40, 120],
+    sis: { renk: [.62, .70, .80], yakin: 110, uzak: 420, yogun: .0022, azal: .02, taban: 0, gok: .8, isin: .12 }, g: { poz: .34, tasma: .09, tasEsik: 1.3, kontrast: 1.18, doygun: 1.14, golgeTon: [.94, .99, 1.07], isikTon: [1.03, 1.0, .96] } },
+  spor: { gok: "salonGuresh", guc: .5, ortam: .55, ic: true, gunes: { yon: [.35, .86, .36], renk: [1, .88, .70], siddet: 2.6, yumusak: 1 }, golge: [6, 14, 30], sis: { renk: [.06, .06, .07], yakin: 14, uzak: 60, yogun: 0, gok: 0 }, g: { poz: .95, tasma: .14, kontrast: 1.22, doygun: 1.06, golgeTon: [.94, .98, 1.06], isikTon: [1.05, 1.0, .93], vinyet: .4 } },
+  karAksam: { gok: "karSafak", don: 0, guc: .75, ortam: .9, yerRenk: [.42, .50, .62], gunes: { yon: [-.72, .17, -.62], renk: [1, .56, .32], siddet: 3.0 }, golge: [12, 40, 120],
+    sis: { renk: [.36, .45, .60], yakin: 60, uzak: 300, yogun: .0045, azal: .035, taban: 0, gok: .8, isin: .3 }, g: { poz: .66, tasma: .14, kontrast: 1.14, doygun: 1.12, golgeTon: [.92, .98, 1.09], isikTon: [1.06, 1.0, .94], vinyet: .3, huzme: .14 } },
+  nehir: { gok: "golSafak", don: 0, guc: .75, ortam: .85, yerRenk: [.07, .08, .06], gunes: { yon: [-.42, .22, -.86], renk: [1, .66, .42], siddet: 2.4 }, golge: [10, 32, 90],
+    sis: { renk: [.36, .40, .46], yakin: 26, uzak: 170, yogun: .011, azal: .16, taban: -.4, gok: .85, isin: .34 }, g: { poz: .72, tasma: .15, kontrast: 1.18, doygun: 1.08, golgeTon: [.92, .98, 1.09], isikTon: [1.06, 1.0, .93], vinyet: .32, huzme: .14 } },
+  savas: { gok: "kapali", don: 60, guc: .85, ortam: .9, yerRenk: [.14, .12, .09], gunes: { yon: [-.5, .52, .62], renk: [1, .90, .76], siddet: 1.9, yumusak: 1 }, golge: [14, 42, 110],
+    sis: { renk: [.40, .37, .33], yakin: 34, uzak: 170, yogun: .011, azal: .10, taban: 0, gok: .55, isin: .12 }, g: { poz: .86, tasma: .10, kontrast: 1.22, doygun: .96, golgeTon: [.96, .99, 1.02], isikTon: [1.04, 1.0, .93], vinyet: .32 } },
+  santiye: { gok: "tasOcagi", don: 130, guc: 1, ortam: .95, yerRenk: [.22, .18, .13], gunes: { yon: [.46, .62, -.36], renk: [1, .92, .80], siddet: 7.6 }, golge: [8, 24, 70],
+    sis: { renk: [.62, .62, .60], yakin: 60, uzak: 260, yogun: .004, azal: .04, taban: -4, gok: .6, isin: .16 }, g: { poz: .42, tasma: .09, kontrast: 1.18, doygun: 1.1, golgeTon: [.95, .99, 1.05], isikTon: [1.04, 1.0, .94] } },
+  pist: { gok: "pistBulut", don: 90, guc: .95, ortam: 1, yerRenk: [.10, .11, .09], gunes: { yon: [.42, .52, .66], renk: [1, .95, .88], siddet: 3.6, yumusak: 1 }, golge: [12, 38, 110],
+    sis: { renk: [.62, .66, .70], yakin: 90, uzak: 330, yogun: .0036, azal: .03, taban: 0, gok: .8, isin: .1 }, g: { poz: .56, tasma: .10, kontrast: 1.18, doygun: 1.1, golgeTon: [.95, .99, 1.05], isikTon: [1.02, 1.0, .97] } },
+  sualti: { gok: null, renkler: [[.10, .34, .40], [.018, .085, .115], [.004, .022, .034]], guc: 1, ortam: .8, su: true, gunes: { yon: [.18, .95, .22], renk: [.42, .82, .88], siddet: 1.7, yumusak: 1 }, golge: [10, 30, 70],
+    sis: { renk: [.012, .070, .094], yakin: 6, uzak: 62, yogun: .030, azal: 0, taban: 0, gok: 0, isin: 0 }, g: { poz: 1.25, tasma: .20, tasEsik: .9, kontrast: 1.16, doygun: 1.08, vinyet: .42, gren: .024 } },
+  bar: { gok: "salonBar", guc: .55, ortam: .62, ic: true, gunes: { yon: [.12, .97, .18], renk: [1, .92, .80], siddet: 2.3, yumusak: 1 }, golge: [6, 14, 30], sis: { renk: [.02, .018, .018], yakin: 14, uzak: 50, yogun: 0, gok: 0 }, g: { poz: .92, tasma: .16, kontrast: 1.2, doygun: 1.06, vinyet: .38, golgeTon: [.95, .98, 1.05], isikTon: [1.04, 1, .95] } },
+  bovling: { gok: "salonDans", guc: .4, ortam: .5, ic: true, gunes: { yon: [.10, .96, -.26], renk: [1, .90, .76], siddet: 1.8, yumusak: 1 }, golge: [7, 18, 40], sis: { renk: [.02, .02, .026], yakin: 22, uzak: 80, yogun: 0, gok: 0 }, g: { poz: .95, tasma: .18, kontrast: 1.2, doygun: 1.1, vinyet: .36, golgeTon: [.94, .97, 1.07], isikTon: [1.04, 1, .95] } },
+  dag: { gok: "dagVadi", don: 150, guc: 1, ortam: .95, yerRenk: [.12, .14, .09], gunes: { yon: [-.52, .40, .74], renk: [1, .84, .62], siddet: 9.0 }, golge: [12, 44, 150],
+    sis: { renk: [.56, .64, .74], yakin: 90, uzak: 420, yogun: .0042, azal: .018, taban: -40, gok: .75, isin: .25 }, g: { poz: .40, tasma: .10, kontrast: 1.18, doygun: 1.12, golgeTon: [.93, .98, 1.08], isikTon: [1.05, 1.0, .93], huzme: .1 } },
+  tunel: { gok: "tunel", guc: .02, ortam: .05, ic: true, karanlik: true, gunes: { yon: [.2, 1, .1], renk: [.6, .7, 1], siddet: .015 }, golge: null, sis: { renk: [.0035, .0042, .0052], yakin: 3, uzak: 19, yogun: .03, azal: 0, gok: 0 }, g: { poz: 1.5, tasma: .22, tasEsik: .8, kontrast: 1.16, doygun: 1.02, vinyet: .5, gren: .035, ao: .9 } },
+  klinik: { gok: "harabeOda", guc: .05, ortam: .10, ic: true, karanlik: true, gunes: { yon: [.2, 1, .1], renk: [.7, .85, 1], siddet: .03 }, golge: null, sis: { renk: [.010, .014, .015], yakin: 5, uzak: 36, yogun: .018, azal: 0, gok: 0 }, g: { poz: 1.35, tasma: .22, tasEsik: .85, kontrast: 1.2, doygun: .94, vinyet: .46, gren: .034, golgeTon: [.93, 1.0, 1.04], isikTon: [1.0, 1.01, .98] } },
+  cati: { gok: "sehirAksam", don: 210, guc: .9, ortam: .95, yerRenk: [.12, .12, .13], gunes: { yon: [-.66, .24, .70], renk: [1, .62, .36], siddet: 4.4 }, golge: [14, 48, 150],
+    sis: { renk: [.44, .46, .54], yakin: 90, uzak: 420, yogun: .0048, azal: .03, taban: -4, gok: .85, isin: .4 }, g: { poz: .64, tasma: .14, kontrast: 1.18, doygun: 1.14, golgeTon: [.92, .98, 1.09], isikTon: [1.07, 1.0, .91], huzme: .12, vinyet: .26 } },
+  kanyon: { gok: "col", don: 60, guc: .85, ortam: .85, yerRenk: [.34, .24, .15], gunes: { yon: [.58, .50, .60], renk: [1, .88, .70], siddet: 11.5 }, golge: [16, 60, 200],
+    sis: { renk: [.62, .66, .74], yakin: 120, uzak: 520, yogun: .0026, azal: .012, taban: 0, gok: .7, isin: .2 }, g: { poz: .33, tasma: .09, tasEsik: 1.3, kontrast: 1.18, doygun: 1.12, golgeTon: [.93, .98, 1.08], isikTon: [1.05, 1.0, .93] } }
 };
+const OYUN = { kosu: "orman", sovalye: "kale", araba: "aksamYol", motor: "sehirGunduz", boks: "spor", kayak: "karAksam", kano: "nehir", tank: "savas", kepce: "santiye", gokart: "pist", denizalti: "sualti", hokey: "bar", bowling: "bovling",
+  ipcambazi: "dag", ip: "dag", karanliklabirent: "tunel", terkedilmishastane: "klinik", aglasalinis: "cati", yamac: "kanyon" };
+export const oyunTemasi = id => OYUN[id] || OYUN[id.replace(/2$/, "")] || "orman";
 
-const OYUN_TEMALARI = {
-  pist: "gokart",
-  aksamYol: "araba",
-  sehirMotor: "motor",
-  dag: "ipcambazi",
-  nehir: "kano",
-  karAksam: "kayak",
-  col: "kepce",
-  savas: "tank sovalye",
-  orman: "kosu",
-  sualti: "denizalti",
-  salon: "boks hokey bowling"
-};
-
-export default function atmosferKur(THREE, sahne, dokuYap) {
-  // Gök küresi opak nesnelerden SONRA çizilir (renderOrder 1): nesnelerin önünde kalan pikseller derinlik sınamasında elenir,
-  // tüm ekranı boyayıp üstüne yeniden çizme yapılmaz. Yarıçap kamera menzilinin (400) hemen içinde: ufuk zemini ve sırtlar kürenin içinde kalır.
-  const gok = new THREE.Mesh(new THREE.SphereGeometry(390, 40, 24), new THREE.MeshBasicMaterial({
-    side: THREE.BackSide, fog: false, depthWrite: false
-  }));
-  gok.renderOrder = 1;
-  const ufuk = new THREE.Group();
-  sahne.add(gok, ufuk);
-  const zemin = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), new THREE.MeshBasicMaterial({ fog: false }));
-  zemin.rotation.x = -Math.PI / 2; zemin.position.y = -0.16;
-  ufuk.add(zemin);
-
-  const tonlar = new Map();
-  const k = new THREE.Color();
-  let isik;
-  let secim, derinVadi = false;
-  // Tüm gündüz temaları aynı kesintisiz yoğunluk alanını paylaşır.
-  let bulut;
-  function bulutKatmani() {
-    if (bulut) return bulut;
-    bulut = document.createElement("canvas");
-    const w = bulut.width = 1024, h = bulut.height = 256;
-    const c = bulut.getContext("2d"), img = c.createImageData(w, h);
-    let seed = 903;
-    const grid = Float32Array.from({length: 65536}, () =>
-      ((seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296));
-    const mix = (a,b,t) => a + (b-a)*t;
-    const yum = t => t*t*(3-2*t);
-    function noise(u,v,n) {
-      const x = u*n, y = v*n, ix = Math.floor(x), iy = Math.floor(y);
-      const a = yum(x-ix), b = yum(y-iy);
-      const i = ix & (n-1), j = (ix+1) & (n-1), k = (iy&255)*256, l = ((iy+1)&255)*256;
-      return mix(mix(grid[k+i],grid[k+j],a),mix(grid[l+i],grid[l+j],a),b);
-    }
-    const field = new Float32Array(w*h);
-    for (let y=36; y<h; y++) for (let x=0; x<w; x++) {
-      const u=x/w, v=y/520 + y*y/180000;
-      field[y*w+x] = noise(u,v,8)*0.46 + noise(u,v,16)*0.26 + noise(u,v,32)*0.14 +
-        noise(u,v,64)*0.08 + noise(u,v,128)*0.04 + noise(u,v,256)*0.02;
-    }
-    for (let y=42; y<h; y++) for (let x=0; x<w; x++) {
-      const i=y*w+x, d=field[i], dens=Math.min(1, Math.max(0,(d-0.49)*4.8));
-      if (!dens) continue;
-      const light=Math.max(0,Math.min(1,0.74 + 3.2*(d-field[(y-6)*w+((x+3)%w)]) - 0.25*dens));
-      img.data[i*4]=147+108*light; img.data[i*4+1]=174+79*light; img.data[i*4+2]=201+44*light;
-      img.data[i*4+3]=245*yum(dens)*Math.min(1,(y-42)/64,(h-y)/38);
-    }
-    c.putImageData(img,0,0);
-    return bulut;
+export default function atmosferKur(THREE, sahne, cizer) {
+  const golge = golgeSisKur(THREE, sahne), V3 = THREE.Vector3;
+  const gokIsigi = new THREE.HemisphereLight(0xffffff, 0x404040, 0); sahne.add(gokIsigi);      // yalnız gök fotoğrafı inene kadar dolgu verir
+  const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
+    uniforms: { t: { value: null }, uDon: { value: 0 }, uGuc: { value: 0 }, uUst: { value: new THREE.Color() }, uOrta: { value: new THREE.Color() }, uAlt: { value: new THREE.Color() }, uSis: { value: new THREE.Color() }, uK: { value: new THREE.Vector4() }, uG: { value: new V3(0, 1, 0) }, uGr: { value: new THREE.Color() } },
+    vertexShader: "varying vec3 vY; void main(){ vY = position; vec4 p = projectionMatrix * mat4( mat3( viewMatrix ) ) * vec4( position, 1. ); gl_Position = p.xyww; gl_Position.z *= .99999; }",
+    // uK.x: 1 fotoğraf / 0 renk geçişi, uK.y: ufukta sis payı, uK.z: güneş diski
+    fragmentShader: `varying vec3 vY; uniform sampler2D t; uniform float uDon; uniform float uGuc; uniform vec3 uUst; uniform vec3 uOrta; uniform vec3 uAlt; uniform vec3 uSis; uniform vec4 uK; uniform vec3 uG; uniform vec3 uGr;
+      void main(){ vec3 y = normalize( vY ); vec3 c;
+        if ( uK.x > .5 ) { vec2 u = vec2( atan( y.z, y.x ) * .15915494 + .5 - uDon, asin( clamp( y.y, -1., 1. ) ) * .31830989 + .5 ); vec2 dx = dFdx( u ), dy = dFdy( u ); if ( abs( dx.x ) > .5 ) dx.x = 0.; if ( abs( dy.x ) > .5 ) dy.x = 0.;
+          c = pow( texture2DGradEXT( t, u, dx, dy ).rgb, vec3( 2.2 ) ) * 4. * uGuc; }
+        else c = y.y > 0. ? mix( uOrta, uUst, pow( y.y, .8 ) ) : mix( uOrta, uAlt, pow( - y.y, .5 ) );
+        float s = max( dot( y, uG ), 0. ); c += uGr * ( smoothstep( .99985, .99995, s ) * 40. + pow( s, 900. ) * 1.6 + pow( s, 60. ) * .12 ) * uK.z * smoothstep( -.02, .02, y.y );
+        c = mix( c, uSis, uK.y * exp( - max( y.y + .01, 0. ) * uK.w ) );
+        gl_FragColor = vec4( c, 1. ); }` });
+  const gok = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), mat); gok.frustumCulled = false; gok.renderOrder = 1; gok.name = "gok"; sahne.add(gok);
+  // Fotoğrafı doğrusal HDR'ye açan küçük hedef: hem PMREM ortamının hem sis renginin kaynağı
+  const kam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sq = new THREE.Scene();
+  const ac = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, fog: false, toneMapped: false, uniforms: { t: { value: null }, uDon: { value: 0 }, uYer: { value: new THREE.Vector4() }, uK: { value: 1 } }, vertexShader: "varying vec2 vUv; void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4( position.xy, 0., 1. ); }",
+    fragmentShader: "varying vec2 vUv; uniform sampler2D t; uniform float uDon; uniform vec4 uYer; uniform float uK; void main(){ vec3 c = pow( texture2DLodEXT( t, vec2( vUv.x - uDon, vUv.y ), 2. ).rgb, vec3( 2.2 ) ) * 4. * uK; c = mix( c, uYer.rgb, uYer.w * smoothstep( .49, .40, vUv.y ) ); gl_FragColor = vec4( c, 1. ); }" });
+  { const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const m = new THREE.Mesh(g, ac); m.frustumCulled = false; sq.add(m); }
+  const kayit = new Map(); let secim = null, dinle = null, istek = 0;
+  const bekleyen = new Set();
+  function fotoAl(ad) {      // → Promise<Texture>
+    let k = kayit.get("f:" + ad); if (k) return k;
+    k = new Promise((ok, hata) => new THREE.TextureLoader().load("assets/gok/" + ad + ".webp", t => { t.colorSpace = THREE.NoColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 4; ok(t); }, undefined, hata)); kayit.set("f:" + ad, k);
+    bekleyen.add(k); k.catch(() => {}).finally(() => bekleyen.delete(k)); return k;
   }
-
-  // Çok katmanlı kapalı hava: üstten yaygın soğuk gün ışığı, ufukta soluk kuru toz.
-  // Azimut periyodik: kamera dönerken equirectangular dikiş görünmez.
-  function kapaliGok(c, w, h) {
-    const img = c.createImageData(w, h), mix = (a,b,t) => a + (b-a)*t;
-    const smooth = t => t*t*(3-2*t);
-    const hash = (x, y) => ((Math.imul(x + 173, 374761393) ^ Math.imul(y + 55, 668265263)) >>> 0) / 4294967295;
-    function noise(u,v,n,m) {
-      const x=u*n, y=v*m, ix=Math.floor(x), iy=Math.floor(y);
-      const tx=smooth(x-ix), ty=smooth(y-iy), a=(ix+n)%n, b=(a+1)%n;
-      return mix(mix(hash(a,iy),hash(b,iy),tx),mix(hash(a,iy+1),hash(b,iy+1),tx),ty);
-    }
-    for(let y=0;y<h;y++){
-      const v=y/(h-1), up=Math.max(0,1-v*2), horizon=Math.exp(-Math.pow((v-.40)/.15,2.0));
-      const merge=smooth(Math.max(0,Math.min(1,(v-.38)/.11)));
-      for(let x=0;x<w;x++){
-        const u=x/w, ii=4*(y*w+x), wind=v*.14;
-        const strata = .54*noise((u+wind)%1,v,7,19)+.25*noise(u,v,19,48)+.13*noise(u,v,43,91)+.08*noise(u,v,91,179);
-        const bank = .48 + .52*Math.sin((u-.27)*Math.PI*2)**2;
-        const light = (strata-.53)*(25+28*up) + horizon*(8+9*bank);
-        img.data[ii]   = mix(mix(72,43,up) + light + 11*horizon, 0x52, merge);
-        img.data[ii+1] = mix(mix(72,49,up) + light + 5*horizon, 0x4e, merge);
-        img.data[ii+2] = mix(mix(72,54,up) + light - 2*horizon, 0x49, merge);
-        img.data[ii+3] = 255;
-      }
-    }
-    c.putImageData(img,0,0);
+  const HF = cizer.extensions.has("EXT_color_buffer_float") || cizer.extensions.has("EXT_color_buffer_half_float") ? THREE.HalfFloatType : THREE.UnsignedByteType;
+  function ortamYap(ad, T, foto) {      // → { env, sis } (tema başına bir kez)
+    let k = kayit.get("o:" + ad); if (k) return k;
+    const rt = new THREE.WebGLRenderTarget(T.ic ? 512 : 1024, T.ic ? 256 : 512, { type: HF, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.mapping = THREE.EquirectangularReflectionMapping;
+    ac.uniforms.t.value = foto; ac.uniforms.uDon.value = (T.don || 0) / 360; ac.uniforms.uK.value = T.guc; ac.uniforms.uYer.value.set(...(T.yerRenk || [0, 0, 0]), T.yerRenk ? .85 : 0);
+    const e = cizer.getRenderTarget(), a = cizer.autoClear; cizer.autoClear = true; cizer.setRenderTarget(rt); cizer.render(sq, kam); cizer.setRenderTarget(e); cizer.autoClear = a;
+    const pm = new THREE.PMREMGenerator(cizer), env = pm.fromEquirectangular(rt.texture); pm.dispose(); k = { env: env.texture, sis: rt.texture }; kayit.set("o:" + ad, k); return k;
   }
-
-  function gokDoku(tema) {
-    return dokuYap(1024, 512, (c, w, h) => {
-      if (tema.kapali) { kapaliGok(c, w, h); return; }
-      const g = c.createLinearGradient(0, 0, 0, h * 0.52);
-      g.addColorStop(0, tema.gok[0]); g.addColorStop(0.64, tema.gok[1]); g.addColorStop(1, tema.gok[2]);
-      c.fillStyle = g; c.fillRect(0, 0, w, h);
-      if (tema === TEMALAR.uzay) {
-        let tohum = 2299;
-        const rast = () => (tohum = (Math.imul(tohum, 1664525) + 1013904223) >>> 0) / 4294967296;
-        for (let i = 0; i < 65; i++) {
-          const x = rast() * w, y = h * 0.36 + Math.sin(x / w * 2 * Math.PI) * 76 + rast() * 66;
-          const r = 15 + rast() * 56;
-          for (const ox of [-w, 0, w]) {
-            const cx = x + ox, glow = c.createRadialGradient(cx, y, 0, cx, y, r);
-            glow.addColorStop(0, i % 2 ? "rgba(81,112,188,.13)" : "rgba(141,99,147,.11)");
-            glow.addColorStop(1, "rgba(110,110,160,0)");
-            c.fillStyle = glow; c.fillRect(cx - r, y - r, r * 2, r * 2);
-          }
-        }
-        for (let i = 0; i < 2100; i++) {
-          const x = rast() * w, y = rast() * h, b = 0.55 + rast() ** 5 * 1.9;
-          c.fillStyle = i % 6 ? "rgba(221,233,255,.62)" : "rgba(255,213,171,.81)";
-          c.fillRect(x, y, b, b);
-        }
-        return;
-      }
-      if (!tema.sirt) return;
-      // Güneş ve saçılma göğe bir kere işlenir. Küre dikişinde azimut sarılır.
-      c.save();
-      const x = w * (0.5 - Math.atan2(12, 14) / (2 * Math.PI));
-      const y = h * (0.5 - Math.atan2(26, Math.hypot(12, 14)) / Math.PI);
-      c.translate(x, y); c.scale(1.65, 1);
-      const hale = c.createRadialGradient(0, 0, 0, 0, 0, 180);
-      hale.addColorStop(0, "#fffef1"); hale.addColorStop(0.032, "#fffce6");
-      hale.addColorStop(0.045, "#fff4c6ca"); hale.addColorStop(0.16, "#ffeac472");
-      hale.addColorStop(0.55, "#ffeaca25"); hale.addColorStop(1, "#ffeed000");
-      c.fillStyle = hale; c.fillRect(-180,-180,360,360);
-      c.restore();
-      c.save();
-      c.globalAlpha = tema.bulut ?? (tema === TEMALAR.col ? 0.35 : 0.86);
-      c.drawImage(bulutKatmani(), 0, 0);
-      c.restore();
-    });
-  }
-
-  function sirtYap(tema) {
-    const konum = [], renk = [], yuz = [], dilim = 256, sisRengi = new THREE.Color(tema.sis);
-    for (let i = 0; i < dilim; i++) {
-      const a = i * Math.PI * 2 / dilim;
-      const sirti = Math.sin(a * 4.0) + 0.48 * Math.cos(a * 11 + 0.8) + 0.21 * Math.sin(a * 27) + 0.08 * Math.cos(a * 59) + 0.12 * Math.sin(a * 83);
-      const kar = tema === TEMALAR.dag, sahil = tema === TEMALAR.deniz;
-      const yuk = tema.relief ?? (kar ? 42 : sahil ? 15 : 27);
-      const yaricap = [108, 127, 149, 170, 202, 229, 249, 278];
-      const yarik = Math.sin(a * 19 + 1.2) * 0.95 + Math.cos(a * 33) * 0.26;
-      const yukseklik = [-2, yuk * (0.25 + sirti * 0.11 + yarik * 0.07), yuk * (0.51 + sirti * 0.19), -3,
-        yuk * (0.57 + sirti * 0.12 - yarik * 0.10), yuk * (0.89 + sirti * 0.33), yuk * (1 + sirti * 0.45), -3];
-      const renkler = [tema.sis, tema.sirt[0], tema.sirt[0], tema.sis,
-        tema.sirt[1], kar ? 0x7799b9 : tema.sirt[1], kar ? 0xd3edff : tema.sirt[1], tema.sis];
-      for (let j = 0; j < yaricap.length; j++) {
-        const r = yaricap[j] + (Math.sin(a * 7 + j) + 0.36 * Math.cos(a * 19 - j * 2)) * (j ? 7 : 0);
-        konum.push(Math.sin(a) * r, yukseklik[j], Math.cos(a) * r);
-        const gunesYonu = Math.cos(a - 0.86);
-        const sis = j === 0 || j === 3 || j === 7 ? 1 : j < 3 ? 0.13 : 0.32;
-        k.set(renkler[j]).multiplyScalar(0.89 + 0.14 * Math.cos(a * 9 + j) + yarik * 0.09 + gunesYonu * 0.15)
-          .lerp(sisRengi, sis).toArray(renk, renk.length);
-        if (j + 1 < yaricap.length) {
-          const n = i * yaricap.length + j, m = (i + 1) % dilim * yaricap.length + j;
-          yuz.push(n, n + 1, m, m, n + 1, m + 1);
-        }
-      }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.Float32BufferAttribute(konum, 3));
-    geo.setAttribute("color", new THREE.Float32BufferAttribute(renk, 3));
-    geo.setIndex(yuz);
-    return new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }));
-  }
-
-  const gunduz = gok.material;
-  const yukseklik = { value: 0 };
-  let yuksekGok, yukselis = false;
-  function yuksekGokYap() {
-    const yildiz = gokDoku(TEMALAR.uzay);
-    const mat = new THREE.MeshBasicMaterial({ map: gunduz.map, side: THREE.BackSide, fog: false, depthWrite: false });
-    mat.onBeforeCompile = shader => {
-      shader.uniforms.yukseklik = yukseklik;
-      shader.uniforms.yildizDoku = { value: yildiz };
-      shader.fragmentShader = shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nuniform float yukseklik;\nuniform sampler2D yildizDoku;")
-        .replace("#include <map_fragment>", `#include <map_fragment>
-          float h = yukseklik;
-          vec2 uv = vMapUv;
-          float atmosfer = smoothstep(16.0, 69.0, h);
-          vec3 aksam = mix(vec3(0.87, 0.31, 0.14), vec3(0.11, 0.21, 0.49), smoothstep(0.37, 0.77, uv.y));
-          vec3 gece = mix(vec3(0.092, 0.123, 0.229), vec3(0.009, 0.021, 0.070), smoothstep(0.35, 0.88, uv.y));
-          vec3 uzay = texture2D(yildizDoku, uv).rgb;
-          vec3 alt = mix(diffuseColor.rgb, vec3(0.26,0.49,0.81), smoothstep(12.0, 46.0, h) * 0.33);
-          alt = mix(alt, aksam, atmosfer);
-          alt = mix(alt, gece + uzay * 0.24, smoothstep(70.0, 117.0, h));
-          float a = uv.x * 6.283185;
-          float perde = uv.y - 0.51 - sin(3.0*a + 0.5*sin(4.0*a))*0.095 - sin(7.0*a)*0.04;
-          float isik = exp(-abs(perde)*31.0) * (0.42+0.58*pow(abs(sin(35.0*a+sin(9.0*a))),2.0));
-          float ikinci = exp(-abs(perde + 0.081 + sin(a*11.0)*0.03)*38.0)*0.53;
-          float aurora = smoothstep(92.0, 142.0, h)*(1.0-smoothstep(174.0, 224.0, h));
-          alt += isik * aurora * vec3(0.035,0.58,0.35) + ikinci * aurora * vec3(0.34,0.22,0.53);
-          diffuseColor.rgb = mix(alt, uzay, smoothstep(176.0, 250.0, h));
-        `);
-    };
-    return mat;
-  }
-
+  const c3 = (a, k = 1) => new THREE.Color().setRGB(a[0] * k, a[1] * k, a[2] * k, THREE.LinearSRGBColorSpace);
+  function gunesYonu(T) { if (T.gunes.yon) return new V3(...T.gunes.yon).normalize(); const g = GOK[T.gok].gunes, a = Math.atan2(g[2], g[0]) + (T.don || 0) * Math.PI / 180, h = Math.hypot(g[0], g[2]); return new V3(Math.cos(a) * h, Math.max(.12, g[1]), Math.sin(a) * h).normalize(); }
   function sec(id) {
-    const temel = id === "ip2" ? "ipcambazi" : id.replace(/2$/, "");
-    const yeni = yeniGorev(id);
-    const ad = yeni?.tema || Object.keys(OYUN_TEMALARI).find(a => OYUN_TEMALARI[a].split(" ").includes(temel)) || "kir";
-    yukselis = temel === "ziplama";
-    derinVadi = temel === "ipcambazi" || yeni?.altGorunur === false;
-    if (ad === secim) {
-      gok.material = yukselis ? (yuksekGok ||= yuksekGokYap()) : gunduz;
-      return;
-    }
-    if (!tonlar.has(ad)) {
-      const t = TEMALAR[ad], doku = gokDoku(t);
-      doku.wrapT = THREE.ClampToEdgeWrapping;
-      tonlar.set(ad, { doku, sirt: t.sirt ? sirtYap(t) : null });
-    }
-    const oncekiSirt = tonlar.get(secim)?.sirt;
-    if (oncekiSirt) ufuk.remove(oncekiSirt);
-    secim = ad;
-    isik?.(ad);
-    const tema = TEMALAR[ad], { doku, sirt } = tonlar.get(ad);
-    if (sirt) ufuk.add(sirt);
-    gunduz.map = doku;
-    // Match horizon and display-space fog instead of tonemapping these
-    // deliberately color-matched backdrops a second time.
-    gunduz.toneMapped = ad !== "sualti" && ad !== "savas" && !tema.sapma; gunduz.needsUpdate = true;
-    gok.material = yukselis ? (yuksekGok ||= yuksekGokYap()) : gunduz;
-    zemin.material.color.set(tema.sis);
-    sahne.fog.color.set(tema.sis);
-    [sahne.fog.near, sahne.fog.far] = tema.uzak;
+    const ad = TEMA[id] ? id : oyunTemasi(id); if (ad === secim) return; secim = ad; const T = TEMA[ad], no = ++istek, y = gunesYonu(T), s = T.sis, u = mat.uniforms;
+    golge.S.golge = !!T.golge; golge.tema({ yon: y, renk: c3(T.gunes.renk), siddet: T.gunes.siddet, mesafe: T.golge || [9, 30, 95], yumusak: T.gunes.yumusak || 0 });
+    sahne.fog.color.copy(c3(s.renk)); sahne.fog.near = s.yakin; sahne.fog.far = s.uzak;
+    ORTAK.uSisA.value.set(s.yogun || 0, s.azal || 0, s.taban || 0, 0); ORTAK.uSisGun.value.set(y.x, y.y, y.z, s.isin || 0); ORTAK.uSisRenk.value.copy(c3(T.gunes.renk, Math.min(3, T.gunes.siddet) * .8));
+    const r = T.renkler || [s.renk, s.renk, s.renk.map(x => x * .5)]; u.uUst.value.copy(c3(r[0])); u.uOrta.value.copy(c3(r[1])); u.uAlt.value.copy(c3(r[2])); u.uK.value.set(0, 0, 0, 14); u.uSis.value.copy(sahne.fog.color); u.uG.value.copy(y); u.uGr.value.copy(c3(T.gunes.renk, T.gunes.siddet * .5)); u.uDon.value = (T.don || 0) / 360; u.uGuc.value = T.guc;
+    gokIsigi.color.copy(c3(r[0], 1)); gokIsigi.groundColor.copy(c3(T.yerRenk || r[2])); gokIsigi.intensity = 1.2 * T.ortam;
+    dinle?.(ad, T);
+    if (!T.gok && !T.su) return;
+    fotoAl(T.gok || "gunduzBulut").then(f => {
+      const o = ortamYap(ad, T.gok ? T : { ...T, guc: .5, don: 0, ic: true }, f); if (no !== istek) return;
+      sahne.environment = o.env; Api.env = o.env; gokIsigi.intensity = T.su ? .6 : 0;
+      if (T.gok && !T.ic) { u.t.value = f; u.uK.value.set(1, T.sis.gok > 0 ? Math.min(.92, (s.yogun || 0) * 60) : .6, T.gunes.siddet > 2.5 ? 1 : 0, T.ufukSis || 16); ORTAK.uSisGok.value = o.sis; ORTAK.uSisA.value.w = s.gok; }
+      dinle?.(ad, T);
+    }).catch(e => console.warn("gök yüklenemedi", e));
   }
-
-  function izle(kamera) {
-    gok.position.copy(kamera.position);
-    yukseklik.value = kamera.position.y;
-    ufuk.visible = !yukselis || yukseklik.value < 63;
-    zemin.visible = !derinVadi && !!tonlar.get(secim)?.sirt;
-    ufuk.position.set(kamera.position.x, 0, kamera.position.z);
-  }
-
-  sec("kosu");
-  return { sec, izle, isikBagla(fn) { isik = fn; fn(secim); } };
+  function izle(kamera) { gok.position.copy(kamera.position); golge.yerlestir(kamera); }
+  const Api = { sec, izle, golge, gok, gokIsigi, TEMA, env: null, get tema() { return TEMA[secim]; }, get ad() { return secim; }, isikBagla(f) { dinle = f; if (secim) f(secim, TEMA[secim]); }, async bekle() { while (bekleyen.size) await Promise.allSettled([...bekleyen]); await new Promise(r => setTimeout(r)); } };
+  return Api;
 }

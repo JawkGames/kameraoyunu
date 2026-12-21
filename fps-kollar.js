@@ -1,248 +1,122 @@
+// Kamera önü kollar: taranmış kalitede iskeletli kol modeli (assets/model/kol-*.glb). Omuz-dirsek-bilek ters kinematik, parmaklar POZ tablosundan.
+// Kollar ana sahnede, dünyanın ışığı ve gölgesiyle çizilir; kendi görüş açısı vardır ve derinliği en öne sıkıştırılır (duvara girmez).
+// El çerçevesi (eskiyle aynı): grup başlangıcı bilek, -z parmak yönü, -y avuç içi; tutulan sapın geçtiği nokta EL_TUT.
 import { fpsLambaYap } from "./fps-lamba.js";
-// Kamera önü modeli: tek geometri seti, sol/sağ ve bölünmüş ekranda paylaşılır.
-// Kumaş, eldiven ve sert pedler ayrı UV'li malzemelerdir; son doku geçişi bunları değiştirebilir.
-const ARAC_VE_OZEL = new Set([
-  "araba","motor","gokart","tank","kepce","denizalti","boks","sovalye"
-]);
+export const EL_TUT = [-.006, -.040, -.100];
+const ARAC_VE_OZEL = new Set(["araba", "motor", "gokart", "tank", "kepce", "denizalti", "boks", "sovalye"]);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+export function fpsKollarGerekir(id) { return !!id && !ARAC_VE_OZEL.has(id.replace(/2$/, "")); }
 
-export function fpsKollarGerekir(id) {
-  return !!id && !ARAC_VE_OZEL.has(id.replace(/2$/, ""));
-}
-
-// Parmak eksenine dik eliptik halkalar; X/y çapları ve merkez her eklemde değişir.
-// Ayrı uç halkaları ve UV dikişi, kapsül gibi aynı kalınlıkta parmaklar oluşmasını önler.
-function kesitAg(T, profil, n, dalga = () => 1) {
-  const P=[], UV=[], I=[];
-  const yol=[0];
-  for(let i=1;i<profil.length;i++) {
-    const a=profil[i-1], b=profil[i];
-    yol.push(yol[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]));
-  }
-  for(let i=0;i<profil.length;i++) {
-    const [x,y,z,w,h]=profil[i], a=profil[Math.max(0,i-1)], b=profil[Math.min(profil.length-1,i+1)];
-    const t=new T.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();
-    const sx=new T.Vector3(0,1,0).cross(t).normalize();
-    const sy=t.clone().cross(sx);
-    for(let j=0;j<=n;j++) {
-      const rad=(j%n)*Math.PI*2/n, u=Math.cos(rad)*w, v=Math.sin(rad)*h, d=dalga(i,rad);
-      P.push(x+d*(sx.x*u+sy.x*v),y+d*(sx.y*u+sy.y*v),z+d*(sx.z*u+sy.z*v));
-      UV.push(j/n,yol[i]/yol.at(-1));
-      if(i&&j) {
-        const q=(i-1)*(n+1)+j-1, r=q+n+1;
-        I.push(q,q+1,r,r,q+1,r+1);
-      }
-    }
-  }
-  const g=new T.BufferGeometry();
-  g.setAttribute("position",new T.Float32BufferAttribute(P,3));g.setAttribute("uv",new T.Float32BufferAttribute(UV,2));
-  g.setIndex(I);g.computeVertexNormals();
-  const normal=g.getAttribute("normal"), v=new T.Vector3();
-  for(let k=0;k<profil.length;k++) {
-    const i=k*(n+1); v.set(normal.getX(i)+normal.getX(i+n),normal.getY(i)+normal.getY(i+n),normal.getZ(i)+normal.getZ(i+n)).normalize();
-    normal.setXYZ(i,v.x,v.y,v.z);normal.setXYZ(i+n,v.x,v.y,v.z);
-  }
-  return g;
-}
-
-function paket(T, parcalar) {
-  const p=[],n=[],u=[],c=[],ix=[],renk=new T.Color();
-  for(const [g,r] of parcalar) {
-    const a=g.attributes, of=p.length/3; renk.set(r);
-    for(let i=0;i<a.position.count;i++) {
-      p.push(a.position.getX(i),a.position.getY(i),a.position.getZ(i));
-      n.push(a.normal.getX(i),a.normal.getY(i),a.normal.getZ(i));
-      u.push(a.uv.getX(i),a.uv.getY(i));c.push(renk.r,renk.g,renk.b);
-    }
-    for(let i=0;i<g.index.count;i++)ix.push(g.index.getX(i)+of);
-    g.dispose();
-  }
-  const g=new T.BufferGeometry();
-  for(const [ad,dizi,boy] of [["position",p,3],["normal",n,3],["uv",u,2],["color",c,3]])
-    g.setAttribute(ad,new T.Float32BufferAttribute(dizi,boy));
-  g.setIndex(ix);g.computeBoundingSphere();return g;
-}
-
-function modelKur(T, kivrim) {
-  const kumas=[],deri=[],ped=[];
-  const ekle=(l,r,p,n,d)=>l.push([kesitAg(T,p,n,d),r]);
-  const oval=(l,r,x,y,z,a,b,c)=>l.push([new T.SphereGeometry(1,12,8).scale(a,b,c).translate(x,y,z),r]);
-  // Önkol dirsekten bileğe daralır; dirsek çevresinde gerilen ve büzülen kumaş.
-  ekle(kumas,0x41483d,[
-    [.058,-.055,.405,.073,.064],[.052,-.051,.358,.077,.066],[.041,-.043,.309,.073,.059],
-    [.029,-.038,.255,.069,.054],[.018,-.034,.208,.061,.052],[.013,-.027,.185,.063,.052],
-    [.008,-.026,.163,.056,.049],[.005,-.022,.142,.058,.047],[.002,-.020,.119,.050,.045],
-    [0,-.016,.082,.044,.039],[0,-.013,.052,.042,.037]
-  ],24,(i,a)=>1+.038*Math.sin(3*a+i*.55)+.027*Math.cos(7*a-i*.8));
-  ekle(kumas,0x3b4138,[[0,-.013,.076,.045,.041],[0,-.011,.038,.043,.039],[0,-.011,.028,.041,.037]],24);
-  for(let i=0;i<4;i++) {
-    const z=.070-i*.009;
-    ekle(kumas,0x55594a,[[0,-.012,z+.002,.044-i*.0005,.040-i*.0006],[0,-.012,z-.0005,.046-i*.0005,.0415-i*.0006],[0,-.012,z-.002,.044-i*.0005,.040-i*.0006]],20);
-  }
-  ekle(kumas,0x626554,[[.048,.001,.395,.0015,.0013],[.034,.016,.315,.0015,.0013],[.026,.012,.245,.0015,.0013],[.016,.016,.154,.0014,.0012],[.013,.026,.08,.0013,.0012]],7);
-  // Avuç bilekten genişler, parmak köklerinde tekrar daralır. Ped yuvası üstte.
-  ekle(deri,0x6b6855,[[0,-.011,.046,.036,.032],[-.002,-.007,.015,.039,.027],[-.004,-.006,-.020,.046,.023],
-    [-.003,-.006,-.064,.048,.023],[-.002,-.009,-.086,.046,.022],[-.002,-.014,-.103,.034,.019],[-.002,-.016,-.116,.006,.004]],24);
-  oval(deri,0x4b493a,-.016,-.023,-.026,.031,.012,.042);
-  oval(ped,0x534f44,.002,.011,-.066,.046,.012,.027);
-  // İşaret, orta, yüzük ve serçe: farklı boy, farklı eklem açısı ve uca doğru daralan deri.
-  const parmak=[
-    [-.034,-.087,.081,.0120,-.004],
-    [-.010,-.098,.087,.0121,.000],
-    [.014,-.097,.077,.0115,-.001],
-    [.036,-.084,.061,.0100,.008]
-  ];
-  for(let j=0;j<4;j++) {
-    const [x,z,l,r,ac]=parmak[j];
-    ekle(deri,0x77725b,[[x,-.007,z,r*1.04,r*.99],[x+ac*.26,-.008,z-l*.28,r,r*.91],
-      [x+ac*.60,-.015-kivrim*.016,z-l*(.54-kivrim*.04),r*.93,r*.88],
-      [x+ac*.84,-.027-kivrim*.028,z-l*(.74-kivrim*.15),r*.80,r*.81],
-      [x+ac,-.036-kivrim*.026,z-l*(.86-kivrim*.33),r*.64,r*.68],
-      [x+ac,-.040-kivrim*.018,z-l*(.91-kivrim*.42),r*.34,r*.39],
-      [x+ac,-.041-kivrim*.013,z-l*(.93-kivrim*.49),.0004,.0004]],14);
-    oval(ped,0x525047,x,.014,z-.004,r*.91,.007,.014);
-    oval(deri,0x8c8369,x+ac*.54,-.006,z-l*.45,r*.75,.004,l*.11);
-  }
-  // Başparmak dıştan yana açılıp avucun içine kıvrılır, eklem ve ucun silüeti ayrıdır.
-  ekle(deri,0x79745b,[[-.032,-.010,-.025,.020,.017],[-.055,-.015,-.038,.017,.014],
-    [-.068,-.020,-.060,.015,.012],[-.074,-.029,-.084,.012,.011],[-.074,-.041,-.098,.010,.009],
-    [-.072,-.045,-.105,.006,.006],[-.071,-.047,-.108,.0004,.0004]],15);
-  oval(deri,0x8a8266,-.064,-.013,-.053,.011,.008,.018);
-  oval(ped,0x49483b,.031,.019,.022,.012,.005,.021);
-  return [paket(T,kumas),paket(T,deri),paket(T,ped)];
-}
-
-const STIL = {
-  normal: { renk:[0xdeddda,0xbabec0,0xbebeb6],kivrim:.17 },
-  kosu:   { renk:[0x909baf,0x8b929e,0x85888e],kivrim:.62 },
-  bowling:{ renk:[0xa5b7d1,0xadb3bc,0x7e838b],kivrim:.10 },
-  pole:   { renk:[0xb0a396,0xb0a89a,0x8f8b85],kivrim:.86 },
-  lamba:  { renk:[0x999283,0xb8aa99,0xa28e78],kivrim:.94 },
-  klinik: { renk:[0xa8bac3,0xaabcca,0xa9aead],kivrim:.30 },
-  salin:  { renk:[0x929ea5,0x9aafb1,0xa6b8b8],kivrim:.91 },
-  kurek:  { renk:[0x37413c,0x2b2f2c,0x4d524c],kivrim:.95 },
-  kayak:  { renk:[0x2d3a4a,0x26292d,0x6b2d28],kivrim:.92 },
-  parasut:{ renk:[0x3d4549,0x2a2c2b,0x585b55],kivrim:.9 },
-  hokey:  { renk:[0x50555a,0x6f6a5d,0x5a5b55],kivrim:.55 },
-  motor:  { renk:[0x25272b,0x1d1f23,0x3c4048],kivrim:.96 },
-  zirh:   { renk:[0x565754,0x626461,0x9b9d99],kivrim:1,metal:true }
+// Parmak bükümü (radyan): [kök, orta, uç]; baş: başparmak. ac: parmak arası açıklık
+export const POZ = {
+  gevsek:  { bas: [.05, .25, .25], isaret: [.10, .38, .26], orta: [.20, .48, .32], yuzuk: [.30, .56, .36], serce: [.34, .60, .38] },
+  kosu:    { bas: [.22, .55, .60], isaret: [.62, 1.18, .72], orta: [.74, 1.28, .78], yuzuk: [.82, 1.32, .80], serce: [.88, 1.30, .78] },
+  kavra:   { bas: [.18, .50, .55], isaret: [.62, 1.22, .72], orta: [.72, 1.26, .76], yuzuk: [.80, 1.26, .76], serce: [.86, 1.20, .72] },
+  yumruk:  { bas: [.30, .70, .80], isaret: [1.00, 1.50, .95], orta: [1.08, 1.55, 1.0], yuzuk: [1.14, 1.55, 1.0], serce: [1.20, 1.50, .95] },
+  acik:    { bas: [-.10, .08, .05], isaret: [-.04, .10, .06], orta: [0, .12, .08], yuzuk: [.02, .14, .08], serce: [.02, .16, .10] },
+  top:     { bas: [.10, .50, .45], isaret: [.05, .30, .20], orta: [.42, .78, .50], yuzuk: [.44, .80, .50], serce: [.18, .40, .25] },
+  topuz:   { bas: [.22, .42, .42], isaret: [.42, .72, .44], orta: [.50, .78, .48], yuzuk: [.56, .80, .48], serce: [.60, .78, .46] }
 };
-const TEMA={kosu:"kosu",bowling:"bowling",ipcambazi:"pole",ip:"pole",karanliklabirent:"lamba",
-  terkedilmishastane:"klinik",aglasalinis:"salin"};
+const STIL = {
+  normal: { rig: "siyah", poz: "gevsek" }, kosu: { rig: "siyah", poz: "kosu" }, bowling: { rig: "deri", poz: "top" }, pole: { rig: "deri", poz: "kavra" }, lamba: { rig: "ceket", poz: "kavra", sag: "gevsek" },
+  klinik: { rig: "ceket", poz: "gevsek" }, salin: { rig: "siyah", poz: "kavra" }, kurek: { rig: "siyah", poz: "kavra" }, kayak: { rig: "ceket", poz: "kavra", renk: 0x5a6a86 }, parasut: { rig: "ceket", poz: "kavra", renk: 0x8f8a80 },
+  hokey: { rig: "deri", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }
+};
+const TEMA = { kosu: "kosu", bowling: "bowling", ipcambazi: "pole", ip: "pole", karanliklabirent: "lamba", terkedilmishastane: "klinik", aglasalinis: "salin" };
+const PARMAK = { bas: "thumb", isaret: "point", orta: "middle", yuzuk: "ring", serce: "pink" };
 
-function dengeSopasi(T){
-  const g=new T.Group();
-  const tahta=new T.MeshStandardMaterial({color:0x8f7250,roughness:.69});
-  const kaucuk=new T.MeshStandardMaterial({color:0x414544,roughness:.89});
-  const celik=new T.MeshStandardMaterial({color:0x7b837e,roughness:.54,metalness:.61});
-  const parca=(mat,r,e,w,x)=>{
-    const m=new T.Mesh(new T.CylinderGeometry(r,e,w,12),mat);
-    m.rotation.z=Math.PI*.5;m.position.x=x;g.add(m);
-  };
-  parca(tahta,.013,.013,2.08,0);
-  for(const i of [-1,1]){
-    parca(kaucuk,.017,.017,.12,i*.216);parca(celik,.014,.015,.044,i*1.025);
+export function fpsKollarKur(O) {
+  const T = O.THREE, { sahne, V } = O, uP = { value: new T.Matrix4() }, izdusum = new T.PerspectiveCamera(52, 1, .03, 30);
+  const v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), m1 = new T.Matrix4(), e1 = new T.Euler(), XE = new T.Vector3(1, 0, 0), ILERI = new T.Vector3(0, 0, -1);
+  // Kamera önü malzemesi: kendi izdüşümü + derinliği [0, .04] dilimine sıkıştır
+  function onMalzeme(m) {
+    if (m.userData.onKat) return m; m.userData.onKat = true; const eski = m.onBeforeCompile, anahtar = m.customProgramCacheKey === T.Material.prototype.customProgramCacheKey ? eski.toString() : m.customProgramCacheKey();
+    m.customProgramCacheKey = () => anahtar + "|on";
+    m.onBeforeCompile = function (s, r) { eski.call(this, s, r); s.uniforms.uFpsP = uP; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uFpsP;").replace("#include <project_vertex>", "#include <project_vertex>\n gl_Position = uFpsP * mvPosition; gl_Position.z = gl_Position.z * .04 - gl_Position.w * .96;"); };
+    m.needsUpdate = true; return m;
   }
-  return g;
-}
+  function onKat(g) { g.traverse(n => { if (!n.isMesh && !n.isLine && !n.isSprite) return; n.frustumCulled = false; n.castShadow = false; n.receiveShadow = true; const d = m => { if (m.userData.onKat) return m; const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey !== T.Material.prototype.customProgramCacheKey) k.customProgramCacheKey = m.customProgramCacheKey; k.userData = { ...m.userData }; return onMalzeme(k); }; n.material = Array.isArray(n.material) ? n.material.map(d) : d(n.material); }); return g; }
 
-export function fpsKollarKur({THREE:T}) {
-  const sahne=new T.Scene(), kamera=new T.PerspectiveCamera(60,1,.035,2);
-  const kok=new T.Group(), ekipman=new T.Group();sahne.add(kok,ekipman);
-  const bellek=new Map();
-  function kaynak(ad){
-    if(!STIL[ad])ad="normal";
-    if(!bellek.has(ad)){
-      const d=STIL[ad], tip=["Önkol kumaşı","Eldiven derisi","Eklem pedi"];
-      bellek.set(ad,{
-        geo:modelKur(T,d.kivrim),
-        mats:d.renk.map((renk,i)=>new T.MeshStandardMaterial({name:tip[i],color:renk,vertexColors:!d.metal,
-          roughness:d.metal?[.69,.55,.40][i]:[.86,.73,.41][i],
-          metalness:d.metal?[.42,.47,.72][i]:[0,0,.16][i]}))
-      });
-    }
-    return bellek.get(ad);
-  }
-  function elYap(yon,ad="normal",{sadeceEl=false}={}){
-    const g=new T.Group(), {geo,mats}=kaynak(ad); g.scale.x=yon;
-    for(let i=sadeceEl?1:0;i<geo.length;i++)g.add(new T.Mesh(geo[i],mats[i]));
-    return g;
-  }
-  const kollar=[elYap(-1),elYap(1)];kok.add(...kollar);
-  const lamba=fpsLambaYap(T), sopa=dengeSopasi(T), tutma=new T.Vector3();
-  ekipman.add(lamba,sopa);lamba.visible=sopa.visible=false;
-  let elde=null, kullanim="";
-  const ana=new T.DirectionalLight(0xffe9d1,1.48), kenar=new T.DirectionalLight(0xbad4ff,.73);
-  ana.position.set(-1.2,2.8,-.7);kenar.position.set(1,.6,.5);
-  const ortam=new T.HemisphereLight(0xd9e7ef,0x51473a,1.18);
-  sahne.add(ana,kenar,ortam);
-  const goruntu=new T.Vector4(), yum=[{l:0,r:0,ls:0,rs:0},{l:0,r:0,ls:0,rs:0}];
-  function sifirla(){ yum.forEach(d=>{d.l=d.r=d.ls=d.rs=0;}); }
-  function ciz(cizer,oyun,durum,D,zaman,i=0,gunes) {
-    if(durum!=="oyun"||!fpsKollarGerekir(oyun?.id))return false;
-    const q=oyun.fpsPoz?.(i), ad=q?.tutus||TEMA[oyun.id.replace(/2$/,"")]||"normal";
-    if(kullanim!==ad){
-      const k=kaynak(ad);
-      kollar.forEach(g=>g.children.forEach((m,j)=>{m.geometry=k.geo[j];m.material=k.mats[j];}));
-      kullanim=ad;
-    }
-    const yeniElde=q?.nesne||null;
-    if(elde!==yeniElde){
-      elde?.removeFromParent();elde=yeniElde;if(elde)ekipman.add(elde);
-    }
-    cizer.getViewport(goruntu);
-    const en=goruntu.z/Math.max(1,goruntu.w);
-    if(kamera.aspect!==en){kamera.aspect=en;kamera.updateProjectionMatrix();}
-    const yakin=en<1.25, hareket=ad==="kosu", d=yum[i], egil=clamp(q?.egil||0,0,1);
-    d.l+=(clamp(-(D?.lKolX||0),-.55,1.2)-d.l)*.20;
-    d.r+=(clamp(-(D?.rKolX||0),-.55,1.2)-d.r)*.20;
-    d.ls+=(clamp(D?.lKolZ||0,-.75,.75)-d.ls)*.18;
-    d.rs+=(clamp(D?.rKolZ||0,-.75,.75)-d.rs)*.18;
-    const faz=zaman*(hareket?9.7:2.8),sal=Math.sin(faz)*(hareket?.022*(1-egil*.68):.004);
-    const kalk=Math.cos(faz*2)*(hareket?.011*(1-egil*.66):.003);
-    const sopaEgi=clamp(q?.egim||0,-.49,.49), gen=clamp(en*.17,.115,.29);
-    lamba.visible=ad==="lamba";sopa.visible=ad==="pole"&&!q?.dusuyor;
-    if(sopa.visible){
-      sopa.position.set(0,-.235,-.602);sopa.rotation.z=sopaEgi;
-      sopa.scale.x=clamp(en*.86,.63,1);
-    }
-    for(let j=0;j<2;j++) {
-      const yon=j?1:-1, yuk=j?d.r:d.l, yan=j?d.rs:d.ls, kol=kollar[j], p=q?.poz?.[j];
-      kol.visible=!p?.gizle;kol.scale.set(yon,1,1);
-      kol.position.set(yon*(gen+yan*.022)-yon*.04*egil,
-        -.263+yuk*.071+kalk+yon*sal+.042*egil,-.465-yuk*.056+yon*sal-.027*egil);
-      const kosuRoll = hareket ? -yon * (Math.PI * 0.5) : 0;
-      const salEgim = hareket ? 2.6 : 5;
-      kol.rotation.set(.27+yuk*.43+yon*sal*salEgim+egil*.14,yon*(yakin?.18:.28),kosuRoll-yon*(.105+yan*.12));
-      if(ad==="lamba"&&j===0){
-        kol.position.set(-gen,-.058+sal,-.50);kol.rotation.set(.19,-.30,.30);
-      } else if(ad==="pole"&&!q?.dusuyor){
-        const x=yon*.216*sopa.scale.x;
-        kol.position.set(x*Math.cos(sopaEgi),sopa.position.y+x*Math.sin(sopaEgi)+.018,sopa.position.z+.104);
-        kol.rotation.set(.14,yon*.08,sopaEgi-yon*.19);
-      } else if(ad==="pole"&&q?.dusuyor){
-        kol.position.set(yon*gen*1.18,-.19+yon*sal,-.46);
-        kol.rotation.set(.57,yon*-.28,-yon*.49);
-      } else if(ad==="salin"){
-        const yukari=.12;
-        kol.position.y+=yukari+yuk*.06;kol.rotation.x+=.18+yuk*.31;
+  // ---- İskeletli kol takımı ----
+  function rigYap(ad, { on = true, renk, malz } = {}) {
+    const R = { g: new T.Group(), hazir: false, L: null, R: null };
+    V.model("kol-" + ad).then(v => {
+      const s = V.iskeletKopya(v.sahne); s.traverse(n => { if (!n.isMesh) return; n.frustumCulled = false; n.castShadow = !on; n.receiveShadow = true; n.material = n.material.clone(); n.material.side = T.FrontSide; if (renk) n.material.color.set(renk).multiplyScalar(2); if (malz) malz(n.material); if (on) onMalzeme(n.material); });
+      R.g.add(s); R.g.updateMatrixWorld(true); const kokT = new T.Matrix4().copy(R.g.matrixWorld).invert();
+      for (const yan of ["L", "R"]) {
+        const K = {}; s.traverse(n => { if (n.isBone && n.name.startsWith(yan + "_")) K[n.name.slice(2).replace(/_0*\d+$/, "")] = n; });
+        const P0 = new T.Matrix4().multiplyMatrices(kokT, K.arm.parent.matrixWorld), pq = new T.Quaternion(), ps = new T.Vector3(); P0.decompose(v1, pq, ps); K.arm.parent.updateWorldMatrix(true, false);
+        const dq = b => b.getWorldQuaternion(new T.Quaternion());
+        // Kanonik el çerçevesi: bilekten parmak köklerine ileri (-z), serçe → işaret yönü yan
+        const w = K.wrist, yerel = b => w.worldToLocal(b.getWorldPosition(new T.Vector3())), i1 = yerel(K.point1), o1 = yerel(K.middle1), y1 = yerel(K.ring1), s1 = yerel(K.pink1);
+        const ort = i1.clone().add(o1).add(y1).add(s1).multiplyScalar(.25), z = ort.clone().normalize().negate(), x = i1.clone().sub(s1).multiplyScalar(yan === "R" ? -1 : 1); x.addScaledVector(z, -x.dot(z)).normalize(); const y = z.clone().cross(x);
+        const C = new T.Quaternion().setFromRotationMatrix(m1.makeBasis(x, y, z)), el = ort.length() + 8.4;
+        const olc = .188 / (el * ps.x), L1 = Math.abs(K.elbow.position.z) * ps.x * olc, L2 = Math.abs(K.wrist.position.z) * ps.x * olc;
+        const qA = dq(K.arm), qE = dq(K.elbow), qH = dq(K.wrist).multiply(C);
+        const P = { K, P0i: P0.clone().invert(), pqi: pq.clone().invert(), Ci: C.clone().invert(), olc, L1, L2, dE: qH.clone().invert().multiply(qE), dA: qE.clone().invert().multiply(qA), kokQ: {}, renk: null };
+        for (const f in PARMAK) for (let j = 1; j < 4; j++) { const b = K[PARMAK[f] + j]; if (b) P.kokQ[f + j] = b.quaternion.clone(); } if (K.palm) P.kokQ.avuc = K.palm.quaternion.clone();
+        K.arm.scale.setScalar(olc); R[yan] = P;
       }
-      if(p?.konum)kol.position.fromArray(p.konum);
-      if(p?.donus)kol.rotation.set(...p.donus);
-      if(ad==="lamba"&&j===0){
-        // Kulp kapalı parmakların altında sabit; oyun kolu taşırsa (labirent: lamba sol eli izler) lamba da onunla gider.
-        tutma.set(-.006,-.040,-.100).applyEuler(kol.rotation).add(kol.position);
-        lamba.position.copy(tutma);lamba.rotation.set(.025*Math.sin(zaman*3.2),-.29+(p?.donus?p.donus[1]+.30:0),.044*Math.sin(zaman*5.7));
-        lamba.scale.setScalar(yakin?.74:.83);lamba.userData.salla(zaman);
-      }
+      R.hazir = true;
+    }).catch(() => {});
+    return R;
+  }
+  const pozKaris = (a, b, t) => { if (!b || t <= 0) return a; const o = {}; for (const f in a) o[f] = a[f].map((x, i) => x + (b[f][i] - x) * t); return o; };
+  // Bir kolu yerleştir: konum + donus (eski el çerçevesi, rig.g uzayında), parmak pozu, omuz noktası
+  function kolKoy(R, yan, konum, donusQ, poz, omuz, gizle) {
+    const P = R[yan]; if (!P) return; const yn = yan === "R" ? 1 : -1, { K } = P;
+    if (gizle) { K.arm.scale.setScalar(1e-5); return; } K.arm.scale.setScalar(P.olc);
+    const W = v1.set(-.006 * yn, -.012, -.015).applyQuaternion(donusQ).add(konum), S = v2.copy(omuz), d = v3.subVectors(W, S); let u = d.length(); const enc = (P.L1 + P.L2) * .985; if (u > enc) { S.copy(W).addScaledVector(d, -enc / u); u = enc; } u = Math.max(u, Math.abs(P.L1 - P.L2) + .01);
+    const yon = d.subVectors(W, S).normalize(), a = (P.L1 * P.L1 - P.L2 * P.L2 + u * u) / (2 * u), h = Math.sqrt(Math.max(0, P.L1 * P.L1 - a * a));
+    const kut = new T.Vector3(yn * .62, -1, .15); kut.addScaledVector(yon, -kut.dot(yon)).normalize(); const E = new T.Vector3().copy(S).addScaledVector(yon, a).addScaledVector(kut, h);
+    // Dirsek bükümü eli izler (bilekte burulma olmaz), sonra ekseni hedefe çevrilir
+    const nis = (q, bas, son) => { const e = ILERI.clone().applyQuaternion(q), t = new T.Vector3().subVectors(son, bas).normalize(); return q2.setFromUnitVectors(e, t).multiply(q); };
+    const qE = donusQ.clone().multiply(P.dE); qE.copy(nis(qE, E, W)); const qA = qE.clone().multiply(P.dA); qA.copy(nis(qA, S, E));
+    K.arm.position.copy(S).applyMatrix4(P.P0i); K.arm.quaternion.copy(P.pqi).multiply(qA); K.elbow.quaternion.copy(qA).invert().multiply(qE); K.wrist.quaternion.copy(qE).invert().multiply(donusQ).multiply(P.Ci);
+    for (const f in PARMAK) for (let j = 1; j < 4; j++) { const b = K[PARMAK[f] + j]; if (!b) continue; q1.setFromAxisAngle(XE, -poz[f][j - 1]); if (j === 1) b.quaternion.copy(P.kokQ[f + j]).multiply(q1); else b.quaternion.copy(q1); }
+  }
+  // Dünya nesnesi olarak tek el (ör. kılıcı tutan el): eski elYap ile aynı çerçeve; .poz(ad), .dirsek yönü sabit geriye
+  function elYap(yon, ad = "normal", { sadeceEl = false, poz, renk, on = false } = {}) {
+    const st = STIL[ad] || STIL.normal, R = rigYap(st.rig, { on, renk: renk ?? st.renk }), yan = yon > 0 ? "R" : "L"; const durum = { poz: POZ[poz || st.poz], omuz: new T.Vector3(yon * .06, -.10, .52) }; let son = null;
+    R.g.userData.el = durum; R.g.onBeforeRender = () => {}; const kur = () => { if (!R.hazir) { requestAnimationFrame(kur); return; } R.g.userData.guncelle(); };
+    R.g.userData.guncelle = () => { if (!R.hazir) return; kolKoy(R, yan, v3.set(0, 0, 0).clone(), q1.identity().clone(), durum.poz, durum.omuz); kolKoy(R, yan === "R" ? "L" : "R", null, null, null, null, true); son = durum.poz; }; kur(); return R.g;
+  }
+
+  // ---- Kamera önü katmanı (oyuncu başına) ----
+  const oyuncular = [0, 1].map(() => ({ g: new T.Group(), rig: new Map(), elde: null, lamba: null, sopa: null, d: { l: 0, r: 0, ls: 0, rs: 0 }, pz: [null, null] })); oyuncular.forEach(o => { o.g.visible = false; o.g.name = "fpsKollar"; sahne.add(o.g); });
+  function dengeSopasi() {
+    const g = new T.Group(), ahsap = V.pbr("ahsapAcik", { tekrar: [1, 8], renk: 0xc9a06e, puruz: .8 }), ipM = V.pbr("ip", { tekrar: [3, 3] }), celik = new T.MeshStandardMaterial({ color: 0x8d9290, roughness: .32, metalness: 1 });
+    const parca = (mat, r, e, w, x) => { const m = new T.Mesh(new T.CylinderGeometry(r, e, w, 20), mat); m.rotation.z = Math.PI * .5; m.position.x = x; g.add(m); };
+    parca(ahsap, .0135, .0135, 2.08, 0); for (const i of [-1, 1]) { parca(ipM, .0165, .0165, .15, i * .216); parca(celik, .0145, .0145, .05, i * 1.025); } return onKat(g);
+  }
+  function sifirla() { oyuncular.forEach(o => { o.d.l = o.d.r = o.d.ls = o.d.rs = 0; o.pz = [null, null]; }); }
+  function gizle() { oyuncular.forEach(o => { o.g.visible = false; }); }
+  // Çizimden hemen önce: kolları bu kameranın önüne koy. Kol yoksa false.
+  function hazirla(kamera, oyun, durum, D, zaman, i, en) {
+    gizle(); if (durum !== "oyun" || !fpsKollarGerekir(oyun?.id)) return false;
+    const o = oyuncular[i], q = oyun.fpsPoz?.(i), ad = q?.tutus || TEMA[oyun.id.replace(/2$/, "")] || "normal", st = STIL[ad] || STIL.normal;
+    let R = o.rig.get(ad); if (!R) { for (const r of o.rig.values()) r.g.visible = false; R = rigYap(st.rig, { renk: st.renk }); o.rig.set(ad, R); o.g.add(R.g); } for (const [k, r] of o.rig) r.g.visible = k === ad;
+    const yE = q?.nesne || null; if (o.elde !== yE) { o.elde?.removeFromParent(); o.elde = yE; if (yE) { if (!yE.userData.onKatli) { yE.userData.onKatli = true; onKat(yE); } o.g.add(yE); } }
+    if (izdusum.aspect !== en) { izdusum.aspect = en; izdusum.fov = en < 1.25 ? 58 : 50; izdusum.updateProjectionMatrix(); } uP.value.copy(izdusum.projectionMatrix);
+    kamera.updateMatrixWorld(); kamera.matrixWorld.decompose(o.g.position, o.g.quaternion, v1); o.g.visible = true;
+    const yakin = en < 1.25, hareket = ad === "kosu", d = o.d, egil = clamp(q?.egil || 0, 0, 1);
+    d.l += (clamp(-(D?.lKolX || 0), -.55, 1.2) - d.l) * .20; d.r += (clamp(-(D?.rKolX || 0), -.55, 1.2) - d.r) * .20; d.ls += (clamp(D?.lKolZ || 0, -.75, .75) - d.ls) * .18; d.rs += (clamp(D?.rKolZ || 0, -.75, .75) - d.rs) * .18;
+    const faz = zaman * (hareket ? 9.7 : 2.4), sal = Math.sin(faz) * (hareket ? .034 * (1 - egil * .68) : .004), kalk = Math.cos(faz * 2) * (hareket ? .011 * (1 - egil * .66) : .003), sopaEgi = clamp(q?.egim || 0, -.49, .49), gen = clamp(en * .165, .115, .27);
+    const lam = ad === "lamba", sop = ad === "pole" && !q?.dusuyor; if (lam && !o.lamba) { o.lamba = onKat(fpsLambaYap(O)); o.g.add(o.lamba); } if (sop && !o.sopa) { o.sopa = dengeSopasi(); o.g.add(o.sopa); } if (o.lamba) o.lamba.visible = lam; if (o.sopa) o.sopa.visible = sop;
+    if (sop) { o.sopa.position.set(0, -.235, -.602); o.sopa.rotation.z = sopaEgi; o.sopa.scale.x = clamp(en * .86, .63, 1); }
+    for (let j = 0; j < 2; j++) {
+      const yon = j ? 1 : -1, yuk = j ? d.r : d.l, yan = j ? d.rs : d.ls, p = q?.poz?.[j], K = v2.set(yon * (gen + yan * .022) - yon * .04 * egil, -.250 + yuk * .071 + kalk + yon * sal * .7 + .042 * egil, -.430 - yuk * .056 + yon * sal * 1.4 - .027 * egil).clone();
+      e1.set(.30 + yuk * .43 + yon * sal * (hareket ? 4.2 : 5) + egil * .14, yon * (hareket ? .34 : yakin ? .14 : .20), (hareket ? -yon * 1.28 : 0) - yon * (.105 + yan * .12));
+      if (lam && j === 0) { K.set(-gen * 1.06, -.075 + sal, -.47); e1.set(.12, -.26, .20); }
+      else if (sop) { const x = yon * .216 * o.sopa.scale.x; e1.set(.14, yon * .08, sopaEgi - yon * .19); q1.setFromEuler(e1); K.set(x * Math.cos(sopaEgi), o.sopa.position.y + x * Math.sin(sopaEgi), o.sopa.position.z).sub(v3.set(EL_TUT[0] * yon, EL_TUT[1], EL_TUT[2]).applyQuaternion(q1)); }
+      else if (ad === "pole") { K.set(yon * gen * 1.18, -.19 + yon * sal, -.46); e1.set(.57, yon * -.28, -yon * .49); }
+      else if (ad === "salin") { K.y += .12 + yuk * .06; e1.x += .18 + yuk * .31; }
+      if (p?.konum) K.fromArray(p.konum); if (p?.donus) e1.set(...p.donus);
+      const Q = q1.setFromEuler(e1).clone(), hp = POZ[p?.parmak || (j && st.sag) || st.poz]; o.pz[j] = o.pz[j] ? pozKaris(o.pz[j], hp, .25) : hp;
+      kolKoy(R, j ? "R" : "L", K, Q, o.pz[j], v3.set(yon * (yakin ? .13 : .19), -.34, .06).clone(), !!p?.gizle);
+      if (lam && j === 0) { const t = v3.set(-EL_TUT[0], EL_TUT[1], EL_TUT[2]).applyQuaternion(Q).add(K); o.lamba.position.copy(t); o.lamba.rotation.set(.03 * Math.sin(zaman * 3.2), -.29 + (p?.donus ? p.donus[1] + .30 : 0), .05 * Math.sin(zaman * 2.9)); o.lamba.scale.setScalar(yakin ? .86 : 1); o.lamba.userData.salla?.(zaman); }
     }
-    ana.intensity=clamp(.40+(gunes?.intensity??1)*.54,.50,1.68);
-    ortam.intensity=clamp(.51+(gunes?.intensity??1)*.33,.57,1.25);
-    const otomatik=cizer.autoClear, sayac=cizer.info.autoReset;
-    cizer.autoClear=false;cizer.info.autoReset=false;
-    try { cizer.clearDepth();cizer.render(sahne,kamera); }
-    finally{ cizer.autoClear=otomatik;cizer.info.autoReset=sayac; }
     return true;
   }
-  return {ciz,sifirla,elYap};
+  return { hazirla, gizle, sifirla, elYap, onKat, onMalzeme, rigYap, kolKoy, izdusum };
 }

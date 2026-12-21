@@ -1,0 +1,512 @@
+{
+ "sisliCam": {
+  "gunes": [
+   -0.118,
+   0.992,
+   0.042
+  ],
+  "renk": [
+   0.919,
+   0.942,
+   1.0
+  ],
+  "siddet": 0.05,
+  "gokE": [
+   5.484,
+   5.524,
+   5.727
+  ],
+  "ufuk": [
+   0.744,
+   0.752,
+   0.754
+  ],
+  "alt": [
+   0.093,
+   0.096,
+   0.031
+  ],
+  "kaynak": "https://polyhaven.com/a/misty_pines",
+  "yazar": "Greg Zaal"
+ },
+ "karSafak": {
+  "gunes": [
+   0.808,
+   0.052,
+   0.587
+  ],
+  "renk": [
+   1.0,
+   0.692,
+   0.255
+  ],
+  "siddet": 17.84,
+  "gokE": [
+   2.358,
+   3.59,
+   5.744
+  ],
+  "ufuk": [
+   1.685,
+   1.908,
+   2.013
+  ],
+  "alt": [
+   1.105,
+   1.202,
+   1.531
+  ],
+  "kaynak": "https://polyhaven.com/a/stierberg_sunrise",
+  "yazar": "Grzegorz Wronkowski"
+ },
+ "golSafak": {
+  "gunes": [
+   0.781,
+   0.119,
+   0.613
+  ],
+  "renk": [
+   1.0,
+   0.846,
+   0.63
+  ],
+  "siddet": 0.3,
+  "gokE": [
+   2.82,
+   3.243,
+   4.332
+  ],
+  "ufuk": [
+   1.258,
+   1.113,
+   0.996
+  ],
+  "alt": [
+   0.125,
+   0.117,
+   0.113
+  ],
+  "kaynak": "https://polyhaven.com/a/lakeside_dawn",
+  "yazar": "Greg Zaal, Jarod Guest"
+ },
+ "aksam": {
+  "gunes": [
+   0.717,
+   0.299,
+   0.63
+  ],
+  "renk": [
+   1.0,
+   0.838,
+   0.556
+  ],
+  "siddet": 0.22,
+  "gokE": [
+   2.783,
+   3.52,
+   4.265
+  ],
+  "ufuk": [
+   1.073,
+   1.183,
+   1.156
+  ],
+  "alt": [
+   0.363,
+   0.445,
+   0.522
+  ],
+  "kaynak": "https://polyhaven.com/a/evening_road_01_puresky",
+  "yazar": "Jarod Guest, Sergej Majboroda"
+ },
+ "sehirAksam": {
+  "gunes": [
+   0.69,
+   0.138,
+   0.711
+  ],
+  "renk": [
+   1.0,
+   0.949,
+   0.757
+  ],
+  "siddet": 0.12,
+  "gokE": [
+   2.58,
+   2.982,
+   3.95
+  ],
+  "ufuk": [
+   0.643,
+   0.554,
+   0.509
+  ],
+  "alt": [
+   0.273,
+   0.301,
+   0.377
+  ],
+  "kaynak": "https://polyhaven.com/a/sunset_jhbcentral",
+  "yazar": "Greg Zaal, Dimitrios Savva"
+ },
+ "gunduzBulut": {
+  "gunes": [
+   0.553,
+   0.743,
+   0.377
+  ],
+  "renk": [
+   0.995,
+   1.0,
+   0.914
+  ],
+  "siddet": 13.41,
+  "gokE": [
+   3.182,
+   3.78,
+   5.6
+  ],
+  "ufuk": [
+   1.282,
+   1.388,
+   1.701
+  ],
+  "alt": [
+   0.426,
+   0.496,
+   0.725
+  ],
+  "kaynak": "https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky",
+  "yazar": "Greg Zaal, Jarod Guest"
+ },
+ "kapali": {
+  "gunes": [
+   0.804,
+   0.573,
+   -0.157
+  ],
+  "renk": [
+   1.0,
+   0.97,
+   0.93
+  ],
+  "siddet": 0.0,
+  "gokE": [
+   2.527,
+   2.505,
+   2.516
+  ],
+  "ufuk": [
+   0.426,
+   0.398,
+   0.371
+  ],
+  "alt": [
+   0.284,
+   0.282,
+   0.283
+  ],
+  "kaynak": "https://polyhaven.com/a/overcast_soil_puresky",
+  "yazar": "Jarod Guest, Sergej Majboroda"
+ },
+ "tasOcagi": {
+  "gunes": [
+   -0.069,
+   0.897,
+   0.436
+  ],
+  "renk": [
+   1.0,
+   0.97,
+   0.93
+  ],
+  "siddet": 0.0,
+  "gokE": [
+   3.219,
+   3.652,
+   4.121
+  ],
+  "ufuk": [
+   0.214,
+   0.246,
+   0.252
+  ],
+  "alt": [
+   0.113,
+   0.109,
+   0.095
+  ],
+  "kaynak": "https://polyhaven.com/a/quarry_cloudy",
+  "yazar": "Dimitrios Savva, Jarod Guest"
+ },
+ "pistBulut": {
+  "gunes": [
+   0.604,
+   0.665,
+   0.44
+  ],
+  "renk": [
+   1.0,
+   0.973,
+   0.923
+  ],
+  "siddet": 0.03,
+  "gokE": [
+   3.778,
+   4.177,
+   4.991
+  ],
+  "ufuk": [
+   0.788,
+   0.819,
+   0.794
+  ],
+  "alt": [
+   0.062,
+   0.061,
+   0.062
+  ],
+  "kaynak": "https://polyhaven.com/a/skidpan",
+  "yazar": "Dimitrios Savva, Jarod Guest"
+ },
+ "dagVadi": {
+  "gunes": [
+   0.635,
+   0.222,
+   0.74
+  ],
+  "renk": [
+   1.0,
+   0.895,
+   0.581
+  ],
+  "siddet": 33.73,
+  "gokE": [
+   3.719,
+   4.269,
+   5.851
+  ],
+  "ufuk": [
+   2.62,
+   3.169,
+   3.635
+  ],
+  "alt": [
+   0.397,
+   0.363,
+   0.279
+  ],
+  "kaynak": "https://polyhaven.com/a/table_mountain_1",
+  "yazar": "Greg Zaal, Rico Cilliers"
+ },
+ "col": {
+  "gunes": [
+   0.535,
+   0.726,
+   0.431
+  ],
+  "renk": [
+   0.995,
+   1.0,
+   0.995
+  ],
+  "siddet": 237.83,
+  "gokE": [
+   2.248,
+   4.052,
+   8.894
+  ],
+  "ufuk": [
+   1.84,
+   1.661,
+   1.299
+  ],
+  "alt": [
+   3.928,
+   3.286,
+   1.625
+  ],
+  "kaynak": "https://polyhaven.com/a/goegap",
+  "yazar": "Greg Zaal"
+ },
+ "salonBar": {
+  "gunes": [
+   0.724,
+   0.357,
+   0.59
+  ],
+  "renk": [
+   1.0,
+   0.361,
+   0.02
+  ],
+  "siddet": 15.05,
+  "gokE": [
+   4.322,
+   1.581,
+   0.309
+  ],
+  "ufuk": [
+   2.736,
+   1.851,
+   0.735
+  ],
+  "alt": [
+   0.938,
+   0.239,
+   0.039
+  ],
+  "kaynak": "https://polyhaven.com/a/warm_bar",
+  "yazar": "Greg Zaal, Jarod Guest"
+ },
+ "salonGuresh": {
+  "gunes": [
+   0.124,
+   0.138,
+   0.983
+  ],
+  "renk": [
+   0.766,
+   0.904,
+   1.0
+  ],
+  "siddet": 0.26,
+  "gokE": [
+   3.246,
+   2.698,
+   2.234
+  ],
+  "ufuk": [
+   1.038,
+   1.091,
+   1.016
+  ],
+  "alt": [
+   0.323,
+   0.336,
+   0.427
+  ],
+  "kaynak": "https://polyhaven.com/a/wrestling_gym",
+  "yazar": "Sergej Majboroda"
+ },
+ "salonDans": {
+  "gunes": [
+   0.309,
+   0.918,
+   0.249
+  ],
+  "renk": [
+   0.831,
+   0.879,
+   1.0
+  ],
+  "siddet": 2.95,
+  "gokE": [
+   3.303,
+   3.321,
+   3.331
+  ],
+  "ufuk": [
+   2.674,
+   2.613,
+   2.57
+  ],
+  "alt": [
+   3.792,
+   3.353,
+   2.783
+  ],
+  "kaynak": "https://polyhaven.com/a/dancing_hall",
+  "yazar": "Sergej Majboroda"
+ },
+ "tunel": {
+  "gunes": [
+   0.798,
+   -0.009,
+   0.603
+  ],
+  "renk": [
+   1.0,
+   0.991,
+   0.884
+  ],
+  "siddet": 5.96,
+  "gokE": [
+   1.814,
+   1.43,
+   1.054
+  ],
+  "ufuk": [
+   0.901,
+   0.802,
+   0.678
+  ],
+  "alt": [
+   0.171,
+   0.126,
+   0.089
+  ],
+  "kaynak": "https://polyhaven.com/a/concrete_tunnel_02",
+  "yazar": "Andreas Mischok"
+ },
+ "harabeOda": {
+  "gunes": [
+   0.829,
+   0.101,
+   0.55
+  ],
+  "renk": [
+   1.0,
+   0.95,
+   0.818
+  ],
+  "siddet": 25.78,
+  "gokE": [
+   5.28,
+   3.383,
+   1.961
+  ],
+  "ufuk": [
+   3.861,
+   3.599,
+   2.84
+  ],
+  "alt": [
+   1.695,
+   1.074,
+   0.633
+  ],
+  "kaynak": "https://polyhaven.com/a/abandoned_tiled_room",
+  "yazar": "Sergej Majboroda"
+ },
+ "studyo": {
+  "gunes": [
+   -0.828,
+   0.24,
+   -0.507
+  ],
+  "renk": [
+   0.978,
+   0.978,
+   1.0
+  ],
+  "siddet": 20.6,
+  "gokE": [
+   4.759,
+   4.734,
+   4.723
+  ],
+  "ufuk": [
+   2.8,
+   2.796,
+   2.802
+  ],
+  "alt": [
+   3.555,
+   3.556,
+   3.556
+  ],
+  "kaynak": "https://polyhaven.com/a/studio_small_09",
+  "yazar": "Sergej Majboroda"
+ }
+}
