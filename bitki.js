@@ -22,13 +22,17 @@ export function bitkiKur(O) {
     m.customProgramCacheKey = () => "yaprak" + ruzgar + "|" + gec + "|" + kar + kart + oz + rs;
     m.onBeforeCompile = s => {
       ortakUniform(s);
-      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uSaat; varying vec3 vDuN;")
+      s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uSaat; varying vec3 vDuN;" + (rs ? " varying vec2 vYk;" : ""))
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           #ifdef USE_INSTANCING
             mat4 _im4 = instanceMatrix;
           #else
             mat4 _im4 = mat4( 1. );
           #endif
+          ${rs ? `// Uzak resim: üç açıdan (0, 60, 120°) kameraya en dönük olanı seçilir ve tam kameraya çevrilir; öbür ikisi yok olur (çapraz düzlem görünmez)
+          { mat4 _mw = modelMatrix * _im4; mat3 _m3 = mat3( _mw ); vec2 _d = normalize( cameraPosition.xz - _mw[ 3 ].xz + 1e-4 ), _e = position.xz / max( length( position.xz ), 1e-5 ); float _u = abs( _e.y ) < .3 ? sign( _e.x ) : - sign( _e.y ); vec2 _w = normalize( ( _m3 * vec3( _e.x * _u, 0., _e.y * _u ) ).xz ), _w1 = vec2( .5 * _w.x - .866 * _w.y, .866 * _w.x + .5 * _w.y ), _w2 = vec2( .5 * _w.x + .866 * _w.y, - .866 * _w.x + .5 * _w.y );
+            float _c = abs( _d.x * _w.y - _d.y * _w.x ), _cb = max( abs( _d.x * _w1.y - _d.y * _w1.x ), abs( _d.x * _w2.y - _d.y * _w2.x ) ); vec2 _r = vec2( _d.y, - _d.x ); float _s = dot( _w, _r ) < 0. ? - _u : _u; vec3 _l = transpose( _m3 ) * vec3( _r.x, 0., _r.y ) / max( dot( _m3[ 0 ], _m3[ 0 ] ), 1e-6 ) * length( _m3[ 0 ] );
+            transformed.xz = _l.xz * ( _s * length( position.xz ) ); vYk = vec2( _s, uv.y ); if ( _c < _cb - 1e-4 ) transformed = vec3( 0. ); }` : ""}
           ${ruzgar ? `{ ${RUZGAR} transformed.x += ( sin( _rf ) * .6 + sin( _rf * 2.7 + position.y ) * .25 ) * _es * ${(.09 * ruzgar).toFixed(3)} * min( position.y * .22, 1.6 ); transformed.y += sin( _rf * 3.9 + position.x * 2.1 + position.z * 1.7 ) * _es * ${(.028 * ruzgar).toFixed(3)}; transformed.z += cos( _rf * 1.7 + position.y * .7 ) * _es * ${(.05 * ruzgar).toFixed(3)} * min( position.y * .22, 1.6 ); }` : ""}
           vDuN = normalize( mat3( modelMatrix ) * mat3( _im4 ) * objectNormal );`)
         .replace("#include <color_vertex>", "#include <color_vertex>\n #ifdef USE_COLOR\n vColor = vec3( color.r );\n #endif");
@@ -45,9 +49,9 @@ export function bitkiKur(O) {
           #endif
           ${oz < 1 ? `reflectedLight.directDiffuse *= ${oz.toFixed(2)}; reflectedLight.indirectDiffuse *= ${(.4 + .6 * oz).toFixed(2)};` : ""}`);
       if (kart) s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", rs
-        ? "float faceDirection = 1.; vec3 _V0 = normalize( vViewPosition ), _yu = ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz, _sg = normalize( cross( _yu, _V0 ) ); float _yn = ( vMapUv.x * 2. - 1. ) * ( dFdx( vMapUv.x ) < 0. ? - 1. : 1. ); vec3 normal = normalize( _V0 * .75 + _sg * _yn * .95 + _yu * .45 ); vec3 nonPerturbedNormal = normal;"
+        ? "float faceDirection = 1.; vec3 _V0 = normalize( vViewPosition ), _yu = ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz, _sg = normalize( cross( _yu, _V0 ) ); vec3 normal = normalize( _V0 * .80 + _sg * vYk.x * .95 + _yu * ( .15 + .55 * vYk.y ) ); vec3 nonPerturbedNormal = normal;"
         : "float faceDirection = 1.; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;");
-      if (rs) s.fragmentShader = s.fragmentShader.replace("#include <alphatest_fragment>", "{ vec3 _yz = normalize( cross( dFdx( vViewPosition ), dFdy( vViewPosition ) ) ); float _kr = abs( dot( _yz, normalize( vViewPosition ) ) ); diffuseColor.a *= smoothstep( .16, .42, _kr ); }\n#include <alphatest_fragment>");
+      if (rs) s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vYk;");
     };
     return m;
   }

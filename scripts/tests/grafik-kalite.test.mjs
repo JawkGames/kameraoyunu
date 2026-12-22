@@ -45,9 +45,6 @@ test("Ortak dokular Low'da küçülür, geri yükseltilirken aynı doku kimliği
   const yeni=new CanvasTexture(tam);
   k.kaydet(yeni);assert.equal(yeni.image.width,128);
 });
-test("Mobil paketlemede kalite modülü unutulmaz", async () => {
-  assert.match(await readFile(new URL("scripts/hazirla.js",root),"utf8"),/"grafik-kalite\.js"/);
-});
 
 test("Üretim pistinin DataTexture haritaları Canvas gerektirmeden küçülür",()=>{
   const bytes=new Uint8Array([0,0,0,255,255,255,255,255,0,0,0,255,255,255,255,255]);

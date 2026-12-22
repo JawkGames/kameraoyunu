@@ -1,56 +1,31 @@
-import { test } from "node:test";
+// Oyun havaları (atmosfer.js TEMA): her oyunun gökyüzü, ışığı ve sisi tutarlı mı?
+import test from "node:test";
 import assert from "node:assert/strict";
-import * as THREE from "three";
-import atmosferKur from "../../atmosfer.js";
+import { TEMA, oyunTemasi } from "../../atmosfer.js";
+import { GOK } from "../../varlik-gok.js";
 
-function playableAtmosphere() {
-  const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0,0,1);
-  const callbacks = [];
-  const dokuYap = (_w, _h, paint) => {
-    callbacks.push(paint);
-    return new THREE.Texture();
-  };
-  const a = atmosferKur(THREE, scene, dokuYap);
-  const changes = [];
-  a.isikBagla(v => changes.push(v));
-  const fog = () => ({ color: scene.fog.color.getHex(), near: scene.fog.near, far: scene.fog.far });
-  return { a, fog, changes, callbacks };
-}
+const OYUNLAR = ["kosu", "sovalye", "araba", "motor", "boks", "kayak", "kano", "tank", "kepce", "gokart", "denizalti", "hokey", "bowling", "ipcambazi", "karanliklabirent", "terkedilmishastane", "aglasalinis", "yamac"];
 
-test("deep-water fog is the same in 1P and 2P and doesn't persist", () => {
-  const {a, fog, changes}=playableAtmosphere();
-  const before=fog();
-  a.sec("denizalti");
-  const deep=fog();
-  assert.equal(changes.at(-1),"sualti");
-  assert(deep.near < before.near && deep.far < before.far);
-  assert(deep.near>0 && deep.far>deep.near+20);
-  a.sec("denizalti2");
-  assert.deepEqual(fog(),deep);
-  a.sec("kosu");
-  assert.equal(changes.at(-1),"orman");
-  assert.deepEqual(fog(),before);
+test("her oyunun kendi havası var; iki kişilik sürüm aynı havayı kullanır", () => {
+  for (const id of OYUNLAR) {
+    assert(TEMA[oyunTemasi(id)], id);
+    assert.equal(oyunTemasi(id + "2"), oyunTemasi(id), id);
+  }
+  assert.equal(oyunTemasi("ip2"), oyunTemasi("ipcambazi"));
+  assert.notEqual(oyunTemasi("tank"), oyunTemasi("kepce"));
 });
 
-test("tank adopts an exclusive overcast preset; the quarry still uses arid daylight", () => {
-  const {a,fog,changes,callbacks}=playableAtmosphere();
-  a.sec("kepce");
-  const arid=fog();
-  a.sec("tank");
-  assert.equal(changes.at(-1),"savas");
-  assert.notDeepEqual(fog(),arid);
-  // Run only the pure overcast-drawing callback on a small Canvas-compatible target.
-  let result;
-  callbacks.at(-1)({
-    createImageData: (w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
-    putImageData: image => { result=image.data; }
-  },128,64);
-  assert(result?.length===128*64*4);
-  assert.equal(result[3],255);
-  const row=32, start=row*128*4, end=start+127*4;
-  assert(Math.abs(result[start]-result[end]) < 9, "sky panorama seam blends");
-  a.sec("kepce");
-  assert.equal(changes.at(-1),"col");
-  assert.deepEqual(fog(),arid);
+test("sis, güneş ve gök değerleri geçerli", () => {
+  for (const [ad, t] of Object.entries(TEMA)) {
+    if (t.gok) assert(GOK[t.gok], ad + " gök fotoğrafı"); else assert.equal(t.renkler?.length, 3, ad);
+    assert(t.sis.yakin > 0 && t.sis.uzak > t.sis.yakin + 10, ad + " sis");
+    assert(t.g.poz > 0 && t.g.poz < 4, ad + " pozlama");
+    if (t.gunes?.yon) { assert.equal(t.gunes.yon.length, 3); assert(t.gunes.yon[1] > 0, ad + " güneş ufkun üstünde"); }
+    if (t.golge) assert(t.golge[0] < t.golge[1] && t.golge[1] < t.golge[2], ad + " gölge kademeleri");
+  }
+});
+
+test("su altı sisi kısa, açık havadakinden yakın", () => {
+  assert(TEMA.sualti.sis.uzak < TEMA.orman.sis.uzak);
+  assert(TEMA.tunel.karanlik && TEMA.klinik.karanlik);
 });

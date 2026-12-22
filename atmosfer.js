@@ -81,7 +81,7 @@ export default function atmosferKur(THREE, sahne, cizer) {
     const rt = new THREE.WebGLRenderTarget(T.ic ? 512 : 1024, T.ic ? 256 : 512, { type: HF, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.mapping = THREE.EquirectangularReflectionMapping;
     ac.uniforms.t.value = foto; ac.uniforms.uDon.value = (T.don || 0) / 360; ac.uniforms.uK.value = T.guc; ac.uniforms.uYer.value.set(...(T.yerRenk || [0, 0, 0]), T.yerRenk ? .85 : 0);
     const e = cizer.getRenderTarget(), a = cizer.autoClear; cizer.autoClear = true; cizer.setRenderTarget(rt); cizer.render(sq, kam); cizer.setRenderTarget(e); cizer.autoClear = a;
-    const pm = new THREE.PMREMGenerator(cizer), env = pm.fromEquirectangular(rt.texture); pm.dispose(); k = { env: env.texture, sis: rt.texture }; kayit.set("o:" + ad, k); return k;
+    const pm = new THREE.PMREMGenerator(cizer), env = pm.fromEquirectangular(rt.texture); pm.dispose(); k = { env: env.texture, sis: rt.texture, sil() { env.dispose(); rt.dispose(); } }; kayit.set("o:" + ad, k); return k;
   }
   const c3 = (a, k = 1) => new THREE.Color().setRGB(a[0] * k, a[1] * k, a[2] * k, THREE.LinearSRGBColorSpace);
   function gunesYonu(T) { if (T.gunes.yon) return new V3(...T.gunes.yon).normalize(); const g = GOK[T.gok].gunes, a = Math.atan2(g[2], g[0]) + (T.don || 0) * Math.PI / 180, h = Math.hypot(g[0], g[2]); return new V3(Math.cos(a) * h, Math.max(.12, g[1]), Math.sin(a) * h).normalize(); }
@@ -99,7 +99,7 @@ export default function atmosferKur(THREE, sahne, cizer) {
       const o = ortamYap(ad, T.gok ? T : { ...T, guc: .5, don: 0, ic: true }, f); if (no !== istek) return;
       sahne.environment = o.env; Api.env = o.env; gokIsigi.intensity = T.su ? .6 : 0;
       if (T.gok && !T.ic) { u.t.value = f; u.uK.value.set(1, T.sis.gok > 0 ? Math.min(.92, (s.yogun || 0) * 60) : .6, T.gunes.siddet > 2.5 ? 1 : 0, T.ufukSis || 16); ORTAK.uSisGok.value = o.sis; ORTAK.uSisA.value.w = s.gok; }
-      dinle?.(ad, T);
+      dinle?.(ad, T); for (const [a, q] of kayit) if (a !== "o:" + ad && a !== "f:" + (T.gok || "gunduzBulut")) { kayit.delete(a); a[0] === "o" ? q.sil() : q.then(t => t.dispose(), () => {}); }      // önceki oyunun göğü bellekten çıkar
     }).catch(e => console.warn("gök yüklenemedi", e));
   }
   function izle(kamera) { gok.position.copy(kamera.position); golge.yerlestir(kamera); }

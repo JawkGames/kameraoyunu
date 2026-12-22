@@ -41,7 +41,3 @@ test('Doğru renk uzayı, mipmap ve paylaşılan yüzey haritaları', ()=>{
   assert.equal(sample.map.generateMipmaps,true);
 });
 
-test('Mobil hazırlık iki sahnenin yeni yüzey modülünü de içeriyor',async ()=>{
-  const s=await readFile(new URL('scripts/hazirla.js',root),'utf8');
-  assert.match(s,/"asinma-dokulari\.js"/);
-});

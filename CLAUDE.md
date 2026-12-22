@@ -2,6 +2,19 @@
 
 Interactive Game'in (JawkGames/InteractiveGame v5.187) kodundan kopyalandı (2026-12-20). Fark: **yetişkinler için, gerçekçi görsel**; hiçbir şey çizgi film / oyuncak gibi olmayacak.
 
+## v0.38 görsel motor (YENİ, önce burayı oku; aşağıdaki v0.01-v0.37 görsel notlarıyla çelişirse BURASI geçerli)
+Bütün oyunların görselleri taranmış gerçek modeller ve fotoğraf dokularıyla baştan yapılıyor. Oyun kuralları, puan ve hareket algılama aynı kaldı.
+- Görüntü hattı `cizim-hatti.js`: HDR hedef → ortam gölgelemesi (AO) → ışık taşması / güneş huzmesi → AgX. Gölge + sis `golge-sis.js` (3 kademe). `onBeforeCompile` yazan her malzeme `ortakUniform(sh)` çağırmalı.
+- Hava `atmosfer.js` `TEMA` (oyun başına tek satır: gök fotoğrafı, güneş, sis, pozlama) + `OYUN` eşlemesi. Işık / renk ayarı yalnız buradan.
+- Varlık kütüphanesi `varlik.js` = `O.V`: `V.pbr("ad",{m,esle,...})` gerçek ölçekli yüzey, `V.kopya("ad",{hazir})` model, `V.sacilim("ad",n)` çok sayıda aynı nesne (uzaklığa göre sade sürüm), `V.pisir(grup)` durağan sahneyi tek ağa indirir, `V.detay(mat,"ad")` yakın plan yüzey ayrıntısı, `V.notr` renk tarafsızlaştırma. Tablolar `varlik-model.js`, `varlik-doku.js`, `varlik-gok.js`, `varlik-agac.js` betiklerle üretilir, elle yazılmaz.
+- Yeni varlık: `scripts/varlik/model-tarif.mjs` `TARIF`'e satır (ph: Poly Haven, obj: Objaverse kimliği, rb: Rocketbox insanı, yerel:), `node scripts/varlik/model.mjs <ad>`; doku `doku.py` TABLO, gök `gok.py`. Lisans `kaynak-*.json`'a yazılır: **CC BY modeller uygulama içinde kaynak sayfası ister**; markalı / telifli model kullanılmaz, logolar `kapat(...)` ile boyanır.
+- Doku akışı `doku-akis.js`: doku ilk çizilince iner, ekran kartına geçince ana bellekten atılır; oyundan çıkınca (`oyunuBirak`) ekran kartından da atılır. Oyun açılışı: `oyunaGir` → `girisAc` (kapak soldan sağa renklenir) → `modGec` + `isit()` (gölgelendirici + doku ısıtma) → `baslaTiklandi`. Oyunlar artık arka planda önceden kurulmaz.
+- Ortak parça modülleri: `yapi.js` O.Y (ağ, boru, halat, ışık parlaması, hacimli huzme, palet, tuval baskı), `orman.js`, `bitki.js` O.B (ağaç, çim), `yol.js` O.yol, `salon.js`, `kar.js`, `su.js` (O.ayna düzlemsel yansıma, O.su), `nehir.js`, `savas.js`, `santiye.js`, `insan.js` O.insan (iskeletli insan + canlandırma), `ates.js`, `parcacik.js` O.par (toz, kıvılcım, enkaz), `elmas.js`. Yeni nesne önce buralarda aranır.
+- Kamera önü kollar `fps-kollar.js`: iskeletli eldivenli kollar (`rigYap`), parmaklar `POZ` tablosu, `onKat(nesne)` eldeki aleti kamera önü katmanına alır. Özel gölgelendiricide yer imi: `/*ON*/`.
+- Grafik kademesi: High 4K doku sınırı, Medium 1024, Low 512; gölge ve etkiler `KALITE` tablosundan.
+- `scripts/hazirla.js` kökteki bütün `*.js` + `lib3/` + `assets/` klasörünü kendiliğinden paketler (liste yok); `scripts/tests/varliklar.test.mjs` eksik model / doku / modülü yakalar.
+- Durum: yenilenen oyunlar Dinozordan Kaç, Şövalye, Araba, Motosiklet, Boks, Kayak, Kürek Çek, Tank, Kepçe (+ 2P). Sırada: Gokart, Denizaltı, Masa Hokeyi, Bowling, İp Cambazı, Labirent, Hastane, Ağla Salınış, Yamaç.
+
 ## Gerçekçi görsel kuralları (v0.01'den itibaren)
 - Renkler: `R` paleti (index.html) gerçekçi kırık tonlar; oyuncak doygunluk güçlendirmesi (tonlama eki) kaldırıldı. Yeni nesnede parlak/doygun renk kullanma.
 - Işık: gerçek gök fotoğrafı HDR `assets/hdr/gunduz.hdr` (Poly Haven "Quarry 01", CC0, three.js deposundan) `gercekci.js` `hdrYukle` ile ortam ışığı/yansıma olur (parlaklık çarpanı 2.2). Gökler (`atmosfer.js` `TEMALAR`) ve ışık renkleri (`isikRenkleri`) gerçekçi.
@@ -50,7 +63,7 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - iOS gönderim (v5.168, `ios.yml` + `scripts/asc-gonder.py`): `ios` dalına gönderim = derle + App Store Connect'e yükle + **yayın için incelemeye gönder** (TestFlight değil, onaylanınca kendiliğinden yayına çıkar). Sürüm: düzenlenebilir App Store sürümü varsa onun numarası, son sürüm yayındaysa yeni sürüm açılır (1.0 → 1.1, "Yenilikler" yazısı doldurulur). Bir sürüm Apple'da incelemedeyken yeni gönderim durur. İlk satın alma ürünü (tum_oyunlar, ilk non-consumable) API ile eklenemiyor (FIRST_NON_CONSUMABLE_MUST_BE_SUBMITTED_ON_VERSION): App Store Connect web sayfasında sürüme elle eklenip gönderilmeli; ürün bir kez onaylandıktan sonra bu sorun kalmaz.
 - Her değişiklikte `index.html` içindeki `const SURUM` artırılır.
 - Gönderimden sonra kullanıcıya commit'e sabit test linki verilir: `https://raw.githack.com/JawkGames/kameraoyunu/<commit>/index.html`
-- Yeni oyun modülü `scripts/hazirla.js` listesine eklenir.
+- Yeni oyun modülü kök klasöre konur; `scripts/hazirla.js` kendiliğinden paketler.
 - Kontrol: tüm js için `node --check`, `node scripts/dil-kontrol.js`, hareket algılama kukla testi `node scripts/hareket-dene.js` (sahte poz verisiyle 37 senaryo; hız/yatış/direksiyon değeri değişince çalıştır).
 
 ## Hareket kuralı (eforlu yarışlar)

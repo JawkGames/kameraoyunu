@@ -11,6 +11,7 @@ import { DOKU } from "./varlik-doku.js";
 import { MODEL as MODEL0 } from "./varlik-model.js";
 import { AGAC } from "./varlik-agac.js";
 import { ortakUniform, ORTAK } from "./golge-sis.js";
+import { dokuAkisKur, webpBoyut } from "./doku-akis.js";
 
 const MODEL = { ...MODEL0, ...AGAC };      // ağaçlar da aynı kütüphaneden
 const GURULTU = `
@@ -18,29 +19,26 @@ const GURULTU = `
   float _gur( vec2 p ){ vec2 i = floor( p ), f = fract( p ); f = f * f * ( 3. - 2. * f ); return mix( mix( _h2( i ), _h2( i + vec2( 1., 0. ) ), f.x ), mix( _h2( i + vec2( 0., 1. ) ), _h2( i + vec2( 1., 1. ) ), f.x ), f.y ); }
   float _gur3( vec2 p ){ return _gur( p ) * .55 + _gur( p * 2.13 + 7.1 ) * .3 + _gur( p * 4.7 + 3.7 ) * .15; }`;
 
-export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
+export function varlikKur({ THREE, cizer, kok = "assets/" }) {
   const iste = new Set(); let toplam = 0, biten = 0; const dinleyen = new Set();
   const haber = () => { for (const f of dinleyen) f(biten, toplam); };
   function izle(soz, ad) { toplam++; iste.add(soz); haber(); soz.catch(e => console.warn("varlık yüklenemedi: " + ad, e)).finally(() => { iste.delete(soz); biten++; if (!iste.size) toplam = biten = 0; haber(); }); return soz; }
   async function bekle() { while (iste.size) await Promise.allSettled([...iste]); }
   const aniso = Math.min(8, cizer.capabilities.getMaxAnisotropy());
 
-  // ---- Dokular ----
-  const resimler = new Map();      // yol → { taban: Texture, kopya: [Texture] }
+  // ---- Dokular (doku-akis.js: ilk çizildiğinde iner, ekran kartına geçince ana bellekten kalkar) ----
+  const akis = dokuAkisKur({ THREE, izle }), resimler = new Map();      // yol → Texture
   const bitmapOlur = typeof createImageBitmap === "function" && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-  async function resimAl(yol) {
-    if (bitmapOlur) { const r = await fetch(kok + yol); if (!r.ok) throw new Error(yol + " " + r.status); return createImageBitmap(await r.blob(), { imageOrientation: "flipY", premultiplyAlpha: "none", colorSpaceConversion: "none" }); }
-    return new Promise((ok, hata) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => ok(i); i.onerror = () => hata(new Error(yol)); i.src = kok + yol; });
+  // Sıkıştırılmış resim baytları → resim; en büyük kenar grafik kademesine göre sınırlanır
+  async function resimAc(blob, en, cevir) {
+    if (bitmapOlur) { const a = { imageOrientation: cevir ? "flipY" : "none", premultiplyAlpha: "none", colorSpaceConversion: "none" }, o = webpBoyut(new Uint8Array(await blob.slice(0, 32).arrayBuffer())); if (o && Math.max(...o) > en) { const k = en / Math.max(...o); a.resizeWidth = Math.max(4, Math.round(o[0] * k)); a.resizeHeight = Math.max(4, Math.round(o[1] * k)); a.resizeQuality = "medium"; } return createImageBitmap(blob, a); }
+    return new Promise((ok, hata) => { const i = new Image(), u = URL.createObjectURL(blob); i.onload = () => { URL.revokeObjectURL(u); ok(i); }; i.onerror = () => { URL.revokeObjectURL(u); hata(new Error("resim açılamadı")); }; i.src = u; });
   }
+  const indir = async yol => { const r = await fetch(kok + yol); if (!r.ok) throw new Error(yol + " " + r.status); return r.blob(); };
   function doku(yol, { srgb = false, tx = 1, ty = 1, sar = true } = {}) {
-    let k = resimler.get(yol);
-    if (!k) {
-      const t = new THREE.Texture(); t.name = yol; t.flipY = !bitmapOlur; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = aniso; t.wrapS = t.wrapT = sar ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping;
-      k = { taban: t, kopya: [t] }; resimler.set(yol, k);
-      k.soz = izle(resimAl(yol).then(i => { t.source.data = i; for (const q of k.kopya) q.needsUpdate = true; dokuKaydet?.(t); }), yol);
-    }
-    if (tx === 1 && ty === 1) return k.taban;
-    const q = k.taban.clone(); q.repeat.set(tx, ty); k.kopya.push(q); if (!k.taban.image) q.version = 0; return q;
+    const ad = yol + (srgb ? "|s" : "") + (sar ? "" : "|k"); let t = resimler.get(ad);
+    if (!t) { t = new THREE.Texture(); t.name = yol; t.flipY = !bitmapOlur; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = aniso; t.wrapS = t.wrapT = sar ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping; akis.bagla(t, async en => resimAc(await indir(yol), en, true), yol); resimler.set(ad, t); }
+    if (tx === 1 && ty === 1) return t; const q = t.clone(); q.repeat.set(tx, ty); return q;
   }
   // Doku setinin bağımsız haritaları (renk, normal, ORM)
   const set = (ad, tx, ty) => ({ map: doku(`doku/${ad}-r.webp`, { srgb: true, tx, ty }), normalMap: doku(`doku/${ad}-n.webp`, { tx, ty }), orm: doku(`doku/${ad}-a.webp`, { tx, ty }), e: DOKU[ad].e ? doku(`doku/${ad}-e.webp`, { srgb: true, tx, ty }) : null });
@@ -144,7 +142,11 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
   }
 
   // ---- Modeller ----
-  const yuk = new GLTFLoader(); yuk.setMeshoptDecoder(MeshoptDecoder); const modeller = new Map();
+  const yuk = new GLTFLoader(); yuk.setMeshoptDecoder(MeshoptDecoder); const modeller = new Map(), SARMA = { 33071: THREE.ClampToEdgeWrapping, 33648: THREE.MirroredRepeatWrapping };
+  yuk.register(p => ({ name: "EXT_texture_webp", async loadTexture(i) {      // GLB içindeki resim açılmadan bekler, doku çizilince açılır
+    const j = p.json, d = j.textures[i], r = j.images[d.extensions?.EXT_texture_webp?.source ?? d.source], q = j.samplers?.[d.sampler] || {}; if (r.bufferView === undefined) return null; const blob = new Blob([await p.getDependency("bufferView", r.bufferView)], { type: r.mimeType }), t = new THREE.Texture();
+    t.name = d.name || r.name || ""; t.flipY = false; t.wrapS = SARMA[q.wrapS] || THREE.RepeatWrapping; t.wrapT = SARMA[q.wrapT] || THREE.RepeatWrapping; akis.bagla(t, en => resimAc(blob, en, false), t.name); p.associations.set(t, { textures: i }); return t;
+  } }));
   function model(ad) {      // → Promise<{ sahne, anim, mesh: Map(ad → Mesh) }>
     let k = modeller.get(ad); if (k) return k.soz;
     const D = MODEL[ad]; if (!D) return Promise.reject(new Error("model yok: " + ad));
@@ -212,9 +214,9 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
     if (bek.length) gizliVeri(son, "soz", izle(Promise.allSettled(bek).then(yap), "pişirme")); else yap(); return son;
   }
   let UZ = 1; const kaliteDinle = new Set();      // UZ: grafik kademesine göre uzak sürüme geçiş mesafesi çarpanı
-  function kalite(k) { UZ = [1, .75, .5][k] ?? 1; for (const s of SAC) s.kirlet(); for (const f of kaliteDinle) f(k); }
+  function kalite(k) { UZ = [1, .75, .5][k] ?? 1; akis.enBuyuk([4096, 1024, 512][k] ?? 512); for (const s of SAC) s.kirlet(); for (const f of kaliteDinle) f(k); }
   const SAC = new Set();      // sahnedeki bütün saçılımlar: V.guncelle(kamera) görünenlerin uzak kademesini seçer (her kamera çiziminden önce)
-  function guncelle(kamera) { kamera.updateMatrixWorld(); for (const s of SAC) { let g = s.g, v = true; while (g) { if (!g.visible) { v = false; break; } if (!g.parent) { v = g.isScene; break; } g = g.parent; } if (v) s.guncelle(kamera); } }
+  function guncelle(kamera) { akis.guncelle(); kamera.updateMatrixWorld(); for (const s of SAC) { let g = s.g, v = true; while (g) { if (!g.visible) { v = false; break; } if (!g.parent) { v = g.isScene; break; } g = g.parent; } if (v) s.guncelle(kamera); } }
   // Çok sayıda aynı nesne: s.koy(i, x, y, z, ry, olcek) ; uzaklığa göre kademe. uzak: [L0→L1, L1→L2, gizle]. Aynı malzemeli parçalar birleşir (çizim çağrısı = kademe × malzeme).
   // s.bagla(i, nesne): örnek i, sahnedeki bir Object3D'yi izler (hareketli araçlar); s.boya(i, renk): malz ile userData.boyali işaretlenen malzemenin örnek rengi; teker: t0-t3 parçaları gölgelendiricide döner (uTek açısı)
   const onbel = new Map();      // birleşik geometriler paylaşılır
@@ -243,8 +245,8 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
   }
   // Tekerlek dönüşü gölgelendiricide: aTek (mil y, mil z, 1) niteliği olan köşeler uTek açısıyla x ekseninde döner
   function tekerli(m, u) { const q = m.clone(), e = m.onBeforeCompile; q.userData = m.userData; q.customProgramCacheKey = () => m.customProgramCacheKey() + "|teker"; q.onBeforeCompile = function (s, r) { e.call(this, s, r); ortakUniform(s); s.uniforms.uTek = u; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aTek; uniform float uTek; vec2 _tk( vec2 p ){ float a = uTek * aTek.z, c = cos( a ), n = sin( a ); return vec2( p.x * c - p.y * n, p.x * n + p.y * c ); }").replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n objectNormal.yz = _tk( objectNormal.yz );").replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed.yz = _tk( transformed.yz - aTek.xy ) + aTek.xy;"); }; return q; }
-  // Oyundan çıkınca ekran kartı belleğini boşalt (resimler bellekte kalır, dönünce yeniden yüklenir)
-  function bosalt() { for (const k of resimler.values()) for (const t of k.kopya) t.dispose(); for (const k of modeller.values()) k.veri?.sahne.traverse(n => { if (n.isMesh) { n.geometry.dispose(); for (const m of [].concat(n.material)) for (const h of ["map", "normalMap", "roughnessMap", "emissiveMap"]) m[h]?.dispose(); } }); }
-  const Api = { ortakMalz: () => null, detay, notr, ORT, birlestir, pisir, izlenen(S) { SAC.add(S); return S; }, pbr, set, doku, model, modelVar, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
+  // Kapanan oyunun nesneleri (kökler) ekran kartından silinir; yeniden çizilirse kendiliğinden geri yüklenir
+  function bosalt(kokler) { const M = new Set(); for (const k of kokler) k.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.isInstancedMesh) n.dispose(); n.skeleton?.dispose?.(); if (n.material) for (const m of [].concat(n.material)) M.add(m); }); for (const m of M) m.dispose(); }
+  const Api = { akis, ortakMalz: () => null, detay, notr, ORT, birlestir, pisir, izlenen(S) { SAC.add(S); return S; }, pbr, set, doku, model, modelVar, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
   return Api;
 }

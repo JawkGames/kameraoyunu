@@ -3794,6 +3794,33 @@
   },
   "ucgen": 14907
  },
+ "insanIsci": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Construction_Male_08",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 8474
+ },
+ "insanKirmizi": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Male_Adult_06",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7456
+ },
+ "insanMavi": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Male_Adult_17",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7084
+ },
  "tank": {
   "olcu": [
    2.984,
@@ -5489,89 +5516,5 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 5186
- },
- "kumYigin": {
-  "olcu": [
-   5.969,
-   1.483,
-   6
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     5.969,
-     1.4825,
-     6
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "A pile of sand",
-   "yazar": "3dhdscan",
-   "url": "https://sketchfab.com/3d-models/107f6a1f6aa74449bcd32ef136311d86",
-   "lisans": "CC BY 4.0"
-  },
-  "ucgen": 10999
- },
- "kilYigin": {
-  "olcu": [
-   5.344,
-   1.33,
-   6
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     5.3441,
-     1.3301,
-     6
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "A pile of clay",
-   "yazar": "3dhdscan",
-   "url": "https://sketchfab.com/3d-models/c356e6679e8242659adee7f6c6304c37",
-   "lisans": "CC BY 4.0"
-  },
-  "ucgen": 13381
- },
- "dozer": {
-  "olcu": [
-   4.6,
-   3.166,
-   3.455
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     4.6,
-     3.1659,
-     3.4548
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Bulldozer Photogrammetry",
-   "yazar": "bertanbaday",
-   "url": "https://sketchfab.com/3d-models/baa53594134f4a4f99d96ce4ba25492e",
-   "lisans": "CC BY 4.0"
-  },
-  "ucgen": 4562
  }
 }

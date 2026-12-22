@@ -13,10 +13,7 @@ test("v0.28 has four unique mission families and a single partner-key lookup", (
   assert.equal(yeniGorev("gokart2"),undefined);
   assert.equal(YENI_SOZ["Yeni görev"],"New mission");
 });
-test("all new mode scenes get an authored atmosphere and the mobile web pack has all imports", async () => {
-  const [atmosphere, pack] = await Promise.all(["atmosfer.js","scripts/hazirla.js"].map(p=>fs.readFile(new URL("../.."+"/"+p,import.meta.url),"utf8")));
+test("all new mode scenes get an authored atmosphere", async () => {
+  const atmosphere = await fs.readFile(new URL("../../atmosfer.js",import.meta.url),"utf8");
   for(const {tema} of Object.values(YENI_GOREVLER)) assert.match(atmosphere,new RegExp("  "+tema+": \\{"));
-  for(const path of ["yeni-portfoy", "gece-korku", "hava-operasyonlari", "gerilim-ambiyans"]){
-    assert.ok(pack.includes('"'+path+'.js"'),path);
-  }
 });

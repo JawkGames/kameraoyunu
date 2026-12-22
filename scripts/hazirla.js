@@ -16,10 +16,11 @@ if (adim === "www") {
   const www = path.join(kok, "www");
   fs.rmSync(www, { recursive: true, force: true });
   fs.mkdirSync(www);
-  for (const f of ["index.html", "fps-kollar.js", "fps-ekipman.js", "fps-lamba.js", "sovalye.js", "cevre.js", "kaplama.js", "atmosfer.js", "asinma-dokulari.js", "grafik-kalite.js", "sunum-gorsel.js", "yeni-portfoy.js", "gece-korku.js", "labirent.js", "hava-operasyonlari.js", "gerilim-ambiyans.js", "legacy-dekor.js", "manzara-dekoru.js", "spor-dokulari.js", "yaris-sehir.js", "oyunlar.js", "agir-araclar.js", "oyunlar2.js", "ikili.js", "efekt.js", "tank.js", "yeniOrtak.js", "kepce.js", "ip.js", "bowling.js", "hokey.js", "denizalti.js", "gokart.js", "poz-isci.js", "cocuk.js", "gercekci.js", "nesne.js"]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
-  const eskiKapaklar = path.join(kok, "assets", "ikon");
-  fs.cpSync(path.join(kok, "assets"), path.join(www, "assets"), { recursive: true,
-    filter: dosya => dosya !== eskiKapaklar }); // v0.10+ menüsü vektör çizimlerini kullanır; eski ~9 MB arşivi paketleme
+  // Kök klasördeki bütün oyun modülleri (*.js) kendiliğinden paketlenir: yeni dosya için liste tutmak gerekmez
+  for (const f of ["index.html", ...fs.readdirSync(kok).filter(f => f.endsWith(".js"))]) fs.copyFileSync(path.join(kok, f), path.join(www, f));
+  fs.cpSync(path.join(kok, "lib3"), path.join(www, "lib3"), { recursive: true });      // three.js ek yükleyicileri (GLB, meshopt, iskelet kopyası)
+  const eski = ["ikon", "hdr"].map(k => path.join(kok, "assets", k));
+  fs.cpSync(path.join(kok, "assets"), path.join(www, "assets"), { recursive: true, filter: dosya => !eski.includes(dosya) });      // eski kart resimleri ve eski gök kullanılmıyor
   fs.cpSync(path.join(kok, "dil"), path.join(www, "dil"), { recursive: true });      // dil çevirileri (dil/<kod>.js)
   fs.cpSync(path.join(kok, "karakterler"), path.join(www, "karakterler"), { recursive: true, filter: k => !k.endsWith(".md") });      // çocuk karakter tanımları
   // Telefon eklentileri (Capacitor, AdMob, Google Play satın alma): sadece uygulamaya eklenir, web sürümünü etkilemez
@@ -53,6 +54,7 @@ if (adim === "www") {
   h = h.replace("<script type=\"module\">",
     '<script src="lib/capacitor.js"></script>\n<script src="lib/admob.js"></script>\n<script src="lib/satin.js"></script>\n<script src="lib/paylas.js"></script>\n<script src="lib/uygulama.js"></script>\n<script type="module">');
   fs.writeFileSync(ix, h);
+  for (const f of fs.readdirSync(path.join(www, "lib3"))) if (f.endsWith(".js")) { const y = path.join(www, "lib3", f), k = fs.readFileSync(y, "utf8"); fs.writeFileSync(y, k.split("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js").join("../lib/three.module.min.js")); }
   console.log("www hazır");
 }
 
