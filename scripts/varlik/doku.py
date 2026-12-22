@@ -12,6 +12,7 @@ CACHE = Path(os.environ.get("VARLIK_CACHE", "/home/claude/kaynak/cache")); CACHE
 # ad: (kaynak, kimlik, piksel, ölçü_m (None: kaynaktan), ek ayar)
 TABLO = {
   "ormanZemin": ("ph", "forest_leaves_02", 1024), "yosunKalin": ("acg", "Moss002", 512, 1.0), "yosun": ("ph", "forrest_ground_01", 1024), "patika": ("ph", "stony_dirt_path", 1024), "toprak": ("ph", "forest_ground_04", 1024),
+  "kumDeniz": ("ph", "sand_03", 1024), "resifZemin": ("ph", "coral_ground_02", 1024), "resifKaya": ("ph", "coral_fort_wall_02", 1024), "resifTas": ("ph", "coral_mud_01", 1024),
   "cim": ("ph", "leafy_grass", 1024), "cimKaya": ("ph", "aerial_grass_rock", 1024),
   "asfalt": ("ph", "asphalt_02", 1024), "pist": ("ph", "asphalt_pit_lane", 1024),
   "kar": ("ph", "snow_02", 1024), "karIz": ("ph", "snow_01", 1024),

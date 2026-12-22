@@ -463,6 +463,8 @@ import { nehirKur } from "./nehir.js";
 import { savasKur } from "./savas.js";
 import { santiyeKur } from "./santiye.js";
 import { pistKur } from "./pist.js";
+import { suAltiKur } from "./su-alti.js";
+import { denizKur } from "./deniz.js";
 import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
@@ -4192,7 +4194,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];
@@ -4254,7 +4256,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   O.cevre.odaGoster(o.id);
   if (onceki !== o || menude) oyunuBirak(onceki);
   if (o.yerlesik) { if (!menude) kosuGoster(true); sifirla(); }      // menüde orman kurulmaz, Dinozordan Kaç açılınca kurulur
-  else { kosuGoster(false); if (!o.kuruldu) { o.kur(); o.kuruldu = true; } if(o.ikiKisi) boyaGuncelle(); o.ac(); }
+  else { kosuGoster(false); susGoster(false); if (!o.kuruldu) { o.kur(); o.kuruldu = true; } if(o.ikiKisi) boyaGuncelle(); o.ac(); }
   if (!menude) { o.isindi = true; const yeni = sahne.children.filter(n => !cocuk.has(n) && !n.isLight); o.kokler = [...new Set([...(o.kokler || []), ...yeni])]; }      // oyunun sahneye eklediği kökler: ısıtma ve bellek boşaltma için
   O.cevre.kaplama.etkinZeminler(sahne, o, zemin, null);
   fpsKollar.onYukle(o);

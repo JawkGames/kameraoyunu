@@ -1,0 +1,11 @@
+// node uvmaske.mjs kaynak.glb cikti.png piksel ucgenSayisi[,ucgenSayisi...] : seçilen bağlı bileşenlerin (üçgen sayısıyla) UV adalarını beyaz maske olarak çizer (doku boyama betikleri için)
+import { NodeIO } from "@gltf-transform/core"; import { ALL_EXTENSIONS } from "@gltf-transform/extensions"; import sharp from "sharp";
+const [, , yol, cik, px0, sec] = process.argv, px = +px0, SEC = new Set(sec.split(",").map(Number)), d = await new NodeIO().registerExtensions(ALL_EXTENSIONS).read(yol), M = Buffer.alloc(px * px);
+for (const n of d.getRoot().listNodes()) for (const p of n.getMesh()?.listPrimitives() || []) {
+  const P = p.getAttribute("POSITION"), U = p.getAttribute("TEXCOORD_0"), I = p.getIndices().getArray(), k = new Int32Array(P.getCount()), es = new Map(), e = [], bul = i => { while (k[i] !== i) i = k[i] = k[k[i]]; return i; };
+  const mn = P.getMinNormalized([]), mx = P.getMaxNormalized([]), tol = Math.max(...mx.map((x, i) => x - mn[i])) * 1e-4; for (let i = 0; i < k.length; i++) { P.getElement(i, e); const s = e.map(x => Math.round(x / tol)).join(); if (!es.has(s)) es.set(s, i); k[i] = es.get(s); } for (let i = 0; i < I.length; i += 3) { const a = bul(I[i]); k[bul(I[i + 1])] = a; k[bul(I[i + 2])] = a; }
+  const say = new Map(); for (let i = 0; i < I.length; i += 3) { const r = bul(I[i]); say.set(r, (say.get(r) || 0) + 1); }
+  if (process.env.LISTE) console.log([...say.values()].sort((a, b) => b - a).slice(0, 12).join()); for (let i = 0; i < I.length; i += 3) { if (!SEC.has(say.get(bul(I[i])))) continue; const Q = [0, 1, 2].map(j => U.getElement(I[i + j], []).map(x => (x - Math.floor(x)) * px)), [a, b, c] = Q, al = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(al) < 1e-9) continue;
+    for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= Math.min(px - 1, Math.ceil(Math.max(a[1], b[1], c[1]))); y++) for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))); x <= Math.min(px - 1, Math.ceil(Math.max(a[0], b[0], c[0]))); x++) { const X = x + .5, Y = y + .5, u = ((b[0] - X) * (c[1] - Y) - (b[1] - Y) * (c[0] - X)) / al, v = ((c[0] - X) * (a[1] - Y) - (c[1] - Y) * (a[0] - X)) / al; if (u > -.02 && v > -.02 && u + v < 1.02) M[y * px + x] = 255; } }
+}
+await sharp(M, { raw: { width: px, height: px, channels: 1 } }).png().toFile(cik);

@@ -6,13 +6,7 @@ export function pistKur(O) {
   const { THREE: T, V, B, Y } = O, PI = Math.PI, { smooth, gur } = B, kl = (x, a, b) => Math.min(b, Math.max(a, x)), f3 = x => (+x).toFixed(3);
   const { celik, koyu, krom, kutu, boruGeo, topla, supur } = Y;
   // Malzemeye GLSL ekler. vb / va: köşe bildirimi / gövdesi, fb: parça bildirimi, su: ıslaklıktan önce (yüzey rengi _yuz.r üzerinde), nor: normalden sonra, son: ışıktan sonra
-  function ek(m, ad, { vb = "", va = "", fb = "", su = "", nor = "", son = "", u = {} }) {
-    const e = m.onBeforeCompile, k = m.customProgramCacheKey(); m.customProgramCacheKey = () => k + "|" + ad; m.onBeforeCompile = function (s, r) {
-      e.call(this, s, r); ortakUniform(s); Object.assign(s.uniforms, u); s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\n" + vb).replace("#include <project_vertex>", "#include <project_vertex>\n" + va);
-      let f = s.fragmentShader.replace("#include <common>", "#include <common>\n/*" + ad + "*/"); if (su) f = f.includes("if ( uIslak > 0. ) {") ? f.replace("if ( uIslak > 0. ) {", su + "\n if ( uIslak > 0. ) {") : f.replace("diffuseColor.rgb *= _yuz.r", su + "\n diffuseColor.rgb *= _yuz.r");
-      if (nor) f = f.replace("#include <lights_physical_fragment>", nor + "\n#include <lights_physical_fragment>"); if (son) f = f.replace("vec3 totalDiffuse =", son + "\nvec3 totalDiffuse ="); s.fragmentShader = f.replace("void main() {", fb + "\nvoid main() {");
-    }; return m;
-  }
+  const ek = V.ek;
 
   // ================= Yol ekseni =================
   // YOL (kapalı eğri noktaları) sıklaştırılır: her kesit { x, z, tx, tz, nx, nz, s (metre), k (eğrilik), iz (yarış çizgisi, yan metre) }. n = yolun +yan yönü (pistin içi)

@@ -49,6 +49,46 @@
   "kaynak": "https://polyhaven.com/a/forest_ground_04",
   "yazar": "Rob Tuytel, Rico Cilliers"
  },
+ "kumDeniz": {
+  "m": [
+   2.0,
+   2.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/sand_03",
+  "yazar": "Charlotte Baglioni"
+ },
+ "resifZemin": {
+  "m": [
+   2.0,
+   2.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/coral_ground_02",
+  "yazar": "Rob Tuytel"
+ },
+ "resifKaya": {
+  "m": [
+   0.992,
+   0.992
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/coral_fort_wall_02",
+  "yazar": "Dimitrios Savva"
+ },
+ "resifTas": {
+  "m": [
+   2.0,
+   2.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/coral_mud_01",
+  "yazar": "Rob Tuytel"
+ },
  "cim": {
   "m": [
    2.0,

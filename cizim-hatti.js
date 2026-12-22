@@ -112,6 +112,8 @@ export function cizimHattiKur(THREE, cizer) {
       let alt = t.in[t.in.length - 1]; for (let i = t.in.length - 2; i >= 0; i--) { const q = mCik.uniforms; q.t.value = alt.texture; q.tU.value = t.in[i].texture; q.uPx.value.set(1 / alt.width, 1 / alt.height); q.uK.value = .9; gec(mCik, t.cik[i]); alt = t.cik[i]; }
       if (g.huzme > 0) { v3.copy(gunesYon).multiplyScalar(200).add(kamera.position).project(kamera); const on = v3.z < 1 ? Math.max(0, 1 - Math.max(Math.abs(v3.x), Math.abs(v3.y)) / 1.9) : 0; if (on > .01) { mHuz.uniforms.t.value = t.in[Math.min(1, t.in.length - 1)].texture; mHuz.uniforms.uG.value.set(v3.x * .5 + .5, v3.y * .5 + .5, on, .92); gec(mHuz, t.huz2); mHuz.uniforms.t.value = t.huz2.texture; mHuz.uniforms.uG.value.z = 1; mHuz.uniforms.uG.value.w = .92 / 12; gec(mHuz, t.huz); huz = g.huzme; } }
     }
+    // Hacimli ışık (Api.hacim): su altı ışık sütunları, far / fener konisi. Çeyrek çözünürlükte derinliğe kadar ışın yürütülür, yumuşatılıp eklenir
+    const H = Api.hacim; if (H && kd.tas && t.huz) { const ta = Math.tan(kamera.fov * Math.PI / 360), q = H.mat.uniforms; q.tD.value = t.ana.depthTexture; q.uP.value.set(kamera.near, kamera.far, ta * w / h, ta); q.uKM.value.copy(kamera.matrixWorld); H.hazirla?.(kamera); gec(H.mat, t.huz2); const b = mCik.uniforms; b.t.value = t.huz2.texture; b.tU.value = siyah; b.uPx.value.set(1.1 / t.huz.width, 1.1 / t.huz.height); b.uK.value = 1; gec(mCik, t.huz); huz = 1; }
     const u = mSon.uniforms; u.tR.value = t.ana.texture; u.tA.value = aoAcik ? t.ao[0].texture : siyah; if (aoAcik) { u.tD.value = t.ana.depthTexture; u.uP.value.copy(mAo.uniforms.uP.value); u.uAp.value.set(1 / t.ao[0].width, 1 / t.ao[0].height); } u.tB.value = kd.tas && g.tasma > 0 ? (t.cik[0] || t.in[0]).texture : siyah; u.tH.value = huz ? t.huz.texture : siyah; u.uPx.value.set(1 / w, 1 / h);
     u.uX.value.set(g.poz, aoAcik ? g.ao : 0, kd.tas ? g.tasma : 0, huz); u.uY.value.set(g.vinyet, g.gren, 0, 0); u.uZ.value.set(g.kontrast, g.doygun, 0); u.uGolge.value.fromArray(g.golgeTon); u.uIsik.value.fromArray(g.isikTon); u.uSaat.value = saat; u.uEk.value.set(kd.keskin ? g.keskin : 0, 0, 0, 0);
     ag.material = mSon; cizer.setRenderTarget(null); cizer.setViewport(vp.x, vp.y, vp.w, vp.h); if (sTest) { cizer.setScissorTest(true); cizer.setScissor(vp.x, vp.y, vp.w, vp.h); } cizer.render(sq, kam);
@@ -119,6 +121,7 @@ export function cizimHattiKur(THREE, cizer) {
   }
   const Api = {
     once: null,      // ana çizimden hemen önce (ayna yansıması)
+    hacim: null,     // { mat, hazirla(kamera) }: hacimli ışık gölgelendiricisi (tD, uP, uKM değişkenleri doldurulur)
     ciz, KADEME, gorunum(y) { g = { ...GORUNUM0, ...y }; return g; }, get g() { return g; }, gunesYon,
     kalite(k) { const y = KADEME[Math.min(k, 3)]; if (y === kd) return; kd = y; for (const o of hedefler.values()) birak(o); hedefler.clear(); },
     temizle() { for (const o of hedefler.values()) birak(o); hedefler.clear(); }

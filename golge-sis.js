@@ -7,14 +7,24 @@ export const ORTAK = {
   uSisGun: { value: null },        // xyz güneş yönü, w güneşe bakarken parlama payı
   uSisRenk: { value: null },       // güneş saçılma rengi
   uPar: { value: null },           // duman / toz parçacıklarının aldığı ışık (güneş + ortam)
-  uSaat: { value: 0 }              // genel zaman (rüzgâr, su)
+  uSaat: { value: 0 },             // genel zaman (rüzgâr, su)
+  // Su altı kipi (su-alti.js): sis yerine renge göre değişen soğurma, derinlikle solan ışık, zeminde oynayan ışık ağı (kostik)
+  uSu: { value: null },            // xyz: metre başına ışık kaybı (k, y, m), w: 1 açık
+  uSuK: { value: null },           // xyz: derinlikle ışık azalması, w: su yüzünün yüksekliği (m)
+  uSuR: { value: null },           // xyz: suyun kendi ışığı (yüzeye yakın), w: kostik gücü 0..1
+  uSuG: { value: null }            // xy: suda kırılmış güneşin yatay kayması (m / m derinlik), z: 1 / kostik karosu (m), w: ortam ışığının ölçüldüğü derinlik
 };
+// Suyun bir yöndeki rengi: yukarı aydınlık, aşağı koyu, güneş yönünde saçılma parıltısı. h: bakan gözün yüksekliği
+export const SU_GLSL = `
+  vec3 suRenk( vec3 y, float h ){ float dk = max( uSuK.w - h, 0. ), de = max( dk - ( y.y > 0. ? 24. : 30. ) * y.y, 0. ); vec3 r = uSuR.rgb * exp( - uSuK.xyz * de ); float s = max( dot( y, uSisGun.xyz ), 0. ), s2 = s * s, s4 = s2 * s2;
+    return r + uSisRenk * uSisGun.w * exp( - uSuK.xyz * dk ) * ( s4 * .22 + s4 * s4 * s4 * .5 ) * vec3( .55, .95, 1. ); }`;
 export const ortakUniform = shader => { for (const k in ORTAK) shader.uniforms[k] = ORTAK[k]; };
 
 export function golgeSisKur(THREE, sahne) {
   ORTAK.uSisA.value = new THREE.Vector4(0, .1, 0, 0);
   ORTAK.uSisGun.value = new THREE.Vector4(0, 1, 0, 0);
   ORTAK.uSisRenk.value = new THREE.Color(1, .9, .7); ORTAK.uPar.value = new THREE.Vector3(1, 1, 1);
+  ORTAK.uSu.value = new THREE.Vector4(); ORTAK.uSuK.value = new THREE.Vector4(); ORTAK.uSuR.value = new THREE.Vector4(); ORTAK.uSuG.value = new THREE.Vector4();
   const bos = new THREE.DataTexture(new Uint8Array([128, 140, 150, 255]), 1, 1); bos.needsUpdate = true; ORTAK.uSisGok.value = bos;
   THREE.Material.prototype.onBeforeCompile = function (shader) { ortakUniform(shader); };
 
@@ -28,7 +38,10 @@ export function golgeSisKur(THREE, sahne) {
     #else
       uniform float fogNear; uniform float fogFar;
     #endif
-    uniform sampler2D uSisGok; uniform vec4 uSisA; uniform vec4 uSisGun; uniform vec3 uSisRenk;
+    uniform sampler2D uSisGok; uniform vec4 uSisA; uniform vec4 uSisGun; uniform vec3 uSisRenk; uniform vec4 uSu; uniform vec4 uSuK; uniform vec4 uSuR; uniform vec4 uSuG;
+    ${SU_GLSL}
+    // Su altındaki güneş: derinlikle solar ve maviye döner, dalgaların odakladığı ışık ağı oynar (uSisGok yuvasında kostik dokusu durur)
+    vec3 suGunes( vec3 p ){ float d = max( uSuK.w - p.y, 0. ); vec2 u = ( p.xz + uSuG.xy * d ) * uSuG.z; float b = clamp( d * .055 - .3, 0., 1.5 ), k = texture2D( uSisGok, u, b ).r * .58 + texture2D( uSisGok, mat2( .83, .56, - .56, .83 ) * u * 1.37 + .37, b ).r * .42; return exp( - uSuK.xyz * d ) * mix( 1., k, uSuR.w * smoothstep( 0., 2., d ) ); }
     vec4 sisHesapla( vec3 yol ) {
       float d = length( yol ); vec3 y = yol / max( d, 1e-4 );
       #ifdef FOG_EXP2
@@ -51,8 +64,8 @@ export function golgeSisKur(THREE, sahne) {
     }
   #endif`;
   C.fog_fragment = `#ifdef USE_FOG
-    vec4 _sis = sisHesapla( vSisYon );
-    gl_FragColor.rgb = mix( gl_FragColor.rgb, _sis.rgb, _sis.a );
+    if ( uSu.w > .5 ) { float _sd = length( vSisYon ); vec3 _sT = exp( - uSu.xyz * _sd ); gl_FragColor.rgb = gl_FragColor.rgb * _sT + suRenk( vSisYon / max( _sd, 1e-4 ), cameraPosition.y ) * ( 1. - _sT ); }
+    else { vec4 _sis = sisHesapla( vSisYon ); gl_FragColor.rgb = mix( gl_FragColor.rgb, _sis.rgb, _sis.a ); }
   #endif`;
 
   // Gölge atan yönlü ışık birden çoksa hepsi AYNI güneşin kademeleridir: her piksel yalnız kendi mesafesinin kademesinden ışık alır.
@@ -67,10 +80,16 @@ export function golgeSisKur(THREE, sahne) {
     #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 1
       float _kdZ = length( vViewPosition ), _kdOn = 0.0, _kdBit, _kdMas;
     #endif
+    #ifdef USE_FOG
+      vec3 _suG = uSu.w > .5 ? suGunes( cameraPosition + vSisYon ) : vec3( 1. );
+    #endif
     #pragma unroll_loop_start
     for ( int i = 0; i < NUM_DIR_LIGHTS; i ++ ) {
       directionalLight = directionalLights[ i ];
       getDirectionalLightInfo( directionalLight, directLight );
+      #ifdef USE_FOG
+        directLight.color *= _suG;
+      #endif
       directLight.color *= smoothstep( -.02, .12, dot( nonPerturbedNormal, directLight.direction ) );      // güneşe sırtını dönen yüzde normal haritası gölge şeridi yapmasın
       #if defined( USE_SHADOWMAP ) && ( UNROLLED_LOOP_INDEX < NUM_DIR_LIGHT_SHADOWS )
         directionalLightShadow = directionalLightShadows[ i ];
@@ -96,6 +115,13 @@ export function golgeSisKur(THREE, sahne) {
     }
     #pragma unroll_loop_end
   #endif` + eski.slice(bit);
+  // Farların ışığı da suda yol aldıkça maviye döner; ortam ışığı derinlikle azalır
+  { const a = "getSpotLightInfo( spotLight, geometryPosition, directLight );"; if (!C.lights_fragment_begin.includes(a)) console.warn("spot ışık kancası yok");
+    C.lights_fragment_begin = C.lights_fragment_begin.replace(a, a + "\n #ifdef USE_FOG\n if ( uSu.w > .5 ) directLight.color *= exp( - uSu.xyz * length( spotLight.position - geometryPosition ) );\n #endif\n"); }
+  C.lights_fragment_end += `
+  #if defined( USE_FOG ) && defined( RE_IndirectDiffuse )
+    if ( uSu.w > .5 ) { vec3 _sk = exp( - uSuK.xyz * clamp( uSuK.w - cameraPosition.y - vSisYon.y - uSuG.w, - 14., 40. ) ); reflectedLight.indirectDiffuse *= _sk; reflectedLight.indirectSpecular *= _sk; }
+  #endif`;
 
   // ---- Güneş kademeleri ----
   const isiklar = [0, 1, 2].map(i => {
