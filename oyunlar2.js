@@ -66,114 +66,22 @@ export default function oyunlar2Kur(O) {
       c.fillStyle = "#ffd633"; c.beginPath(); c.arc(fx, fy, 1.6, 0, 7); c.fill();
     }
   }, O.ZEMIN_EN / 8, O.ZEMIN_BOY / 8);
-  const karDoku = () => O.dokuYap(512, 512, (c, w, h) => {
-    c.fillStyle = "#f2f7fe"; c.fillRect(0, 0, w, h);
-    const leke = (x, y, r, renk) => { for (const dx of [-w, 0, w]) for (const dy of [-h, 0, h]) { const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r); g.addColorStop(0, renk); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(x + dx - r, y + dy - r, r * 2, r * 2); } };
-    for (let i = 0; i < 26; i++) leke(Math.random() * w, Math.random() * h, 50 + Math.random() * 90, "rgba(196,219,247,.55)");      // tümsek gölgeleri
-    for (let i = 0; i < 22; i++) leke(Math.random() * w, Math.random() * h, 30 + Math.random() * 60, "rgba(255,255,255,.9)");      // güneş alan tepeler
-    for (let i = 0; i < 2500; i++) { c.fillStyle = `rgba(${Math.random() > 0.5 ? "175,205,240" : "255,255,255"},${0.25 + Math.random() * 0.5})`; c.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); }
-    // Groomer corduroy and softer ski grooves, cut through the granular snow layer.
-    for(let x=0;x<w;x+=7){
-      c.fillStyle="rgba(101,141,175,.12)";c.fillRect(x,0,1,h);
-      c.fillStyle="rgba(255,255,255,.26)";c.fillRect(x+1,0,1,h);
-    }
-    for(const x of [w*.29,w*.37,w*.66,w*.72]){
-      c.strokeStyle="rgba(115,151,169,.25)";c.lineWidth=2.5;c.beginPath();
-      for(let y=0;y<=h;y+=4){const xx=x+Math.sin(y/h*PI*2)*9;if(y===0)c.moveTo(xx,y);else c.lineTo(xx,y);}c.stroke();
-    }
-    for (let i = 0; i < 160; i++) { c.fillStyle = "rgba(255,255,255,1)"; c.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5); }      // parıltı
-  }, O.ZEMIN_EN / 16, O.ZEMIN_BOY / 16);
-
   // Ortak modeller (tüm oyunlarla paylaşılan merkezi cevre.js ağaçları)
   const cam = () => C.camAgacGeo(false);
-  const karliCam = () => C.camAgacGeo(true);
-  const kardanAdam = () => O.N.GEO.karCiti();      // kardan adam yerine gerçek pist güvenlik çiti (ortak nesne)
   const kaya = C.kayaGeo;
   const agac = () => C.yaprakAgacGeo();
   // ===================================================================================================
   //  6. KAYAK — sağa sola yatarak kay, çömel = hızlan, zıpla = tümsekten uç; ağaçlardan kaç, bayraklardan geç
   // ===================================================================================================
-  function kayakRampaGeo(){
-    const l=[], boy=2.04;
-    // Smooth snow profile, track grooves and narrow painted whisker stakes.
-    const v=[],i=[];
-    for(let k=0;k<=16;k++){
-      const q=k/16,z=-boy/2+q*boy,y=.03+Math.pow(1-q,1.5)*.79;
-      v.push(-1.11,0,z,1.11,0,z,-1.01,y,z,1.01,y,z);
-      if(k>0){
-        const b=(k-1)*4,a=k*4;
-        i.push(b+2,a+2,b+3,b+3,a+2,a+3,b,a,b+2,b+2,a,a+2,b+1,b+3,a+1,b+3,a+3,a+1);
-      }
-    }
-    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.setIndex(i);g.computeVertexNormals();
-    l.push(p(g,0xdde7e5,0,0,0));
-    for(const sx of [-1,1])for(let j=0;j<12;j++){
-      const q=j/12,z=-boy/2+q*boy,y=.03+(1-q)**1.5*.79;
-      l.push(p(yKutu(.072,.018,.084,.006),j%2?0xc0d1d2:0xbeccce,sx*.26,y+.017,z,-.27));
-    }
-    for(const sx of [-1.06,1.06]){
-      l.push(p(sil(10),0xa14137,sx,.63,-.70,0,0,0,.025,.69,.025),p(sil(10),0xd6d7ca,sx,.86,-.70,0,0,0,.029,.16,.029));
-    }
-    return birlestir(l);
-  }
-  function kayakUfku(g) {      // v5.169: kenar dekoru kayan şerit: pist aktıkça dağlar, evler, ağaçlar da akar (oyuncuyla kaymaz)
-    const BOY = 92, kayaMalzeme = C.dogal.clone();
-    C.kaplama.uygula(kayaMalzeme, "kar", "xy");
-    const uzakDal=new THREE.CylinderGeometry(.075,1,1,9,1), uzakGovde=new THREE.CylinderGeometry(.3,1,1,7,1);
-    function uzakCam(l,x,z,s,faz){
-      l.push(p(uzakGovde,0x5c5245,x,2.04*s,z,0,0,0,.115*s,4.05*s,.115*s));
-      for(let i=0;i<6;i++){
-        const h=1.14+i*.49, r=(1.33-i*.168)*(1+.064*Math.sin(i*3+faz)), bx=Math.sin(h*3+faz)*.13, bz=Math.cos(h*4+faz)*.10;
-        l.push(p(uzakDal,0x485d54,x+bx*s,h*s,z+bz*s,0,faz+i*.37,.055,r*s,.94*s,r*.86*s));
-        if(i>0)l.push(p(uzakDal,0xc8d4d4,x+bx*s,(h+.17)*s,z+bz*s,.05,faz+i*.37,-.04,r*.81*s,.68*s,r*.72*s));
-      }
-    }
-    // Smooth snow/rock transition on one organically displaced ridge mesh (not stacked facets).
-    const sirt=new THREE.SphereGeometry(1,30,17), pos=sirt.getAttribute("position"), col=new Float32Array(pos.count*3);
-    const renk=new THREE.Color(), kayaR=new THREE.Color(0x546673), karR=new THREE.Color(0xe1e9e6);
-    for(let j=0;j<pos.count;j++){
-      const x=pos.getX(j),y=pos.getY(j),z=pos.getZ(j);
-      const e=.14*Math.sin(x*6+z*2)*Math.cos(y*7-z*5)+.065*Math.sin(x*21+y*14)*Math.cos(z*13)+.027*Math.sin(y*39+z*38);
-      const t=THREE.MathUtils.smoothstep(y+.25*Math.sin(x*7+z*6)+e*.7,-.24,.41);
-      renk.copy(kayaR).lerp(karR,t).multiplyScalar(.9+.14*Math.sin(z*8+x*6)+e*.56).toArray(col,j*3);
-      const ust=1+Math.abs(Math.sin(x*3+z*2))*.37+Math.max(y,0)*.26;
-      pos.setXYZ(j,x*(1+e),y*(1+e*1.33)*ust,z*(1+e));
-    }
-    sirt.setAttribute("color",new THREE.BufferAttribute(col,3));sirt.userData.ton=true;sirt.computeVertexNormals();
-    const s1 = C.kayanSerit(kaya => {
-      for (const yon of [-1, 1]) for (let i = 0; i < 8; i++) {
-        const x=yon*(28+i%3*11+i*2.6),z=-31-i*BOY/8,h=7.8+i*2.1,don=yon*(.18+i%3*.16);
-        kaya.push(p(sirt,i%3?0xe6ecea:0xc6d6d9,x,h*.15-2,z,-.13,i*.79,don,11+i,h,11.6));
-      }
-    }, BOY, kayaMalzeme, 22);
-    const s2 = C.kayanSerit(dekor => {
-      for (const yon of [-1, 1]) {
-        for (let i = 0; i < 8; i++) {
-          const x = yon * (28 + i % 3 * 11 + i * 2.6), z = -31 - i * BOY / 8;
-          uzakCam(dekor,x-yon*(7.5+i),z+6.8,1.42,i*.9+yon);
-          uzakCam(dekor,x-yon*(4.2+i),z+8.5,1.12,i*.84-yon);
-        }
-        C.evL(dekor, yon * 13.8, -39 - (yon > 0 ? BOY / 2 : 0), 4.4, 2.8, 3.9, 0xbf8d5c, 0xe5edf3, yon * 0.25);
-        for (let i=0;i<14;i++){
-          const x=yon*(16+i%3*3),z=-25-i*BOY/14,s=1.02+i%3*.2;
-          if(i%5===0) C.camAgacParca(dekor,x,z,s,true);
-          else uzakCam(dekor,x,z,s,i+yon*1.3);
-        }
-      }
-    }, BOY, C.dogal, 18);
-    g.add(s1.g, s2.g);
-    return () => { s1.sifirla(); s2.sifirla(); };
-  }
-
   const comelOku = H => (H.ty - H.oy) / H.tgovde < -0.25 / O.has() ? 1 : 0;      // kayakta çömelme (1P ve 2P ortak): omuzlar kalibrasyondan aşağıda
   function kayak() {
-    let kIz, izMes = 0, ufukSifirla;
-    let grup, karT, susListe, kayaklar, sopa = [], nesneler = [], x, yon, hedefYon, hiz, sure, mesafe, can, dokunulmaz, elmas, bayrak, sonraki, py, vy, havada, comel, hedefComel;
+    let kIz, izMes = 0;
+    let grup, dunya, kayaklar, nesneler = [], x, yon, hedefYon, hiz, sure, mesafe, can, dokunulmaz, elmas, bayrak, sonraki, py, vy, havada, comel, hedefComel;
     const zip = { hazir: true, bekle: 0 };
-    const havuz = {}, GEO = {};
-    const al = ad => { const h = havuz[ad] || (havuz[ad] = []); let m = h.pop(); if (!m) { m = new THREE.Mesh(GEO[ad], mPlastik); m.castShadow = m.receiveShadow = true; grup.add(m); } m.visible = true; return m; };
+    const UZAK = -190, havuz = {};      // nesneler sisin / ormanın içinde doğar
+    const al = ad => { const h = havuz[ad] || (havuz[ad] = []); let m = h.pop(); if (!m) { m = dunya.al(ad); grup.add(m); } m.visible = true; return m; };
     const birak = n => { n.m.visible = false; havuz[n.ad].push(n.m); };
-    function ekle(ad, nx, z, r) { const m = al(ad); m.position.set(nx, 0, z); m.rotation.y = ad === "bayrak" ? 0 : Math.random() * 6; nesneler.push({ m, ad, x: nx, z, r, gecti: false }); }
+    function ekle(ad, nx, z, r) { const m = al(ad); m.position.set(nx, 0, z); m.rotation.y = ad === "cam" || ad === "kaya" ? Math.random() * 6 : 0; nesneler.push({ m, ad, x: nx, z, r, hiz: ad === "kardan" ? 4 : 0, f: Math.random() * 6, gecti: false }); }      // kardan: önde kayan başka kayakçı
     function dalga(z) {
       const zr = Z(), t = Math.random();
       if (t < 0.35) { const gx = (Math.random() - 0.5) * 7; ekle("bayrak", gx, z, 0); for (let k = 0; k < 4; k++) O.elmasEkle(gx, 0.9, z + 6 + k * 2.4); }
@@ -186,14 +94,8 @@ export default function oyunlar2Kur(O) {
     }
     const skor = () => Math.floor(mesafe / 2) + elmas * O.ELMAS_PUAN + bayrak * 30;
     function sahne_(dt) {
-      const k = O.karakter();
-      k.kok.position.set(x, py, 0); k.kok.rotation.set(0, -yon * 0.35, -yon * 0.35);
-      O.durusSifir(D);
-      const cm = comel;
-      D.lUst = D.rUst = 0.6 + cm * 0.5; D.lAlt = D.rAlt = -1.0 - cm * 0.6; D.kalcaY = -0.14 - cm * 0.16; D.govdeX = -0.35 - cm * 0.3; D.basX = 0.25 + cm * 0.2;
-      D.lKolX = 0.5 + cm * 0.3; D.rKolX = 0.5 + cm * 0.3; D.lKolZ = -0.25; D.rKolZ = 0.25; D.lDirX = D.rDirX = 0.4;
-      if (havada) { D.lUst = D.rUst = 1.1; D.lAlt = D.rAlt = -1.5; }
-      O.kosuBakisYaz(O.hPoz, O.hBak, x, py, 0, cm * 0.55, yon);      // birinci şahıs: kayakçının göz hizası
+      kayaklar.position.set(x, py, 0); kayaklar.rotation.set(havada ? 0.12 : 0, -yon * 0.35, -yon * 0.3);
+      O.kosuBakisYaz(O.hPoz, O.hBak, x, py, 0, comel * 0.55, yon);      // birinci şahıs: kayakçının göz hizası
     }
     return {
       id: "kayak", ad: "Kayak", fpsPoz: () => O.ekipman.kayak.poz(comel * 0.6, O.zaman(), yon), elSerbest: true, elGerek: false, ipucu: "Sağa sola yatarak kay. Çömel: hızlan. Zıpla: tümsekten uç",
@@ -204,41 +106,17 @@ export default function oyunlar2Kur(O) {
         { tr: "Bayrakların arasından geç, ağaçlara çarpma", a: Pz("onde"), b: Pz("onde", { egim: 0.2 }), efekt: "🚩🌲", sonuc: "" }
       ],
       kur() {
-        grup = grupYap(); karT = karDoku(); ufukSifirla = kayakUfku(grup);
-        GEO.cam = karliCam(); GEO.kardan = kardanAdam(); GEO.kaya = kaya(0.8);
-        GEO.bayrak = birlestir([
-          p(sil(10), R.kirmizi, -1.6, 0.12, 0, 0, 0, 0, 0.14, 0.24, 0.14), p(sil(10), R.beyaz, -1.6, 1.1, 0, 0, 0, 0, 0.055, 2.15, 0.055),
-          p(yKutu(0.78, 0.5, 0.05, 0.02), R.kirmizi, -1.2, 1.85, 0), p(yKutu(0.79, 0.14, 0.06, 0.01), R.beyaz, -1.2, 1.85, 0),
-          p(sil(10), R.mavi, 1.6, 0.12, 0, 0, 0, 0, 0.14, 0.24, 0.14), p(sil(10), R.beyaz, 1.6, 1.1, 0, 0, 0, 0, 0.055, 2.15, 0.055),
-          p(yKutu(0.78, 0.5, 0.05, 0.02), R.mavi, 2.0, 1.85, 0), p(yKutu(0.79, 0.14, 0.06, 0.01), R.beyaz, 2.0, 1.85, 0)
-        ]);
-        GEO.rampa = kayakRampaGeo();
-        susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; kIz = O.izYap(grup);
-        kayaklar = ag([
-          ...[-0.17, 0.17].flatMap(sx => [
-            p(yKutu(0.17, 0.055, 1.54, 0.022), R.kirmizi, sx, 0.03, -0.1),
-            p(yKutu(0.06, 0.062, 1.35, 0.01), R.beyaz, sx, 0.035, -0.1),
-            p(yKutu(0.17, 0.11, 0.24, 0.035), R.kirmizi, sx, 0.09, -0.84, -0.62, 0, 0),
-            p(yKutu(0.15, 0.07, 0.26, 0.02), R.siyah, sx, 0.065, -0.02)
-          ])
-        ], true, mBoya);
-        const sopaGeo = birlestir([
-          p(sil(8), R.gri, 0, -0.55, 0, 0, 0, 0, 0.026, 1.12, 0.026),
-          p(sil(10), R.siyah, 0, -0.05, 0, 0, 0, 0, 0.042, 0.18, 0.042),
-          p(simit(0.085, 0.022, PI * 2, 12), R.kirmizi, 0, -1.0, 0, PI / 2, 0, 0)
-        ]);
-        for (let i = 0; i < 2; i++) { const m = new THREE.Mesh(sopaGeo, mPlastik); m.castShadow = true; sopa.push(m); }
+        grup = grupYap(); dunya = O.kar.kur(grup, { yari: 7.2 }); kIz = O.kar.izYap(grup); kayaklar = O.kar.kayakYap(); grup.add(kayaklar);
       },
       ac() {
-        grup.visible = true; O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); O.karliUfuk(true); kIz.sifirla(); izMes = 0; ufukSifirla();
+        grup.visible = true; dunya.ac(); kIz.sifirla(); izMes = 0;
         for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0;
-        const k = O.karakter(); O.karakterTak(k, grup, 0, 0, 0, 1, 0);
-        k.kok.add(kayaklar); k.solDirsek.add(sopa[0]); k.sagDirsek.add(sopa[1]); sopa.forEach(s => { s.position.set(0, -0.27, 0); s.rotation.set(0.5, 0, 0); });
+        O.karakter().kok.visible = false;
         x = 0; yon = hedefYon = 0; hiz = 14; sure = 0; mesafe = 0; can = Z().kolay ? 5 : 3; dokunulmaz = 0; elmas = 0; bayrak = 0; sonraki = 0; py = 0; vy = 0; havada = false; comel = hedefComel = 0;
-        dalga(-50); dalga(-80);
+        for (let z = -50; z > UZAK; z -= 30) dalga(z);
         O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(60); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminHarita(null); O.susGoster(false); O.karliUfuk(false); for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0; kayaklar.removeFromParent(); sopa.forEach(s => s.removeFromParent()); },
+      kapat() { grup.visible = false; dunya.kapat(); for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0; },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         const zr = Z(); sure += dt; const zor = Math.min(1, sure / 420);
@@ -251,10 +129,10 @@ export default function oyunlar2Kur(O) {
         x = sinirla(x + yon * 9 * dt, -6.2, 6.2);
         if (havada) { vy -= 22 * dt; py += vy * dt; if (py <= 0) { py = 0; havada = false; O.cal("kayakInis", 0.7); O.parAt(x, 0.1, 0.3, 8, 0xffffff, 3, 0.1); } }
         if (dokunulmaz > 0) dokunulmaz -= dt;
-        const adim = hiz * dt; mesafe += adim; O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); O.zeminKaydir(adim); kIz.kaydir(adim); izMes += adim; if (!havada && izMes > 0.4) { izMes = 0; for (const k of [-0.17, 0.17]) kIz.birak(x + k, 0.55, -yon * 0.3); }
-        if (mesafe >= sonraki) { dalga(-96); sonraki = mesafe + hiz * (2.0 - zor * 0.8) / zr.yogun; }
+        const adim = hiz * dt; mesafe += adim; O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); dunya.kaydir(adim, dt); kIz.kaydir(adim); if (!havada) O.kar.savur(x, 0, yon, hiz); izMes += adim; if (!havada && izMes > 0.4) { izMes = 0; for (const k of [-0.17, 0.17]) kIz.birak(x + k, 0.55, -yon * 0.3); }
+        if (mesafe >= sonraki) { dalga(UZAK); sonraki = mesafe + hiz * (2.0 - zor * 0.8) / zr.yogun; }
         for (let i = nesneler.length - 1; i >= 0; i--) {
-          const n = nesneler[i]; n.z += adim; n.m.position.z = n.z;
+          const n = nesneler[i]; n.z += adim - n.hiz * dt; n.m.position.z = n.z; if (n.hiz) { const s = Math.sin(O.zaman() * 1.3 + n.f); n.m.rotation.set(0, -s * 0.22, 0); n.m.position.x = n.x + Math.cos(O.zaman() * 1.3 + n.f) * -0.18; if (n.z > -40) O.kar.savur(n.m.position.x, n.z, s * 0.6, 4, 0.5); }
           if (!n.gecti && n.z > -0.6) {
             n.gecti = true;
             if (n.ad === "bayrak") { if (Math.abs(n.x - x) < 1.5) { bayrak++; O.cal("bayrak", 0.8); O.parAt(n.x, 1.2, 0, 14, 0xffe066, 5, 0.12); O.durumYaz("🚩 +30"); } }
@@ -269,7 +147,6 @@ export default function oyunlar2Kur(O) {
         const l = O.elmasListe();
         for (let i = l.length - 1; i >= 0; i--) { const e = l[i]; e.z += adim; if (Math.abs(e.z) < 1.0 && Math.abs(e.x - x) < 1.1) { elmas++; O.elmasAl(); O.cal("elmas", 0.6); O.parAt(e.x, e.y, e.z, 5, 0x9defff, 3, 0.09); l[i] = l[l.length - 1]; l.pop(); } else if (e.z > 10) { l[i] = l[l.length - 1]; l.pop(); } }
         if (Math.random() < comel * 0.6) O.parAt(x + (Math.random() - 0.5) * 0.4, 0.1, 0.8, 1, 0xffffff, 1.5, 0.07);
-        O.karakter().kok.visible = dokunulmaz <= 0 || Math.floor(O.zaman() * 12) % 2 === 0;
         sahne_(dt); O.solYaz(String(skor())); O.fov(60 + comel * 6 + zor * 6);
         return adim;
       },
@@ -805,35 +682,17 @@ export default function oyunlar2Kur(O) {
   //  2 KİŞİLİK KAYAK — aynı pistte iki kayakçı, ağaçlar ve kardan adamların arasından birlikte kaçarlar
   // ===================================================================================================
   function kayakIkili() {
-    let karT, susListe;
-    const kayakGeo = renk => birlestir([
-      ...[-0.17, 0.17].flatMap(sx => [
-        p(yKutu(0.17, 0.055, 1.54, 0.022), renk, sx, 0.03, -0.1),
-        p(yKutu(0.06, 0.062, 1.35, 0.01), R.beyaz, sx, 0.035, -0.1),
-        p(yKutu(0.17, 0.11, 0.24, 0.035), renk, sx, 0.09, -0.84, -0.62, 0, 0),
-        p(yKutu(0.15, 0.07, 0.26, 0.02), R.siyah, sx, 0.065, -0.02)
-      ])
-    ]);
-    const geo = {
-      cam: karliCam(), kardan: kardanAdam(), kaya: kaya(0.8),
-      bayrak: birlestir([
-        p(sil(10), R.kirmizi, -1.6, 0.12, 0, 0, 0, 0, 0.14, 0.24, 0.14), p(sil(10), R.beyaz, -1.6, 1.1, 0, 0, 0, 0, 0.055, 2.15, 0.055),
-        p(yKutu(0.78, 0.5, 0.05, 0.02), R.kirmizi, -1.2, 1.85, 0), p(yKutu(0.79, 0.14, 0.06, 0.01), R.beyaz, -1.2, 1.85, 0),
-        p(sil(10), R.mavi, 1.6, 0.12, 0, 0, 0, 0, 0.14, 0.24, 0.14), p(sil(10), R.beyaz, 1.6, 1.1, 0, 0, 0, 0, 0.055, 2.15, 0.055),
-        p(yKutu(0.78, 0.5, 0.05, 0.02), R.mavi, 2.0, 1.85, 0), p(yKutu(0.79, 0.14, 0.06, 0.01), R.beyaz, 2.0, 1.85, 0)
-      ]),
-      rampa: kayakRampaGeo()
-    };
+    let dunya; const geo = Object.fromEntries(["cam", "kardan", "kaya", "bayrak", "rampa"].map(ad => [ad, () => dunya.al(ad)])), RENK = [0xd8452e, 0x2f6fb8];
     return yarisIkili(O, {
       id: "kayak2", esi: "kayak", ad: "Kayak", yari: 8, bitis: 1300, hiz0: 14, hiz1: 26, yanHiz: 9, donusYum: 6, kamY: 6.5, kamZ: 9, geo, zipla: true, comelHiz: 0.3, dongu: "ruzgar", kaza: "kayakCarp",
       ipucu: "İkiniz de sağa sola yatarak kayın, engellerden birlikte kaçın",
-      kur(g) { karT = karDoku(); this.ufukSifirla = kayakUfku(g); susListe = [karliCam(), karliCam(), kardanAdam(), kaya(1.2)]; this.iz = O.izYap(g); },
-      ac() { O.zeminHarita(karT, 0.9); O.susGoster(true, susListe); O.karliUfuk(true); this.iz.sifirla(); this.ufukSifirla(); },
-      kapat() { O.zeminHarita(null); O.susGoster(false); O.karliUfuk(false); },
-      kaydir(adim) { O.zeminKaydir(adim); },
-      aracYap(g, i) { const m = new THREE.Mesh(kayakGeo(O.boya(i)), mPlastik); m.castShadow = true; g.add(m); g.userData.kayak = m; },
-      karakterBagla(a, k) { O.karakterTak(k, a, 0, 0, 0, 1, 0); },
-      aracDurus(a, s) { a.position.y = s.py; a.rotation.set(0, -s.yon * 0.35, -s.yon * 0.35); },
+      uzak: 180, kur(g) { dunya = O.kar.kur(g, { yari: 9.2 }); this.iz = O.kar.izYap(g); },
+      ac() { dunya.ac(); this.iz.sifirla(); },
+      kapat() { dunya.kapat(); },
+      kaydir(adim) { dunya.kaydir(adim); },
+      aracYap(g, i) { g.add(O.V.kopya("kayakci", { ry: Math.PI, malz: m => { if (!/jacket|pants/.test(m.name)) return m; const q = m.clone(); if (/jacket/.test(m.name)) q.color.set(RENK[i]); return q; } })); },
+      karakterBagla(a, k) { k.kok.visible = false; },
+      aracDurus(a, s) { const c = s.comel; a.position.y = s.py; a.rotation.set(s.havada ? 0.10 : 0, -s.yon * 0.40, -s.yon * 0.30); a.scale.set(1, 1 - c * 0.16, 1 + c * 0.06); if (!s.havada) O.kar.savur(s.x, s.z, s.yon, 14); },
       durus(Dd, s) {
         const cm = s.comel;      // 1 kişilikteki gibi çömelme duruşu
         Dd.lUst = Dd.rUst = 0.6 + cm * 0.5; Dd.lAlt = Dd.rAlt = -1.0 - cm * 0.6; Dd.kalcaY = -0.14 - cm * 0.16; Dd.govdeX = -0.35 - cm * 0.3; Dd.basX = 0.25 + cm * 0.2;

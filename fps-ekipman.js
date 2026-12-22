@@ -66,10 +66,10 @@ export function fpsEkipmanKur(O) {
       const p = [];
       for (let j = 0; j < 2; j++) {
         const yn = j ? 1 : -1, ritim = Math.sin(t * 2.4 + j * Math.PI) * (1 - egil);
-        ust.set(yn * (.22 - egil * .05) + egim * .03, -.30 - egil * .05 + ritim * .015, -.47 + ritim * .035);
+        ust.set(yn * (.27 - egil * .05) + egim * .03, -.175 - egil * .02 + ritim * .015, -.50 + ritim * .035);
         const don = [.5 + egil * .3, yn * .2, -yn * .1];
         p.push(elTut(ust, don, yn));
-        alt.set(ust.x + yn * .16, ust.y - 1.05, ust.z + .32 + ritim * .12);
+        alt.set(ust.x + yn * .20, ust.y - .98, ust.z + .46 - egil * .3 + ritim * .12);
         const q = parca[j];
         uzat(q.govde, ust, alt);
         a.lerpVectors(ust, alt, .09); uzat(q.sap, ust.clone().lerp(alt, -.03), a);

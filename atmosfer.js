@@ -17,8 +17,8 @@ export const TEMA = {
   sehirGunduz: { gok: "gunduzBulut", don: 0, guc: 1, ortam: 1.1, yerRenk: [.16, .15, .14], gunes: { yon: [.26, .60, .74], renk: [1, .95, .86], siddet: 10.5 }, golge: [12, 40, 120],
     sis: { renk: [.62, .70, .80], yakin: 110, uzak: 420, yogun: .0022, azal: .02, taban: 0, gok: .8, isin: .12 }, g: { poz: .54, tasma: .10, tasEsik: 1.3, kontrast: 1.26, doygun: 1.2, golgeTon: [.93, .98, 1.07], isikTon: [1.05, 1.0, .93] } },
   spor: { gok: "salonGuresh", guc: .5, ortam: 1.1, ic: true, yerRenk: [.13, .10, .075], gunes: { yon: [-.80, .42, -.42], renk: [1, .80, .56], siddet: 9.5 }, golge: [4, 11, 26], sis: { renk: [.06, .06, .07], yakin: 14, uzak: 60, yogun: 0, gok: 0 }, g: { poz: 1.45, tasma: .13, kontrast: 1.24, doygun: 1.02, golgeTon: [.96, .99, 1.04], isikTon: [1.05, 1.0, .93], vinyet: .34 } },
-  karAksam: { gok: "karSafak", don: 0, guc: .75, ortam: .9, yerRenk: [.42, .50, .62], gunes: { yon: [-.72, .17, -.62], renk: [1, .56, .32], siddet: 3.0 }, golge: [12, 40, 120],
-    sis: { renk: [.36, .45, .60], yakin: 60, uzak: 300, yogun: .0045, azal: .035, taban: 0, gok: .8, isin: .3 }, g: { poz: .66, tasma: .14, kontrast: 1.14, doygun: 1.12, golgeTon: [.92, .98, 1.09], isikTon: [1.06, 1.0, .94], vinyet: .3, huzme: .14 } },
+  karAksam: { gok: "karSafak", don: 199, egim: .16, guc: .78, ortam: .95, yerRenk: [.42, .50, .62], gunes: { yon: [-.55, .21, -.80], renk: [1, .64, .38], siddet: 5.2 }, golge: [12, 40, 120], ufukSis: 9,
+    sis: { renk: [.36, .45, .60], yakin: 120, uzak: 1300, yogun: .0019, azal: .012, taban: 0, gok: .9, isin: .35 }, g: { poz: .60, tasma: .15, tasEsik: 1.3, kontrast: 1.2, doygun: 1.14, golgeTon: [.92, .98, 1.09], isikTon: [1.06, 1.0, .93], vinyet: .28, huzme: .16 } },
   nehir: { gok: "golSafak", don: 0, guc: .75, ortam: .85, yerRenk: [.07, .08, .06], gunes: { yon: [-.42, .22, -.86], renk: [1, .66, .42], siddet: 2.4 }, golge: [10, 32, 90],
     sis: { renk: [.36, .40, .46], yakin: 26, uzak: 170, yogun: .011, azal: .16, taban: -.4, gok: .85, isin: .34 }, g: { poz: .72, tasma: .15, kontrast: 1.18, doygun: 1.08, golgeTon: [.92, .98, 1.09], isikTon: [1.06, 1.0, .93], vinyet: .32, huzme: .14 } },
   savas: { gok: "kapali", don: 60, guc: .85, ortam: .9, yerRenk: [.14, .12, .09], gunes: { yon: [-.5, .52, .62], renk: [1, .90, .76], siddet: 1.9, yumusak: 1 }, golge: [14, 42, 110],
@@ -48,15 +48,16 @@ export default function atmosferKur(THREE, sahne, cizer) {
   const golge = golgeSisKur(THREE, sahne), V3 = THREE.Vector3;
   const gokIsigi = new THREE.HemisphereLight(0xffffff, 0x404040, 0); sahne.add(gokIsigi);      // yalnız gök fotoğrafı inene kadar dolgu verir
   const mat = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false,
-    uniforms: { t: { value: null }, uDon: { value: 0 }, uGuc: { value: 0 }, uUst: { value: new THREE.Color() }, uOrta: { value: new THREE.Color() }, uAlt: { value: new THREE.Color() }, uSis: { value: new THREE.Color() }, uK: { value: new THREE.Vector4() }, uG: { value: new V3(0, 1, 0) }, uGr: { value: new THREE.Color() } },
+    uniforms: { t: { value: null }, uDon: { value: 0 }, uGuc: { value: 0 }, uUst: { value: new THREE.Color() }, uOrta: { value: new THREE.Color() }, uAlt: { value: new THREE.Color() }, uSis: { value: new THREE.Color() }, uK: { value: new THREE.Vector4() }, uG: { value: new V3(0, 1, 0) }, uGr: { value: new THREE.Color() }, uEg: { value: 0 } },
     vertexShader: "varying vec3 vY; void main(){ vY = position; vec4 p = projectionMatrix * mat4( mat3( viewMatrix ) ) * vec4( position, 1. ); gl_Position = p.xyww; gl_Position.z *= .99999; }",
     // uK.x: 1 fotoğraf / 0 renk geçişi, uK.y: ufukta sis payı, uK.z: güneş diski
-    fragmentShader: `varying vec3 vY; uniform sampler2D t; uniform float uDon; uniform float uGuc; uniform vec3 uUst; uniform vec3 uOrta; uniform vec3 uAlt; uniform vec3 uSis; uniform vec4 uK; uniform vec3 uG; uniform vec3 uGr;
-      void main(){ vec3 y = normalize( vY ); vec3 c;
+    fragmentShader: `varying vec3 vY; uniform sampler2D t; uniform float uDon; uniform float uGuc; uniform vec3 uUst; uniform vec3 uOrta; uniform vec3 uAlt; uniform vec3 uSis; uniform vec4 uK; uniform vec3 uG; uniform vec3 uGr; uniform float uEg;
+      // uEg: yamaç eğimi; dünya düz akar, gök öne doğru kalkar (yokuş aşağı inme hissi)
+      void main(){ vec3 y = normalize( vY ), y0 = y; float ce = cos( uEg ), se = sin( uEg ); y = vec3( y.x, y.y * ce + y.z * se, y.z * ce - y.y * se ); vec3 c;
         if ( uK.x > .5 ) { vec2 u = vec2( atan( y.z, y.x ) * .15915494 + .5 - uDon, asin( clamp( y.y, -1., 1. ) ) * .31830989 + .5 ); vec2 dx = dFdx( u ), dy = dFdy( u ); if ( abs( dx.x ) > .5 ) dx.x = 0.; if ( abs( dy.x ) > .5 ) dy.x = 0.;
           c = pow( texture2DGradEXT( t, u, dx, dy ).rgb, vec3( 2.2 ) ) * 4. * uGuc; }
         else c = y.y > 0. ? mix( uOrta, uUst, pow( y.y, .8 ) ) : mix( uOrta, uAlt, pow( - y.y, .5 ) );
-        float s = max( dot( y, uG ), 0. ); c += uGr * ( smoothstep( .99985, .99995, s ) * 40. + pow( s, 900. ) * 1.6 + pow( s, 60. ) * .12 ) * uK.z * smoothstep( -.02, .02, y.y );
+        float s = max( dot( y0, uG ), 0. ); c += uGr * ( smoothstep( .99985, .99995, s ) * 40. + pow( s, 900. ) * 1.6 + pow( s, 60. ) * .12 ) * uK.z * smoothstep( -.02, .02, y.y );
         c = mix( c, uSis, uK.y * exp( - max( y.y + .01, 0. ) * uK.w ) );
         gl_FragColor = vec4( c, 1. ); }` });
   const gok = new THREE.Mesh(new THREE.SphereGeometry(10, 48, 32), mat); gok.frustumCulled = false; gok.renderOrder = 1; gok.name = "gok"; sahne.add(gok);
@@ -88,7 +89,7 @@ export default function atmosferKur(THREE, sahne, cizer) {
     sahne.fog.color.copy(c3(s.renk)); sahne.fog.near = s.yakin; sahne.fog.far = s.uzak;
     ORTAK.uSisA.value.set(s.yogun || 0, s.azal || 0, s.taban || 0, 0); ORTAK.uSisGun.value.set(y.x, y.y, y.z, s.isin || 0); ORTAK.uSisRenk.value.copy(c3(T.gunes.renk, Math.min(3, T.gunes.siddet) * .8));
     { const g = T.gunes.renk, k = T.gunes.siddet * .20, o = (T.karanlik ? .4 : 1.1) * T.ortam; ORTAK.uPar.value.set(g[0] * k + s.renk[0] * o, g[1] * k + s.renk[1] * o, g[2] * k + s.renk[2] * o); }
-    const r = T.renkler || [s.renk, s.renk, s.renk.map(x => x * .5)]; u.uUst.value.copy(c3(r[0])); u.uOrta.value.copy(c3(r[1])); u.uAlt.value.copy(c3(r[2])); u.uK.value.set(0, 0, 0, 14); u.uSis.value.copy(sahne.fog.color); u.uG.value.copy(y); u.uGr.value.copy(c3(T.gunes.renk, T.gunes.siddet * .5)); u.uDon.value = (T.don || 0) / 360; u.uGuc.value = T.guc;
+    const r = T.renkler || [s.renk, s.renk, s.renk.map(x => x * .5)]; u.uUst.value.copy(c3(r[0])); u.uOrta.value.copy(c3(r[1])); u.uAlt.value.copy(c3(r[2])); u.uK.value.set(0, 0, 0, 14); u.uSis.value.copy(sahne.fog.color); u.uG.value.copy(y); u.uGr.value.copy(c3(T.gunes.renk, T.gunes.siddet * .5)); u.uDon.value = (T.don || 0) / 360; u.uGuc.value = T.guc; u.uEg.value = T.egim || 0;
     gokIsigi.color.copy(c3(r[0], 1)); gokIsigi.groundColor.copy(c3(T.yerRenk || r[2])); gokIsigi.intensity = 1.2 * T.ortam;
     dinle?.(ad, T);
     if (!T.gok && !T.su) return;

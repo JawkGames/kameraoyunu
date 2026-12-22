@@ -3172,5 +3172,313 @@
    "lisans": "CC0"
   },
   "ucgen": 5000
+ },
+ "telesiyejDirek": {
+  "olcu": [
+   5.282,
+   9.658,
+   4.843
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     5.2821,
+     9.6579,
+     4.8433
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Chair Lift",
+   "yazar": "Kagelok",
+   "url": "https://sketchfab.com/3d-models/afd305cdd4cb450f80b59f24b4b3e236",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 3713
+ },
+ "telesiyejKoltuk": {
+  "olcu": [
+   1.853,
+   2.344,
+   0.693
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.8527,
+     2.3438,
+     0.693
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Chair Lift",
+   "yazar": "Kagelok",
+   "url": "https://sketchfab.com/3d-models/afd305cdd4cb450f80b59f24b4b3e236",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 1867
+ },
+ "dagEvi": {
+  "olcu": [
+   11,
+   7.826,
+   14
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     11.0005,
+     7.8261,
+     14
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Log Cabin",
+   "yazar": "Danciu Cristian-Alexa",
+   "url": "https://sketchfab.com/3d-models/526b1eb74e054baf9e25f00a8cd1bc81",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 20001
+ },
+ "kulube": {
+  "olcu": [
+   7.4,
+   4.073,
+   5.319
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     7.4,
+     4.0734,
+     5.319
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Cheap Log Cabin",
+   "yazar": "bilgehan.korkmaz",
+   "url": "https://sketchfab.com/3d-models/2980981e686d45bebfd871d273457da1",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 11200
+ },
+ "karDag": {
+  "olcu": [
+   99.949,
+   23.357,
+   100
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     99.9486,
+     23.3566,
+     100
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Snow Mountain",
+   "yazar": "hkp941111",
+   "url": "https://sketchfab.com/3d-models/e84a8e5edb2040c591be36350e2536f5",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10999
+ },
+ "karDag2": {
+  "olcu": [
+   100,
+   30.449,
+   100
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     100,
+     30.4486,
+     100
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Mount Snowysaw",
+   "yazar": "bilgehan.korkmaz",
+   "url": "https://sketchfab.com/3d-models/3502da905dff42d786458ebe55b1f1f9",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10999
+ },
+ "karKaya": {
+  "olcu": [
+   1.576,
+   0.977,
+   1.7
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.576,
+     0.9765,
+     1.7
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "[Free Asset] Snowy Rock 01",
+   "yazar": "scrampunk",
+   "url": "https://sketchfab.com/3d-models/d97d4f6d5b6d45a2aa77000eb1234118",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 614
+ },
+ "odunYigin": {
+  "olcu": [
+   2.6,
+   0.715,
+   1.286
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.6,
+     0.715,
+     1.2855
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Log Pile (Game Ready / 2K PBR)",
+   "yazar": "Meerschaum Digital",
+   "url": "https://sketchfab.com/3d-models/3f4205a30a7d4adda50c775fb8cce06c",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 3699
+ },
+ "karMotoru": {
+  "olcu": [
+   2.9,
+   2.897,
+   1.869
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.9,
+     2.8968,
+     1.8693
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Snowmobile",
+   "yazar": "Fellming",
+   "url": "https://sketchfab.com/3d-models/c692badaf050481dbf4d4e1fbac84c62",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 9000
+ },
+ "kayakci": {
+  "olcu": [
+   2.038,
+   1.86,
+   2.171
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.0383,
+     1.86,
+     2.1714
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Skiing Lady",
+   "yazar": "lancehuang526",
+   "url": "https://sketchfab.com/3d-models/52aabb1e0773487b93a6e56d0f0b875b",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 12376
+ },
+ "kayakTakimi": {
+  "olcu": [
+   0.207,
+   0.131,
+   1.72
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2065,
+     0.1313,
+     1.72
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Skiing Lady",
+   "yazar": "lancehuang526",
+   "url": "https://sketchfab.com/3d-models/52aabb1e0773487b93a6e56d0f0b875b",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 978
  }
 }

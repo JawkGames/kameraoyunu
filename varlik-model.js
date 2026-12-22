@@ -80,5 +80,16 @@ export const MODEL = {
   "yanginTup": {"olcu":[0.28,0.659,0.367]},
   "bankAhsap": {"olcu":[1.165,0.889,0.497]},
   "kovaAhsap": {"olcu":[0.615,0.35,0.616]},
-  "tavanVantilator": {"olcu":[1.463,0.516,1.463]}
+  "tavanVantilator": {"olcu":[1.463,0.516,1.463]},
+  "telesiyejDirek": {"olcu":[5.282,9.658,4.843]},
+  "telesiyejKoltuk": {"olcu":[1.853,2.344,0.693]},
+  "dagEvi": {"olcu":[11,7.826,14]},
+  "kulube": {"olcu":[7.4,4.073,5.319]},
+  "karDag": {"olcu":[99.949,23.357,100]},
+  "karDag2": {"olcu":[100,30.449,100]},
+  "karKaya": {"olcu":[1.576,0.977,1.7]},
+  "odunYigin": {"olcu":[2.6,0.715,1.286]},
+  "karMotoru": {"olcu":[2.9,2.897,1.869]},
+  "kayakci": {"olcu":[2.038,1.86,2.171]},
+  "kayakTakimi": {"olcu":[0.207,0.131,1.72]}
 };
