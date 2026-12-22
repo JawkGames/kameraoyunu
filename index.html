@@ -447,6 +447,8 @@ import { elmasTasi } from "./elmas.js";
 import { insanKur } from "./insan.js";
 import { atesKur } from "./ates.js";
 import { yolKur } from "./yol.js";
+import { yapiKur } from "./yapi.js";
+import { salonKur } from "./salon.js";
 import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
@@ -4128,7 +4130,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.yol = yolKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];

@@ -2728,5 +2728,449 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 556
+ },
+ "eldivenBoks": {
+  "olcu": [
+   0.18,
+   0.225,
+   0.361
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.1798,
+     0.2251,
+     0.3606
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Vintage / Old boxing gloves",
+   "yazar": "maxsbond.work",
+   "url": "https://sketchfab.com/3d-models/b41079124d1e420d8549d088917b1dff",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 13000
+ },
+ "torbaDeri": {
+  "olcu": [
+   0.514,
+   1.92,
+   0.511
+  ],
+  "parca": {
+   "ust": {
+    "m": [
+     0.0128,
+     -0.0211,
+     0.0014
+    ],
+    "e": [
+     0.0992,
+     0.0422,
+     0.0992
+    ]
+   },
+   "kayis": {
+    "m": [
+     0.0012,
+     -0.5318,
+     -0.0002
+    ],
+    "e": [
+     0.5111,
+     1.0596,
+     0.5102
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5121,
+     1.4337,
+     0.5094
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Vintage / Old punching bag",
+   "yazar": "maxsbond.work",
+   "url": "https://sketchfab.com/3d-models/487e01cd3eea41c8a49062956c79eb66",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 11368
+ },
+ "torbaEski": {
+  "olcu": [
+   0.583,
+   2.1,
+   0.656
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5829,
+     2.1,
+     0.6562
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Rustic Punching bag",
+   "yazar": "SleeplessDuck",
+   "url": "https://sketchfab.com/3d-models/f693732473fd4a99b1a30dffa8d7a7e2",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 7000
+ },
+ "halterRaf": {
+  "olcu": [
+   1.555,
+   2.498,
+   2.439
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.5548,
+     2.4983,
+     2.4388
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Squat Rack With Bar",
+   "yazar": "Sousinho",
+   "url": "https://sketchfab.com/3d-models/8e3109a049274de2941e7a2e014aa10d",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 6997
+ },
+ "halterBench": {
+  "olcu": [
+   2.439,
+   1.351,
+   1.904
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.4388,
+     1.3512,
+     1.904
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Flat Bench",
+   "yazar": "Sousinho",
+   "url": "https://sketchfab.com/3d-models/b56ab6e2b50246c88c7f72a4f16fc857",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 6999
+ },
+ "dambilRaf": {
+  "olcu": [
+   1.384,
+   1.053,
+   0.692
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.3843,
+     1.0532,
+     0.6921
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Dumbbell Rack",
+   "yazar": "MH",
+   "url": "https://sketchfab.com/3d-models/868439c605cf441e83d54a5fcfd64ab6",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8996
+ },
+ "dolapEski": {
+  "olcu": [
+   2.209,
+   1.727,
+   0.808
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.2087,
+     1.7273,
+     0.8077
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Red Metal Lockers",
+   "yazar": "TunZharif",
+   "url": "https://sketchfab.com/3d-models/71507327d1dc4dfea819684d7aacc208",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5060
+ },
+ "raflambaSalon": {
+  "olcu": [
+   0.55,
+   1.355,
+   0.55
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5496,
+     1.3554,
+     0.5496
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Hanging Industrial Lamp",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/hanging_industrial_lamp",
+   "lisans": "CC0"
+  },
+  "ucgen": 4392
+ },
+ "duvarSaat": {
+  "olcu": [
+   0.32,
+   0.32,
+   0.047
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3205,
+     0.3205,
+     0.0472
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Wall Clock",
+   "yazar": "PierreB3D",
+   "url": "https://polyhaven.com/a/wall_clock",
+   "lisans": "CC0"
+  },
+  "ucgen": 2498
+ },
+ "tabureAhsap": {
+  "olcu": [
+   0.425,
+   0.437,
+   0.442
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4254,
+     0.4374,
+     0.4424
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Wooden Stool 01",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/wooden_stool_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 2500
+ },
+ "teyp": {
+  "olcu": [
+   0.724,
+   0.47,
+   0.186
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.7238,
+     0.4701,
+     0.1865
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Boombox",
+   "yazar": "Thomas Paul Mouilleron",
+   "url": "https://polyhaven.com/a/boombox",
+   "lisans": "CC0"
+  },
+  "ucgen": 5003
+ },
+ "yanginTup": {
+  "olcu": [
+   0.28,
+   0.659,
+   0.367
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.28,
+     0.6593,
+     0.3674
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Korean Fire Extinguisher 01",
+   "yazar": "UM JOORIN",
+   "url": "https://polyhaven.com/a/korean_fire_extinguisher_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 3561
+ },
+ "bankAhsap": {
+  "olcu": [
+   1.165,
+   0.889,
+   0.497
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.1649,
+     0.8893,
+     0.4965
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Painted Wooden Bench",
+   "yazar": "Kirill Sannikov",
+   "url": "https://polyhaven.com/a/painted_wooden_bench",
+   "lisans": "CC0"
+  },
+  "ucgen": 630
+ },
+ "kovaAhsap": {
+  "olcu": [
+   0.615,
+   0.35,
+   0.616
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6153,
+     0.3504,
+     0.6163
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Wooden Bucket 02",
+   "yazar": "James Ray Cock",
+   "url": "https://polyhaven.com/a/wooden_bucket_02",
+   "lisans": "CC0"
+  },
+  "ucgen": 2499
+ },
+ "tavanVantilator": {
+  "olcu": [
+   1.463,
+   0.516,
+   1.463
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.4629,
+     0.5163,
+     1.4629
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Ceiling Fan",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/ceiling_fan",
+   "lisans": "CC0"
+  },
+  "ucgen": 5000
  }
 }

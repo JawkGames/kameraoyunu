@@ -15,20 +15,7 @@ export function yolKur(O) {
       float ct = abs( _gur3( vec2( x * .42 + 9., z * .19 ) ) - .5 ), cy = 1. - smoothstep( .0035, .0065 + ax * .02, ct ); cy *= smoothstep( .5, .62, _gur( vec2( x, z ) * .11 + 5. ) ); _yuz.r = mix( _yuz.r, vec3( .016 ), cy * .85 ); _yuz.a.g = mix( _yuz.a.g, .35, cy );
       w *= .55 + .45 * smoothstep( .28, .56, y + ( _yuz.r.g - .1 ) * .8 ); _yuz.r = mix( _yuz.r, vec3( .60, .60, .56 ), w * .88 ); _yuz.a.g = mix( _yuz.a.g, .58, w ); }`);
   }
-  // z boyunca çekilmiş kesit: noktalar [x, y], boy metre; uv metre
-  function cekme(nok, boy, { kapali = false, adim = 1, x = 0, ayna = false } = {}) {
-    const P = [], N = [], U = [], I = [], n = nok.length, L = kapali ? n : n - 1; let u = 0; for (let i = 0; i < L; i++) { const a = nok[i], b = nok[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, s = ayna ? -1 : 1; for (let k = 0; k < adim; k++) { const o = P.length / 3, z0 = -k * boy / adim, z1 = -(k + 1) * boy / adim; for (const [q, z, t] of [[a, z0, 0], [b, z0, l], [a, z1, 0], [b, z1, l]]) { P.push(x + q[0] * s, q[1], z); N.push(-dy / l * s, dx / l, 0); U.push(u + t, z); } s > 0 ? I.push(o, o + 1, o + 2, o + 1, o + 3, o + 2) : I.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); } u += l; }
-    const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setAttribute("uv", new T.Float32BufferAttribute(U, 2)); g.setIndex(I); return g;
-  }
-  const kutuUv = (w, h, d, m) => { const g = new T.BoxGeometry(w, h, d), u = g.attributes.uv, n = g.attributes.normal; for (let i = 0; i < u.count; i++) { const ax = Math.abs(n.getX(i)) > .5, ay = Math.abs(n.getY(i)) > .5; u.setXY(i, u.getX(i) * (ax ? d : w) / m, u.getY(i) * (ay ? d : h) / m); } return g; };
-  const celik = new T.MeshStandardMaterial({ color: 0x8b9092, metalness: .92, roughness: .46 }), koyu = new T.MeshStandardMaterial({ color: 0x25282a, metalness: .6, roughness: .55 }), isikM = (r, k) => new T.MeshBasicMaterial({ color: new T.Color(r).multiplyScalar(k), toneMapped: false });
-  // Parlama: ışık kaynaklarının önünde kameraya dönük yumuşak hale (tek çizim). L: [[x, y, z, boy, r, g, b, yön(-1 arkadan, 1 önden, 0 her yön)]]
-  function hale(L) {
-    const n = L.length, g = new T.InstancedBufferGeometry(), k = new T.PlaneGeometry(1, 1); g.index = k.index; g.attributes.position = k.attributes.position; g.attributes.uv = k.attributes.uv; const a = new Float32Array(n * 4), c = new Float32Array(n * 4); L.forEach((q, i) => { a.set(q.slice(0, 4), i * 4); c.set(q.slice(4, 8), i * 4); }); const aA = new T.InstancedBufferAttribute(a, 4), aC = new T.InstancedBufferAttribute(c, 4); g.setAttribute("aA", aA); g.setAttribute("aC", aC); g.instanceCount = n;
-    const m = new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, vertexShader: "attribute vec4 aA; attribute vec4 aC; varying vec2 vU; varying vec3 vC; void main(){ vU = uv * 2. - 1.; vec4 w = modelMatrix * vec4( aA.xyz, 1. ), mv = viewMatrix * w; float y = aC.w == 0. ? 1. : clamp( normalize( cameraPosition - w.xyz ).z * aC.w * 1.6, 0., 1. ); vC = aC.rgb * y; mv.xyz += normalize( - mv.xyz ) * .25; mv.xy += position.xy * aA.w * ( 1. + clamp( - mv.z * .012, 0., 1.6 ) ); gl_Position = projectionMatrix * mv; }",
-      fragmentShader: "varying vec2 vU; varying vec3 vC; void main(){ float d = length( vU ); float a = pow( max( 0., 1. - d ), 3.2 ) + .35 * pow( max( 0., 1. - d ), 1.4 ) * max( 0., 1. - abs( vU.y ) * 9. ) ; gl_FragColor = vec4( vC * a, 1. ); }" });
-    const s = new T.Mesh(g, m); s.frustumCulled = false; s.renderOrder = 6; s.userData = { aA, aC }; return s;
-  }
+  const { cekme, kutuUv, celik, koyu, isikM, hale, dilimli, boruGeo, topla } = O.Y;
 
   // ================= Araçlar =================
   const RENK = [0x9b9ea1, 0x101113, 0xd9d8d4, 0x2b3a52, 0x5d1512, 0x3a3f44, 0x24362c, 0x6d6353, 0xb9bcc0, 0x7a1a14];
@@ -72,13 +59,6 @@ export function yolKur(O) {
   function sarsil(ag, k, t, x, z) { ag.rotation.z += Math.sin(t * 26) * .05 * k; ag.rotation.y += Math.sin(t * 17) * .07 * k; if (Math.random() < .6) O.par.toz(x + (Math.random() - .5) * 1.2, .35, z, 1, 0x55565a, 1, .5, { yog: .45 * k, vz: 6 }); }
 
   // ================= Dünya =================
-  // Tb metrede tekrar eden dilim: ekle(durağan nesne) biriktirir, bitir() malzemeye göre tek ağa pişirir ve üç kopya koyar; sac(): örnekli nesneler
-  function dilimli(ebeveyn, Tb) {
-    const g = new T.Group(), ham = new T.Group(); ebeveyn.add(g);
-    return { g, Tb, kay: 0, ekle(ag) { ham.add(ag); }, bitir() { V.pisir(ham, { hazir(p) { for (let k = -1; k < 2; k++) { const c = new T.Group(); c.position.z = -k * Tb; for (const m of p.children) { const q = new T.Mesh(m.geometry, m.material); q.castShadow = m.castShadow; q.receiveShadow = m.receiveShadow; c.add(q); } g.add(c); } } }); },
-      kopyala(f) { for (let k = -1; k < 2; k++) f(k, -k * Tb); }, kaydir(d) { this.kay = (this.kay + d) % Tb; g.position.z = this.kay; },
-      sac(ad, L, a = {}) { const s = (B.AGAC[ad] ? B.agaclar : V.sacilim)(ad, L.length * 3, a); let i = 0; for (let k = -1; k < 2; k++) for (const q of L) s.koy(i++, q[0], q[1], q[2] - k * Tb, q[3] || 0, q[4] || 1); g.add(s.g); return s; } };
-  }
   function otoyol(ust, YARI, SERIT) {
     const Tb = 256, D = dilimli(ust, Tb), r = B.rasgele(31), mal = [], CX = -(YARI * 2 + 3.4), ek = YARI + 1.5;
     const yolM = asfalt({ yari: YARI, serit: SERIT, islak: .22, kesik: [4, 16], ton: .82 }), karsiM = asfalt({ cx: CX, yari: YARI, serit: SERIT, islak: .22, kesik: [4, 16], ton: .82 }); mal.push(yolM, karsiM);
@@ -109,9 +89,9 @@ export function yolKur(O) {
   }
   // Kafes kiriş köprü: iki ayak + üçgen örgülü yatay kiriş (tek ağ)
   function kafesKopru(kw, y, kx = 0) {
-    const L = [], boru = (x0, y0, z0, x1, y1, z1, e = .055) => { const a = new T.Vector3(x0, y0, z0), b = new T.Vector3(x1, y1, z1), c = new T.CylinderGeometry(e, e, a.distanceTo(b), 8), o = a.clone().add(b).multiplyScalar(.5), q = new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize()); c.applyMatrix4(new T.Matrix4().compose(o, q, new T.Vector3(1, 1, 1))); L.push(c); };
+    const L = [], boru = (x0, y0, z0, x1, y1, z1, e = .055) => L.push(boruGeo([x0, y0, z0], [x1, y1, z1], e));
     const y2 = y + 1, n = Math.round(kw / 1.35), d = kw / n; for (const s of [-1, 1]) for (const z of [-.5, .5]) boru(kx + s * kw / 2, 0, z, kx + s * kw / 2, y2 + .1, z, .11); for (const q of [y, y2]) for (const z of [-.5, .5]) boru(kx - kw / 2, q, z, kx + kw / 2, q, z, .07); for (let i = 0; i < n; i++) { const a = kx - kw / 2 + i * d, b = a + d; for (const z of [-.5, .5]) boru(a, i % 2 ? y : y2, z, b, i % 2 ? y2 : y, z, .035); boru(a, y, -.5, a, y, .5, .03); boru(a, y2, -.5, a, y2, .5, .03); }
-    const P = [], N = [], I = []; for (const c of L) { const o = P.length / 3; P.push(...c.attributes.position.array); N.push(...c.attributes.normal.array); for (const i of c.index.array) I.push(o + i); } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(N, 3)); g.setIndex(I); const m = new T.Mesh(g, celik); m.castShadow = m.receiveShadow = true; const G = new T.Group(); G.add(m); return G;
+    const m = topla(L, celik), G = new T.Group(); G.add(m); return G;
   }
   // Bitiş kapısı: kafes köprü + damalı pano
   function bitisKapi(yari) { const g = kafesKopru(yari * 2 + 2.4, 5.4), c = document.createElement("canvas"); c.width = 1024; c.height = 192; const x = c.getContext("2d"); x.fillStyle = "#0e0f11"; x.fillRect(0, 0, 1024, 192); for (let i = 0; i < 32; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { x.fillStyle = "#e9e9e4"; x.fillRect(i * 32, j * 24, 32, 24); x.fillRect(i * 32, 144 + j * 24, 32, 24); } x.fillStyle = "#f1f1ec"; x.font = "900 86px Arial, sans-serif"; x.textAlign = "center"; x.fillText("F I N I S H", 512, 128); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = V.aniso; const m = new T.MeshStandardMaterial({ map: t, roughness: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .1 }), p = new T.Mesh(new T.BoxGeometry(yari * 2, 1.5, .08), [koyu, koyu, koyu, koyu, m, koyu]); p.position.set(0, 5.9, .62); p.castShadow = true; g.add(p);
@@ -151,5 +131,5 @@ export function yolKur(O) {
     const g = new T.Group(); g.name = "yol"; ebeveyn.add(g); const Y = tur === "otoyol" ? otoyol(g, YARI, SERIT) : cadde(g, YARI, SERIT); let yol = 0; const yaz = () => { for (const m of Y.mal) if (m.userData.kay) m.userData.kay.y = -yol; };
     return { filo: Y.filo, ac() { O.zeminGoster(false); O.susGoster(false); }, kaydir(adim, dt = .016) { yol = (yol + adim) % 4608; Y.kaydir(adim, dt); yaz(); }, kapat() { O.zeminGoster(true); } };
   }
-  return { kur, filo, carp, savrul, sarsil, superOto, motorYap, bitisKapi, kafesKopru, tekerDon, hale, asfalt, cekme, dilimli, kutuUv, isikM, celik, koyu, ekKod, ARAC, boya, camM };
+  return { kur, filo, carp, savrul, sarsil, superOto, motorYap, bitisKapi, kafesKopru, tekerDon, asfalt, ekKod, ARAC, boya, camM };
 }

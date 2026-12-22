@@ -20,7 +20,7 @@ export const POZ = {
 const STIL = {
   normal: { rig: "siyah", poz: "gevsek" }, kosu: { rig: "siyah", poz: "kosu" }, bowling: { rig: "deri", poz: "top" }, pole: { rig: "deri", poz: "kavra" }, lamba: { rig: "ceket", poz: "kavra", sag: "gevsek" },
   klinik: { rig: "ceket", poz: "gevsek" }, salin: { rig: "siyah", poz: "kavra" }, kurek: { rig: "siyah", poz: "kavra" }, kayak: { rig: "ceket", poz: "kavra", renk: 0x5a6a86 }, parasut: { rig: "ceket", poz: "kavra", renk: 0x8f8a80 },
-  zirh: { rig: "zirh", poz: "kavra", ic: true }, hokey: { rig: "deri", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }
+  zirh: { rig: "zirh", poz: "kavra", ic: true }, hokey: { rig: "deri", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }, boks: { rig: "ceket", poz: "yumruk", renk: 0x8b9097 }
 };
 const TEMA = { kosu: "kosu", bowling: "bowling", ipcambazi: "pole", ip: "pole", karanliklabirent: "lamba", terkedilmishastane: "klinik", aglasalinis: "salin" };
 const PARMAK = { bas: "thumb", isaret: "point", orta: "middle", yuzuk: "ring", serce: "pink" };
@@ -65,12 +65,13 @@ export function fpsKollarKur(O) {
   }
   const pozKaris = (a, b, t) => { if (!b || t <= 0) return a; const o = {}; for (const f in a) o[f] = a[f].map((x, i) => x + (b[f][i] - x) * t); return o; };
   // Bir kolu yerleştir: konum + donus (eski el çerçevesi, rig.g uzayında), parmak pozu, omuz noktası
-  function kolKoy(R, yan, konum, donusQ, poz, omuz, gizle) {
+  function kolKoy(R, yan, konum, donusQ, poz, omuz, gizle, hizali) {
     const P = R[yan]; if (!P) return; const yn = yan === "R" ? 1 : -1, { K } = P;
     if (gizle) { K.arm.scale.setScalar(1e-5); return; } K.arm.scale.setScalar(P.olc);
     const W = v1.set(-.006 * yn, -.012, -.015).applyQuaternion(donusQ).add(konum), S = v2.copy(omuz), d = v3.subVectors(W, S); let u = d.length(); const enc = (P.L1 + P.L2) * .985; if (u > enc) { S.copy(W).addScaledVector(d, -enc / u); u = enc; } u = Math.max(u, Math.abs(P.L1 - P.L2) + .01);
     const yon = d.subVectors(W, S).normalize(), a = (P.L1 * P.L1 - P.L2 * P.L2 + u * u) / (2 * u), h = Math.sqrt(Math.max(0, P.L1 * P.L1 - a * a));
     const kut = new T.Vector3(yn * .62, -1, .15); kut.addScaledVector(yon, -kut.dot(yon)).normalize(); const E = new T.Vector3().copy(S).addScaledVector(yon, a).addScaledVector(kut, h);
+    if (hizali) { E.set(0, 0, 1).applyQuaternion(donusQ).multiplyScalar(P.L2).add(W); const k = new T.Vector3().subVectors(omuz, E); S.copy(E).addScaledVector(k, P.L1 / (k.length() || 1)); }      // ön kol elin tam arkasında (boks eldiveni): bilek bükülmez, omuz dirseğe göre yerleşir
     // Dirsek bükümü eli izler (bilekte burulma olmaz), sonra ekseni hedefe çevrilir
     const nis = (q, bas, son) => { const e = ILERI.clone().applyQuaternion(q), t = new T.Vector3().subVectors(son, bas).normalize(); return q2.setFromUnitVectors(e, t).multiply(q); };
     const qE = donusQ.clone().multiply(P.dE); qE.copy(nis(qE, E, W)); const qA = qE.clone().multiply(P.dA); qA.copy(nis(qA, S, E));
@@ -81,7 +82,7 @@ export function fpsKollarKur(O) {
   function elYap(yon, ad = "normal", { sadeceEl = false, poz, renk, on = false } = {}) {
     const st = STIL[ad] || STIL.normal, R = rigYap(st.rig, { on, renk: renk ?? st.renk, ic: st.ic }), yan = yon > 0 ? "R" : "L"; const durum = { poz: POZ[poz || st.poz], omuz: new T.Vector3(yon * .06, -.10, .52) }; let son = null;
     R.g.userData.el = durum; R.g.onBeforeRender = () => {}; const kur = () => { if (!R.hazir) { requestAnimationFrame(kur); return; } R.g.userData.guncelle(); };
-    R.g.userData.guncelle = () => { if (!R.hazir) return; kolKoy(R, yan, v3.set(0, 0, 0).clone(), q1.identity().clone(), durum.poz, durum.omuz); kolKoy(R, yan === "R" ? "L" : "R", null, null, null, null, true); son = durum.poz; }; kur(); return R.g;
+    R.g.userData.guncelle = () => { if (!R.hazir) return; kolKoy(R, yan, v3.set(0, 0, 0).clone(), q1.identity().clone(), durum.poz, durum.omuz, false, durum.hizali); kolKoy(R, yan === "R" ? "L" : "R", null, null, null, null, true); son = durum.poz; }; kur(); return R.g;
   }
 
   // ---- Kamera önü katmanı (oyuncu başına) ----
