@@ -3784,5 +3784,1082 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 6214
+ },
+ "insanAsker": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Military_Male_04",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 14907
+ },
+ "tank": {
+  "olcu": [
+   2.984,
+   1.097,
+   6.436
+  ],
+  "parca": {
+   "kule": {
+    "m": [
+     0,
+     1.2547,
+     0.0615
+    ],
+    "e": [
+     2.7598,
+     0.8762,
+     4.255
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.9844,
+     1.0974,
+     6.4365
+    ]
+   },
+   "disli": {
+    "m": [
+     1.1613,
+     0.6538,
+     -2.5198
+    ],
+    "e": [
+     0.5124,
+     0.6188,
+     0.6444
+    ]
+   },
+   "namlu": {
+    "m": [
+     0,
+     1.5426,
+     1.4214
+    ],
+    "e": [
+     0.4244,
+     0.4332,
+     3.3292
+    ]
+   },
+   "anten": {
+    "m": [
+     0,
+     1.8146,
+     -1.8584
+    ],
+    "e": [
+     1.899,
+     1.8551,
+     0.2937
+    ]
+   },
+   "teker": {
+    "m": [
+     1.1562,
+     0.3458,
+     0.5114
+    ],
+    "e": [
+     0.3964,
+     0.5139,
+     0.5139
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "M1 Abrams",
+   "yazar": "Artem Goyko",
+   "url": "https://sketchfab.com/3d-models/2577a4eccbc74b2da6dba5bfd09b7511",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 23047
+ },
+ "robotPiyade": {
+  "olcu": [
+   0.752,
+   1.84,
+   0.355
+  ],
+  "parca": {
+   "Lbaldir": {
+    "m": [
+     0.1325,
+     0.5778,
+     -0.0077
+    ],
+    "e": [
+     0.1595,
+     0.5565,
+     0.1714
+    ]
+   },
+   "Rbaldir": {
+    "m": [
+     -0.1325,
+     0.5778,
+     -0.0077
+    ],
+    "e": [
+     0.1595,
+     0.5565,
+     0.1714
+    ]
+   },
+   "bas": {
+    "m": [
+     0,
+     1.564,
+     -0.0371
+    ],
+    "e": [
+     0.2697,
+     0.275,
+     0.3275
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5147,
+     0.7566,
+     0.3016
+    ]
+   },
+   "LkolUst": {
+    "m": [
+     0.2502,
+     1.5327,
+     -0.0611
+    ],
+    "e": [
+     0.176,
+     0.4395,
+     0.1194
+    ]
+   },
+   "RkolUst": {
+    "m": [
+     -0.2502,
+     1.5327,
+     -0.0611
+    ],
+    "e": [
+     0.176,
+     0.4395,
+     0.1194
+    ]
+   },
+   "LkolAlt": {
+    "m": [
+     0.3091,
+     1.1408,
+     -0.0537
+    ],
+    "e": [
+     0.119,
+     0.4751,
+     0.2246
+    ]
+   },
+   "RkolAlt": {
+    "m": [
+     -0.3091,
+     1.1408,
+     -0.0537
+    ],
+    "e": [
+     0.1192,
+     0.4751,
+     0.2246
+    ]
+   },
+   "Rayak": {
+    "m": [
+     -0.1325,
+     0.1141,
+     -0.0224
+    ],
+    "e": [
+     0.1259,
+     0.1433,
+     0.2847
+    ]
+   },
+   "Layak": {
+    "m": [
+     0.1325,
+     0.1141,
+     -0.0224
+    ],
+    "e": [
+     0.1267,
+     0.1433,
+     0.2847
+    ]
+   },
+   "Lbut": {
+    "m": [
+     0.1214,
+     0.9366,
+     -0.0224
+    ],
+    "e": [
+     0.1765,
+     0.3174,
+     0.1908
+    ]
+   },
+   "Rbut": {
+    "m": [
+     -0.1214,
+     0.9366,
+     -0.0224
+    ],
+    "e": [
+     0.1765,
+     0.3174,
+     0.1908
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "T-34 'Andromeda' Robot",
+   "yazar": "Joe-Louis",
+   "url": "https://sketchfab.com/3d-models/96f278b80cd34e6ca5722874c344d305",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 16411
+ },
+ "robotKopek": {
+  "olcu": [
+   0.566,
+   0.98,
+   1.756
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3493,
+     0.3005,
+     1.3242
+    ]
+   },
+   "RRbut": {
+    "m": [
+     -0.2146,
+     0.7971,
+     -0.4671
+    ],
+    "e": [
+     0.1356,
+     0.3897,
+     0.5557
+    ]
+   },
+   "RLbut": {
+    "m": [
+     0.2095,
+     0.848,
+     -0.4676
+    ],
+    "e": [
+     0.1464,
+     0.6284,
+     0.2057
+    ]
+   },
+   "RLbaldir": {
+    "m": [
+     0.2231,
+     0.3885,
+     -0.3848
+    ],
+    "e": [
+     0.0737,
+     0.4008,
+     0.5058
+    ]
+   },
+   "FLbut": {
+    "m": [
+     0.2207,
+     0.8532,
+     0.4305
+    ],
+    "e": [
+     0.1447,
+     0.447,
+     0.5419
+    ]
+   },
+   "FLbaldir": {
+    "m": [
+     0.2074,
+     0.5981,
+     0.8229
+    ],
+    "e": [
+     0.0864,
+     0.6076,
+     0.1175
+    ]
+   },
+   "FRbut": {
+    "m": [
+     -0.2199,
+     0.7991,
+     0.4307
+    ],
+    "e": [
+     0.1444,
+     0.6165,
+     0.3125
+    ]
+   },
+   "FRbaldir": {
+    "m": [
+     -0.2072,
+     0.3562,
+     0.582
+    ],
+    "e": [
+     0.0882,
+     0.4016,
+     0.5061
+    ]
+   },
+   "RRbaldir": {
+    "m": [
+     -0.2319,
+     0.597,
+     -0.0442
+    ],
+    "e": [
+     0.0746,
+     0.6017,
+     0.1565
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Robot Dog [ 4K/Rigged/Asset ]",
+   "yazar": "Idmental",
+   "url": "https://sketchfab.com/3d-models/01ff1eb227e34b77817ef2a2b8405bd2",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 15183
+ },
+ "robotDev": {
+  "olcu": [
+   3.448,
+   4.4,
+   3.123
+  ],
+  "parca": {
+   "ust": {
+    "m": [
+     0.1144,
+     2.596,
+     -0.1628
+    ],
+    "e": [
+     3.4476,
+     3.0476,
+     3.123
+    ]
+   },
+   "Lbaldir": {
+    "m": [
+     1.0604,
+     1.4696,
+     0.4532
+    ],
+    "e": [
+     0.8379,
+     1.3673,
+     1.2482
+    ]
+   },
+   "Rbaldir": {
+    "m": [
+     -0.7216,
+     1.2804,
+     0.176
+    ],
+    "e": [
+     0.8082,
+     1.3491,
+     1.2727
+    ]
+   },
+   "Lbut": {
+    "m": [
+     0.748,
+     2.2396,
+     -0.1628
+    ],
+    "e": [
+     0.9924,
+     1.2028,
+     1.2618
+    ]
+   },
+   "Rbut": {
+    "m": [
+     -0.528,
+     2.2396,
+     -0.1628
+    ],
+    "e": [
+     0.8043,
+     1.4023,
+     0.9986
+    ]
+   },
+   "Layak": {
+    "m": [
+     0.9548,
+     0.374,
+     0.0264
+    ],
+    "e": [
+     0.6788,
+     0.4672,
+     1.0205
+    ]
+   },
+   "Rayak": {
+    "m": [
+     -0.6908,
+     0.374,
+     -0.484
+    ],
+    "e": [
+     0.6859,
+     0.4672,
+     1.0181
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.836,
+     0.7444,
+     0.7782
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Riot Mech Model",
+   "yazar": "SchrisArt",
+   "url": "https://sketchfab.com/3d-models/7b8738c8b0ed4561814856503a4642fb",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 43938
+ },
+ "makineliM2": {
+  "olcu": [
+   0.232,
+   0.19,
+   1.55
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2323,
+     0.1904,
+     1.55
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "M2 browning",
+   "yazar": "emilevdb",
+   "url": "https://sketchfab.com/3d-models/63062e60f98a4818a218383968f593d3",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 4493
+ },
+ "makineliM249": {
+  "olcu": [
+   0.198,
+   0.44,
+   1
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.1984,
+     0.4398,
+     1
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "M249 Machine Gun",
+   "yazar": "Kendrick Russell",
+   "url": "https://sketchfab.com/3d-models/bf0105376a2d4c37926f3ce95316460d",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 4893
+ },
+ "fabrikaTugla": {
+  "olcu": [
+   11.44,
+   14.951,
+   34
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     11.4402,
+     14.9512,
+     34
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Industrial Building",
+   "yazar": "Hrvoje Wächter",
+   "url": "https://sketchfab.com/3d-models/0dafa7aaadfd4666bb4a32776c84b14e",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 23602
+ },
+ "apartman": {
+  "olcu": [
+   11.104,
+   18.665,
+   27
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     11.1041,
+     18.665,
+     27
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "LOW POLY - SOVIET  APARTMENT BUILDING 8K",
+   "yazar": "Colin.Greenall",
+   "url": "https://sketchfab.com/3d-models/05229ac1d1f94e6c8cacaad91110c602",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10392
+ },
+ "yikikEv": {
+  "olcu": [
+   14.752,
+   3.771,
+   15
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     14.7518,
+     3.7707,
+     15
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Ruined Building",
+   "yazar": "Yo.Ri",
+   "url": "https://sketchfab.com/3d-models/14c79f1a4d8548acb6592072549569ff",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 3407
+ },
+ "depoTugla": {
+  "olcu": [
+   34.675,
+   12.088,
+   40
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     34.6755,
+     12.0876,
+     40
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Scanned Abandoned Building Test",
+   "yazar": "NNihad",
+   "url": "https://sketchfab.com/3d-models/159d5ed4f7d9453885ef5eae5ebcfc6a",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 19998
+ },
+ "binaTerk": {
+  "olcu": [
+   14.837,
+   36,
+   20.418
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     14.8369,
+     36,
+     20.4177
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Abandoned building",
+   "yazar": "Federico Paredes",
+   "url": "https://sketchfab.com/3d-models/1aa481727ca54c59834a4f311b43e0cd",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8174
+ },
+ "enkazBus": {
+  "olcu": [
+   11.6,
+   2.999,
+   3.447
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     11.6,
+     2.9993,
+     3.4469
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "destroyed Bus 01",
+   "yazar": "o0ozexo0o",
+   "url": "https://sketchfab.com/3d-models/fdf39ca893a64368af45f82a6b6d68a4",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 17819
+ },
+ "enkazOto": {
+  "olcu": [
+   4.459,
+   1.369,
+   4.657
+  ],
+  "parca": {
+   "a": {
+    "m": [
+     0,
+     0.6843,
+     0
+    ],
+    "e": [
+     4.4592,
+     1.3686,
+     4.6568
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Burned-out Cars",
+   "yazar": "Renafox",
+   "url": "https://sketchfab.com/3d-models/701066df6b914fd08318524c7ccd96a7",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 3451
+ },
+ "enkazPolis": {
+  "olcu": [
+   4.564,
+   1.497,
+   5.244
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     4.5645,
+     1.4966,
+     5.2436
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Free Burned Police Cars",
+   "yazar": "Renafox",
+   "url": "https://sketchfab.com/3d-models/ad16f7085cb047b494997cf9efed5059",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 14957
+ },
+ "hesco": {
+  "olcu": [
+   1.3,
+   1.176,
+   1.294
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.3,
+     1.1761,
+     1.2937
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Hesco Barrier PBR",
+   "yazar": "polbrainstorm",
+   "url": "https://sketchfab.com/3d-models/ab21217481094e9a84f989e71fd56a59",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 4199
+ },
+ "bariyerKirik": {
+  "olcu": [
+   2.3,
+   1.756,
+   1.375
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.3,
+     1.7557,
+     1.3745
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Broken Barrier 01",
+   "yazar": "CrazyScans",
+   "url": "https://sketchfab.com/3d-models/cc69ab60fb5345a7b8a3bcca1c3cb1d8",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 4198
+ },
+ "blokBeton": {
+  "olcu": [
+   1.243,
+   1.39,
+   3.2
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.2425,
+     1.3903,
+     3.2
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Road Block_A",
+   "yazar": "Den",
+   "url": "https://sketchfab.com/3d-models/09b0653c8d4b402b99cda4d7b1c84f27",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 804
+ },
+ "kirpi": {
+  "olcu": [
+   1.9,
+   1.564,
+   1.797
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.9,
+     1.5644,
+     1.7974
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Tank Trap",
+   "yazar": "Killian_Delias",
+   "url": "https://sketchfab.com/3d-models/483a5b9634b541c18180936ef434a522",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5782
+ },
+ "molozKiris": {
+  "olcu": [
+   7,
+   1.764,
+   6.96
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     7,
+     1.7644,
+     6.9595
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "RUBBLE PILE - SCAN (Shadows not baked in)",
+   "yazar": "Colin.Greenall",
+   "url": "https://sketchfab.com/3d-models/be4004fb62df4f6ab4869e1f7c339867",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 16989
+ },
+ "molozBeton": {
+  "olcu": [
+   5.848,
+   1.789,
+   6
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     5.8484,
+     1.7887,
+     6
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "A Pile Of Concrete Debris - 3D Scan",
+   "yazar": "Alben Tan",
+   "url": "https://sketchfab.com/3d-models/194bec2429da4b74b3926ac981616da8",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10999
+ },
+ "molozTas": {
+  "olcu": [
+   14,
+   2.654,
+   7.935
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     14,
+     2.6539,
+     7.9352
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Low poly stone rubble pile",
+   "yazar": "Exploring Europe and Beyond",
+   "url": "https://sketchfab.com/3d-models/d5603cfcc8d0427a912520077dbda3b4",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 26989
+ },
+ "molozTugla": {
+  "olcu": [
+   5.17,
+   1.918,
+   6.5
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     5.1701,
+     1.9177,
+     6.5
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Heap of construction debris bricks",
+   "yazar": "matousekfoto",
+   "url": "https://sketchfab.com/3d-models/90da4fea10344039af1524951f907342",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 16993
+ },
+ "molozKiremit": {
+  "olcu": [
+   5.836,
+   1.045,
+   6.5
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     5.8364,
+     1.0446,
+     6.5
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Roof Rubble Pile Debris Tiles Scan PBR",
+   "yazar": "Per's Scan Collection",
+   "url": "https://sketchfab.com/3d-models/c7544d9183c24ed3a716f8255536afa8",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8487
+ },
+ "betonParca": {
+  "olcu": [
+   2.759,
+   0.913,
+   3
+  ],
+  "parca": {
+   "b2": {
+    "m": [
+     9.1684,
+     4.4122,
+     -11.2647
+    ],
+    "e": [
+     1.5145,
+     0.6858,
+     1.6044
+    ]
+   },
+   "a2": {
+    "m": [
+     10.6744,
+     4.3716,
+     -10.7601
+    ],
+    "e": [
+     0.9908,
+     0.8087,
+     0.9978
+    ]
+   },
+   "b1": {
+    "m": [
+     9.6409,
+     4.4235,
+     -9.4539
+    ],
+    "e": [
+     0.8164,
+     0.8613,
+     0.7739
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Set of 4 Concrete rubble chunks",
+   "yazar": "matousekfoto",
+   "url": "https://sketchfab.com/3d-models/0d654a6e33624665ad20c5191f5d9d95",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 7191
  }
 }

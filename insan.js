@@ -2,6 +2,9 @@
 // gövde / kalça / baş açıları verilir; yürüyüş, koşu ve anahtar kareli hareketler buradan üretilir. Model +z'ye bakar, taban y = 0.
 //   const I = O.insan.yap("sovalye", { es: ES.sovalye, boy: 1.86 }); I.poz(P) ; P: { kalca:[x,y,z], kalcaD:[x,y,z], bel, gogus, bas, elL/elR:{p, b, k}, ayakL/ayakR:{p, egim, yon} }
 export const ES = {
+  // Microsoft Rocketbox insanları (Biped iskeleti): bütün kıyafetler aynı kemik adlarını kullanır
+  rb: { kalca: "Bip01.Pelvis$", bel: ["Bip01.Spine$", "Spine1$"], gogus: ["Spine2$"], bas: ["Bip01.Head$"], on: 0,
+    kol: y => ({ kopru: `${y}.Clavicle$`, ust: `${y}.UpperArm$`, alt: `${y}.Forearm$`, el: `${y}.Hand$`, kok: [`${y}.Finger1$`, `${y}.Finger2$`, `${y}.Finger3$`, `${y}.Finger4$`] }), bacak: y => ({ ust: `${y}.Thigh$`, alt: `${y}.Calf$`, ayak: `${y}.Foot$`, uc: `${y}.Toe0$` }) },
   sovalye: { tasi: [["handIKL", "^armL_"], ["handIKR", "^armR_"], ["toeL_", "footL_"], ["toeR_", "footR_"]], kalca: "spine0", bel: ["spine_1", "spine_2_"], gogus: ["coreIK", "spine_3", "spine_4"], bas: ["head_0"], on: 0,
     kol: y => ({ kopru: `clavicle${y}_`, ust: `upperarm${y}`, alt: `^arm${y}_`, el: `handIK${y}`, kok: [`pointer2${y}`, `middle2${y}`, `ring2${y}`, `ittle2${y}`] }), bacak: y => ({ ust: `^leg${y}`, alt: `leg2${y}`, ayak: `foot${y}`, uc: `foot${y}_end` }) }
 };
