@@ -34,7 +34,7 @@ export default function galeriSahne(O, plan) {
   // ---- Hareketli parçalar ----
   const kapi = P.kapi(g, KAPI, false, -1), gun = new T.PointLight(0xcfe2ff, 0, 8, 2); gun.position.set(cx * S, 2.5, (cz + .5) * S + 1.5); g.add(gun);
   // Merdiven başından gelen gün ışığı (kapı açılınca görünür)
-  const gok = new T.Mesh(new T.PlaneGeometry(S - .02, 1.9), new T.MeshBasicMaterial({ color: new T.Color(3.4, 4.3, 5.6), toneMapped: false, fog: false })); gok.position.set(cx * S, 2.75, (cz + .5) * S + KD + 3.08); gok.rotation.y = PI; g.add(gok);
+  const gok = new T.Mesh(new T.PlaneGeometry(S - .02, 1.9), new T.MeshBasicMaterial({ map: V.doku("doku/manzara-safak.webp", { srgb: true, sar: false }), color: new T.Color().setRGB(1.7, 2.0, 2.4, T.LinearSRGBColorSpace), toneMapped: false, fog: false })); { const u = gok.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, .30 + u.getX(i) * .36, .40 + u.getY(i) * .35); } gok.position.set(cx * S, 2.75, (cz + .5) * S + KD + 3.08); gok.rotation.y = PI; g.add(gok);
   const SIG = plan.koli.map(c => { const f = mekan.K.yuz(...c, duvarYon(c), 0, 1.35, 0), q = new T.Group(); q.position.set(f.x, f.y, f.z); q.rotation.y = f.ry; g.add(q); P.sigortaYuva(q, -.115, -.24, -.09, .150); const m = P.sigortaYap(); m.position.set(-.115, -.165, .155); m.scale.setScalar(1.35); q.add(m); const par = P.parilti(q, [-.115, -.165, .20], 0xffd9a0, .26); return { m, par }; });
   const LED = [0, 1, 2].map(i => { const f = mekan.K.yuz(cx, cz, 3, -.11 + i * .11, 1.60, .155), m = Y.ag(new T.SphereGeometry(.014, 14, 10), Y.isikM(0xff2010, 2), { golge: false }), h = P.parilti(g, [f.x, f.y, f.z], 0xff3018, .20); m.position.set(f.x, f.y, f.z); h.material.opacity = .8; g.add(m); return { m, h }; });
   const yaratik = [];

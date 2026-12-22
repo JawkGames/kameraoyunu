@@ -48,3 +48,9 @@ test("oyunun kullandığı hiçbir varlık git dışında kalmaz", () => {
   let d; try { d = execFileSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "assets", "lib3"], { cwd: kok, encoding: "utf8" }); } catch { return; }      // git yoksa atla
   assert.equal(d.trim(), "");
 });
+
+test("yolu elle yazılan doku / model / gök dosyaları diskte var", () => {
+  const eksik = [];
+  for (const [f, k] of kodlar) for (const m of k.matchAll(/["'`](?:assets\/)?((?:doku|model|gok|oda)\/[\w-]+\.(?:webp|glb|bin))["'`]/g)) if (!var_("assets/" + m[1])) eksik.push(f + ": " + m[1]);
+  assert.deepEqual(eksik, []);
+});

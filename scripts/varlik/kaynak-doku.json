@@ -708,5 +708,15 @@
   "px": 512,
   "kaynak": "https://polyhaven.com/a/metal_grate_rusty",
   "yazar": "Rob Tuytel, Dimitrios Savva"
+ },
+ "akcaagac": {
+  "m": [
+   1.0,
+   1.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/white_maple_veneer",
+  "yazar": "Jenelle van Heerden"
  }
 }

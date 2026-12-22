@@ -1,5 +1,6 @@
 // scripts/varlik/doku.py üretir. m: dokunun gerçek dünyadaki ölçüsü (metre), e: ışıma haritası var mı.
 export const DOKU = {
+  "akcaagac": { m: [1.0, 1.0], e: 0 },
   "ormanZemin": { m: [3.001, 3.001], e: 0 },
   "yosunKalin": { m: [1.0, 1.0], e: 0 },
   "patika": { m: [2.17, 2.17], e: 0 },
