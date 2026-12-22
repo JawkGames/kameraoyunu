@@ -5,6 +5,6 @@ capacitor.config.json
 cikti/
 *.jks
 *.keystore
-model/
+/model/
 __pycache__/
 scripts/varlik/ara/

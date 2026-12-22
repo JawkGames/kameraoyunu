@@ -3,6 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { MODEL } from "../../varlik-model.js";
 import { AGAC } from "../../varlik-agac.js";
@@ -41,4 +42,9 @@ test("mobil paket kök klasördeki bütün modülleri ve lib3'ü alır", () => {
   const h = fs.readFileSync(path.join(kok, "scripts/hazirla.js"), "utf8");
   assert.match(h, /readdirSync\(kok\)\.filter\(f => f\.endsWith\("\.js"\)\)/);
   assert.match(h, /cpSync\(path\.join\(kok, "lib3"\)/);
+});
+
+test("oyunun kullandığı hiçbir varlık git dışında kalmaz", () => {
+  let d; try { d = execFileSync("git", ["ls-files", "--others", "--ignored", "--exclude-standard", "assets", "lib3"], { cwd: kok, encoding: "utf8" }); } catch { return; }      // git yoksa atla
+  assert.equal(d.trim(), "");
 });
