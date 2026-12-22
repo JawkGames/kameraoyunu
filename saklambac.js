@@ -263,6 +263,38 @@ export default function saklambac(O) {
     return -4.6 * sinirla((12 - Math.abs(z - 22)) / 7, 0, 1);
   }
 
+  // ---- Meydan ve park eşyaları (her biri tek başına da kurulur; x, z = nesnenin ortası) ----
+  // Sandık / tezgâh / masa gövdesi: kutu + çarpışma
+  function siperKur(B, x, z, w, d, h, renk) { kutu(B.plastik, renk, x, h / 2, z, w, h, d, 0.06); ekleEngel(x, z, w, d, h); }
+  // Süs çeşmesi: havuz, ağız, orta sütun, üst çanak, su yüzeyi (ayrıntısı cesmeDetay)
+  function cesmeKur(B, x, z) {
+    B.plastik.push(
+      p(sil(20), 0xc4cad6, x, 0.42, z, 0, 0, 0, 2.35, 0.84, 2.35),
+      p(simit(2.25, 0.16, PI * 2, 22), 0xd8dde8, x, 0.84, z, PI / 2, 0, 0),
+      p(sil(24), 0xb0b8c8, x, 1.35, z, 0, 0, 0, 0.45, 1.9, 0.45),
+      p(sil(24), 0xd8dde8, x, 2.15, z, 0, 0, 0, 1.05, 0.22, 1.05)
+    );
+    B.cam.push(p(sil(18), 0x52d4ff, x, 0.72, z, 0, 0, 0, 2.05, 0.12, 2.05));
+    ekleEngel(x, z, 4.4, 4.4, 0.9);
+  }
+  // Sokak lambası direği + ampul (başlığı lambaDetay)
+  function lambaKur(B, x, z) {
+    B.celik.push(p(sil(14), 0, x, 2.3, z, 0, 0, 0, 0.09, 4.6, 0.09), p(sil(18), 0, x, 0.22, z, 0, 0, 0, 0.24, 0.44, 0.24));
+    B.parlak.push(p(kure(18), 0xfff0a8, x, 4.72, z, 0, 0, 0, 0.26));
+  }
+  // Çizgili tenteli pazar tezgâhı + meyveler: renk = tente rengi, sira = meyve renklerinin başladığı yer
+  function tezgahKur(B, x, z, renk, sira = 0) {
+    siperKur(B, x, z, 5.0, 2.0, 1.25, 0xa87648);
+    for (const dx of [-2.35, 2.35]) kutu(B.plastik, 0x5c422c, x + dx, 2.15, z, 0.15, 2.4, 0.15, 0.02);
+    for (let j = 0; j < 7; j++) kutu(B.boya, j % 2 ? 0xfff2d2 : renk, x + (j - 3) * 0.78, 3.35, z, 0.79, 0.18, 3.6, 0.04);
+    for (let j = 0; j < 6; j++) B.boya.push(p(kure(18), [R.kirmizi, R.turuncu, R.yesil, R.sari][(sira + j) % 4], x - 1.7 + j * 0.68, 1.48, z, 0, 0, 0, 0.3));
+  }
+  // Piknik masası + iki oturak (örtü ve üstündekiler masaDetay)
+  function masaKur(B, x, z) {
+    siperKur(B, x, z, 3.4, 1.3, 1.05, 0x9c6a42);
+    for (const dz of [-1.25, 1.25]) kutu(B.plastik, 0xb07c4e, x, 0.52, z + dz, 3.6, 0.18, 0.55, 0.03);
+  }
+
   function parkKur(B) {
     const geo = new THREE.PlaneGeometry(340, 340, 160, 160);
     geo.rotateX(-PI / 2);
@@ -319,23 +351,15 @@ export default function saklambac(O) {
     }
 
     // Meydan ortası süs çeşmesi (eğilip arkasına saklanılabilir!)
-    B.plastik.push(
-      p(sil(20), 0xc4cad6, 0, 0.42, -10, 0, 0, 0, 2.35, 0.84, 2.35),
-      p(simit(2.25, 0.16, PI * 2, 22), 0xd8dde8, 0, 0.84, -10, PI / 2, 0, 0),
-      p(sil(24), 0xb0b8c8, 0, 1.35, -10, 0, 0, 0, 0.45, 1.9, 0.45),
-      p(sil(24), 0xd8dde8, 0, 2.15, -10, 0, 0, 0, 1.05, 0.22, 1.05)
-    );
-    B.cam.push(p(sil(18), 0x52d4ff, 0, 0.72, -10, 0, 0, 0, 2.05, 0.12, 2.05));
-    ekleEngel(0, -10, 4.4, 4.4, 0.9);
+    cesmeKur(B, 0, -10);
 
     // Sokak lambaları & park bankları (meydan ve yollar boyunca)
     for (const [lx, lz] of [[-6, -4], [6, -4], [-6, -16], [6, -16], [-18, -10], [18, -10], [-7, 42], [7, 42]]) {
-      B.celik.push(p(sil(14), 0, lx, 2.3, lz, 0, 0, 0, 0.09, 4.6, 0.09), p(sil(18), 0, lx, 0.22, lz, 0, 0, 0, 0.24, 0.44, 0.24));
-      B.parlak.push(p(kure(18), 0xfff0a8, lx, 4.72, lz, 0, 0, 0, 0.26));
+      lambaKur(B, lx, lz);
     }
 
     // Siper/sandık yardımcısı
-    const siper = (x, z, w, d, h, renk) => { kutu(B.plastik, renk, x, h / 2, z, w, h, d, 0.06); ekleEngel(x, z, w, d, h); };
+    const siper = (x, z, w, d, h, renk) => siperKur(B, x, z, w, d, h, renk);
 
     // Batı Yük İstifi: ahşap sandıklar + üst üste istifler + renkli variller
     for (let i = 0; i < 12; i++) {
@@ -349,10 +373,7 @@ export default function saklambac(O) {
     // Doğu Renkli Pazar Meydanı: çizgili tenteli tezgâhlar, meyve-sebze kasaları (arkasına eğilerek saklan!)
     for (let i = 0; i < 6; i++) {
       const x = 28 + (i % 3) * 9.2, z = -18 - Math.floor(i / 3) * 13;
-      siper(x, z, 5.0, 2.0, 1.25, 0xa87648);
-      for (const dx of [-2.35, 2.35]) kutu(B.plastik, 0x5c422c, x + dx, 2.15, z, 0.15, 2.4, 0.15, 0.02);
-      for (let j = 0; j < 7; j++) kutu(B.boya, j % 2 ? 0xfff2d2 : [R.kirmizi, R.turkuaz, R.mavi][i % 3], x + (j - 3) * 0.78, 3.35, z, 0.79, 0.18, 3.6, 0.04);
-      for (let j = 0; j < 6; j++) B.boya.push(p(kure(18), [R.kirmizi, R.turuncu, R.yesil, R.sari][(i + j) % 4], x - 1.7 + j * 0.68, 1.48, z, 0, 0, 0, 0.3));
+      tezgahKur(B, x, z, [R.kirmizi, R.turkuaz, R.mavi][i % 3], i);
     }
 
     // Ormanlık alan: katmanlı gür ağaçlar + çamlar + EĞİLEREK SAKLANILABİLEN YOĞUN ÇALI ÖBEKLERİ + çiçekler!
@@ -373,11 +394,7 @@ export default function saklambac(O) {
     }
 
     // Güney piknik alanı: piknik masaları + kamp çadırları
-    for (const x of [-20, -12, 12, 20]) {
-      const z = 46;
-      siper(x, z, 3.4, 1.3, 1.05, 0x9c6a42);
-      for (const dz of [-1.25, 1.25]) kutu(B.plastik, 0xb07c4e, x, 0.52, z + dz, 3.6, 0.18, 0.55, 0.03);
-    }
+    for (const x of [-20, -12, 12, 20]) masaKur(B, x, 46);
     cadirKur(B, -28, 46, 0x6b6a3e);
     cadirKur(B, 28, 46, 0x2f5d7a);
     cadirKur(B, -24, -44, 0x8a4a2a);      // kamp çadırları: haki, lacivert, kiremit
@@ -575,6 +592,30 @@ export default function saklambac(O) {
     for (const s of [-1, 1]) B.plastik.push(p(sil(10), 0x9a6a3a, cx + s * 1.2, 0.2, cz + 0.4, PI / 2, 0, 0, 0.17, 0.9, 0.17));
   }
 
+  // Çeşme ayrıntısı: çevresindeki çiçek tarhı, ağız topları, fıskiye damlaları (x, z = çeşmenin ortası)
+  function cesmeDetay(B, x, z) {
+    B.plastik.push(p(simit(2.85, 0.22, PI * 2, 32), 0x3f7f35, x, 0.2, z, PI / 2, 0, 0));
+    for (let k = 0; k < 44; k++) { const a = k / 44 * PI * 2; B.plastik.push(p(kure(8), CICEK[k % 6], x + Math.sin(a) * (2.85 + Math.sin(k * 3) * 0.12), 0.44 + (k % 3) * 0.04, z + Math.cos(a) * (2.85 + Math.sin(k * 3) * 0.12), 0, 0, 0, 0.11)); }
+    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; B.plastik.push(p(kure(8), 0xd8dde8, x + Math.sin(a) * 2.25, 1.02, z + Math.cos(a) * 2.25, 0, 0, 0, 0.12)); }
+    B.cam.push(p(kure(10), 0x9fe6ff, x, 2.6, z, 0, 0, 0, 0.2, 0.34, 0.2));
+    for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; B.cam.push(p(kure(8), 0x9fe6ff, x + Math.sin(a) * 0.55, 2.35 - (k % 2) * 0.1, z + Math.cos(a) * 0.55, 0, 0, 0, 0.07, 0.12, 0.07), p(kure(8), 0x9fe6ff, x + Math.sin(a) * 0.95, 0.95, z + Math.cos(a) * 0.95, 0, 0, 0, 0.06, 0.1, 0.06)); }
+  }
+  // Park bankı: oturak, sırtlık, iki demir ayak; a = dönüş (0: sırtı -z yönünde)
+  function bankKur(B, x, z, a = 0) {
+    const c = Math.cos(a), sn = Math.sin(a), pt = (lx, ly, lz) => [x + lx * c + lz * sn, ly, z - lx * sn + lz * c];
+    B.plastik.push(
+      p(kutuG(1.8, 0.08, 0.5, 0.02), 0xb87e42, ...pt(0, 0.52, 0), 0, a, 0),
+      p(kutuG(1.8, 0.4, 0.07, 0.02), 0xa06a38, ...pt(0, 0.8, -0.24), 0, a, 0),
+      p(kutuG(0.1, 0.5, 0.45, 0.02), 0x3b404d, ...pt(-0.78, 0.25, 0), 0, a, 0),
+      p(kutuG(0.1, 0.5, 0.45, 0.02), 0x3b404d, ...pt(0.78, 0.25, 0), 0, a, 0)
+    );
+    ekleEngel(x, z, 1.5, 1.5, 0.55);
+  }
+  // Sokak lambası başlığı, halkaları ve kafes çubukları
+  function lambaDetay(B, x, z) {
+    B.celik.push(p(koni(10), 0, x, 5.05, z, 0, 0, 0, 0.38, 0.32, 0.38), p(simit(0.26, 0.05, PI * 2, 12), 0, x, 0.52, z, PI / 2, 0, 0), p(simit(0.2, 0.04, PI * 2, 12), 0, x, 4.35, z, PI / 2, 0, 0));
+    for (const s of [-1, 1]) B.celik.push(p(kutuG(0.04, 0.5, 0.04, 0.01), 0, x + s * 0.22, 4.72, z), p(kutuG(0.04, 0.5, 0.04, 0.01), 0, x, 4.72, z + s * 0.22));
+  }
   function masaDetay(B, x, z) {
     for (let k = -3; k <= 3; k++) kutuH(B.plastik, k % 2 ? R.beyaz : R.kirmizi, x + k * 0.485, 1.065, z, 0.485, 0.02, 1.34, 0.003);
     kutuH(B.plastik, 0x9c6a3c, x - 0.9, 1.27, z - 0.1, 0.55, 0.34, 0.4, 0.04); B.plastik.push(p(simit(0.2, 0.025, PI, 10), 0x7a4e2a, x - 0.9, 1.42, z - 0.1, 0, 0, 0));
@@ -600,27 +641,13 @@ export default function saklambac(O) {
         B.kaba.push(p(kutuG(1.02, 0.06, 1.02, 0.03), c, Math.sin(a) * r, 0.03, -10 + Math.cos(a) * r, 0, a, 0));
       }
     }
-    B.plastik.push(p(simit(2.85, 0.22, PI * 2, 32), 0x3f7f35, 0, 0.2, -10, PI / 2, 0, 0));
-    for (let k = 0; k < 44; k++) { const a = k / 44 * PI * 2; B.plastik.push(p(kure(8), CICEK[k % 6], Math.sin(a) * (2.85 + Math.sin(k * 3) * 0.12), 0.44 + (k % 3) * 0.04, -10 + Math.cos(a) * (2.85 + Math.sin(k * 3) * 0.12), 0, 0, 0, 0.11)); }
-    for (let k = 0; k < 8; k++) { const a = k / 8 * PI * 2; B.plastik.push(p(kure(8), 0xd8dde8, Math.sin(a) * 2.25, 1.02, -10 + Math.cos(a) * 2.25, 0, 0, 0, 0.12)); }
-    B.cam.push(p(kure(10), 0x9fe6ff, 0, 2.6, -10, 0, 0, 0, 0.2, 0.34, 0.2));
-    for (let k = 0; k < 10; k++) { const a = k / 10 * PI * 2; B.cam.push(p(kure(8), 0x9fe6ff, Math.sin(a) * 0.55, 2.35 - (k % 2) * 0.1, -10 + Math.cos(a) * 0.55, 0, 0, 0, 0.07, 0.12, 0.07), p(kure(8), 0x9fe6ff, Math.sin(a) * 0.95, 0.95, -10 + Math.cos(a) * 0.95, 0, 0, 0, 0.06, 0.1, 0.06)); }
-    for (const [bxm, bzm] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {
-      const bx = bxm * 4.38, bz = -10 + bzm * 4.38 + (bzm > 0 ? 0 : 0), a = Math.atan2(-bx, -(bz + 10));
-      const c = Math.cos(a), sn = Math.sin(a), pt = (lx, ly, lz) => [bx + lx * c + lz * sn, ly, bz - lx * sn + lz * c];
-      B.plastik.push(
-        p(kutuG(1.8, 0.08, 0.5, 0.02), 0xb87e42, ...pt(0, 0.52, 0), 0, a, 0),
-        p(kutuG(1.8, 0.4, 0.07, 0.02), 0xa06a38, ...pt(0, 0.8, -0.24), 0, a, 0),
-        p(kutuG(0.1, 0.5, 0.45, 0.02), 0x3b404d, ...pt(-0.78, 0.25, 0), 0, a, 0),
-        p(kutuG(0.1, 0.5, 0.45, 0.02), 0x3b404d, ...pt(0.78, 0.25, 0), 0, a, 0)
-      );
-      ekleEngel(bx, bz, 1.5, 1.5, 0.55);
+    cesmeDetay(B, 0, -10);
+    for (const [bxm, bzm] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {      // çeşmeye dönük dört bank
+      const bx = bxm * 4.38, bz = -10 + bzm * 4.38;
+      bankKur(B, bx, bz, Math.atan2(-bx, -(bz + 10)));
     }
     // sokak lambası başlıkları ve kaideleri
-    for (const [lx, lz] of [[-6, -4], [6, -4], [-6, -16], [6, -16], [-18, -10], [18, -10], [-7, 42], [7, 42]]) {
-      B.celik.push(p(koni(10), 0, lx, 5.05, lz, 0, 0, 0, 0.38, 0.32, 0.38), p(simit(0.26, 0.05, PI * 2, 12), 0, lx, 0.52, lz, PI / 2, 0, 0), p(simit(0.2, 0.04, PI * 2, 12), 0, lx, 4.35, lz, PI / 2, 0, 0));
-      for (const s of [-1, 1]) B.celik.push(p(kutuG(0.04, 0.5, 0.04, 0.01), 0, lx + s * 0.22, 4.72, lz), p(kutuG(0.04, 0.5, 0.04, 0.01), 0, lx, 4.72, lz + s * 0.22));
-    }
+    for (const [lx, lz] of [[-6, -4], [6, -4], [-6, -16], [6, -16], [-18, -10], [18, -10], [-7, 42], [7, 42]]) lambaDetay(B, lx, lz);
     // köprü korkuluk dikmeleri
     for (const sx of [-3.05, 3.05]) for (let k = 0; k < 16; k++) kutuH(B.plastik, 0x6e4e34, sx, 0.87, 10.75 + k * 1.5, 0.07, 0.5, 0.07, 0.015);
     // dere: nilüfer yaprakları + çiçek, kamışlar, kayalar, ördekler

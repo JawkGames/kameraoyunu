@@ -116,3 +116,5 @@ Kamerayla (MediaPipe poz) oynanan 3D oyuncak mini oyun derlemesi (1P / 2P). Thre
 - App Store ülke ve dil (v5.186): Actions → "App Store Ülke ve Dil" (`ulke-dil-ios.yml`, `scripts/asc-ulke-dil.py`). `ulke`: uygulama ve tum_oyunlar satın alması Çin anakarası (CHN, oyun lisansı ister) dışında tüm ülkelerde açılır, dil durumu yazdırılır; incelemedeki sürümü etkilemez.
 
 - v5.187: iOS derlemesi `runs-on: xcode-27` (GitHub'ın Xcode 27 / macOS 27 makinesi, en yeni kararlı Xcode 27.x seçilir); `Xcode 27 (iOS 27 SDK) denetimi` adımı Xcode 27'den eskiyse derlemeyi durdurur. Apple Nisan 2027'den sonra iOS 27 SDK ister (ITMS-90725).
+
+- v0.10: Saklambaç meydan eşyaları ayrı kuruculara ayrıldı (görünüm aynı): `siperKur`, `cesmeKur` + `cesmeDetay`, `lambaKur` + `lambaDetay`, `tezgahKur`, `masaKur` (+ `masaDetay`), `bankKur`. JawkGames/3DModeller arşivi modelleri bu adlarla alır; ad değişirse arşivin `kaynaklar.json` tarifi de değişmeli.
