@@ -11,23 +11,13 @@
  },
  "yosunKalin": {
   "m": [
-   1.0,
-   1.0
+   1,
+   1
   ],
   "e": 0,
   "px": 512,
   "kaynak": "https://ambientcg.com/view?id=Moss002",
   "yazar": "ambientCG"
- },
- "yosun": {
-  "m": [
-   2.0,
-   2.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/forrest_ground_01",
-  "yazar": "Rob Tuytel"
  },
  "patika": {
   "m": [
@@ -51,8 +41,8 @@
  },
  "kumDeniz": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -61,8 +51,8 @@
  },
  "resifZemin": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -81,8 +71,8 @@
  },
  "resifTas": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -91,8 +81,8 @@
  },
  "cim": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -101,8 +91,8 @@
  },
  "cimKaya": {
   "m": [
-   15.0,
-   15.0
+   15,
+   15
   ],
   "e": 0,
   "px": 1024,
@@ -111,8 +101,8 @@
  },
  "asfalt": {
   "m": [
-   3.0,
-   3.0
+   3,
+   3
   ],
   "e": 0,
   "px": 1024,
@@ -121,8 +111,8 @@
  },
  "pist": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -131,8 +121,8 @@
  },
  "kar": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -141,8 +131,8 @@
  },
  "karIz": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -159,16 +149,6 @@
   "kaynak": "https://polyhaven.com/a/rock_face_03",
   "yazar": "Dario Barresi, Rico Cilliers"
  },
- "kayaYosun": {
-  "m": [
-   50.0,
-   50.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/aerial_rocks_02",
-  "yazar": "Rob Tuytel"
- },
  "kayaGri": {
   "m": [
    1.8,
@@ -178,26 +158,6 @@
   "px": 1024,
   "kaynak": "https://polyhaven.com/a/rock_boulder_dry",
   "yazar": "Dimitrios Savva, Rico Cilliers"
- },
- "kayaTabaka": {
-  "m": [
-   1.83,
-   1.83
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/cliff_side",
-  "yazar": "James Ray Cock, Jenelle van Heerden, Dario Barresi"
- },
- "kaleDuvar": {
-  "m": [
-   2.0,
-   2.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/medieval_blocks_03",
-  "yazar": "Rob Tuytel"
  },
  "tasDuvar": {
   "m": [
@@ -231,8 +191,8 @@
  },
  "beton": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -241,8 +201,8 @@
  },
  "betonKirli": {
   "m": [
-   3.0,
-   3.0
+   3,
+   3
   ],
   "e": 0,
   "px": 1024,
@@ -251,8 +211,8 @@
  },
  "betonZemin": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -261,8 +221,8 @@
  },
  "siva": {
   "m": [
-   1.0,
-   1.0
+   1,
+   1
   ],
   "e": 0,
   "px": 512,
@@ -271,8 +231,8 @@
  },
  "tugla": {
   "m": [
-   1.0,
-   1.0
+   1,
+   1
   ],
   "e": 0,
   "px": 1024,
@@ -301,48 +261,28 @@
  },
  "boyaMavi": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
   "kaynak": "https://polyhaven.com/a/blue_plaster_weathered",
   "yazar": "Amal Kumar"
  },
- "sivaYosun": {
-  "m": [
-   1.8,
-   1.8
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/worn_mossy_plasterwall",
-  "yazar": "Amal Kumar"
- },
  "karoDama": {
   "m": [
-   3.0,
-   3.0
+   3,
+   3
   ],
   "e": 0,
   "px": 1024,
   "kaynak": "https://polyhaven.com/a/floor_tiles_06",
   "yazar": "Rob Tuytel"
  },
- "karoGri": {
-  "m": [
-   3.0,
-   3.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/large_floor_tiles_02",
-  "yazar": "Rob Tuytel"
- },
  "ahsapEski": {
   "m": [
-   3.0,
-   3.0
+   3,
+   3
   ],
   "e": 0,
   "px": 1024,
@@ -351,8 +291,8 @@
  },
  "ahsapParke": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -371,8 +311,8 @@
  },
  "kalas": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -381,28 +321,18 @@
  },
  "pasliMetal": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 512,
   "kaynak": "https://polyhaven.com/a/rusty_metal_04",
   "yazar": "Amal Kumar"
  },
- "pas": {
-  "m": [
-   2.2,
-   2.2
-  ],
-  "e": 0,
-  "px": 512,
-  "kaynak": "https://polyhaven.com/a/rust_coarse_01",
-  "yazar": "Dimitrios Savva, Rico Cilliers"
- },
  "yesilMetal": {
   "m": [
-   1.0,
-   1.0
+   1,
+   1
   ],
   "e": 0,
   "px": 512,
@@ -431,8 +361,8 @@
  },
  "kepenk": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 512,
@@ -461,8 +391,8 @@
  },
  "vernik": {
   "m": [
-   1.0,
-   1.0
+   1,
+   1
   ],
   "e": 0,
   "px": 1024,
@@ -491,23 +421,13 @@
  },
  "sivaDuz": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
   "kaynak": "https://polyhaven.com/a/painted_plaster_wall",
   "yazar": "Amal Kumar"
- },
- "akcaagac": {
-  "m": [
-   1.0,
-   1.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/white_maple_veneer",
-  "yazar": "Jenelle van Heerden"
  },
  "deri": {
   "m": [
@@ -551,8 +471,8 @@
  },
  "kaucuk": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 512,
@@ -561,22 +481,12 @@
  },
  "kum": {
   "m": [
-   15.0,
-   15.0
+   15,
+   15
   ],
   "e": 0,
   "px": 1024,
   "kaynak": "https://polyhaven.com/a/coast_sand_01",
-  "yazar": "Rob Tuytel"
- },
- "kumDalga": {
-  "m": [
-   30.0,
-   30.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/aerial_beach_01",
   "yazar": "Rob Tuytel"
  },
  "cakil": {
@@ -591,8 +501,8 @@
  },
  "molozZemin": {
   "m": [
-   3.0,
-   3.0
+   3,
+   3
   ],
   "e": 0,
   "px": 1024,
@@ -609,40 +519,10 @@
   "kaynak": "https://polyhaven.com/a/brown_mud_03",
   "yazar": "Rob Tuytel"
  },
- "yanik": {
-  "m": [
-   1.0,
-   1.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/burned_ground_01",
-  "yazar": "Rob Tuytel"
- },
- "kaziToprak": {
-  "m": [
-   20.0,
-   20.0
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/dirt_aerial_02",
-  "yazar": "Rob Tuytel"
- },
- "kirmiziToprak": {
-  "m": [
-   1.5,
-   1.5
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://polyhaven.com/a/red_dirt_mud_01",
-  "yazar": "Rob Tuytel"
- },
  "bitum": {
   "m": [
-   20.0,
-   20.0
+   20,
+   20
   ],
   "e": 0,
   "px": 512,
@@ -661,8 +541,8 @@
  },
  "kabuk": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 512,
@@ -671,93 +551,13 @@
  },
  "kabukMese": {
   "m": [
-   1.0,
-   1.0
+   1,
+   1
   ],
   "e": 0,
   "px": 512,
   "kaynak": "https://polyhaven.com/a/bark_brown_02",
   "yazar": "Rob Tuytel"
- },
- "cephe1": {
-  "m": [
-   12,
-   12
-  ],
-  "e": 1,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade018B",
-  "yazar": "ambientCG"
- },
- "cephe2": {
-  "m": [
-   12,
-   12
-  ],
-  "e": 1,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade019A",
-  "yazar": "ambientCG"
- },
- "cephe3": {
-  "m": [
-   20,
-   20
-  ],
-  "e": 1,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade021B",
-  "yazar": "ambientCG"
- },
- "cephe4": {
-  "m": [
-   20,
-   20
-  ],
-  "e": 1,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade022C",
-  "yazar": "ambientCG"
- },
- "cephe5": {
-  "m": [
-   20,
-   20
-  ],
-  "e": 1,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade023C",
-  "yazar": "ambientCG"
- },
- "cephe6": {
-  "m": [
-   20,
-   20
-  ],
-  "e": 1,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade024B",
-  "yazar": "ambientCG"
- },
- "cephe7": {
-  "m": [
-   20,
-   20
-  ],
-  "e": 0,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade006",
-  "yazar": "ambientCG"
- },
- "cephe8": {
-  "m": [
-   12,
-   12
-  ],
-  "e": 1,
-  "px": 1024,
-  "kaynak": "https://ambientcg.com/view?id=Facade020B",
-  "yazar": "ambientCG"
  },
  "ip": {
   "m": [
@@ -771,8 +571,8 @@
  },
  "cakilGri": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -801,8 +601,8 @@
  },
  "boyaYesil": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -811,8 +611,8 @@
  },
  "tavanBeton": {
   "m": [
-   3.0,
-   3.0
+   3,
+   3
   ],
   "e": 0,
   "px": 1024,
@@ -821,8 +621,8 @@
  },
  "zeminBeton": {
   "m": [
-   5.0,
-   5.0
+   5,
+   5
   ],
   "e": 0,
   "px": 1024,
@@ -841,8 +641,8 @@
  },
  "karoSiyah": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -861,8 +661,8 @@
  },
  "molozIri": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -871,8 +671,8 @@
  },
  "betonDemir": {
   "m": [
-   2.0,
-   2.0
+   2,
+   2
   ],
   "e": 0,
   "px": 1024,
@@ -881,23 +681,13 @@
  },
  "sivaCatlak": {
   "m": [
-   1.0,
-   1.0
+   1,
+   1
   ],
   "e": 0,
   "px": 1024,
   "kaynak": "https://polyhaven.com/a/cracked_concrete_wall",
   "yazar": "Dimitrios Savva, Rico Cilliers"
- },
- "sivaYama": {
-  "m": [
-   1.8,
-   1.8
-  ],
-  "e": 0,
-  "px": 2048,
-  "kaynak": "https://polyhaven.com/a/worn_plaster_wall",
-  "yazar": "Dimitrios Savva"
  },
  "tavanPanel": {
   "m": [

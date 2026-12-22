@@ -249,10 +249,10 @@ export default function korkuMekanKur(O) {
     const y = new T.Vector3(), ort = new T.Vector3(); const tekHal = { uz: 4, guc: 0 }; let guc = 0, D1 = 4;      // hal: oyuncu başına göz alışması { uz, guc }
     // Pişmemiş nesnelerin (kol, eldeki alet, kapı, yaratık) aldığı yumuşak ışık: yakındaki lambalar + fenerin çevreden sekmesi
     function elIsik() { if (Api.hepsi) { or.color.set(0xffffff); or.groundColor.set(0x887766); or.intensity = 2.2; return; } const k = guc * .0060 / (1 + D1 * D1 * .050) + .010, a = ort.x + k, b = ort.y + k * .86, c = ort.z + k * .70; or.color.setRGB(a, b, c, T.LinearSRGBColorSpace); or.groundColor.setRGB(a * .55, b * .50, c * .44, T.LinearSRGBColorSpace); or.intensity = 1; }
-    // koy(yer, yön, { I: güç, mekan, acik, dt }): yer / yön dünya; göz alışması: yakındaki duvarda ışık kısılır
-    function koy(yer, yon, { I = 60, mekan, acik, dt = 1 / 60, titre = 1, hal = tekHal } = {}) {
-      y.copy(yon).normalize(); l.position.copy(yer); l.target.position.copy(yer).addScaledVector(y, 4); l.target.updateMatrixWorld(); const D = mekan ? mekan.isin(yer.x, yer.y, yer.z, y, 14, acik) : 6; hal.uz += (D - hal.uz) * Math.min(1, dt * 7); const al = Math.max(.012, Math.pow(kis(hal.uz / 7.6, 0, 1), 2.05)), g = guc = hal.guc = I * al * titre; l.intensity = g;
-      s.position.copy(yer).addScaledVector(y, Math.max(.25, D - .55)); s.color.setRGB(1, .84, .66); s.intensity = g * .062; s.distance = 8; D1 = D; elIsik();
+    // koy(yer, yön, { I: güç, mekan, acik, dt, yakin }): yer / yön dünya; yakin: ışığın içindeki kişiye uzaklık; göz alışması: yakındaki duvarda ışık kısılır
+    function koy(yer, yon, { I = 60, mekan, acik, dt = 1 / 60, titre = 1, hal = tekHal, yakin = 99 } = {}) {
+      y.copy(yon).normalize(); l.position.copy(yer); l.target.position.copy(yer).addScaledVector(y, 4); l.target.updateMatrixWorld(); const D = Math.min(yakin, mekan ? mekan.isin(yer.x, yer.y, yer.z, y, 14, acik) : 6); hal.uz += (D - hal.uz) * Math.min(1, dt * 7); const al = Math.max(.009, Math.pow(kis(hal.uz / 7.6, 0, 1), 2.05) * (.62 + .38 * kis((hal.uz - 1.2) / 4, 0, 1))), g = guc = hal.guc = I * al * titre; l.intensity = g;
+      s.position.copy(yer).addScaledVector(y, Math.min(3.4, Math.max(.25, D - .55))); s.color.setRGB(1, .84, .66); s.intensity = g * .11 * Math.min(1, .35 + D * .17) / (1 + .45 * Math.max(0, D - 4)); s.distance = 10; D1 = D; elIsik();
       U.uFen.value.set(yer.x, yer.y, yer.z, g); U.uFenY.value.set(y.x, y.y, y.z, Math.cos(.60));
     }
     function ortam(v) { ort.copy(v); elIsik(); }

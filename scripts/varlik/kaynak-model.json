@@ -53,34 +53,6 @@
   },
   "ucgen": 7466
  },
- "gaz-lambasi": {
-  "olcu": [
-   0.099,
-   0.36,
-   0.099
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     0.0988,
-     0.36,
-     0.0988
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Vintage Oil Lamp",
-   "yazar": "Monsta3D",
-   "url": "https://polyhaven.com/a/vintage_oil_lamp",
-   "lisans": "CC0"
-  },
-  "ucgen": 7208
- },
  "catiKlima": {
   "olcu": [
    4.135,
@@ -457,34 +429,6 @@
   },
   "ucgen": 5798
  },
- "sarkitSanayi": {
-  "olcu": [
-   0.55,
-   1.355,
-   0.55
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     0.5496,
-     1.3554,
-     0.5496
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Hanging Industrial Lamp",
-   "yazar": "Kuutti Siitonen",
-   "url": "https://polyhaven.com/a/hanging_industrial_lamp",
-   "lisans": "CC0"
-  },
-  "ucgen": 6240
- },
  "sarkitKafes": {
   "olcu": [
    1.162,
@@ -512,34 +456,6 @@
    "lisans": "CC0"
   },
   "ucgen": 8998
- },
- "sarkitTop": {
-  "olcu": [
-   0.432,
-   0.952,
-   0.432
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     0.4316,
-     0.9516,
-     0.4317
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Modern Ceiling Lamp 01",
-   "yazar": "James Ray Cock",
-   "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
-   "lisans": "CC0"
-  },
-  "ucgen": 2744
  },
  "aplikKafes": {
   "olcu": [
@@ -997,34 +913,6 @@
   },
   "ucgen": 15054
  },
- "langirt": {
-  "olcu": [
-   1.331,
-   0.827,
-   1.5
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     1.3308,
-     0.8273,
-     1.5
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Foosball Table",
-   "yazar": "owestgate",
-   "url": "https://sketchfab.com/3d-models/1303a318d4584639acef729b9fd296fc",
-   "lisans": "CC BY 4.0"
-  },
-  "ucgen": 14000
- },
  "boruSet": {
   "olcu": [
    2.056,
@@ -1316,118 +1204,6 @@
    "lisans": "CC0"
   },
   "ucgen": 21316
- },
- "boruFlans": {
-  "olcu": [
-   1.403,
-   1.955,
-   0.308
-  ],
-  "parca": {
-   "p1": {
-    "m": [
-     0.4022,
-     0.4773,
-     -0.0506
-    ],
-    "e": [
-     0.2071,
-     0.8591,
-     0.2063
-    ]
-   },
-   "p2": {
-    "m": [
-     -0.5978,
-     0.9773,
-     -0.0506
-    ],
-    "e": [
-     0.2071,
-     1.9546,
-     0.2063
-    ]
-   },
-   "p3": {
-    "m": [
-     -0.206,
-     0.6642,
-     -0.0503
-    ],
-    "e": [
-     0.5986,
-     1.3144,
-     0.2064
-    ]
-   },
-   "p5": {
-    "m": [
-     0.4024,
-     1.6773,
-     -0.0506
-    ],
-    "e": [
-     0.5981,
-     0.4329,
-     0.2063
-    ]
-   },
-   "p6": {
-    "m": [
-     0.453,
-     1.1772,
-     -0.0506
-    ],
-    "e": [
-     0.3087,
-     0.3576,
-     0.2064
-    ]
-   },
-   "p7": {
-    "m": [
-     0.0021,
-     1.0769,
-     -0.0506
-    ],
-    "e": [
-     0.3568,
-     0.4111,
-     0.2064
-    ]
-   },
-   "p8": {
-    "m": [
-     -0.2683,
-     0.278,
-     0
-    ],
-    "e": [
-     0.2663,
-     0.3788,
-     0.3076
-    ]
-   },
-   "p4": {
-    "m": [
-     -0.1825,
-     1.7092,
-     -0.0506
-    ],
-    "e": [
-     0.4241,
-     0.4446,
-     0.2063
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Modular Industrial Pipes 01",
-   "yazar": "Jorge Camacho",
-   "url": "https://polyhaven.com/a/modular_industrial_pipes_01",
-   "lisans": "CC0"
-  },
-  "ucgen": 9702
  },
  "sarkitKafes2": {
   "olcu": [
@@ -2289,34 +2065,6 @@
   },
   "ucgen": 3420
  },
- "kompresor": {
-  "olcu": [
-   0.598,
-   1.179,
-   1.676
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     0.5983,
-     1.1791,
-     1.6755
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Old Military Compressor",
-   "yazar": "Brian Speight",
-   "url": "https://polyhaven.com/a/old_military_compressor",
-   "lisans": "CC0"
-  },
-  "ucgen": 14152
- },
  "arabaTakim": {
   "olcu": [
    1.273,
@@ -2456,58 +2204,6 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 8999
- },
- "labTakim": {
-  "olcu": [
-   0.77,
-   0.615,
-   1.374
-  ],
-  "parca": {
-   "tupluk": {
-    "m": [
-     -0.1792,
-     0.0548,
-     0.4197
-    ],
-    "e": [
-     0.4119,
-     0.1096,
-     0.5347
-    ]
-   },
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     0.2275,
-     0.5969,
-     0.1984
-    ]
-   },
-   "mikroskop": {
-    "m": [
-     0.0242,
-     0.2011,
-     -0.2743
-    ],
-    "e": [
-     0.2627,
-     0.3782,
-     0.1905
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Autopsy Lab - Assets",
-   "yazar": "Evan Petrov",
-   "url": "https://sketchfab.com/3d-models/5ceaaa4482a84774b9922366cfb228e7",
-   "lisans": "CC BY 4.0"
-  },
-  "ucgen": 8664
  },
  "ilacDolap": {
   "olcu": [
@@ -4858,34 +4554,6 @@
    "lisans": "CC0"
   },
   "ucgen": 5868
- },
- "bariyer": {
-  "olcu": [
-   1.545,
-   0.831,
-   0.639
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     1.5454,
-     0.831,
-     0.6387
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "Concrete Road Barrier",
-   "yazar": "Amal Kumar",
-   "url": "https://polyhaven.com/a/concrete_road_barrier",
-   "lisans": "CC0"
-  },
-  "ucgen": 1496
  },
  "binaAsya": {
   "olcu": [
@@ -8255,34 +7923,6 @@
    "lisans": "CC0"
   },
   "ucgen": 1658
- },
- "koltukTribun": {
-  "olcu": [
-   0.43,
-   0.308,
-   0.384
-  ],
-  "parca": {
-   "govde": {
-    "m": [
-     0,
-     0,
-     0
-    ],
-    "e": [
-     0.43,
-     0.3081,
-     0.384
-    ]
-   }
-  },
-  "kaynak": {
-   "ad": "2rows Tribune",
-   "yazar": "iyaroslavm",
-   "url": "https://sketchfab.com/3d-models/323842978d164cc991e9890674ac4d44",
-   "lisans": "CC BY 4.0"
-  },
-  "ucgen": 826
  },
  "tribunAhsap": {
   "olcu": [

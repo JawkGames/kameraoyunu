@@ -8,7 +8,7 @@
   "renk": [
    0.919,
    0.942,
-   1.0
+   1
   ],
   "siddet": 0.05,
   "gokE": [
@@ -36,7 +36,7 @@
    0.587
   ],
   "renk": [
-   1.0,
+   1,
    0.692,
    0.255
   ],
@@ -66,7 +66,7 @@
    0.613
   ],
   "renk": [
-   1.0,
+   1,
    0.846,
    0.63
   ],
@@ -96,7 +96,7 @@
    0.63
   ],
   "renk": [
-   1.0,
+   1,
    0.838,
    0.556
   ],
@@ -126,7 +126,7 @@
    0.711
   ],
   "renk": [
-   1.0,
+   1,
    0.949,
    0.757
   ],
@@ -157,7 +157,7 @@
   ],
   "renk": [
    0.995,
-   1.0,
+   1,
    0.914
   ],
   "siddet": 13.41,
@@ -186,11 +186,11 @@
    -0.157
   ],
   "renk": [
-   1.0,
+   1,
    0.97,
    0.93
   ],
-  "siddet": 0.0,
+  "siddet": 0,
   "gokE": [
    2.527,
    2.505,
@@ -216,11 +216,11 @@
    0.436
   ],
   "renk": [
-   1.0,
+   1,
    0.97,
    0.93
   ],
-  "siddet": 0.0,
+  "siddet": 0,
   "gokE": [
    3.219,
    3.652,
@@ -246,7 +246,7 @@
    0.44
   ],
   "renk": [
-   1.0,
+   1,
    0.973,
    0.923
   ],
@@ -276,11 +276,11 @@
    0.981
   ],
   "renk": [
-   1.0,
+   1,
    0.97,
    0.93
   ],
-  "siddet": 0.0,
+  "siddet": 0,
   "gokE": [
    2.09,
    1.722,
@@ -306,11 +306,11 @@
    0.596
   ],
   "renk": [
-   1.0,
+   1,
    0.97,
    0.93
   ],
-  "siddet": 0.0,
+  "siddet": 0,
   "gokE": [
    2.312,
    2.114,
@@ -336,7 +336,7 @@
    0.74
   ],
   "renk": [
-   1.0,
+   1,
    0.895,
    0.581
   ],
@@ -366,7 +366,7 @@
    0.74
   ],
   "renk": [
-   1.0,
+   1,
    0.894,
    0.58
   ],
@@ -389,66 +389,6 @@
   "kaynak": "https://polyhaven.com/a/table_mountain_1_puresky",
   "yazar": "Greg Zaal, Jarod Guest"
  },
- "col": {
-  "gunes": [
-   0.535,
-   0.726,
-   0.431
-  ],
-  "renk": [
-   0.995,
-   1.0,
-   0.995
-  ],
-  "siddet": 237.83,
-  "gokE": [
-   2.248,
-   4.052,
-   8.894
-  ],
-  "ufuk": [
-   1.84,
-   1.661,
-   1.299
-  ],
-  "alt": [
-   3.928,
-   3.286,
-   1.625
-  ],
-  "kaynak": "https://polyhaven.com/a/goegap",
-  "yazar": "Greg Zaal"
- },
- "salonBar": {
-  "gunes": [
-   0.724,
-   0.357,
-   0.59
-  ],
-  "renk": [
-   1.0,
-   0.361,
-   0.02
-  ],
-  "siddet": 15.05,
-  "gokE": [
-   4.322,
-   1.581,
-   0.309
-  ],
-  "ufuk": [
-   2.736,
-   1.851,
-   0.735
-  ],
-  "alt": [
-   0.938,
-   0.239,
-   0.039
-  ],
-  "kaynak": "https://polyhaven.com/a/warm_bar",
-  "yazar": "Greg Zaal, Jarod Guest"
- },
  "salonGuresh": {
   "gunes": [
    0.124,
@@ -458,7 +398,7 @@
   "renk": [
    0.766,
    0.904,
-   1.0
+   1
   ],
   "siddet": 0.26,
   "gokE": [
@@ -479,36 +419,6 @@
   "kaynak": "https://polyhaven.com/a/wrestling_gym",
   "yazar": "Sergej Majboroda"
  },
- "salonDans": {
-  "gunes": [
-   0.309,
-   0.918,
-   0.249
-  ],
-  "renk": [
-   0.831,
-   0.879,
-   1.0
-  ],
-  "siddet": 2.95,
-  "gokE": [
-   3.303,
-   3.321,
-   3.331
-  ],
-  "ufuk": [
-   2.674,
-   2.613,
-   2.57
-  ],
-  "alt": [
-   3.792,
-   3.353,
-   2.783
-  ],
-  "kaynak": "https://polyhaven.com/a/dancing_hall",
-  "yazar": "Sergej Majboroda"
- },
  "tunel": {
   "gunes": [
    0.798,
@@ -516,7 +426,7 @@
    0.603
   ],
   "renk": [
-   1.0,
+   1,
    0.991,
    0.884
   ],
@@ -539,66 +449,6 @@
   "kaynak": "https://polyhaven.com/a/concrete_tunnel_02",
   "yazar": "Andreas Mischok"
  },
- "harabeOda": {
-  "gunes": [
-   0.829,
-   0.101,
-   0.55
-  ],
-  "renk": [
-   1.0,
-   0.95,
-   0.818
-  ],
-  "siddet": 25.78,
-  "gokE": [
-   5.28,
-   3.383,
-   1.961
-  ],
-  "ufuk": [
-   3.861,
-   3.599,
-   2.84
-  ],
-  "alt": [
-   1.695,
-   1.074,
-   0.633
-  ],
-  "kaynak": "https://polyhaven.com/a/abandoned_tiled_room",
-  "yazar": "Sergej Majboroda"
- },
- "studyo": {
-  "gunes": [
-   -0.828,
-   0.24,
-   -0.507
-  ],
-  "renk": [
-   0.978,
-   0.978,
-   1.0
-  ],
-  "siddet": 20.6,
-  "gokE": [
-   4.759,
-   4.734,
-   4.723
-  ],
-  "ufuk": [
-   2.8,
-   2.796,
-   2.802
-  ],
-  "alt": [
-   3.555,
-   3.556,
-   3.556
-  ],
-  "kaynak": "https://polyhaven.com/a/studio_small_09",
-  "yazar": "Sergej Majboroda"
- },
  "odaBar": {
   "kaynak": "kendi odamızın içinden çekildi (oda-gok.js)",
   "lisans": "özgün",
@@ -609,11 +459,11 @@
     0
    ],
    "renk": [
-    1.0,
-    1.0,
-    1.0
+    1,
+    1,
+    1
    ],
-   "siddet": 0.0,
+   "siddet": 0,
    "gokE": [
     0.003,
     0.002,
@@ -641,11 +491,11 @@
     0
    ],
    "renk": [
-    1.0,
-    1.0,
-    1.0
+    1,
+    1,
+    1
    ],
-   "siddet": 0.0,
+   "siddet": 0,
    "gokE": [
     0.041,
     0.031,

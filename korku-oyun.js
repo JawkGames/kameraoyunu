@@ -46,7 +46,8 @@ export default function korkuOyun(O) {
       const h = s.fen ||= { uz: 4, guc: 0, ort: new THREE.Vector3(), y: 0, p: 0 }, t = O.zaman(), k = Math.min(1, (s.adimHiz || 0) / 2.4), sw = Math.sin(s.iz * 7.14); h.y = .030 * Math.sin(t * .9) + .022 * k * Math.sin(s.iz * 3.57); h.p = -.055 + .016 * Math.sin(t * 1.3) + .020 * k * sw - .10 * yum(3.9, 4.2, s.gec);
       const a = s.a, fx = Math.sin(a), fz = Math.cos(a), y = 1.34 + .012 * k * sw, dy = klinik ? .22 : .30, il = Math.max(.1, Math.min(.62, W.mekan.isin(s.x, 1.5, s.z, v1.set(fx, 0, fz), 1.2) - .22)); v2.set(s.x + fx * il + fz * dy, y, s.z + fz * il - fx * dy); if (!plan.acik(Math.round(v2.x / 2.65), Math.round(v2.z / 2.65))) v2.set(s.x + fx * il * .5, y, s.z + fz * il * .5); const yaw = a + h.y;
       const av = s.av, d = Math.hypot(av.x - s.x, av.z - s.z), ya = yaratikVar(s) ? yum(7, 1.5, d) : 0, titre = (s.gec > 3.4 ? .35 + .3 * Math.random() : 1) * (1 - ya * .45 * Math.max(0, Math.sin(t * 31) * Math.sin(t * 13.7)));
-      KM.fener.koy(v2, v1.set(Math.sin(yaw) * Math.cos(h.p), Math.sin(h.p), Math.cos(yaw) * Math.cos(h.p)), { I: klinik ? 150 : 165, mekan: W.mekan, dt: dtS, titre, hal: h }); W.mekan.lambalar({ x: s.x, y: 1.6, z: s.z }); W.mekan.ortam(s.x, 1.4, s.z, v1); h.ort.lerp(v1, .12); KM.fener.ortam(h.ort);
+      let yakin = 99; for (const o of [...ks.filter(q => q !== s), ...(klinik && yaratikVar(s) ? [av] : [])]) { const dx = o.x - s.x, dz = o.z - s.z, m = Math.hypot(dx, dz); if (m > .3 && (dx * fx + dz * fz) / m > .9) yakin = Math.min(yakin, m * 1.15 + .3); }      // önündeki kişi ışıkta patlamasın
+      KM.fener.koy(v2, v1.set(Math.sin(yaw) * Math.cos(h.p), Math.sin(h.p), Math.cos(yaw) * Math.cos(h.p)), { I: klinik ? 150 : 165, mekan: W.mekan, dt: dtS, titre, hal: h, yakin }); W.mekan.lambalar({ x: s.x, y: 1.6, z: s.z }); W.mekan.ortam(s.x, 1.4, s.z, v1); h.ort.lerp(v1, .12); KM.fener.ortam(h.ort);
     }
     function goruntu(dt) {
       dtS = dt || 1 / 60;
