@@ -1,124 +1,21 @@
-// Şehirde halat parkuru, sivil vinç kurtarma ve kanat tulumuyla yamaç parkuru.
+// Çatıdan çatıya halatla salınış (Ağla Salınış) ve yamaç paraşütüyle vadi uçuşu (Yamaç Geçişi). Burada yalnız kurallar, girdi ve kamera vardır;
+// dünyalar ayrı modüllerdedir: salin.js (kent çatıları) ve yamac.js (dağ vadisi).
 import ortakKur from "./yeniOrtak.js";
-import { pbrSeti } from "./asinma-dokulari.js";
 
 export default function havaOperasyonlari(O) {
-  const K=ortakKur(O), C=K.cevre;
-  const {THREE,p,PI}=O, {ag,kutu,silL,kureL,grupYap,hud,hudSifirla,PZ}=K;
+  const K=ortakKur(O);
+  const {THREE,PI}=O, {grupYap,hud,hudSifirla,PZ}=K;
   const clamp=O.sinirla, mix=THREE.MathUtils.lerp, damp=(a,b,k,dt)=>mix(a,b,1-Math.exp(-k*dt));
-  const GATE=0xe0be80, PAPER=0xcfc0a6, GRAPH=0x343a3a;
   const T=O.t;
-  const lineColor=new THREE.LineBasicMaterial({color:0xe1d8bf,transparent:true,opacity:.91});
-  const beaconMaterial=new THREE.MeshBasicMaterial({color:0xe0b675});
-  const beaconGeometry=new THREE.SphereGeometry(.14,8,6);
-  const terrain=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.94});
-  O.triplanarPbrUygula?.(terrain, { olcek: 0.28, ton: 0.16, puruz: 0.20, kabarti: 0.036, ao: 0.14, anahtar: "havaTerrain" });
-  const markerMaterial=new THREE.MeshStandardMaterial({vertexColors:true,color:0xffffff,roughness:.74,emissive:0x927044,emissiveIntensity:.19});
   const roofHeights=[14,15,14.3,17.6,17.2,15.4,18.4,17.2,19,16.4,18.2,17.7];
   const roofX=i=>Math.sin(i*1.04)*4.9;
   const roofZ=i=>i*23;
-  const finishSwing=roofZ(roofHeights.length-1);
   const gates=Array.from({length:12},(_,i)=>({x:Math.sin(i*.82+.37)*10.6,y:55-i*3.42+Math.sin(i*1.19)*2,z:26+i*22}));
-  let pbr=null;
-  function stoneMaterial(){
-    if(!pbr){pbr=terrain.clone();const d=pbrSeti(THREE,"pistBeton",1,1);Object.assign(pbr,{map:d.map,roughnessMap:d.roughnessMap,normalMap:d.normalMap,roughness:.92,normalScale:new THREE.Vector2(.58,.58)});}
-    return pbr;
-  }
-  function fitUV(mesh,s=.16){
-    const uv=mesh.geometry.getAttribute("uv");if(uv)for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*s,uv.getY(i)*s);
-    return mesh;
-  }
-  function scenery(l, parent, textured=false){
-    const m=textured?fitUV(new THREE.Mesh(O.birlestir(l,true),stoneMaterial())):ag(l,false,terrain);m.receiveShadow=true;parent.add(m);return m;
-  }
+  // Vadinin çarpışma yüzeyi; görünen arazi (scripts/varlik/arazi.c) uçuş hattında buna bağlıdır
   function ridgeHeight(x,z){
     const center=Math.sin(z*.022)*5, dx=Math.abs(x-center), valley=58-z*.156-10.1;
     const rock=Math.max(0,dx-12.5), rib=1+Math.sin(z*.073+x*.15)*.30+Math.sin(z*.158-x*.28)*.19;
     return valley+Math.min(39,Math.pow(rock,1.22)*.46*rib)+Math.sin(z*.6+x*.41)*Math.min(1.7,.13+rock*.085)+Math.sin(z*.21+x*.77)*.59;
-  }
-  let cliffMat=null, screeGeo=null;
-  function cliffSurface(){
-    if(cliffMat)return cliffMat;
-    const mat=terrain.clone(), tex=pbrSeti(THREE,"tankTas",1,1);
-    Object.assign(mat,{map:tex.map,roughnessMap:tex.roughnessMap,normalMap:tex.normalMap,roughness:.98,normalScale:new THREE.Vector2(.73,.73)});
-    // Horizontal mineral beds follow world elevation; broken joints make irregular plates.
-    mat.customProgramCacheKey=()=>"yamaç tabakaları 1";
-    mat.onBeforeCompile=shader=>{
-      shader.vertexShader=shader.vertexShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vStratum;")
-        .replace("#include <project_vertex>", "#include <project_vertex>\nvStratum = (modelMatrix * vec4(transformed,1.)).xyz;");
-      shader.fragmentShader=shader.fragmentShader
-        .replace("#include <common>", "#include <common>\nvarying vec3 vStratum;")
-        .replace("#include <map_fragment>", `#include <map_fragment>
-         float bend = sin(vStratum.z*.077)*.56 + sin(vStratum.x*.24+vStratum.z*.12)*.19;
-         float rockY = vStratum.y + vStratum.x*.163 + bend;
-         float bed = smoothstep(.20,.33,fract(rockY*.66)) * (1.0-smoothstep(.79,.95,fract(rockY*.66)));
-         float seam = (1.0-smoothstep(.014,.091,abs(fract(rockY*.39+.24)-.45)));
-         float talus = sin((vStratum.x+vStratum.z*.51)*.63)*sin(vStratum.z*.22-rockY*.67);
-         vec3 surfaceN = normalize(cross(dFdx(vStratum),dFdy(vStratum)));
-         float slope = .13+.87*(1.0-smoothstep(.22,.87,abs(surfaceN.y)));
-         vec3 stoneTint = mix(vec3(.78,.79,.79),vec3(1.02,.965,.89),bed);
-         diffuseColor.rgb *= mix(vec3(1.),stoneTint * (1.0-.18*seam+.11*talus),slope);`)
-        .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor + .18*seam - .13*bed, .66, 1.);");
-    };
-    cliffMat=mat;return mat;
-  }
-  function fragments(){
-    if(screeGeo)return screeGeo;
-    const rock=new THREE.DodecahedronGeometry(1,0),v=rock.attributes.position;
-    for(let i=0;i<v.count;i++){
-      const x=v.getX(i),y=v.getY(i),z=v.getZ(i);
-      const n=1+.17*Math.sin(x*13.3+y*8.19+z*19.2)+.05*Math.cos(y*21.5-x*12);
-      v.setXYZ(i,x*n,Math.sign(y)*Math.min(Math.abs(y),.74)*n,z*n);
-    }
-    rock.computeVertexNormals();screeGeo=rock;return rock;
-  }
-  function cliffWorld(g){
-    const geom=new THREE.PlaneGeometry(220,390,96,100).rotateX(-PI/2);
-    const a=geom.attributes.position, rgb=[], col=new THREE.Color();
-    for(let i=0;i<a.count;i++){
-      const x=a.getX(i),z=a.getZ(i)+132, land=ridgeHeight(x,z);
-      a.setXYZ(i,x,land,z);
-      const uv=geom.attributes.uv;uv.setXY(i,(x+land*.67)*.24,(z+land*.44)*.24);
-      const wet=.46+.21*Math.sin(z*.05+x*.18)+.19*Math.cos(z*.23+x*.20);
-      const snow=clamp((Math.abs(x)-25)*.04,0,.68)*clamp(.21+.48*Math.sin(x*.08+z*.19)+.32*Math.sin(z*.37),0,.78);
-      col.set(0xa09b8f).lerp(new THREE.Color(0x686d65),clamp(wet+.095*Math.sin(land*2+z*.48),0,1))
-        .lerp(new THREE.Color(0xc2c9cd),snow).toArray(rgb,rgb.length);
-    }
-    geom.computeVertexNormals();geom.setAttribute("color",new THREE.Float32BufferAttribute(rgb,3));
-    const rockMat=cliffSurface();
-    const b=new THREE.Mesh(geom,rockMat);b.receiveShadow=true;g.add(b);
-    // The canyon stream is cut into the rendered valley only; authored gate and collision surfaces are unchanged.
-    const stream=new THREE.PlaneGeometry(1,1,4,131),sv=stream.getAttribute("position");
-    for(let j=0;j<sv.count;j++){
-      const z=sv.getY(j)*316+126, w=1.56+.66*Math.sin(z*.08)+.40*Math.cos(z*.19);
-      const x=Math.sin(z*.022)*5+Math.sin(z*.057)*2.05+sv.getX(j)*2*w;
-      sv.setXYZ(j,x,ridgeHeight(x,z)+.14,z);
-      stream.attributes.uv.setXY(j,sv.getX(j)*.23,z*.19);
-    }
-    stream.computeVertexNormals();
-    g.add(new THREE.Mesh(stream,C.suMalzeme(C.suDoku(3,20),{color:0x6d8991,roughness:.39,bumpScale:.061,metalness:.12,side:THREE.DoubleSide})));
-    for(let k=0;k<7;k++){
-      const l=[], talus=[];
-      for(let i=0;i<10;i++){const s=i%2?1:-1,x=s*(17+i%3*6),z=k*43+Math.sin(i*1.93)*19;
-        const rs=fragments(),base=ridgeHeight(x,z);
-        talus.push(p(rs,[0x857c6d,0x766f65,0x8a8476][i%3],x,base-.23,z,.17,i*.9,.1,2.0+i%3*.75,1.0+i%4*.77,2.4+i%3*1.16));
-        for(let j=0;j<4;j++){
-          const u=x+s*(j+1)*.64,v=z+j*.82-.9;
-          talus.push(p(rs,[0x8c8172,0x726b5d,0x8c8577][(i+j)%3],u,ridgeHeight(u,v)+.08,v,j*.18,i*2.1+j*1.9,-.32,.43+j*.29,.20+j*.083,.62+j*.24));
-        }
-        if(i%3===0){const temp=[];C.camAgacParca(temp,x*.82,z,.70+(i%4)*.15);for(const q of temp){q.y+=48-z*.156;l.push(q);}}
-      }
-      if(l.length)scenery(l,g);
-      const debris=fitUV(new THREE.Mesh(O.birlestir(talus,true),rockMat),.16);debris.receiveShadow=true;g.add(debris);
-    }
-    return gates.map(({x,y,z})=>{
-      const arch=new THREE.Group(),l=[];
-      const r=2.44;
-      l.push(p(O.simit(r,.061,PI*2,42),PAPER,0,0,0));
-      for(let j=0;j<8;j++)l.push(p(O.simit(r,.101,.27,7),j%2?GATE:0xb87648,0,0,0,0,0,j*PI/4));
-      arch.add(ag(l,false,markerMaterial));arch.position.set(x,y,z);g.add(arch);return arch;
-    });
   }
   const STYLES={
     swing:{id:"aglasalinis",name:"Ağla Salınış",race:"Ağla Salınış Yarışı",length:76, hint:"Eller yukarı: halatı kancaya tak. İndir: ivmeyle sonraki çatıya atıl. Yana eğil: hizalan. Klavye: W/↑ halat, A D/← → yön.", emoji:"↗", fov:68},
@@ -189,7 +86,7 @@ export default function havaOperasyonlari(O) {
         vx:0,vy:0,vz:kind==="wing"?12:7,score:0,done:false,checkpoint:0,lastAnchor:-1,snap:null,
         condition:"",target:0,airoff:0,lean:0,fren:0,hand:.48,shift:0,open:false,cam:0,holdPrev:false,grace:0,bank:0});
       s.haT=0;
-      s.anchors?.forEach(o=>o.visible=true);
+      if(kind==="wing")W?.sifirla(i);
     };
     function key(s){
       const t=O.tus, k=(...names)=>names.some(x=>t[x]), a=s.i===0;
@@ -256,7 +153,7 @@ export default function havaOperasyonlari(O) {
       while(s.target<gates.length&&s.z>=gates[s.target].z){
         const q=gates[s.target],hit=Math.hypot(s.x-q.x,s.y-q.y)<2.95;
         if(hit){s.score+=45;O.cal("halka",.58,.86+s.target*.018);}
-        if(s.anchors[s.target])s.anchors[s.target].visible=false;
+        W?.gecti(s.i,s.target);
         s.target++;
       }
       const center=Math.sin(s.z*.022)*5;
@@ -273,13 +170,13 @@ export default function havaOperasyonlari(O) {
         if(kind==="swing"){
           s.visual.rotation.set(s.snap?clamp(-s.vy*.043,-.47,.50):-.13,0,s.bank);
           s.haT=s.snap?Math.min(1,s.haT+dt/.13):0;
-          W?.hedef(s.lane,s.snap?-1:Math.min(roofHeights.length-1,Math.max(s.checkpoint,s.lastAnchor+1)));
+          W?.hedef?.(s.lane,s.snap?-1:Math.min(roofHeights.length-1,Math.max(s.checkpoint,s.lastAnchor+1)));
         } else s.visual.rotation.set(clamp(-s.vy*.049,-.23,.24),Math.atan2(s.vx,Math.max(1,s.vz))*.89,s.bank);
         const camera=views[s.i];
         if(kind==="wing"){camera.poz.set(x,y+.3,z);camera.bak.set(x+s.vx*.35,y-.9,z+12);}      // paraşütteki pilotun gözü
         else {const goz=y+1.63;camera.poz.set(x,goz,z+.12);camera.bak.set(x+s.vx*.25,goz+(s.snap?1.1:-.3),z+10);}      // salınan oyuncunun gözü
       }
-      W?.guncelle(dt,players.map(s=>({x:s.x+s.lane,z:s.z,serit:s.lane})));
+      W?.guncelle(dt,players.map(s=>({x:s.x+s.lane,y:s.y,z:s.z,serit:s.lane})));
       O.hPoz.copy(views[0].poz);O.hBak.copy(views[0].bak);
       if(two){
         O.ikiTakip({x:players[0].x+players[0].lane,z:players[0].z},{x:players[1].x+players[1].lane,z:players[1].z},{hep:true,bol:true,kameralar:views,y:6,geri:10,ileri:10});
@@ -301,17 +198,16 @@ export default function havaOperasyonlari(O) {
       kur(){
         g=grupYap();players=[];views=[];
         for(let i=0;i<n;i++){
-          const laneX=lane(i),world=new THREE.Group();
-          world.position.x=laneX;g.add(world);
+          const laneX=lane(i);
           const visual=new THREE.Group();      // iki oyun da birinci şahıs: gövde çizilmez, yalnız yeri tutulur
-          const anchors=kind==="wing"?cliffWorld(world):null;
-          players.push({i,lane:laneX,visual,anchors});
+          players.push({i,lane:laneX,visual});
           views.push(K.kamYeni());
         }
-        if(kind==="swing")W=O.salin.dunya(g,{H:roofHeights,X:roofX,Z:roofZ,serit:players.map(s=>s.lane)});
+        const serit=players.map(s=>s.lane);
+        W=kind==="swing"?O.salin.dunya(g,{H:roofHeights,X:roofX,Z:roofZ,serit}):O.yamac.dunya(g,{halka:gates,serit});
       },
       ac(){
-        O.zeminGoster(false);g.visible=true;W?.ac();hudSifirla();O.fov(cfg.fov);
+        O.zeminGoster(false);g.visible=true;W?.ac?.();hudSifirla();O.fov(cfg.fov);
         players.forEach(initial);
         const ch=two?O.oyuncular():[O.karakter()];
         ch.forEach(q=>{q.kok.visible=false;});

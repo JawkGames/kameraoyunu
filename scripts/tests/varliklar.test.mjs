@@ -24,9 +24,9 @@ test("tablodaki her varlığın dosyası var, tabloda olmayan dosya yok", () => 
 });
 
 test("koddaki model ve doku adları tabloda var", () => {
-  const M = { ...MODEL, ...AGAC }, eksik = [];
+  const M = { ...MODEL, ...AGAC }, eksik = []; for (const [, k] of kodlar) for (const m of k.matchAll(/\bV\.sanal\(\s*"([^"]+)"/g)) M[m[1]] = {};      // oyunda kurulan modeller
   for (const [f, k] of kodlar) {
-    for (const m of k.matchAll(/\bV\.(?:kopya|sacilim|model)\(\s*"([^"]+)"/g)) if (!m[1].endsWith("-") && !M[m[1].split(":")[0]]) eksik.push(f + ": " + m[1]);
+    for (const m of k.matchAll(/\bV\.(?:kopya|sacilim|model)\(\s*"([^"]+)"(?!\s*\+)/g)) if (!m[1].endsWith("-") && !M[m[1].split(":")[0]]) eksik.push(f + ": " + m[1]);
     for (const m of k.matchAll(/\bV\.(?:pbr|detay|notr)\((?:[\w.]+,\s*)?"([^"]+)"/g)) if (!DOKU[m[1]]) eksik.push(f + ": " + m[1]);
   }
   assert.deepEqual(eksik, []);

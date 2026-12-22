@@ -56,7 +56,7 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
     const kay = { value: new THREE.Vector2() }, isl = { value: islak }; mat.userData.kay = kay.value; mat.userData.islak = isl;
     const i2 = ikinci ? set(ikinci.ad) : null, m2 = ikinci ? ikinci.m || DOKU[ikinci.ad].m[0] : 1, uc = esle === "uc" || esle === "ucDunya", dunya = esle !== "uc" && esle !== "uv";
     const oran = { value: ikinci?.oran ?? .5 }; mat.userData.oran = oran;      // maske "yol": oran = yolun yarı eni (metre)
-    mat.customProgramCacheKey = () => ["pbr", esle, m.toFixed(3), karistir ? 1 : 0, islak ? 1 : 0, ikinci ? ikinci.maske + m2.toFixed(3) + (ikinci.keskin || "") + (ikinci.kod || "") + (ikinci.on || "") + (ikinci.renk || "") : "", koyu].join("|");
+    mat.customProgramCacheKey = () => ["pbr", esle, m.toFixed(3), karistir ? 1 : 0, islak ? 1 : 0, ikinci ? ikinci.maske + m2.toFixed(3) + (ikinci.keskin || "") + (ikinci.kod || "") + (ikinci.on || "") + (ikinci.renk || "") + (ikinci.duz ? "duz" : "") : "", koyu].join("|");
     mat.onBeforeCompile = sh => {
       ortakUniform(sh); sh.uniforms.uKay = kay; sh.uniforms.uIslak = isl; sh.uniforms.uOran = oran;
       if (ikinci?.uniform) Object.assign(sh.uniforms, ikinci.uniform); if (i2) { sh.uniforms.uR2 = { value: i2.map }; sh.uniforms.uN2 = { value: i2.normalMap }; sh.uniforms.uA2 = { value: i2.orm }; }
@@ -88,17 +88,17 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
           return y; }
         Yuzey _yuz; vec3 _yN; float _su = 0.;
         vec3 _donN( vec3 n, vec3 t, vec3 b, vec3 g ){ return normalize( t * n.x + b * n.y + g * n.z ); }`);
-      const duzlem = (r, n, a, b, ks) => uc ? `{ vec3 w = pow( abs( vUcN ), vec3( 5. ) ); w /= w.x + w.y + w.z; vec3 p = vUcP / ${b.toFixed(4)}; vec3 sg = sign( vUcN );
+      const duzlem = (r, n, a, b, ks, duz) => uc && !duz ? `{ vec3 w = pow( abs( vUcN ), vec3( 5. ) ); w /= w.x + w.y + w.z; vec3 p = vUcP / ${b.toFixed(4)}; vec3 sg = sign( vUcN );
           Yuzey A = _ornek( ${r}, ${n}, ${a}, vec2( p.z * sg.x, p.y ), 0. ), B = _ornek( ${r}, ${n}, ${a}, vec2( p.x, - p.z * sg.y ), 0. ), Cc = _ornek( ${r}, ${n}, ${a}, vec2( - p.x * sg.z, p.y ), 0. );
           _y.r = A.r * w.x + B.r * w.y + Cc.r * w.z; _y.a = A.a * w.x + B.a * w.y + Cc.a * w.z;
           vec3 nn = normalize( vUcN ); vec3 nx = vec3( 0., A.n.y, A.n.x * sg.x ) * w.x, ny = vec3( B.n.x, 0., - B.n.y * sg.y ) * w.y, nz = vec3( - Cc.n.x * sg.z, Cc.n.y, 0. ) * w.z;
           vec3 o = nn * ( A.n.z * w.x + B.n.z * w.y + Cc.n.z * w.z ) + ( nx + ny + nz ) * NS; _y.n = normalize( vUcX * o.x + vUcY * o.y + vUcZ * o.z ); }`
-        : esle === "zemin" ? `{ _y = _ornek( ${r}, ${n}, ${a}, ( vUcW.xz + uKay ) * vec2( 1., - 1. ) / ${b.toFixed(4)}, ${ks} ); vec3 o = _y.n; o.xy *= NS; vec3 g = normalize( vNormal ); vec3 t = normalize( viewMatrix[ 0 ].xyz - g * dot( viewMatrix[ 0 ].xyz, g ) ); _y.n = _donN( o, t, cross( g, t ), g ); }`
+        : esle === "zemin" || duz ? `{ _y = _ornek( ${r}, ${n}, ${a}, ( vUcW.xz + uKay ) * vec2( 1., - 1. ) / ${b.toFixed(4)}, ${ks} ); vec3 o = _y.n; o.xy *= NS; vec3 g = normalize( vNormal ); vec3 t = normalize( viewMatrix[ 0 ].xyz - g * dot( viewMatrix[ 0 ].xyz, g ) ); _y.n = _donN( o, t, cross( g, t ), g ); }`
         : `{ _y = _ornek( ${r}, ${n}, ${a}, vMapUv${b === 1 ? "" : " * " + (m / b).toFixed(4)}, ${ks} ); vec3 o = _y.n; o.xy *= NS; vec3 dp1 = dFdx( - vViewPosition ), dp2 = dFdy( - vViewPosition ); vec2 d1 = dFdx( vMapUv ), d2 = dFdy( vMapUv ); vec3 g = normalize( vNormal ), q0 = cross( dp2, g ), q1 = cross( g, dp1 ), T = q0 * d1.x + q1 * d2.x, Bb = q0 * d1.y + q1 * d2.y; float im = inversesqrt( max( max( dot( T, T ), dot( Bb, Bb ) ), 1e-12 ) ); _y.n = _donN( o, T * im, Bb * im, g ); }`;
-      const NS = "float( " + normal.toFixed(3) + " )", kod = (r, n, a, b, ks) => duzlem(r, n, a, b, ks).replaceAll("NS", NS);
+      const NS = "float( " + normal.toFixed(3) + " )", kod = (r, n, a, b, ks, duz) => duzlem(r, n, a, b, ks, duz).replaceAll("NS", NS);      // ikinci.duz: ikinci katman üstten tek düzlemle döşenir (düz zeminlerde üç kat ucuz)
       f = f.replace("#include <map_fragment>", `
         { Yuzey _y; ${kod("map", "normalMap", "roughnessMap", esle === "uv" ? 1 : m, "1.")} _yuz = _y; }
-        ${i2 ? `{ Yuzey _y; ${kod("uR2", "uN2", "uA2", m2, "1.")} float k;
+        ${i2 ? `{ Yuzey _y; ${kod("uR2", "uN2", "uA2", m2, "1.", ikinci.duz)} float k;
           ${ikinci.maske === "ust" ? `k = smoothstep( 1. - uOran - .18, 1. - uOran + .18, normalize( ${uc && !dunya ? "vUcN" : "vUcN"} ).y + ( _yuz.a.r - .7 ) * .5 + ( _gur3( vUcW.xz * .9 ) - .5 ) * .35 );`
             : ikinci.maske === "yol" ? "k = 1. - smoothstep( uOran - .5, uOran + .5, abs( vUcW.x ) + ( _gur3( ( vUcW.xz + uKay ) * .8 ) - .5 ) * 1.7 + ( _yuz.r.g - _y.r.g ) * 1.2 );"
             : ikinci.maske === "kod" ? `k = clamp( ${ikinci.kod}, 0., 1. );`
@@ -221,7 +221,7 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
   function pisir(kaynak, { golge = true, hazir } = {}) {
     const son = new THREE.Group(); son.name = "pisik"; const bek = []; kaynak.traverse(n => { if (n.userData.soz) bek.push(n.userData.soz); });
     const yap = () => {
-      kaynak.position.set(0, 0, 0); kaynak.updateMatrixWorld(true); const K = new Map(); const gez = n => { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh && !n.isInstancedMesh) { const M = [].concat(n.material), gr = Array.isArray(n.material) ? n.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }]; for (const q of gr) { const m = M[q.materialIndex]; if (!m) continue; const gol = golge && n.castShadow, k = m.uuid + "|" + gol + n.receiveShadow + "|" + ["uv", "uv1", "color", "tangent"].filter(a => n.geometry.attributes[a]).join(); let e = K.get(k); if (!e) K.set(k, e = { m, gol, al: n.receiveShadow, L: [] }); e.L.push({ geo: n.geometry, m4: n.matrixWorld.clone(), bas: q.start, say: q.count }); } } for (const c of n.children) gez(c); }; gez(kaynak);
+      kaynak.position.set(0, 0, 0); kaynak.updateMatrixWorld(true); const K = new Map(); const gez = n => { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh && !n.isInstancedMesh) { const M = [].concat(n.material), gr = Array.isArray(n.material) ? n.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }]; for (const q of gr) { const m = M[q.materialIndex]; if (!m) continue; const gol = golge && n.castShadow, k = m.id + "|" + gol + n.receiveShadow + "|" + ["uv", "uv1", "color", "tangent"].filter(a => n.geometry.attributes[a]).join(); let e = K.get(k); if (!e) K.set(k, e = { m, gol, al: n.receiveShadow, L: [] }); e.L.push({ geo: n.geometry, m4: n.matrixWorld.clone(), bas: q.start, say: q.count }); } } for (const c of n.children) gez(c); }; gez(kaynak);
       for (const e of K.values()) { const m = new THREE.Mesh(birlestir(e.L), e.m); m.castShadow = e.gol; m.receiveShadow = e.al; m.matrixAutoUpdate = false; son.add(m); } son.userData.hazir = true; hazir?.(son);
     };
     if (bek.length) gizliVeri(son, "soz", izle(Promise.allSettled(bek).then(yap), "pişirme")); else yap(); return son;
@@ -238,7 +238,7 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
     const _m = new THREE.Matrix4(), _t = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _k = new THREE.Vector3(), _r = new THREE.Color();
     const doldur = v => {
       const ank = ad + "|" + (prc || "") + "|" + (teker ? 1 : 0); let G = onbel.get(ank);
-      if (!G) { const L = parcalar(v, undefined, prc); if (!L.length) { console.warn("parça yok", ad, prc); return; } G = []; const enb = Math.max(...L.map(p => p.kat)); for (let k = 0; k <= enb; k++) { const K = new Map(); for (const p of L) { if (p.kat !== k) continue; const a = p.mat.uuid + "|" + ["uv", "color"].filter(q => p.geo.attributes[q]).join(); (K.get(a) || K.set(a, []).get(a)).push(p); if (teker && /^t[0-3]$/.test(p.ad)) p.teker = [v.D.parca[p.ad].m[1], v.D.parca[p.ad].m[2]]; } G.push([...K.values()].map(q => ({ mat: q[0].mat, geo: q.length === 1 && !teker ? q[0].geo : birlestir(q, !!teker) }))); } onbel.set(ank, G); }
+      if (!G) { const L = parcalar(v, undefined, prc); if (!L.length) { console.warn("parça yok", ad, prc); return; } G = []; const enb = Math.max(...L.map(p => p.kat)); for (let k = 0; k <= enb; k++) { const K = new Map(); for (const p of L) { if (p.kat !== k) continue; const a = p.mat.id + "|" + ["uv", "color"].filter(q => p.geo.attributes[q]).join(); (K.get(a) || K.set(a, []).get(a)).push(p); if (teker && /^t[0-3]$/.test(p.ad)) p.teker = [v.D.parca[p.ad].m[1], v.D.parca[p.ad].m[2]]; } G.push([...K.values()].map(q => ({ mat: q[0].mat, geo: q.length === 1 && !teker ? q[0].geo : birlestir(q, !!teker) }))); } onbel.set(ank, G); }
       const mk = new Map(); kat = G.map((L, k) => ({ ag: L.map(p => { let m = mk.get(p.mat); if (!m) { m = malz ? malz(p.mat) || p.mat : p.mat; if (teker) m = tekerli(m, teker); mk.set(p.mat, m); } const i = new THREE.InstancedMesh(p.geo, m, n); i.count = 0; i.frustumCulled = false; i.castShadow = golge && k < golgeKat && !golgesiz?.test(p.mat.name); i.receiveShadow = golgeAl; i.instanceMatrix.setUsage(THREE.DynamicDrawUsage); if (m.userData.boyali) { i.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3).fill(1), 3); i.instanceColor.setUsage(THREE.DynamicDrawUsage); } g.add(i); return i; }), n: 0 }));
       { const b = new THREE.Box3(); for (const p of G[0]) { p.geo.computeBoundingBox(); b.union(p.geo.boundingBox); } yar = Math.hypot(Math.max(-b.min.x, b.max.x), Math.max(-b.min.z, b.max.z)); boyY = b.max.y - Math.min(0, b.min.y); }
       kirli = true; g.userData.hazir = true;

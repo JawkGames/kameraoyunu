@@ -42,7 +42,7 @@ export default function odaKur(O, V) {
     const b = await veri("assets/oda/" + ad + ".bin"), dv = new DataView(b); if (dv.getUint32(0, true) !== 0x3141444f) throw new Error("oda kaydı bozuk: " + ad);
     const hn = dv.getUint32(4, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, hn))); let o = 8 + hn;
     const K = { h: { value: harita(ad + "-h") }, y: { value: harita(ad + "-y") }, k: { value: new THREE.Vector4(H.M, H.R, H.D, H.ort * Math.PI) }, mal: new Map() }, L = son.children.filter(m => m.isMesh);
-    if (L.length !== H.L.length || L.some((m, i) => m.geometry.attributes.position.count !== H.L[i].n)) { console.warn("QA oda " + ad + " ışık kaydı eski: yeniden pişir"); return; }
+    if (L.length !== H.L.length || L.some((m, i) => m.geometry.attributes.position.count !== H.L[i].n)) { const k = L.findIndex((m, i) => m.geometry.attributes.position.count !== H.L[i]?.n); console.warn("QA oda " + ad + " ışık kaydı eski: yeniden pişir", L.length, H.L.length, k, L[k]?.material.name, L[k]?.geometry.attributes.position.count, H.L[k]?.n); return; }
     L.forEach((m, i) => { const { n, h } = H.L[i], A = new Uint8Array(n * 4), D = new Int8Array(n * 4), U = new Uint16Array(n * 2), g = m.geometry; let v = 0;
       const kose = bit => { for (; v < bit; v++) { A[v * 4] = dv.getUint8(o++); A[v * 4 + 1] = dv.getUint8(o++); A[v * 4 + 2] = dv.getUint8(o++); D[v * 4] = dv.getInt8(o++); D[v * 4 + 1] = dv.getInt8(o++); D[v * 4 + 2] = dv.getInt8(o++); } };
       for (const [bas, say] of h) { kose(bas); for (; v < bas + say; v++) { A[v * 4 + 3] = 255; U[v * 2] = dv.getUint16(o, true); U[v * 2 + 1] = dv.getUint16(o + 2, true); o += 4; } } kose(n);

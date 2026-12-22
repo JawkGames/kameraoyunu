@@ -471,6 +471,7 @@ import { hokeyKur as hokeyTakimKur } from "./hokey-masa.js";
 import { bowlingSalonKur } from "./bowling-salon.js";
 import { kentKur } from "./kent.js";
 import { salinKur } from "./salin.js";
+import { yamacKur } from "./yamac.js";
 import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
@@ -516,7 +517,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.39";
+const SURUM = "0.40";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1353,7 +1354,8 @@ sahne.updateMatrixWorld = function (zorla) {
 
 // Güneş (üç kademeli gölge), gök, ortam ışığı ve sis: atmosfer.js TEMA tablosu. Oyun değişince görüntü havası da değişir.
 const gunes = atmosfer.golge.isiklar[0], gokIsigi = atmosfer.gokIsigi;
-atmosfer.isikBagla((ad, T) => { hat.gorunum(T.g); hat.gunesYon.set(...(T.gunes.yon || [0, 1, 0])).normalize(); });
+let gorusM = 900;      // kameranın gördüğü en uzak mesafe (TEMA.ufukM: açık kent / dağ manzaraları daha uzağı görür)
+atmosfer.isikBagla((ad, T) => { gorusM = T.ufukM || 900; hat.gorunum(T.g); hat.gunesYon.set(...(T.gunes.yon || [0, 1, 0])).normalize(); });
 
 // Malzemeler: tek "plastik" ve tek "kumaş" malzeme, renkler köşe rengiyle gelir (az çizim çağrısı)
 const kumasBump = dokuYap(64, 64, (c, w, h) => {
@@ -3721,6 +3723,7 @@ let altPx = 0;      // alttaki banner reklamın yüksekliği: oyun sahnesi bunun
 const ciz2 = new THREE.Vector2();
 const vp4 = new THREE.Vector4();
 function kameraCiz(k, oyuncu = aktif?.ikiKisi ? (aktif.fpsOyuncu?.() ?? -1) : 0) {
+  if (k.far !== gorusM) { k.far = gorusM; k.updateProjectionMatrix(); }
   V.guncelle(k); atmosfer.izle(k); ORTAK.uSaat.value = zaman; cizer.getViewport(vp4);
   aktif?.kamOnce?.(oyuncu);      // oyun bu bakışa özel görünürlüğü ayarlar (kendi gövdesini gizlemek gibi)
   // Ortak 2P kamerada tek kişiye ait kolları bütün ekranın üstüne çizme.
@@ -4201,7 +4204,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O); O.yamac = yamacKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];
