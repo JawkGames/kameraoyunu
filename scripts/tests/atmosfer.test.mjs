@@ -17,7 +17,7 @@ test("her oyunun kendi havası var; iki kişilik sürüm aynı havayı kullanır
 
 test("sis, güneş ve gök değerleri geçerli", () => {
   for (const [ad, t] of Object.entries(TEMA)) {
-    if (t.gok) assert(GOK[t.gok], ad + " gök fotoğrafı"); else assert.equal(t.renkler?.length, 3, ad);
+    if (t.gok) assert(GOK[t.gok], ad + " gök fotoğrafı"); else if (t.su) assert(t.su.kayip.length === 3 && t.su.derin.length === 3 && t.su.yuzey > 0, ad + " su kipi"); else assert.equal(t.renkler?.length, 3, ad);
     assert(t.sis.yakin > 0 && t.sis.uzak > t.sis.yakin + 10, ad + " sis");
     assert(t.g.poz > 0 && t.g.poz < 4, ad + " pozlama");
     if (t.gunes?.yon) { assert.equal(t.gunes.yon.length, 3); assert(t.gunes.yon[1] > 0, ad + " güneş ufkun üstünde"); }
