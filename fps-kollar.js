@@ -1,7 +1,7 @@
 // Kamera önü kollar: taranmış kalitede iskeletli kol modeli (assets/model/kol-*.glb). Omuz-dirsek-bilek ters kinematik, parmaklar POZ tablosundan.
 // Kollar ana sahnede, dünyanın ışığı ve gölgesiyle çizilir; kendi görüş açısı vardır ve derinliği en öne sıkıştırılır (duvara girmez).
 // El çerçevesi (eskiyle aynı): grup başlangıcı bilek, -z parmak yönü, -y avuç içi; tutulan sapın geçtiği nokta EL_TUT.
-import { fpsLambaYap } from "./fps-lamba.js";
+import { fpsFenerYap } from "./fps-lamba.js";
 export const EL_TUT = [-.006, -.040, -.100];
 const ARAC_VE_OZEL = new Set(["araba", "motor", "gokart", "tank", "kepce", "denizalti", "boks", "sovalye"]);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -19,7 +19,7 @@ export const POZ = {
   topuz:   { bas: [.22, .42, .42], isaret: [.42, .72, .44], orta: [.50, .78, .48], yuzuk: [.56, .80, .48], serce: [.60, .78, .46] }
 };
 const STIL = {
-  normal: { rig: "siyah", poz: "gevsek" }, kosu: { rig: "siyah", poz: "kosu" }, bowling: { rig: "ciplak", poz: "top" }, pole: { rig: "deri", poz: "kavra" }, lamba: { rig: "ceket", poz: "kavra", sag: "gevsek" },
+  normal: { rig: "siyah", poz: "gevsek" }, kosu: { rig: "siyah", poz: "kosu" }, bowling: { rig: "ciplak", poz: "top" }, pole: { rig: "deri", poz: "kavra" }, lamba: { rig: "ceket", poz: "kavra", sag: "gevsek", fener: "elFeneri" }, fener2: { rig: "ceket", poz: "kavra", sag: "gevsek", fener: "elFeneri2", renk: 0x77808a },
   klinik: { rig: "ceket", poz: "gevsek" }, salin: { rig: "siyah", poz: "kavra" }, kurek: { rig: "siyah", poz: "kavra" }, kayak: { rig: "ceket", poz: "kavra", renk: 0x5a6a86 }, parasut: { rig: "ceket", poz: "kavra", renk: 0x8f8a80 },
   zirh: { rig: "zirh", poz: "kavra", ic: true }, hokey: { rig: "takim", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }, boks: { rig: "ceket", poz: "yumruk", renk: 0x8b9097 }
 };
@@ -29,13 +29,13 @@ const PARMAK = { bas: "thumb", isaret: "point", orta: "middle", yuzuk: "ring", s
 const TEN = { ciplak: /./, takim: /^Material$/ };      // çıplak ten: yakın planda gözenek kabartısı (ince deri dokusu)
 
 export function fpsKollarKur(O) {
-  const T = O.THREE, { sahne, V } = O, uP = { value: new T.Matrix4() }, izdusum = new T.PerspectiveCamera(52, 1, .03, 30);
+  const T = O.THREE, { sahne, V } = O, uP = { value: new T.Matrix4() }, uTv = { value: 1e4 }, izdusum = new T.PerspectiveCamera(52, 1, .03, 30);
   const v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), m1 = new T.Matrix4(), e1 = new T.Euler(), XE = new T.Vector3(1, 0, 0), ILERI = new T.Vector3(0, 0, -1);
   // Kamera önü malzemesi: kendi izdüşümü + derinliği [0, .04] dilimine sıkıştır
   function onMalzeme(m) {
     if (m.userData.onKat) return m; m.userData.onKat = true; const eski = m.onBeforeCompile, anahtar = m.customProgramCacheKey === T.Material.prototype.customProgramCacheKey ? eski.toString() : m.customProgramCacheKey();
     m.customProgramCacheKey = () => anahtar + "|on";
-    m.onBeforeCompile = function (s, r) { eski.call(this, s, r); const y = "\n gl_Position = uFpsP * mvPosition; gl_Position.z = gl_Position.z * .04 - gl_Position.w * .96;\n"; s.uniforms.uFpsP = uP; s.vertexShader = m.isShaderMaterial ? "uniform mat4 uFpsP;\n" + s.vertexShader.replace("/*ON*/", y) : s.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uFpsP;").replace("#include <project_vertex>", "#include <project_vertex>" + y); };      // özel gölgelendiricide yer: /*ON*/
+    m.onBeforeCompile = function (s, r) { eski.call(this, s, r); const y = "\n gl_Position = uFpsP * mvPosition; gl_Position.z = gl_Position.z * .04 - gl_Position.w * .96;\n"; s.uniforms.uFpsP = uP; s.uniforms.uFpsT = uTv; s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight = min( outgoingLight, vec3( uFpsT ) );\n#include <opaque_fragment>").replace("#include <common>", "#include <common>\nuniform float uFpsT;"); s.vertexShader = m.isShaderMaterial ? "uniform mat4 uFpsP;\n" + s.vertexShader.replace("/*ON*/", y) : s.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uFpsP;").replace("#include <project_vertex>", "#include <project_vertex>" + y); };      // özel gölgelendiricide yer: /*ON*/
     m.needsUpdate = true; return m;
   }
   function onKat(g) { g.traverse(n => { if (!n.isMesh && !n.isLine && !n.isSprite) return; n.frustumCulled = false; n.castShadow = false; n.receiveShadow = true; const d = m => { if (m.userData.onKat) return m; const k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; if (m.customProgramCacheKey !== T.Material.prototype.customProgramCacheKey) k.customProgramCacheKey = m.customProgramCacheKey; k.userData = { ...m.userData }; return onMalzeme(k); }; n.material = Array.isArray(n.material) ? n.material.map(d) : d(n.material); }); return g; }
@@ -88,6 +88,9 @@ export function fpsKollarKur(O) {
     R.g.userData.guncelle = () => { if (!R.hazir) return; kolKoy(R, yan, v3.set(0, 0, 0).clone(), q1.identity().clone(), durum.poz, durum.omuz, false, durum.hizali); kolKoy(R, yan === "R" ? "L" : "R", null, null, null, null, true); son = durum.poz; }; kur(); return R.g;
   }
 
+  // Kulplu feneri taşıyan sol el: kulp (yerel x) ileri bakar, ön kol soldan ve aşağıdan gelir
+  const qF = new T.Quaternion(), FENER_Q = (() => { const b = new T.Vector3(.22, 0, .97).normalize(), f = new T.Vector3(.75, .55, -.35); f.addScaledVector(b, -f.dot(b)).normalize(); const z = f.negate(), y = z.clone().cross(b); return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(b, y, z)); })();
+  function fenerAl(o, tur) { if (o.lamba?.userData.tur !== tur) { o.lamba?.removeFromParent(); o.lamba = onKat(fpsFenerYap(O, tur)); o.lamba.userData.tur = tur; o.g.add(o.lamba); } return o.lamba; }
   // ---- Kamera önü katmanı (oyuncu başına) ----
   const oyuncular = [0, 1].map(() => ({ g: new T.Group(), rig: new Map(), elde: null, lamba: null, sopa: null, d: { l: 0, r: 0, ls: 0, rs: 0 }, pz: [null, null] })); oyuncular.forEach(o => { o.g.visible = false; o.g.name = "fpsKollar"; sahne.add(o.g); });
   // Denge sopası: eklemli alüminyum boru, tutuş yerlerinde sarma bant. boy: yarı uzunluk; dunya: true → dünya katmanı (öbür cambazın elindeki uzun, ucları sarkan sopa)
@@ -104,7 +107,7 @@ export function fpsKollarKur(O) {
   function sifirla() { oyuncular.forEach(o => { o.d.l = o.d.r = o.d.ls = o.d.rs = 0; o.pz = [null, null]; }); }
   function gizle() { oyuncular.forEach(o => { o.g.visible = false; }); }
   // Oyun açılırken: kol modeli ilk karede hazır olsun
-  function onYukle(oyun) { if (!fpsKollarGerekir(oyun?.id)) return; for (const i of oyun.ikiKisi ? [0, 1] : [0]) { let q = null; try { q = oyun.fpsPoz?.(i); } catch (e) {} const ad = q?.tutus || TEMA[oyun.id.replace(/2$/, "")] || "normal", st = STIL[ad] || STIL.normal, o = oyuncular[i]; if (o.rig.has(ad)) continue; const R = rigYap(st.rig, { renk: st.renk }); R.g.visible = false; o.rig.set(ad, R); o.g.add(R.g); if (ad === "lamba" && !o.lamba) { o.lamba = onKat(fpsLambaYap(O)); o.g.add(o.lamba); } } }
+  function onYukle(oyun) { if (!fpsKollarGerekir(oyun?.id)) return; for (const i of oyun.ikiKisi ? [0, 1] : [0]) { let q = null; try { q = oyun.fpsPoz?.(i); } catch (e) {} const ad = q?.tutus || TEMA[oyun.id.replace(/2$/, "")] || "normal", st = STIL[ad] || STIL.normal, o = oyuncular[i]; if (o.rig.has(ad)) continue; const R = rigYap(st.rig, { renk: st.renk }); R.g.visible = false; o.rig.set(ad, R); o.g.add(R.g); if (st.fener) fenerAl(o, st.fener); } }
   // Çizimden hemen önce: kolları bu kameranın önüne koy. Kol yoksa false.
   function hazirla(kamera, oyun, durum, D, zaman, i, en) {
     gizle(); if (durum !== "oyun" || !fpsKollarGerekir(oyun?.id)) return false;
@@ -116,23 +119,23 @@ export function fpsKollarKur(O) {
     const yakin = en < 1.25, hareket = ad === "kosu" || !!q?.kosu, d = o.d, egil = clamp(q?.egil || 0, 0, 1);
     d.l += (clamp(-(D?.lKolX || 0), -.55, 1.2) - d.l) * .20; d.r += (clamp(-(D?.rKolX || 0), -.55, 1.2) - d.r) * .20; d.ls += (clamp(D?.lKolZ || 0, -.75, .75) - d.ls) * .18; d.rs += (clamp(D?.rKolZ || 0, -.75, .75) - d.rs) * .18;
     const faz = zaman * (hareket ? 9.7 : 2.4), sal = Math.sin(faz) * (hareket ? .034 * (1 - egil * .68) : .004), kalk = Math.cos(faz * 2) * (hareket ? .011 * (1 - egil * .66) : .003), sopaEgi = clamp(q?.egim || 0, -.49, .49), gen = clamp(en * .165, .115, .27);
-    const lam = ad === "lamba", sop = ad === "pole" && !q?.dusuyor; if (lam && !o.lamba) { o.lamba = onKat(fpsLambaYap(O)); o.g.add(o.lamba); } if (sop && !o.sopa) { o.sopa = dengeSopasi(); o.g.add(o.sopa); } if (o.lamba) o.lamba.visible = lam; if (o.sopa) o.sopa.visible = sop;
+    const lam = st.fener, sop = ad === "pole" && !q?.dusuyor; if (lam) fenerAl(o, lam); if (sop && !o.sopa) { o.sopa = dengeSopasi(); o.g.add(o.sopa); } if (o.lamba) o.lamba.visible = !!lam; if (o.sopa) o.sopa.visible = sop;
     if (sop) { o.sopa.position.set(0, -.235, -.602); o.sopa.rotation.z = sopaEgi; o.sopa.scale.x = clamp(en * .86, .63, 1); }
     for (let j = 0; j < 2; j++) {
       const yon = j ? 1 : -1, yuk = j ? d.r : d.l, yan = j ? d.rs : d.ls, p = q?.poz?.[j], K = v2.set(yon * (gen + yan * .022) - yon * .04 * egil, -.250 + yuk * .071 + kalk + yon * sal * .7 + .042 * egil, -.430 - yuk * .056 + yon * sal * 1.4 - .027 * egil).clone();
       e1.set(.30 + yuk * .43 + yon * sal * (hareket ? 4.2 : 5) + egil * .14, yon * (hareket ? .34 : yakin ? .14 : .20), (hareket ? -yon * 1.28 : 0) - yon * (.105 + yan * .12));
       if (hareket) {      // depar koşusu: yumruk önde göğüs hizasına çıkar, geride kadrajdan iner; eğilince eller alçalır, zıplayınca öne uzanır
         const f = zaman * 9.7 + (j ? Math.PI : 0), u = Math.sin(f), on = Math.max(0, u), b = 1 - egil * .55; K.set(yon * (gen * .92 - .075 * on * b), -.205 + .105 * u * b + .012 * Math.cos(f * 2) + yuk * .05 - .02 * egil, -.405 - .085 * u * b); e1.set(.42 + .62 * u * b, yon * (.30 + .30 * on), -yon * (1.18 - .22 * on)); }
-      if (lam && j === 0) { K.set(-gen * 1.06, -.075 + sal, -.47); e1.set(.12, -.26, .20); }
+      if (lam && j === 0) K.set(-gen * (yakin ? 1.16 : 1.02), (yakin ? -.205 : -.215) + sal, yakin ? -.47 : -.40);
       else if (sop) { const x = yon * .216 * o.sopa.scale.x; e1.set(.14, yon * .08, sopaEgi - yon * .19); q1.setFromEuler(e1); K.set(x * Math.cos(sopaEgi), o.sopa.position.y + x * Math.sin(sopaEgi), o.sopa.position.z).sub(v3.set(EL_TUT[0] * yon, EL_TUT[1], EL_TUT[2]).applyQuaternion(q1)); }
       else if (ad === "pole") { K.set(yon * gen * 1.18, -.19 + yon * sal, -.46); e1.set(.57, yon * -.28, -yon * .49); }
       else if (ad === "salin" && !hareket) { K.y += .12 + yuk * .06; e1.x += .18 + yuk * .31; }
       if (p?.konum) K.fromArray(p.konum); if (p?.donus) e1.set(...p.donus);
-      const Q = q1.setFromEuler(e1).clone(), hp = POZ[p?.parmak || (j && st.sag) || st.poz]; o.pz[j] = o.pz[j] ? pozKaris(o.pz[j], hp, .25) : hp;
-      kolKoy(R, j ? "R" : "L", K, Q, o.pz[j], v3.set(yon * (yakin ? .13 : .19), -.34, .06).clone(), !!p?.gizle);
-      if (lam && j === 0) { const t = v3.set(-EL_TUT[0], EL_TUT[1], EL_TUT[2]).applyQuaternion(Q).add(K); o.lamba.position.copy(t); o.lamba.rotation.set(.03 * Math.sin(zaman * 3.2), -.29 + (p?.donus ? p.donus[1] + .30 : 0), .05 * Math.sin(zaman * 2.9)); o.lamba.scale.setScalar(yakin ? .86 : 1); o.lamba.userData.salla?.(zaman); }
+      const fen = lam && j === 0, Q = fen ? qF.setFromEuler(e1.set(q?.fener?.[1] || 0, q?.fener?.[0] || 0, .03 * Math.sin(zaman * 1.7), "YXZ")).clone().multiply(FENER_Q) : q1.setFromEuler(e1).clone(), hp = POZ[p?.parmak || (j && st.sag) || st.poz]; e1.order = "XYZ"; o.pz[j] = o.pz[j] ? pozKaris(o.pz[j], hp, .25) : hp;
+      kolKoy(R, j ? "R" : "L", K, Q, o.pz[j], fen ? v3.set(-.66, -.50, -.02).clone() : v3.set(yon * (yakin ? .13 : .19), -.34, .06).clone(), !!p?.gizle, fen);
+      if (fen) { o.lamba.position.copy(v3.set(-EL_TUT[0], EL_TUT[1], EL_TUT[2]).applyQuaternion(Q).add(K)); o.lamba.quaternion.copy(qF); o.lamba.userData.isik?.(q?.isik ?? 1); }
     }
     return true;
   }
-  return { hazirla, onYukle, gizle, sifirla, elYap, onKat, onMalzeme, rigYap, kolKoy, izdusum, dengeSopasi };
+  return { hazirla, onYukle, gizle, sifirla, elYap, onKat, onMalzeme, rigYap, kolKoy, izdusum, dengeSopasi, set tavan(k) { uTv.value = k || 1e4; } };      // tavan: karanlık oyunda eldeki nesnenin en yüksek parlaklığı (kenarda yanan pikseller olmasın)
 }

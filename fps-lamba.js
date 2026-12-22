@@ -1,8 +1,12 @@
-// Elde taşınan gaz lambası: taranmış model (assets/model/gaz-lambasi.glb) + titreyen alev. Başlangıç noktası kulpun tepesi (elin tuttuğu yer).
-export function fpsLambaYap(O) {
-  const T = O.THREE, g = new T.Group(), b = O.V.kopya("gaz-lambasi", { golge: false, malz: m => { if (/glass|cam/i.test(m.name)) { m.transparent = true; m.opacity = .28; m.depthWrite = false; m.roughness = .08; } return m; } });
-  g.add(b); const alev = alevYap(O, .052, 1.0); alev.position.set(0, -.213, 0); g.add(alev);
-  g.userData.salla = t => { alev.userData.guncelle(t); }; g.userData.alev = alev; return g;
+// Elde taşınan fener. Başlangıç noktası elin kavradığı yer; ışık −z'ye (kameranın baktığı yöne) çıkar.
+//   "elFeneri": üstten kulplu projektör (Karanlık Labirent), "elFeneri2": cep feneri (Hastane)
+const FENER = { elFeneri: { kay: [0, -.079, .006], cam: [0, .004, .118], r: .062 }, elFeneri2: { kay: [0, 0, .030], cam: [0, 0, .112], r: .021 } };
+export function fpsFenerYap(O, tur = "elFeneri") {
+  const T = O.THREE, F = FENER[tur], g = new T.Group(), ic = new T.Group(), b = O.V.kopya(tur, { golge: false, malz: m => { if (/glass/i.test(m.name)) { m = m.clone(); m.transparent = true; m.opacity = .22; m.depthWrite = false; m.roughness = .08; } return m; } });
+  ic.rotation.y = Math.PI; b.position.set(...F.kay); ic.add(b); g.add(ic);
+  // Yanan ampulün camdaki parlaklığı: fener öne baktığı için yalnız kenarından görünür
+  const cam = new T.Mesh(new T.CircleGeometry(F.r, 24), new T.MeshBasicMaterial({ color: new T.Color(6, 5.2, 4), toneMapped: false, fog: false })); cam.position.set(F.kay[0] + F.cam[0], F.kay[1] + F.cam[1], F.kay[2] + F.cam[2]); ic.add(cam);
+  g.userData.isik = k => { cam.material.color.setRGB(6 * k, 5.2 * k, 4 * k); }; return g;
 }
 // Tek alev: kameraya dönük dörtgen, gölgelendiricide yükselen gürültüyle titrer (doğrusal HDR, ışık taşmasıyla parlar)
 export function alevYap(O, boy = .1, guc = 1, { en = .55, renk = [1, .52, .16], dal = 0 } = {}) {

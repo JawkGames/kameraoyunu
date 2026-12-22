@@ -32,8 +32,9 @@ for i, q in enumerate(H["mesh"]):
     if q["saydam"]: continue
     V = f32(q["pos"], q["n"] * 3).reshape(-1, 3); F = u32(q["ix"], q["ni"]).reshape(-1, 3); uv = f32(q["uv"], q["n"] * 2).reshape(-1, 2) if q["uv"] >= 0 else None; o = ag(f"m{i}", V, F, uv); r = [c * (.55 if q["metal"] > .5 else 1) for c in q["renk"]]; o.data.materials.append(malz(f"m{i}", r, q["doku"], q["isi"], q["isiD"]))
 for i, s in enumerate(H["isik"]):
-    tur = {"nokta": "POINT", "spot": "SPOT", "alan": "AREA"}[s["tur"]]; l = bpy.data.lights.new(f"i{i}", tur); l.color = s["r"]; o = bpy.data.objects.new(f"i{i}", l); S.collection.objects.link(o); o.location = s["y"]
-    if tur == "AREA": l.energy = s["I"] * math.pi * s["boy"] ** 2; l.size = s["boy"]
+    tur = {"nokta": "POINT", "spot": "SPOT", "alan": "AREA", "gunes": "SUN"}[s["tur"]]; l = bpy.data.lights.new(f"i{i}", tur); l.color = s["r"]; o = bpy.data.objects.new(f"i{i}", l); S.collection.objects.link(o); o.location = s["y"]
+    if tur == "SUN": l.energy = s["I"]; l.angle = s.get("boy", .01)      # gunes: y ışığın geldiği yön (uzak nokta), h hedef; I: dik yüzeyde aydınlanma, boy: açısal çap (radyan)
+    elif tur == "AREA": l.energy = s["I"] * math.pi * s["boy"] ** 2; l.size = s["boy"]
     else: l.energy = s["I"] * 4 * math.pi; l.shadow_soft_size = s.get("boy", .05)
     if tur == "SPOT": l.spot_size = math.radians(min(178, 2 * s["aci"])); l.spot_blend = s.get("yum", .4)
     if "h" in s: import mathutils; o.rotation_mode = "QUATERNION"; o.rotation_quaternion = (mathutils.Vector(s["h"]) - mathutils.Vector(s["y"])).to_track_quat("-Z", "Y")

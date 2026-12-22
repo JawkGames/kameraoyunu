@@ -115,13 +115,27 @@ async function dokuDoldur(doc) {
     for (let l = P.length - 2; l >= 0; l--) { const a = P[l], b = P[l + 1]; for (let i = 0; i < a.h; i++) for (let j = 0; j < a.w; j++) { const o = (i * a.w + j) * 4, g = a.d[o + 3]; if (g >= 1) continue; const q = (Math.min(b.h - 1, i >> 1) * b.w + Math.min(b.w - 1, j >> 1)) * 4; for (let c = 0; c < 3; c++) a.d[o + c] = a.d[o + c] * g + b.d[q + c] * (1 - g); a.d[o + 3] = 1; } }
     const C = Buffer.alloc(W * H * 3); for (let i = 0; i < W * H; i++) for (let j = 0; j < 3; j++) C[i * 3 + j] = Math.max(0, Math.min(255, Math.round(P[0].d[i * 4 + j]))); t.setImage(new Uint8Array(await sharp(C, { raw: { width: W, height: H, channels: 3 } }).png().toBuffer())).setMimeType("image/png"); }
 }
+// uzat: [[kemik adı kalıbı, boyuna, enine], ...] → iskeletli modelin oranlarını değiştirir (uzun kol, ince gövde). Kemik ekseni ilk çocuğunun yönüdür; yeni duruş yeni dinlenme duruşu olur.
+function uzat(doc, L) {
+  const kok = doc.getRoot(), sh = kok.getDefaultScene() || kok.listScenes()[0], KT = new Map(), v = new T.Vector3(), e = [];
+  const gez = (n, W, W2, ust) => {      // W: eski dünya, W2: yeni dünya; ust: üst kemiğin uzatma matrisi
+    const t = new T.Vector3(...n.getTranslation()), q = new T.Quaternion(...n.getRotation()), o = new T.Vector3(...n.getScale()), M = W.clone().multiply(new T.Matrix4().compose(t, q, o)); if (ust) t.applyMatrix4(ust); const M2 = W2.clone().multiply(new T.Matrix4().compose(t, q, o));
+    const k = L.find(x => x[0].test(n.getName())); let S = null; if (k) { const c = n.listChildren().map(c => new T.Vector3(...c.getTranslation())).sort((a, b) => b.length() - a.length())[0], a = c && c.length() > 1e-5 ? c.clone().normalize() : new T.Vector3(0, 0, -1), I = new T.Matrix4(), E = [a.x * a.x, a.x * a.y, a.x * a.z, a.y * a.y, a.y * a.z, a.z * a.z], en = k[2] ?? 1, f = k[1] - en; S = new T.Matrix4().set(en + f * E[0], f * E[1], f * E[2], 0, f * E[1], en + f * E[3], f * E[4], 0, f * E[2], f * E[4], en + f * E[5], 0, 0, 0, 0, 1); }
+    KT.set(n, { M2, S }); n.setTranslation(t.toArray()); for (const c of n.listChildren()) gez(c, M, M2, S && k[3] !== 0 ? S : null); };
+  for (const n of sh.listChildren()) gez(n, new T.Matrix4(), new T.Matrix4(), null);
+  const bitti = new Set(); for (const n of kok.listNodes()) { const sk = n.getSkin(), m = n.getMesh(); if (!sk || !m) continue; const J = sk.listJoints(), ib = sk.getInverseBindMatrices(), B = J.map((j, i) => { ib.getElement(i, e); const b = new T.Matrix4().fromArray(e), k = KT.get(j); if (k.S) b.premultiply(k.S); return b.premultiply(k.M2); }), Bn = B.map(b => new T.Matrix3().getNormalMatrix(b));
+    for (const p of m.listPrimitives()) { if (bitti.has(p)) continue; bitti.add(p); const P = p.getAttribute("POSITION"), N = p.getAttribute("NORMAL"), JI = p.getAttribute("JOINTS_0"), WE = p.getAttribute("WEIGHTS_0"), a = [], w = [], y = new Float32Array(P.getCount() * 3), z = new Float32Array(P.getCount() * 3), o = new T.Vector3(), nn = new T.Vector3(), g = new T.Vector3();
+      for (let i = 0; i < P.getCount(); i++) { JI.getElement(i, a); WE.getElement(i, w); P.getElement(i, e); v.fromArray(e); N?.getElement(i, e); g.fromArray(e); o.set(0, 0, 0); nn.set(0, 0, 0); const top = w.reduce((x, k) => x + k, 0) || 1; for (let j = 0; j < 4; j++) if (w[j] > 0) { const k = w[j] / top; o.addScaledVector(new T.Vector3().copy(v).applyMatrix4(B[a[j]]), k); nn.addScaledVector(new T.Vector3().copy(g).applyMatrix3(Bn[a[j]]).normalize(), k); } o.toArray(y, i * 3); nn.normalize().toArray(z, i * 3); }
+      const bf = kok.listBuffers()[0], at = ar => doc.createAccessor().setType("VEC3").setArray(ar).setBuffer(bf); p.setAttribute("POSITION", at(y)); if (N) p.setAttribute("NORMAL", at(z)); }
+    const Y = new Float32Array(J.length * 16); J.forEach((j, i) => KT.get(j).M2.clone().invert().toArray(Y, i * 16)); sk.setInverseBindMatrices(doc.createAccessor().setType("MAT4").setArray(Y).setBuffer(kok.listBuffers()[0])); }
+}
 async function yap(ad) {
   const a = TARIF[ad]; if (!a) throw new Error("tarif yok: " + ad); kaynakAl.coz = a.coz; kaynakAl.lisans = a.lisansKay; const { doc, lisans } = await kaynakAl(a.kay), kok = doc.getRoot(); doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
   const once = tri(doc); await doc.transform(dequantize(), metalRough());
   for (const m of kok.listMaterials()) if (!a.isiksiz && m.getExtension("KHR_materials_unlit")) { m.setExtension("KHR_materials_unlit", null); m.setMetallicFactor(0); if (m.getRoughnessFactor() >= .9) m.setRoughnessFactor(.82); }
   if (!a.isiksiz) for (const e of kok.listExtensionsUsed()) if (e.extensionName === "KHR_materials_unlit") e.dispose();      // tarama ışıksız kaydedilmiş: oyunun ışığını alsın
   if (a.spekSil) for (const m of kok.listMaterials()) { m.setExtension("KHR_materials_specular", null); m.setExtension("KHR_materials_ior", null); m.setEmissiveTexture(null).setEmissiveFactor([0, 0, 0]); }      // parlaklık-yansıma kaynaklı malzeme: sıradan yalıtkan yüzey (fiziksel ek yok, ucuz)
-  a.once?.(doc, T); if (a.poz) pozla(doc, a.poz); if (a.renkTopla) { renkTopla(doc); a.renkKose = 1; }
+  a.once?.(doc, T); if (a.uzat) uzat(doc, a.uzat); if (a.poz) pozla(doc, a.poz); if (a.renkTopla) { renkTopla(doc); a.renkKose = 1; }
   const animSil = x => { x.listChannels().forEach(c => c.dispose()); x.listSamplers().forEach(q => q.dispose()); x.dispose(); };      // örnekleyiciler de gider, yoksa verileri dosyada kalır
   if (!a.anim) for (const x of kok.listAnimations()) animSil(x);
   let bilgi = null; if (!a.iskelet) bilgi = parcala(doc, a); else for (const n of kok.listNodes()) if (n.getMesh() && a.sil?.test(n.getName())) n.dispose();

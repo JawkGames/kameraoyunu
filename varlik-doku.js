@@ -77,5 +77,19 @@ export const DOKU = {
   "cephe7": { m: [20, 20], e: 0 },
   "cephe8": { m: [12, 12], e: 1 },
   "ip": { m: [0.25, 0.25], e: 0 },
-  "cakilGri": { m: [2.0, 2.0], e: 0 }
+  "cakilGri": { m: [2.0, 2.0], e: 0 },
+  "duvarSiva": { m: [1.85, 1.85], e: 0 },
+  "duvarBeton": { m: [2.16, 2.16], e: 0 },
+  "boyaYesil": { m: [2.0, 2.0], e: 0 },
+  "tavanBeton": { m: [3.0, 3.0], e: 0 },
+  "zeminBeton": { m: [5.0, 5.0], e: 0 },
+  "karoBeyaz": { m: [1.27, 1.27], e: 0 },
+  "karoSiyah": { m: [2.0, 2.0], e: 0 },
+  "tuglaKirik": { m: [1.8, 1.8], e: 0 },
+  "molozIri": { m: [2.0, 2.0], e: 0 },
+  "betonDemir": { m: [2.0, 2.0], e: 0 },
+  "sivaCatlak": { m: [1.0, 1.0], e: 0 },
+  "sivaYama": { m: [1.8, 1.8], e: 0 },
+  "tavanPanel": { m: [1.2, 1.2], e: 1 },
+  "izgaraPas": { m: [0.5, 0.5], e: 0 }
 };

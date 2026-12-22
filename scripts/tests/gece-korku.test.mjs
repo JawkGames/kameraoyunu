@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import oyunlar, { korkuPlan,korkuDurum,korkuAdim,yolBul } from '../../gece-korku.js';
+import { korkuPlan,korkuDurum,korkuAdim,yolBul } from '../../gece-korku.js';
+import oyunlar from '../../korku-oyun.js';
 
 const perm=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
 function simulasyon(p,s,son) {
@@ -75,8 +76,15 @@ test('duvar kapalıdır, süre biter ve 2P eşleri ayrı nesnelerdir',()=>{
   assert(Math.round(s.z/2.65)===plan.giris[1]);
   s.sure=.01;korkuAdim(plan,s,1/60,0,0);
   assert.equal(s.son,'sure');
-  const A=oyunlar({t:s=>s,PZ:{duz:{},bacSag:{},direL:{}}}),B=oyunlar({t:s=>s,PZ:{duz:{},bacSag:{},direL:{}}});
+  const O={t:s=>s,THREE:{Vector3:class{}},PZ:{duz:{},bacSag:{},direL:{}}}, A=oyunlar(O),B=oyunlar(O);
   assert.deepEqual(A.map(x=>x.ikiKisi),[true,false,true]);
   assert.deepEqual(A.map(x=>x.esi),['karanliklabirent',undefined,'terkedilmishastane']);
   assert.notStrictEqual(A[0],B[0]);
+});
+
+test('eşya gözcünün yolunu kapatır ama hedefe ulaşmasını engellemez',()=>{
+  const p=korkuPlan(true); p.engel=[{x:2*2.65,z:5.5*2.65,w:1,d:.4}];      // arşivdeki masa
+  const s=korkuDurum(p); s.av.uyan=0; s.gurultu=1; Object.assign(s,{x:2*2.65,z:5*2.65}); Object.assign(s.av,{x:2*2.65,z:6*2.65});
+  let enYakin=9; for(let i=0;i<600&&s.can===3;i++){s.gurultu=1;korkuAdim(p,s,1/60,0,0); const e=p.engel[0]; if(s.can===3)enYakin=Math.min(enYakin,Math.max(Math.abs(s.av.x-e.x)-e.w,Math.abs(s.av.z-e.z)-e.d));}
+  assert(s.can<3); assert(enYakin>0,'gözcü masanın içinden geçti');
 });

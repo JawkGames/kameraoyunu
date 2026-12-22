@@ -32,6 +32,10 @@ TABLO = {
   "cephe1": ("acg", "Facade018B", 1024, 12), "cephe2": ("acg", "Facade019A", 1024, 12), "cephe3": ("acg", "Facade021B", 1024, 20), "cephe4": ("acg", "Facade022C", 1024, 20), "cephe5": ("acg", "Facade023C", 1024, 20), "cephe6": ("acg", "Facade024B", 1024, 20), "cephe7": ("acg", "Facade006", 1024, 20), "cephe8": ("acg", "Facade020B", 1024, 12),
   "ip": ("acg", "Rope001", 512, .25),
   "cakilGri": ("ph", "gravel_floor_02", 1024),
+  # korku mekânları (labirent, hastane)
+  "duvarSiva": ("ph", "damaged_plaster", 2048), "duvarBeton": ("ph", "concrete_wall_007", 1024), "boyaYesil": ("ph", "painted_concrete", 1024), "tavanBeton": ("ph", "dirty_concrete", 1024), "zeminBeton": ("ph", "concrete_floor_damaged_01", 1024),
+  "karoBeyaz": ("ph", "long_white_tiles", 1024), "karoSiyah": ("ph", "worn_tile_floor", 1024), "tuglaKirik": ("ph", "broken_brick_wall", 1024), "molozIri": ("ph", "concrete_debris", 1024), "betonDemir": ("ph", "rebar_reinforced_concrete", 1024),
+  "sivaCatlak": ("ph", "cracked_concrete_wall", 1024), "sivaYama": ("ph", "worn_plaster_wall", 2048), "tavanPanel": ("acg", "OfficeCeiling001", 1024, 1.2), "izgaraPas": ("ph", "metal_grate_rusty", 512),
 }
 def indir(url, hedef):
     if not hedef.exists() or hedef.stat().st_size < 500: subprocess.run(["curl", "-sL", "--retry", "3", "-m", "300", "-o", str(hedef), url], check=True)
@@ -52,11 +56,16 @@ def acg(kim, px, olcu):
     def al(son):
         a = [n for n in z.namelist() if n.endswith(f"_{son}.jpg")]; return Image.open(io.BytesIO(z.read(a[0]))) if a else None
     return dict(r=al("Color"), n=al("NormalGL"), ao=al("AmbientOcclusion"), pur=al("Roughness"), met=al("Metalness"), e=al("Emission"), olcu=[olcu or 2] * 2, yazar="ambientCG", url=f"https://ambientcg.com/view?id={kim}")
+# Renk düzeltme: ad → (doygunluk, (k, y, m) çarpan)
+RENK = {"betonDemir": (.22, (1.02, .98, .90))}
+def boya(im, ad):
+    if ad not in RENK: return im
+    from PIL import ImageEnhance; d, t = RENK[ad]; r, g, b = ImageEnhance.Color(im.convert("RGB")).enhance(d).split(); return Image.merge("RGB", [c.point(lambda v, k=k: min(255, int(v * k))) for c, k in zip((r, g, b), t)])
 def tek(im, px, bos): return Image.new("L", (px, px), bos) if im is None else im.convert("L").resize((px, px), Image.LANCZOS)
 def yap(ad):
     s = TABLO[ad]; kay, kim, px = s[:3]; d = ph(kim, px) if kay == "ph" else acg(kim, px, s[3] if len(s) > 3 else None)
     if d["r"] is None or d["n"] is None: raise SystemExit(f"{ad}: harita eksik {kim}")
-    d["r"].convert("RGB").resize((px, px), Image.LANCZOS).save(CIK / f"{ad}-r.webp", quality=82, method=6)
+    boya(d["r"].convert("RGB"), ad).resize((px, px), Image.LANCZOS).save(CIK / f"{ad}-r.webp", quality=82, method=6)
     d["n"].convert("RGB").resize((px, px), Image.LANCZOS).save(CIK / f"{ad}-n.webp", quality=84, method=6)
     q = px if px <= 512 else 512 if kay == "ph" else px
     Image.merge("RGB", (tek(d["ao"], q, 255), tek(d["pur"], q, 200), tek(d["met"], q, 0))).save(CIK / f"{ad}-a.webp", quality=80, method=6)

@@ -6,7 +6,8 @@
 // Görev zinciri (GOREV): kapı → kol (uçuruma köprü) → sigorta al (gölge uyanır) → kapı → sigortayı panoya tak (kepenk açılır)
 // → vanayı çevir (buhar kesilir) → ipucu (yalnız lamba ışığında görünen işaret) → doğru kapak (yanlışlar korkutur) → anahtar → çıkış.
 // Gölge yolu labirentte arar (BFS, kapalı kapı/köprüsüz uçurum/kepenk/buhar geçilmez); lamba ışığında kalırsa çok yavaşlar.
-import { ADIMLAR, HUCRE, TAVAN, malzemeler, mekanKur, golgeYap } from "./gece-korku.js";
+import { ADIMLAR, HUCRE } from "./gece-korku.js";
+import labirentSahne from "./labirent-sahne.js";
 
 const HARITA = [
   "################",
@@ -135,214 +136,46 @@ function sembolCiz(c, tip, x, y, r) {
   if (tip !== "carpi") c.closePath();
   c.stroke();
 }
-function karalama(O, cizim, w = 256, h = 256) {
-  return O.dokuYap(w, h, (c, W, H) => { c.clearRect(0, 0, W, H); c.lineCap = "round"; c.lineJoin = "round"; cizim(c, W, H); });
-}
-
 export default function labirentKur(O) {
-  const { THREE, p, sil, birlestir } = O, T = s => O.t(s);
-  const plan = labirentPlan();
-  let grup, v, s, lambaMat, nesne = {}, murekkep = [], etk = [], korku, sonYazi = "\0", sonSol = "\0", sonKur = false, tasinan = null, salterM, anahtarM, buharP = [], kepenkG, kopruG, kapilar = {};
-  const _v = new THREE.Vector3(), _w = new THREE.Vector3();
+  const { THREE } = O, T = s => O.t(s), plan = labirentPlan();
+  let W, s, etk = [], korku, golge, sonYazi = "\0", sonSol = "\0", sonKur = false, tasinan = null;      // W: sahne (labirent-sahne.js)
+  const _v = new THREE.Vector3(), _w = new THREE.Vector3(), acik = (x, z) => acikMi(s, x, z), isikAcik = (x, z) => HARITA[z]?.[x] === "U" || acik(x, z), KM = O.korku;      // isikAcik: ışık uçurumun üstünden geçer
 
   // ---------- sahne ----------
   function kur() {
-    grup = new THREE.Group(); grup.visible = false; O.sahne.add(grup);
-    const yuz = malzemeler(O, false);
-    v = mekanKur(O, plan, yuz); grup.add(v.grup); lambaMat = yuz.lamba;
-    v.grup.traverse(o => { if (o.isAmbientLight) o.intensity = 0.03; });      // çok karanlık: yalnız lamba aydınlatır
-    v.fener.angle = 0.5; v.fener.penumbra = 0.55; v.fener.distance = 12; v.fener.decay = 1.5;
-    v.yakin.distance = 3.4;
-    const kutu = (l, c, x, y, z, w, h, d, ry = 0, rx = 0, rz = 0) => l.push(p(yuz.ince, c, x, y, z, rx, ry, rz, w, h, d));
-    const ekle = (l, m, par = grup) => { if (!l.length) return null; const a = new THREE.Mesh(birlestir(l), m); a.castShadow = a.receiveShadow = true; par.add(a); return a; };
-    const tas = (par, l, m) => { const a = new THREE.Mesh(birlestir(l), m); a.castShadow = a.receiveShadow = true; par.add(a); return a; };
-    const yerlestir = (g, n) => { g.position.set(n.x, n.y, n.z); g.rotation.y = n.ry; grup.add(g); return g; };
-    const parilti = (renk = 0xffc070) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: renk, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); m.renderOrder = 5; return m; };
-
-    // kapı: menteşe grubu döner; kol ön yüzde (oyuncunun geldiği taraf)
-    function kapiYap(ad, cell, eksenX, yon) {      // eksenX: geçiş x boyunca (kapı z'yi kapatır); yon: oyuncunun geldiği taraf (-1 / +1)
-      const { x, z } = merkez(cell), g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = eksenX ? (yon < 0 ? Math.PI / 2 : -Math.PI / 2) : (yon < 0 ? 0 : Math.PI); grup.add(g);      // yerel −z oyuncunun geldiği yöne bakar
-      // yerel: kapı yüzü yerel −z'den gelen oyuncuya bakar; menteşe yerel −x kenarında
-      const cer = []; kutu(cer, 0x3f3a33, -1.13, 1.2, 0, 0.3, 2.4, 0.2); kutu(cer, 0x3f3a33, 1.13, 1.2, 0, 0.3, 2.4, 0.2); kutu(cer, 0x3f3a33, 0, 2.43, 0, 2.3, 0.16, 0.2);
-      kutu(cer, 0x2a2723, 0, 2.66, 0, 2.6, 0.4, 0.12);
-      tas(g, cer, yuz.demir);
-      const mente = new THREE.Group(); mente.position.set(-1.0, 0, 0); g.add(mente);
-      const k = []; kutu(k, 0x5a4a39, 1.0, 1.18, 0, 1.96, 2.32, 0.07);
-      for (const y of [0.35, 1.18, 2.0]) kutu(k, 0x4a3d30, 1.0, y, -0.045, 1.9, 0.1, 0.02);
-      for (let i = 0; i < 7; i++) kutu(k, 0x63523f, 0.2 + i * 0.27, 1.18, -0.04, 0.012, 2.2, 0.012);
-      for (const y of [0.4, 2.0]) kutu(k, 0x2b2a27, 0.03, y, -0.04, 0.12, 0.16, 0.05);
-      tas(mente, k, yuz.ahsap ? new THREE.MeshStandardMaterial({ vertexColors: true, map: yuz.ahsap.map, normalMap: yuz.ahsap.normalMap, roughness: 0.92 }) : yuz.detay);
-      const kolG = new THREE.Group(); kolG.position.set(1.72, 1.08, -0.06); mente.add(kolG);
-      const kl = []; kutu(kl, 0x8a7a5c, 0, 0, -0.03, 0.06, 0.16, 0.02); kutu(kl, 0x9c8a62, -0.07, 0.03, -0.06, 0.16, 0.026, 0.026); kutu(kl, 0x2a2520, 0, -0.05, -0.04, 0.02, 0.03, 0.01);
-      tas(kolG, kl, yuz.demir);
-      const par = parilti(); kolG.add(par); par.position.set(-0.07, 0.03, -0.08);
-      kapilar[ad] = { g, mente, kolG, par, yon };
-      return kapilar[ad];
-    }
-    kapiYap("kapi1", [4, 1], true, -1);
-    kapiYap("kapi2", [14, 4], false, -1);
-    kapiYap("cikisKapi", [7, 9], true, -1);
-    {      // çıkış kapısında kilit
-      const k = kapilar.cikisKapi, kl = [];
-      kutu(kl, 0x6d5a3c, 0, 0, -0.02, 0.12, 0.16, 0.05); kutu(kl, 0x111111, 0, -0.02, -0.05, 0.02, 0.05, 0.01);
-      const kil = new THREE.Group(); kil.position.set(1.72, 1.32, -0.07); k.mente.add(kil); tas(kil, kl, yuz.demir); k.kilit = kil;
-    }
-
-    // uçurum: dipsiz karanlık, yan duvarlarda aşağı inen taş
-    for (const cx of [4, 5]) {
-      const { x, z } = merkez([cx, 3]), l = [];
-      for (const sz of [-1, 1]) kutu(l, 0x3a352d, x, -3.0, z + sz * (HUCRE / 2 - 0.06), HUCRE, 6, 0.12);
-      kutu(l, 0x050505, x, -6.1, z, HUCRE, 0.1, HUCRE);
-      ekle(l, yuz.duvar);
-    }
-    for (const kx of [3.5, 5.5]) {      // uçurumun iki ucu: kırık döşeme kenarı ve aşağı inen kaya yüzü
-      const l = [], x = kx * HUCRE + (kx < 4 ? -0.08 : 0.08);
-      kutu(l, 0x4f4a42, x, -0.25, 3 * HUCRE, 0.16, 0.5, HUCRE); kutu(l, 0x3a352d, x, -3.3, 3 * HUCRE, 0.12, 5.6, HUCRE);
-      ekle(l, yuz.demir);
-    }
-    kopruG = new THREE.Group(); kopruG.position.set(5.5 * HUCRE, 0, 3 * HUCRE); grup.add(kopruG);
-    {      // köprü: doğudan batıya uzayan çelik ızgara kızak; s.kopru 0..1 uzunluğu
-      const l = []; for (const sz of [-0.52, 0.52]) kutu(l, 0x55524a, -HUCRE, -0.06, sz, HUCRE * 2, 0.12, 0.08);
-      for (let i = 0; i < 18; i++) kutu(l, 0x6b665a, -0.14 - i * 0.29, -0.03, 0, 0.06, 0.05, 1.04);
-      for (let i = 0; i < 4; i++) kutu(l, 0x4a463e, -HUCRE, -0.05, -0.35 + i * 0.23, HUCRE * 2, 0.03, 0.03);
-      const m = tas(kopruG, l, yuz.demir); m.position.x = 0;
-      kopruG.userData.m = m;
-    }
-    // kol (köprü kolu): (6,3) kuzey duvarı
-    {
-      const n = duvarNokta([6, 3], [0, -1], 1.25), g = yerlestir(new THREE.Group(), n), l = [];
-      kutu(l, 0x4b4f4a, 0, 0, 0.04, 0.36, 0.56, 0.08); kutu(l, 0x8a7c3c, 0, 0.2, 0.09, 0.3, 0.04, 0.01); kutu(l, 0x8a7c3c, 0, -0.2, 0.09, 0.3, 0.04, 0.01);
-      tas(g, l, yuz.demir);
-      const sap = new THREE.Group(); sap.position.set(0, 0, 0.1); g.add(sap);
-      const sl = []; sl.push(p(sil(8), 0x6d6a60, 0, 0.18, 0.02, 0, 0, 0, 0.022, 0.36, 0.022)); sl.push(p(sil(10), 0x8f2a20, 0, 0.38, 0.02, 0, 0, Math.PI / 2, 0.035, 0.12, 0.035));
-      tas(sap, sl, yuz.demir); sap.rotation.x = -0.55;
-      const par = parilti(); sap.add(par); par.position.set(0, 0.38, 0.06);
-      nesne.kol = { g, sap, par };
-    }
-    // sigorta kutusu (al): (1,4) güney duvarı
-    {
-      const n = duvarNokta([1, 4], [0, 1], 1.35), g = yerlestir(new THREE.Group(), n), l = [];
-      kutu(l, 0x56605a, 0, 0, 0.06, 0.5, 0.66, 0.12); kutu(l, 0x2b302d, 0, 0, 0.125, 0.42, 0.56, 0.01);
-      for (let i = 0; i < 3; i++) kutu(l, 0x7c7a6e, -0.12 + i * 0.12, 0.12, 0.135, 0.06, 0.1, 0.02);
-      tas(g, l, yuz.demir);
-      salterM = salterYap(); salterM.position.set(0, -0.12, 0.16); salterM.rotation.z = Math.PI / 2; g.add(salterM);
-      const par = parilti(0xffd28a); g.add(par); par.position.set(0, -0.12, 0.2);
-      nesne.sigorta = { g, par };
-    }
-    // pano soketi: (9,5) kuzey duvarı, yanında kepenk
-    {
-      const n = duvarNokta([9, 5], [0, -1], 1.35), g = yerlestir(new THREE.Group(), n), l = [];
-      kutu(l, 0x56605a, 0, 0, 0.06, 0.56, 0.72, 0.12); kutu(l, 0x1b1d1c, 0, -0.12, 0.125, 0.2, 0.1, 0.01);
-      kutu(l, 0x8a2a1e, 0, 0.22, 0.13, 0.4, 0.07, 0.01);
-      tas(g, l, yuz.demir);
-      const isik = new THREE.Mesh(new THREE.SphereGeometry(0.028, 8, 6), new THREE.MeshBasicMaterial({ color: 0x551111 })); isik.position.set(0.18, 0.06, 0.13); g.add(isik);
-      const yeni = salterYap(); yeni.position.set(0, -0.12, 0.16); yeni.rotation.z = Math.PI / 2; yeni.visible = false; g.add(yeni);
-      const par = parilti(0x9fe0ff); g.add(par); par.position.set(0, -0.12, 0.2);
-      nesne.soket = { g, isik, yeni, par };
-    }
-    // kepenk: (8,5), geçiş x boyunca
-    {
-      const { x, z } = merkez([8, 5]); kepenkG = new THREE.Group(); kepenkG.position.set(x, 0, z); kepenkG.rotation.y = Math.PI / 2; grup.add(kepenkG);
-      const ray = []; for (const sx of [-1, 1]) kutu(ray, 0x3d3c37, sx * 1.22, 1.4, 0, 0.12, 2.8, 0.18); kutu(ray, 0x2d2c29, 0, 2.7, 0, 2.6, 0.3, 0.36);
-      tas(kepenkG, ray, yuz.demir);
-      const l = []; for (let i = 0; i < 18; i++) kutu(l, i % 2 ? 0x5e5b52 : 0x67645a, 0, 0.08 + i * 0.145, 0, 2.36, 0.13, 0.05);
-      kepenkG.userData.lev = tas(kepenkG, l, yuz.demir);
-    }
-    // buhar borusu: (4,7) tavanda patlak boru, vana (5,7) kuzey duvarında
-    {
-      const { x, z } = merkez([4, 7]), l = [];
-      l.push(p(sil(12), 0x4b4338, x, TAVAN - 0.25, z, 0, 0, Math.PI / 2, 0.11, HUCRE, 0.11));
-      for (const sx of [-0.9, 0.9]) l.push(p(sil(12), 0x6a5a45, x + sx, TAVAN - 0.25, z, 0, 0, Math.PI / 2, 0.14, 0.08, 0.14));
-      kutu(l, 0x2a2620, x, TAVAN - 0.36, z, 0.18, 0.06, 0.14);
-      ekle(l, yuz.demir);
-      const buharMat = new THREE.MeshBasicMaterial({ map: karalama(O, (c, W, H) => { const g = c.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, W / 2); g.addColorStop(0, "rgba(225,225,220,.55)"); g.addColorStop(1, "rgba(225,225,220,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }, 64, 64), transparent: true, depthWrite: false, opacity: 0.5 });
-      for (let i = 0; i < 26; i++) { const m = new THREE.Sprite(buharMat.clone()); m.userData = { t: i / 26, ox: (Math.random() - 0.5) * 0.4, oz: (Math.random() - 0.5) * 1.6 }; m.position.set(x, TAVAN - 0.4, z); grup.add(m); buharP.push(m); }
-      buharP.x = x; buharP.z = z;
-      const n = duvarNokta([5, 7], [0, -1], 1.3), g = yerlestir(new THREE.Group(), n), bl = [];
-      bl.push(p(sil(10), 0x55504a, 0, 0, 0.08, Math.PI / 2, 0, 0, 0.05, 0.16, 0.05));
-      tas(g, bl, yuz.demir);
-      const cark = new THREE.Group(); cark.position.set(0, 0, 0.17); g.add(cark);
-      const cl = []; cl.push(p(new THREE.TorusGeometry(0.2, 0.022, 8, 28), 0x8a2b22, 0, 0, 0));
-      for (let i = 0; i < 4; i++) cl.push(p(sil(6), 0x7a261e, 0, 0, 0, 0, 0, i * Math.PI / 4, 0.014, 0.4, 0.014));
-      cl.push(p(sil(10), 0x4a4540, 0, 0, 0, Math.PI / 2, 0, 0, 0.04, 0.05, 0.04));
-      tas(cark, cl, yuz.demir);
-      const par = parilti(0xffb080); cark.add(par); par.position.set(0.2, 0, 0.03);
-      nesne.vana = { g, cark, par };
-    }
-    // kapaklar: (1..6,10) güney duvarı; doğrusu anahtar saklar, yanlışlar korkutur
-    nesne.kapak = [];
-    for (let i = 0; i < 6; i++) {
-      const n = duvarNokta([1 + i, 10], [0, 1], 1.05), g = yerlestir(new THREE.Group(), n), l = [];
-      kutu(l, 0x3e3f3a, 0, 0, 0.02, 0.66, 0.66, 0.06); kutu(l, 0x050505, 0, 0, 0.051, 0.52, 0.52, 0.01);
-      tas(g, l, yuz.demir);
-      const mente = new THREE.Group(); mente.position.set(-0.27, 0, 0.07); g.add(mente);
-      const kl = []; kutu(kl, 0x575851, 0.27, 0, 0, 0.54, 0.54, 0.03); kutu(kl, 0x77735f, 0.47, 0, 0.025, 0.03, 0.12, 0.03);
-      tas(mente, kl, yuz.demir);
-      const sem = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.8, map: null }));
-      sem.position.set(0.27, 0, 0.017); mente.add(sem);
-      const par = parilti(); mente.add(par); par.position.set(0.47, 0, 0.05);
-      nesne.kapak.push({ g, mente, sem, par });
-    }
-    anahtarM = anahtarYap(); anahtarM.visible = false; grup.add(anahtarM);
-    // gizli mürekkep: yalnız lamba konisinde görünür (ipucu, yön oku, ilk ders)
-    function murekkepYap(n, w, h, cizim) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: karalama(O, cizim), transparent: true, opacity: 0, depthWrite: false, toneMapped: false }));
-      m.position.set(n.x, n.y, n.z); m.rotation.y = n.ry; m.renderOrder = 3; grup.add(m); murekkep.push(m); return m;
-    }
-    nesne.ipucu = murekkepYap(duvarNokta([13, 7], [1, 0], 1.55, 0.068), 1.4, 1.4, () => {});
-    murekkepYap(duvarNokta([7, 7], [0, 1], 1.5, 0.068), 1.5, 0.75, (c, W, H) => { c.strokeStyle = "rgba(200,60,40,.92)"; c.lineWidth = 12; c.beginPath(); c.moveTo(30, H / 2); c.lineTo(W - 40, H / 2); c.moveTo(W - 90, H / 2 - 50); c.lineTo(W - 40, H / 2); c.lineTo(W - 90, H / 2 + 50); c.stroke(); });
-    murekkepYap(duvarNokta([2, 1], [0, -1], 1.6, 0.068), 1.8, 0.9, (c, W, H) => { c.fillStyle = "rgba(200,70,45,.9)"; c.font = "bold 40px serif"; c.textAlign = "center"; c.fillText("IŞIK", W / 2, H * 0.38); c.fillText("GÖSTERİR", W / 2, H * 0.72); });
-    murekkepYap(duvarNokta([2, 9], [0, -1], 1.6, 0.068), 1.6, 0.8, (c, W, H) => { c.strokeStyle = "rgba(200,70,45,.85)"; c.lineWidth = 7; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(30 + i * 40, 30); c.lineTo(10 + i * 44, H - 20); c.stroke(); } });      // pençe izleri
-    // korkutma: kamera önünde fırlayan gölge (kapak ve yakalanma)
-    korku = golgeYap(O); korku.g.visible = false; grup.add(korku.g);
-    // çıkış: yeşil ışık
-    const cl = new THREE.PointLight(0x9fe6c0, 0, 5, 2); { const c = merkez(CIKIS); cl.position.set(c.x, 2.3, c.z); } grup.add(cl); nesne.cikisIsik = cl;
+    W = labirentSahne(O, { plan, HARITA, duvarNokta, sembolCiz });
+    golge = O.yaratik.golge(); golge.g.visible = false; W.g.add(golge.g);
+    korku = O.yaratik.golge({ dumanSay: 44 }); korku.g.visible = false; W.g.add(korku.g);      // korkutma: kamera önünde fırlayan gölge (kapak ve yakalanma)
   }
-  function salterYap() {
-    const g = new THREE.Group(), l = [];
-    l.push(p(sil(12), 0xd8d2c2, 0, 0, 0, 0, 0, 0, 0.022, 0.1, 0.022));
-    for (const y of [-0.058, 0.058]) l.push(p(sil(12), 0xb08a48, 0, y, 0, 0, 0, 0, 0.025, 0.018, 0.025));
-    l.push(p(sil(8), 0x8a2a20, 0, 0, 0.022, Math.PI / 2, 0, 0, 0.008, 0.012, 0.008));
-    g.add(new THREE.Mesh(birlestir(l), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.45, metalness: 0.4 })));
-    return g;
-  }
-  function anahtarYap() {
-    const g = new THREE.Group(), l = [];
-    l.push(p(new THREE.TorusGeometry(0.03, 0.007, 6, 16), 0x7d6a45, 0, 0.06, 0));
-    l.push(p(sil(6), 0x7d6a45, 0, -0.01, 0, 0, 0, 0, 0.006, 0.11, 0.006));
-    l.push(p(sil(4), 0x7d6a45, 0.012, -0.055, 0, 0, 0, 0, 0.012, 0.02, 0.004));
-    g.add(new THREE.Mesh(birlestir(l), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.7 })));
-    return g;
-  }
-  // FPS katmanında elde taşınan nesne (sigorta / anahtar), fps-kollar ekipman sahnesine eklenir
+  // Elde taşınan nesne (sigorta / anahtar): kamera önü katmanında çizilir
   let eldeSalter = null, eldeAnahtar = null;
   function eldeNesne() {
-    if (!eldeSalter) { eldeSalter = salterYap(); eldeSalter.scale.setScalar(0.9); eldeAnahtar = anahtarYap(); eldeAnahtar.scale.setScalar(0.9); }
+    if (!eldeSalter) { eldeSalter = W.sigortaYap(); eldeAnahtar = W.anahtarYap(); eldeAnahtar.scale.setScalar(1.2); }
     return tasinan === "salter" ? eldeSalter : tasinan === "anahtar" ? eldeAnahtar : null;
   }
 
   // ---------- etkileşim hedefleri ----------
   // nokta(): dünya konumu, uygun(): şu an kullanılabilir mi, tur: "tut" (anında) | "cek" (tut + aşağı çek) | "cevir" (tut + daire)
   function hedefler() {
-    const kapiN = k => kapilar[k].kolG.getWorldPosition(new THREE.Vector3());
+    const N = ad => () => W.N[ad].getWorldPosition(new THREE.Vector3());
     const L = [
-      { ad: "kapi1", tur: "tut", nokta: () => kapiN("kapi1"), uygun: () => s.kapi1 === 0, yap: () => { s.kapi1 = 0.01; O.cal("kapiAc", 0.6, 0.9); } },
-      { ad: "kapi2", tur: "tut", nokta: () => kapiN("kapi2"), uygun: () => s.kapi2 === 0, yap: () => { s.kapi2 = 0.01; O.cal("kapiAc", 0.6, 0.85); } },
-      { ad: "kol", tur: "cek", nokta: () => nesne.kol.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.kopru === 0, yap: () => { s.kopru = 0.001; O.cal("kolCek", 0.8); s.kontrol = [6, 3]; } },
-      { ad: "sigorta", tur: "tut", nokta: () => nesne.sigorta.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.salter === "duvar" && s.kopru >= 1, yap: () => { s.salter = "elde"; tasinan = "salter"; O.cal("salterTak", 0.5, 1.3); s.kontrol = [3, 3]; golgeUyan(); } },
-      { ad: "soket", tur: "tut", nokta: () => nesne.soket.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.salter === "elde", neden: () => s.salter === "duvar" ? T("Panoda sigorta eksik") : "", yap: () => { s.salter = "takili"; tasinan = null; O.cal("salterTak", 0.8); s.kepenk = 0.001; s.kontrol = [9, 5]; } },
-      { ad: "vana", tur: "cevir", nokta: () => nesne.vana.cark.getWorldPosition(new THREE.Vector3()), uygun: () => s.buhar > 0 && s.kepenk >= 0.85, yap: () => { s.vana = 1; O.cal("vanaDon", 0.7, 0.8); s.kontrol = [6, 7]; } },
-      { ad: "anahtar", tur: "tut", nokta: () => anahtarM.getWorldPosition(new THREE.Vector3()), uygun: () => s.anahtar === "kapakta" && s.kapak[s.dogru] >= 0.9, yap: () => { s.anahtar = "elde"; tasinan = "anahtar"; anahtarM.visible = false; O.cal("bonus", 0.5); s.kontrol = [3, 9]; } },
-      { ad: "cikisKapi", tur: "tut", nokta: () => kapilar.cikisKapi.kilit.getWorldPosition(new THREE.Vector3()), uygun: () => s.cikisKapi === 0, yap: () => {
+      { ad: "kapi1", tur: "tut", nokta: N("kapi1"), uygun: () => s.kapi1 === 0, yap: () => { s.kapi1 = 0.01; O.cal("kapiAc", 0.6, 0.9); } },
+      { ad: "kapi2", tur: "tut", nokta: N("kapi2"), uygun: () => s.kapi2 === 0, yap: () => { s.kapi2 = 0.01; O.cal("kapiAc", 0.6, 0.85); } },
+      { ad: "kol", tur: "cek", nokta: N("kol"), uygun: () => s.kopru === 0, yap: () => { s.kopru = 0.001; O.cal("kolCek", 0.8); s.kontrol = [6, 3]; } },
+      { ad: "sigorta", tur: "tut", nokta: N("sigorta"), uygun: () => s.salter === "duvar" && s.kopru >= 1, yap: () => { s.salter = "elde"; tasinan = "salter"; O.cal("salterTak", 0.5, 1.3); s.kontrol = [3, 3]; golgeUyan(); } },
+      { ad: "soket", tur: "tut", nokta: N("soket"), uygun: () => s.salter === "elde", neden: () => s.salter === "duvar" ? T("Panoda sigorta eksik") : "", yap: () => { s.salter = "takili"; tasinan = null; O.cal("salterTak", 0.8); s.kepenk = 0.001; s.kontrol = [9, 5]; } },
+      { ad: "vana", tur: "cevir", nokta: N("vana"), uygun: () => s.buhar > 0 && s.kepenk >= 0.85, yap: () => { s.vana = 1; O.cal("vanaDon", 0.7, 0.8); s.kontrol = [6, 7]; } },
+      { ad: "anahtar", tur: "tut", nokta: N("anahtar"), uygun: () => s.anahtar === "kapakta" && s.kapak[s.dogru] >= 0.9, yap: () => { s.anahtar = "elde"; tasinan = "anahtar"; W.anahtar.visible = false; O.cal("bonus", 0.5); s.kontrol = [3, 9]; } },
+      { ad: "cikisKapi", tur: "tut", nokta: N("cikisKapi"), uygun: () => s.cikisKapi === 0, yap: () => {
         if (s.anahtar !== "elde") { mesajYaz(T("Kilitli. Anahtar gerek.")); O.cal("teneke", 0.4); return false; }
         s.anahtar = "takili"; tasinan = null; s.cikisKapi = 0.01; O.cal("kilitAc", 0.8); O.cal("kapiAc", 0.6, 0.7); } }
     ];
-    nesne.kapak.forEach((k, i) => L.push({ ad: "kapak" + i, tur: "tut", nokta: () => k.par.getWorldPosition(new THREE.Vector3()), uygun: () => s.kapak[i] === 0 && s.vana >= 1,
+    for (let i = 0; i < 6; i++) L.push({ ad: "kapak" + i, tur: "tut", nokta: N("kapak" + i), uygun: () => s.kapak[i] === 0 && s.vana >= 1,
       yap: () => {
         s.kapak[i] = 0.01; O.cal("kapakAc", 0.7, 0.9 + Math.random() * 0.2);
-        if (i === s.dogru) { s.anahtar = "kapakta"; anahtarM.visible = true; const n = duvarNokta([1 + i, 10], [0, 1], 1.0, 0.2); anahtarM.position.set(n.x, n.y, n.z); anahtarM.rotation.y = n.ry; }
+        if (i === s.dogru) { s.anahtar = "kapakta"; W.anahtarKoy(i); }
         else { if (yanlisKapak(s)) korkut(); if (s.av.aktif) { s.av.ofke = 6; s.av.t = 0; } }
-      } }));
+      } });
     return L;
   }
   function golgeUyan() {
@@ -475,41 +308,16 @@ export default function labirentKur(O) {
   }
 
   // ---------- kare ----------
+  // Zamanla ilerleyen kapı / köprü / kepenk / buhar / kapak (kural) ve sesleri; görüntüsü W.guncelle'de
   function sahneGuncelle(dt) {
-    const zaman = O.zaman();
-    // kapılar
-    for (const [ad, k] of Object.entries(kapilar)) {
-      if (s[ad] > 0 && s[ad] < 1) s[ad] = Math.min(1, s[ad] + dt * 0.9);
-      const a = s[ad]; k.kolG.rotation.z = a > 0 ? Math.min(1, a * 6) * 0.7 : 0; k.mente.rotation.y = -yumusak(0.12, 1, a) * 1.75;
-      k.par.material.opacity = hedefParilti(ad);
-    }
-    if (kapilar.cikisKapi.kilit) kapilar.cikisKapi.kilit.rotation.z = s.cikisKapi > 0 ? Math.min(1, s.cikisKapi * 5) * 1.5 : 0;
-    // köprü
+    for (const ad of ["kapi1", "kapi2", "cikisKapi"]) if (s[ad] > 0 && s[ad] < 1) s[ad] = Math.min(1, s[ad] + dt * 0.9);
     if (s.kopru > 0 && s.kopru < 1) { s.kopru = Math.min(1, s.kopru + dt * 0.55); if (Math.random() < dt * 8) O.cal("kopru", 0.25, 0.9 + Math.random() * 0.2); }
-    kopruG.userData.m.position.x = (1 - s.kopru) * HUCRE * 2 + 0.02; kopruG.visible = s.kopru > 0;
-    nesne.kol.sap.rotation.x += ((s.kopru > 0 ? 0.6 : -0.55 + (s.surukle?.h.ad === "kol" ? s.surukle.ilerle * 1.1 : 0)) - nesne.kol.sap.rotation.x) * Math.min(1, dt * 10);
-    nesne.kol.par.material.opacity = hedefParilti("kol");
-    // sigorta / soket / kepenk
-    salterM.visible = s.salter === "duvar"; nesne.sigorta.par.material.opacity = hedefParilti("sigorta");
-    nesne.soket.yeni.visible = s.salter === "takili"; nesne.soket.par.material.opacity = hedefParilti("soket");
-    nesne.soket.isik.material.color.setHex(s.salter === "takili" ? 0x7dff9a : (Math.sin(zaman * 4) > 0 ? 0xa01818 : 0x301010));
     if (s.kepenk > 0 && s.kepenk < 1) { s.kepenk = Math.min(1, s.kepenk + dt * 0.4); if (Math.random() < dt * 6) O.cal("metalCarp", 0.18, 0.6); }
-    kepenkG.userData.lev.position.y = s.kepenk * 2.3; kepenkG.userData.lev.scale.y = 1 - s.kepenk * 0.7;
-    // vana / buhar
-    const vanaG = s.surukle?.h.ad === "vana" ? s.surukle.ilerle : s.vana;
-    nesne.vana.cark.rotation.z = -vanaG * Math.PI * 3; nesne.vana.par.material.opacity = hedefParilti("vana");
     if (s.vana >= 1) s.buhar = Math.max(0, s.buhar - dt * 0.8);
     const bk = s.buhar * (1 - (s.surukle?.h.ad === "vana" ? s.surukle.ilerle * 0.6 : 0));
-    buharP.forEach(m => { const u = m.userData; u.t = (u.t + dt * 0.9) % 1; m.position.set(buharP.x + u.ox + u.t * 0.3, TAVAN - 0.4 - u.t * 2.2, buharP.z + u.oz * u.t); m.scale.setScalar(0.3 + u.t * 1.5); m.material.opacity = bk * 0.55 * Math.sin(u.t * Math.PI); m.visible = bk > 0.01; });
-    O.sesDongu("buhar", bk > 0.01 && Math.hypot(s.x - buharP.x, s.z - buharP.z) < 12 ? 0.35 * bk : 0, 1);
-    // kapaklar
-    nesne.kapak.forEach((k, i) => {
-      if (s.kapak[i] > 0 && s.kapak[i] < 1) s.kapak[i] = Math.min(1, s.kapak[i] + dt * 2.2);
-      k.mente.rotation.y = -s.kapak[i] * 1.9; k.par.material.opacity = hedefParilti("kapak" + i);
-    });
-    if (anahtarM.visible) { anahtarM.rotation.z = Math.sin(zaman * 2) * 0.15; }
-    // çıkış ışığı
-    nesne.cikisIsik.intensity = s.cikisKapi > 0 ? 6 : 0;
+    O.sesDongu("buhar", bk > 0.01 && Math.hypot(s.x - W.BUHAR.x, s.z - W.BUHAR.z) < 12 ? 0.35 * bk : 0, 1);
+    for (let i = 0; i < 6; i++) if (s.kapak[i] > 0 && s.kapak[i] < 1) s.kapak[i] = Math.min(1, s.kapak[i] + dt * 2.2);
+    W.guncelle(s, dt, hedefParilti);
   }
   function hedefParilti(ad) {
     const h = etk.find(q => q.ad === ad); if (!h || !h.uygun()) return 0;
@@ -518,50 +326,31 @@ export default function labirentKur(O) {
     const sec = s.hedef?.ad === ad ? 0.5 + s.tutT * 1.2 : 0;
     return kis((0.18 + 0.12 * Math.sin(O.zaman() * 4)) * yak + sec, 0, 1);
   }
-  const _f = new THREE.Vector3();
-  function isikHesap() {
-    // lamba: sol el; konum kameranın sol önü, ışık yönü elin yönüne döner
+  // Fener sol elde: yeri kameranın sol önü, yönü elin gösterdiği yer. Gölge yaklaşınca ışık titrer.
+  const _f = new THREE.Vector3(), _p = new THREE.Vector3(), goz = () => 1.62 + Math.sin(s.iz * 7.14) * Math.min(0.024, s.adimHiz * 0.009);
+  function isikHesap(dt = 1 / 60) {
     const L = s.lamba; L.ax += (L.x - L.ax) * 0.2; L.ay += (L.y - L.ay) * 0.2;
-    const a = s.a, fx = Math.sin(a), fz = Math.cos(a), y = 1.62 + Math.sin(s.iz * 7.14) * Math.min(0.024, s.adimHiz * 0.009);
-    const lx = fz * (0.31 - L.ax * 0.12), lz = -fx * (0.31 - L.ax * 0.12), px = s.x + fx * 0.43 + lx, pz = s.z + fz * 0.43 + lz, py = y - 0.3 + L.ay * 0.12;
-    const yaw = a - L.ax * 0.55, pitch = -0.12 + L.ay * 0.38;
-    const alev = 1 + 0.031 * Math.sin(s.iz * 8.4 + s.sure * 13) + 0.018 * Math.sin(s.sure * 21.7), kis_ = s.gec > 3.6 ? 0.6 : 1;
-    v.yakin.position.set(px, py, pz); v.yakin.intensity = 4.2 * alev * kis_;
-    v.fener.position.set(px, py + 0.05, pz);
-    _f.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
-    v.fener.target.position.set(px + _f.x * 6, py + _f.y * 6, pz + _f.z * 6);
-    v.fener.intensity = 24 * alev * kis_;
-    // tavan lambaları: elektrik gelene kadar sönük
-    const elektrik = s.salter === "takili";
-    lambaMat.color.setHex(elektrik ? 0xffffff : 0x1c1a17);      // elektrik yokken tavan lambaları sönük
-    v.isiklar.forEach((l, k) => {
-      if (!elektrik) { l.intensity = 0; return; }
-      if ((s.isikT || 0) <= 0 || !s.yakinL) { s.isikT = 0.3; s.yakinL = v.hedefler.map(h => [h, Math.hypot(h.x - s.x, h.z - s.z)]).filter(([h, d]) => d < 8 && gorus(s, s, h)).sort((a, b) => a[1] - b[1]).slice(0, 3); }
-      const q = s.yakinL[k]?.[0]; if (!q) { l.intensity = 0; return; }
-      l.position.set(q.x, 2.54, q.z); l.color.setHex(q.tip === "cikis" ? 0x94baaa : 0xb99d86); l.distance = 3.4;
-      l.intensity = (q.tip === "cikis" ? 5 : 1.1) * (Math.sin(O.zaman() * 23 + k * 7) > 0.97 ? 0.2 : 1);      // titreyen floresan
-    });
-    v.kilitM.color.setHex(s.cikisKapi > 0 ? 0x7fd7a8 : 0xb67c54);
-    // gizli mürekkep ve gölge: koni içinde mi?
-    const koni = (pt, aci = 0.42, uzak = 7) => {
-      _w.set(pt.x - px, pt.y - py, pt.z - pz); const d = _w.length(); if (d > uzak || d < 0.01) return 0;
-      const c = _w.dot(_f) / d; return yumusak(Math.cos(aci), Math.cos(aci * 0.45), c) * yumusak(uzak, uzak * 0.6, d);
-    };
-    murekkep.forEach(m => { const k = koni(m.position, 0.38, 6.5) * (gorus(s, s, m.position) ? 1 : 0); m.material.opacity += (k - m.material.opacity) * 0.2; if (m === nesne.ipucu && k > 0.6) s.ipucuGor = 1; });
-    const av = s.av, avP = { x: av.x, y: 1.4, z: av.z };
-    av.isikta = av.aktif && koni(avP, 0.45, 8) > 0.35 && gorus(s, s, av);
+    const a = s.a, fx = Math.sin(a), fz = Math.cos(a), yan = 0.30 - L.ax * 0.12, yaw = a - L.ax * 0.55, pitch = -0.07 + L.ay * 0.38, zaman = O.zaman(), av = s.av;
+    { const g = goz(), ileri = Math.max(0.1, Math.min(0.62, W.mekan.isin(s.x, g, s.z, _w.set(fx, 0, fz), 1.2, isikAcik) - 0.22)); _p.set(s.x + fx * ileri + fz * yan, g - 0.27 + L.ay * 0.12, s.z + fz * ileri - fx * yan); if (!isikAcik(...hucreOf(_p))) _p.set(s.x + fx * ileri * 0.5, _p.y, s.z + fz * ileri * 0.5); } _f.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+    const yakin = av.aktif && av.bekle <= 0 ? yumusak(7, 1.5, Math.hypot(av.x - s.x, av.z - s.z)) : 0, titre = (s.gec > 3.4 ? 0.35 + 0.3 * Math.random() : 1) * (1 - yakin * 0.45 * Math.max(0, Math.sin(zaman * 31) * Math.sin(zaman * 13.7)));
+    W.mekan.goster(s.x, s.z); KM.fener.koy(_p, _f, { I: 165, mekan: W.mekan, acik: isikAcik, dt, titre });
+    if ((s.lamT = (s.lamT || 0) - dt) <= 0) { s.lamT = 0.2; W.mekan.lambalar({ x: s.x, y: 1.6, z: s.z }); W.mekan.ortam(s.x, 1.4, s.z, _w); (s.ort ||= new THREE.Vector3()).lerp(_w, s.ortT ? 0.5 : 1); s.ortT = 1; } KM.fener.ortam(s.ort);
+    // gizli mürekkep ve gölge: ışık konisinin içinde mi?
+    const koni = (pt, aci = 0.42, uzak = 7) => { _w.subVectors(pt, _p); const d = _w.length(); if (d > uzak || d < 0.01) return 0; return yumusak(Math.cos(aci), Math.cos(aci * 0.45), _w.dot(_f) / d) * yumusak(uzak, uzak * 0.6, d); };
+    W.murekkep.forEach(m => { const k = koni(m.position, 0.38, 6.5) * (gorus(s, s, m.position) ? 1 : 0); m.material.opacity += (k - m.material.opacity) * 0.2; m.visible = m.material.opacity > 0.004; if (m === W.ipucu && k > 0.6) s.ipucuGor = 1; });
+    av.isikta = av.aktif && koni({ x: av.x, y: 1.4, z: av.z }, 0.45, 8) > 0.35 && gorus(s, s, av);
   }
   function golgeCiz(dt) {
     const av = s.av;
-    v.beden.visible = (av.aktif && av.bekle <= 0) || s.gorunT > 0;      // yakaladıktan sonra yuvada beklerken görünmez
+    golge.g.visible = (av.aktif && av.bekle <= 0) || s.gorunT > 0;      // yakaladıktan sonra yuvada beklerken görünmez
     if (s.gorunT > 0) {      // köprüden önce uzakta bir an görünür (14,3)
-      s.gorunT -= dt; const c = merkez([14, 3]); v.beden.position.set(c.x, 0, c.z); v.beden.rotation.y = -Math.PI / 2; v.canlandir(0, 0, "yuru", dt);
-      if (s.gorunT <= 0) v.beden.visible = av.aktif && av.bekle <= 0;
+      s.gorunT -= dt; const c = merkez([14, 3]); golge.g.position.set(c.x, 0, c.z); golge.g.rotation.y = -Math.PI / 2; golge.canlandir(0, 0, "yuru", dt);
+      if (s.gorunT <= 0) golge.g.visible = av.aktif && av.bekle <= 0;
       return;
     }
     if (!av.aktif) return;
-    v.beden.position.set(av.x, Math.sin(av.adim * 9) * 0.02, av.z); v.beden.rotation.y = av.a;
-    v.canlandir(av.adim, av.bekle > 0 ? 0 : 1, av.isikta ? "isik" : Math.hypot(av.x - s.x, av.z - s.z) < 1.6 ? "saldir" : "yuru", dt);
+    golge.g.position.set(av.x, Math.sin(av.adim * 9) * 0.02, av.z); golge.g.rotation.y = av.a;
+    golge.canlandir(av.adim, av.bekle > 0 ? 0 : 1, av.isikta ? "isik" : Math.hypot(av.x - s.x, av.z - s.z) < 1.6 ? "saldir" : "yuru", dt);
   }
   function korkuCiz(dt) {      // jumpscare: gölge yüze atılır, bir an titrer, birden yok olur (yürümez)
     const k = korku;
@@ -570,12 +359,12 @@ export default function labirentKur(O) {
     const t = 1 - s.korkuT / 0.9, fx = Math.sin(s.a), fz = Math.cos(s.a), yx = Math.cos(s.a), yz = -Math.sin(s.a);
     const uz = 1.25 - yumusak(0, 0.22, t) * 0.97, tit = t > 0.22 ? Math.sin(t * 90) * 0.025 : 0;
     k.g.visible = t < 0.78;
-    k.g.position.set(s.x + fx * uz + yx * tit, 1.62 - 1.8, s.z + fz * uz + yz * tit); k.g.rotation.y = s.a + Math.PI;
-    k.canlandir(0, 0, "saldir", dt);
+    k.g.rotation.y = s.a + Math.PI; k.canlandir(0, 0, "yuz", dt); k.kafa(_v).sub(k.g.position);      // baş tam göz hizasına gelir
+    k.g.position.set(s.x + fx * uz + yx * tit - _v.x, goz() - 0.03 - _v.y, s.z + fz * uz + yz * tit - _v.z);
     O.tehlike(t < 0.78 ? 0.9 : Math.max(0, 0.9 - (t - 0.78) * 6));
   }
   function kameraYaz() {
-    const a = s.a, fx = Math.sin(a), fz = Math.cos(a), y = 1.62 + Math.sin(s.iz * 7.14) * Math.min(0.024, s.adimHiz * 0.009);
+    const a = s.a, fx = Math.sin(a), fz = Math.cos(a), y = goz();
     O.hPoz.set(s.x, y, s.z); O.hBak.set(s.x + fx * 8, y - 0.22, s.z + fz * 8);
   }
   function gorev() {
@@ -611,12 +400,12 @@ export default function labirentKur(O) {
   function fpsPoz() {
     if (!s) return null;
     const en = typeof innerWidth !== "undefined" ? innerWidth / Math.max(1, innerHeight) : 1.7, gen = kis(en * 0.17, 0.115, 0.29), th = Math.tan(Math.PI / 6) * 0.45;
-    const L = s.lamba, el = s.el, sol = { konum: [-gen + L.ax * 0.1, -0.058 + L.ay * 0.06, -0.5], donus: [0.19 + L.ay * 0.25, -0.3 + L.ax * 0.3, 0.3] };
+    const L = s.lamba, el = s.el, sol = { konum: [-gen * 1.02 + L.ax * 0.09, -0.215 + L.ay * 0.06 + Math.sin(s.iz * 7.14) * 0.006, -0.40] };
     const sag = el.var ? { konum: [el.nx * th * en, el.ny * th + 0.035, -0.35], donus: [0.1 + el.ny * 0.25, 0.08 - el.nx * 0.25, -0.12] }
       : { konum: [gen * 1.1, -0.34, -0.46], donus: [0.27, 0.28, -0.105] };
     const n = eldeNesne();
     if (n) { n.position.set(sag.konum[0], sag.konum[1] - 0.045, sag.konum[2] - 0.1); n.rotation.set(0.3, 0, 0.4); }
-    return { tutus: "lamba", nesne: n, poz: [sol, sag] };
+    return { tutus: "lamba", nesne: n, fener: [-L.ax * 0.42, L.ay * 0.30], isik: Math.min(1, KM.fener.guc / 36), poz: [sol, sag] };
   }
   return [{
     id: "karanliklabirent", ad: "Karanlık Labirent", ikiKisi: false, elSerbest: true, elGerek: true, ayakGerek: true,
@@ -630,35 +419,30 @@ export default function labirentKur(O) {
       { tr: "Kolu tutup aşağı çek, vanayı daire çizerek çevir", a: Object.assign({}, O.PZ.duz, { ru: 2.2, rl: 2.2 }), b: Object.assign({}, O.PZ.duz, { ru: 0.9, rl: 0.9 }), efekt: "⬇️🔄", sonuc: "Köprü iner, buhar kesilir" },
       { tr: "Gölgeye lambanı tut", a: O.PZ.duz, b: Object.assign({}, O.PZ.duz, { lu: -1.5, ll: -1.5 }), efekt: "🏮👤", sonuc: "Işıkta çok yavaşlar" }
     ],
-    kur() { kur(); etk = hedefler(); },
+    kur() { kur(); etk = hedefler(); }, denet: () => ({ s, W }),
     ac() {
-      grup.visible = true; O.zeminGoster(false); O.oyuncular().forEach(x => { x.kok.visible = false; });
+      W.g.visible = true; W.mekan.ac(); KM.fener.ac(W.g, { yog: 0.0105 }); O.zeminGoster(false); O.oyuncular().forEach(x => { x.kok.visible = false; });
       s = labirentDurum(O.Z().kolay, O.Z().zor); s.tam = s.sure; s.gorunT = 0;
-      for (const k of Object.values(kapilar)) { k.mente.rotation.y = 0; k.kolG.rotation.z = 0; }
-      tasinan = null; anahtarM.visible = false; murekkep.forEach(m => { m.material.opacity = 0; });
-      // ipucu: doğru kapağın sembolü; kapaklara sırayla semboller
-      const cizSem = (tip, renk, kal) => karalama(O, (c, W, H) => { c.strokeStyle = renk; c.lineWidth = kal; sembolCiz(c, tip, W / 2, H / 2, W * 0.33); });
-      nesne.kapak.forEach((k, i) => { k.sem.material.map?.dispose?.(); k.sem.material.map = cizSem(s.semboller[i], "rgba(220,214,190,.85)", 14); k.sem.material.needsUpdate = true; });
-      nesne.ipucu.material.map?.dispose?.(); nesne.ipucu.material.map = cizSem(s.semboller[s.dogru], "rgba(205,55,40,.95)", 18); nesne.ipucu.material.needsUpdate = true;
+      tasinan = null; W.anahtar.visible = false; W.murekkep.forEach(m => { m.material.opacity = 0; }); W.kapakSemboller(s);      // ipucu: doğru kapağın sembolü; kapaklara sırayla semboller
       sonKur = false; sonYazi = "\0"; sonSol = "\0"; mesajT = 0;
       O.fov(69); O.kamHiz(12); sahneGuncelle(0); isikHesap(); golgeCiz(0); kameraYaz(); yaz();
       O.fareKilit(true); if (O.pcTest) mesajYaz(T("PC testi: W/S ileri geri, A/D yana, fare ile dön (ekrana tıkla, Esc bırakır), E kullan"), 6);
     },
-    kapat() { O.fareKilit(false); grup.visible = false; O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.kamHiz(4); O.sesDongu("buhar", 0); },
-    bekle(dt) { if (s) { isikHesap(); golgeCiz(dt || 0.016); kameraYaz(); } },
+    kapat() { O.fareKilit(false); W.g.visible = false; KM.fener.kapat(); O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.kamHiz(4); O.sesDongu("buhar", 0); },
+    bekle(dt) { if (s) { sahneGuncelle(0); isikHesap(dt || 0.016); golgeCiz(dt || 0.016); kameraYaz(); } },
     tus() {}, dokun() {},
     fpsPoz,
     poz(P, dt) { poz(P, dt || 0.033); },
     guncelle(dt) {
       if (sonKur) return 0;
-      mesajT = Math.max(0, mesajT - dt); s.isikT = (s.isikT || 0) - dt;
+      mesajT = Math.max(0, mesajT - dt); 
       const [gaz, donus, yan] = kumanda(dt);
       labirentAdim(s, dt, gaz, donus, yan);
       if (s.olay === "adim") O.cal("adim", 0.22, 0.76);
       if (s.olay === "yakalandi") { O.cal("duvarCarp", 0.42, 0.72); korkut(); mesajYaz(T("Yakalandın! Son noktadan devam.")); s.surukle = null; s.klv = null; }
       if (!s.gorundu && s.kapi1 > 0 && Math.round(s.x / HUCRE) >= 7 && Math.round(s.z / HUCRE) === 3) { s.gorundu = true; s.gorunT = 1.3; O.cal("gerilimYanki", 0.7, 0.9); }
       etkilesim(dt);
-      sahneGuncelle(dt); isikHesap(); golgeCiz(dt); korkuCiz(dt); kameraYaz(); yaz();
+      sahneGuncelle(dt); isikHesap(dt); golgeCiz(dt); korkuCiz(dt); kameraYaz(); yaz();
       if (s.korkuT <= 0) O.tehlike(s.av.aktif ? Math.max(0, 0.45 - Math.hypot(s.av.x - s.x, s.av.z - s.z) * 0.08) : 0);      // gölge yaklaştıkça kenarlar kızarır
       if (s.son) bitir();
       return 0;

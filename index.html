@@ -440,8 +440,10 @@ body[data-gorev] #bolucu{width:2px;margin-left:-1px;background:#bacdce;box-shado
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import { yeniGorev, yeniSoz } from "./yeni-portfoy.js";
 import { GERILIM_SES_YOL, gerilimAmbiyans } from "./gerilim-ambiyans.js";
-import geceKorku from "./gece-korku.js";
+import korkuOyun from "./korku-oyun.js";
 import labirentKur from "./labirent.js";
+import korkuMekanKur from "./korku-mekan.js";
+import yaratikKur from "./yaratik.js";
 import havaOperasyonlari from "./hava-operasyonlari.js";
 import sovalyeKur from "./sovalye.js";
 import { fpsKollarKur } from "./fps-kollar.js";
@@ -1046,7 +1048,7 @@ const SES_YOL = {
   korkuCiglik: "assets/ses/oyunlar/korkuCiglik.mp3", kolCek: "assets/ses/oyunlar/kolCek.mp3", salterTak: "assets/ses/oyunlar/salterTak.mp3", vanaDon: "assets/ses/oyunlar/vanaDon.mp3",
   kopru: "assets/ses/oyunlar/kopru.mp3", kapakAc: "assets/ses/oyunlar/kapakAc.mp3", kilitAc: "assets/ses/oyunlar/kilitAc.mp3", buhar: "assets/ses/oyunlar/buhar.ogg",
   // Kapı sesi (Terk Edilmiş Hastane)
-  kapiAc: ["assets/ses/oyunlar/kapiAc1.mp3", "assets/ses/oyunlar/kapiAc2.mp3"],
+  kapiAc: ["assets/ses/oyunlar/kapiAc1.mp3", "assets/ses/oyunlar/kapiAc2.mp3"], gokGurultu: "assets/ses/oyunlar/gokGurultu.mp3",
   // Yeni oyunların özel sesleri
   sureBitti: "assets/ses/genel/sureBitti.mp3",
   tankAtes: "assets/ses/oyunlar/tankAtes.mp3",
@@ -4204,10 +4206,10 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O); O.yamac = yamacKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O); O.yamac = yamacKur(O); O.yaratik = yaratikKur(O); O.korku = korkuMekanKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
-  ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];
+  ...labirentKur(O), ...korkuOyun(O), ...havaOperasyonlari(O)];
 const teklerMenu = TUM_OYUNLAR.filter(o=>!o.ikiKisi && !o.gizli);
 const ikilerMenu = TUM_OYUNLAR.filter(o=>o.ikiKisi && !o.gizli);
 const esler = new Map(teklerMenu.map(o=>[o,ikilerMenu.find(k=>k.esi ? k.esi===o.id : k.id===o.id+"2")]).filter(([,k])=>k));

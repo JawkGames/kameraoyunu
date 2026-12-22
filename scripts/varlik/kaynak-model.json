@@ -1025,6 +1025,1546 @@
   },
   "ucgen": 14000
  },
+ "boruSet": {
+  "olcu": [
+   2.056,
+   2.435,
+   0.458
+  ],
+  "parca": {
+   "b60": {
+    "m": [
+     -0.7722,
+     0.3,
+     -0.1154
+    ],
+    "e": [
+     0.1,
+     0.6,
+     0.1
+    ]
+   },
+   "b100": {
+    "m": [
+     -0.7722,
+     1.2,
+     -0.1154
+    ],
+    "e": [
+     0.1,
+     1,
+     0.1
+    ]
+   },
+   "b200": {
+    "m": [
+     -0.3722,
+     1,
+     -0.1154
+    ],
+    "e": [
+     0.1,
+     2,
+     0.1
+    ]
+   },
+   "kazan": {
+    "m": [
+     -0.1722,
+     1.6,
+     -0.1154
+    ],
+    "e": [
+     0.2003,
+     0.6,
+     0.2003
+    ]
+   },
+   "te": {
+    "m": [
+     -0.1722,
+     0.675,
+     -0.1154
+    ],
+    "e": [
+     0.2,
+     0.15,
+     0.1
+    ]
+   },
+   "egri": {
+    "m": [
+     0.3278,
+     0.15,
+     -0.1154
+    ],
+    "e": [
+     0.3019,
+     0.3,
+     0.1055
+    ]
+   },
+   "kelepce2": {
+    "m": [
+     -0.9722,
+     1.4,
+     -0.0376
+    ],
+    "e": [
+     0.1112,
+     0.0324,
+     0.3556
+    ]
+   },
+   "kelepceUzun": {
+    "m": [
+     -0.9722,
+     1.8,
+     -0.0876
+    ],
+    "e": [
+     0.1112,
+     0.0324,
+     0.2556
+    ]
+   },
+   "kelepce": {
+    "m": [
+     -0.9722,
+     1.2,
+     -0.1376
+    ],
+    "e": [
+     0.1112,
+     0.0324,
+     0.1556
+    ]
+   },
+   "i100": {
+    "m": [
+     0.2278,
+     2.3,
+     -0.1154
+    ],
+    "e": [
+     1,
+     0.06,
+     0.06
+    ]
+   },
+   "i200": {
+    "m": [
+     0.0278,
+     2.1,
+     -0.1154
+    ],
+    "e": [
+     2,
+     0.06,
+     0.06
+    ]
+   },
+   "musluk": {
+    "m": [
+     0.6278,
+     1.7671,
+     -0.0845
+    ],
+    "e": [
+     0.0763,
+     0.2658,
+     0.1373
+    ]
+   },
+   "iTe": {
+    "m": [
+     0.6278,
+     1.065,
+     -0.1154
+    ],
+    "e": [
+     0.2,
+     0.13,
+     0.06
+    ]
+   },
+   "iKelepceUzun": {
+    "m": [
+     0.8278,
+     2.4,
+     -0.0979
+    ],
+    "e": [
+     0.0324,
+     0.0699,
+     0.2349
+    ]
+   },
+   "iKelepce": {
+    "m": [
+     0.2278,
+     2.4,
+     -0.1479
+    ],
+    "e": [
+     0.0324,
+     0.0699,
+     0.1349
+    ]
+   },
+   "iDirsek": {
+    "m": [
+     0.9619,
+     1.3659,
+     -0.1154
+    ],
+    "e": [
+     0.1318,
+     0.1318,
+     0.0637
+    ]
+   },
+   "iVana": {
+    "m": [
+     0.4278,
+     1.5,
+     -0.0361
+    ],
+    "e": [
+     0.0822,
+     0.2,
+     0.2418
+    ]
+   },
+   "iVana2": {
+    "m": [
+     0.4278,
+     1.8159,
+     -0.0976
+    ],
+    "e": [
+     0.1004,
+     0.2317,
+     0.136
+    ]
+   },
+   "gecis": {
+    "m": [
+     0.9278,
+     0.625,
+     -0.1154
+    ],
+    "e": [
+     0.1,
+     0.05,
+     0.1
+    ]
+   },
+   "dirsekUzun": {
+    "m": [
+     -0.0985,
+     0.3263,
+     -0.1154
+    ],
+    "e": [
+     0.2526,
+     0.2526,
+     0.1054
+    ]
+   },
+   "dirsek": {
+    "m": [
+     -0.1485,
+     0.0763,
+     -0.1154
+    ],
+    "e": [
+     0.1526,
+     0.1526,
+     0.1054
+    ]
+   },
+   "vanaBuyuk": {
+    "m": [
+     0.1278,
+     1.65,
+     0
+    ],
+    "e": [
+     0.2399,
+     0.5,
+     0.4578
+    ]
+   },
+   "vana": {
+    "m": [
+     0.1278,
+     1.1,
+     -0.0593
+    ],
+    "e": [
+     0.1513,
+     0.4,
+     0.2526
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modular Pipes",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/modular_pipes",
+   "lisans": "CC0"
+  },
+  "ucgen": 21316
+ },
+ "boruFlans": {
+  "olcu": [
+   1.403,
+   1.955,
+   0.308
+  ],
+  "parca": {
+   "p1": {
+    "m": [
+     0.4022,
+     0.4773,
+     -0.0506
+    ],
+    "e": [
+     0.2071,
+     0.8591,
+     0.2063
+    ]
+   },
+   "p2": {
+    "m": [
+     -0.5978,
+     0.9773,
+     -0.0506
+    ],
+    "e": [
+     0.2071,
+     1.9546,
+     0.2063
+    ]
+   },
+   "p3": {
+    "m": [
+     -0.206,
+     0.6642,
+     -0.0503
+    ],
+    "e": [
+     0.5986,
+     1.3144,
+     0.2064
+    ]
+   },
+   "p5": {
+    "m": [
+     0.4024,
+     1.6773,
+     -0.0506
+    ],
+    "e": [
+     0.5981,
+     0.4329,
+     0.2063
+    ]
+   },
+   "p6": {
+    "m": [
+     0.453,
+     1.1772,
+     -0.0506
+    ],
+    "e": [
+     0.3087,
+     0.3576,
+     0.2064
+    ]
+   },
+   "p7": {
+    "m": [
+     0.0021,
+     1.0769,
+     -0.0506
+    ],
+    "e": [
+     0.3568,
+     0.4111,
+     0.2064
+    ]
+   },
+   "p8": {
+    "m": [
+     -0.2683,
+     0.278,
+     0
+    ],
+    "e": [
+     0.2663,
+     0.3788,
+     0.3076
+    ]
+   },
+   "p4": {
+    "m": [
+     -0.1825,
+     1.7092,
+     -0.0506
+    ],
+    "e": [
+     0.4241,
+     0.4446,
+     0.2063
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modular Industrial Pipes 01",
+   "yazar": "Jorge Camacho",
+   "url": "https://polyhaven.com/a/modular_industrial_pipes_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 9702
+ },
+ "sarkitKafes2": {
+  "olcu": [
+   1.162,
+   0.75,
+   0.315
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.1618,
+     0.7501,
+     0.3149
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Caged Hanging Light",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/caged_hanging_light",
+   "lisans": "CC0"
+  },
+  "ucgen": 2415
+ },
+ "vanaKirmizi": {
+  "olcu": [
+   0.266,
+   0.379,
+   0.308
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2663,
+     0.3788,
+     0.2063
+    ]
+   },
+   "cark": {
+    "m": [
+     -0.0295,
+     -0.0004,
+     0.0928
+    ],
+    "e": [
+     0.1946,
+     0.1934,
+     0.1219
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modular Industrial Pipes 01",
+   "yazar": "Jorge Camacho",
+   "url": "https://polyhaven.com/a/modular_industrial_pipes_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 4998
+ },
+ "anahtarEski": {
+  "olcu": [
+   0.04,
+   0.096,
+   0.003
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.0396,
+     0.096,
+     0.0028
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "18-pack vintage keys",
+   "yazar": "Leon_dp",
+   "url": "https://sketchfab.com/3d-models/8ceda40585054ac0ad1b27afe8113f1f",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 416
+ },
+ "salterKol": {
+  "olcu": [
+   0.309,
+   0.62,
+   0.118
+  ],
+  "parca": {
+   "kol": {
+    "m": [
+     0,
+     -0.0759,
+     0.025
+    ],
+    "e": [
+     0.2066,
+     0.4084,
+     0.0458
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3093,
+     0.4684,
+     0.1182
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Lever Power Switch",
+   "yazar": "Sam Feng",
+   "url": "https://sketchfab.com/3d-models/374608f75c114b8a9bf41dbc02c51c50",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 872
+ },
+ "kabloSet": {
+  "olcu": [
+   2,
+   0.65,
+   0.107
+  ],
+  "parca": {
+   "uc": {
+    "m": [
+     -0.314,
+     0.4522,
+     -0.041
+    ],
+    "e": [
+     0.0173,
+     0.1045,
+     0.0254
+    ]
+   },
+   "duz": {
+    "m": [
+     -0.164,
+     0.3036,
+     -0.0408
+    ],
+    "e": [
+     0.0416,
+     0.6073,
+     0.0259
+    ]
+   },
+   "don": {
+    "m": [
+     -0.0628,
+     0.1604,
+     -0.0408
+    ],
+    "e": [
+     0.1121,
+     0.1208,
+     0.0259
+    ]
+   },
+   "kose": {
+    "m": [
+     -0.114,
+     0.25,
+     0.0023
+    ],
+    "e": [
+     0.0416,
+     0.1,
+     0.1029
+    ]
+   },
+   "yumusak": {
+    "m": [
+     0.044,
+     0.1036,
+     -0.0408
+    ],
+    "e": [
+     0.1257,
+     0.2073,
+     0.0259
+    ]
+   },
+   "cift": {
+    "m": [
+     0.7869,
+     0.307,
+     -0.0425
+    ],
+    "e": [
+     0.0997,
+     0.6141,
+     0.0221
+    ]
+   },
+   "ciftDon": {
+    "m": [
+     0.9406,
+     0.3745,
+     -0.0427
+    ],
+    "e": [
+     0.1189,
+     0.149,
+     0.0221
+    ]
+   },
+   "k3": {
+    "m": [
+     -0.4801,
+     0.3,
+     -0.0353
+    ],
+    "e": [
+     0.1323,
+     0.2,
+     0.0369
+    ]
+   },
+   "k4": {
+    "m": [
+     -0.514,
+     0.55,
+     -0.0353
+    ],
+    "e": [
+     0.2,
+     0.2,
+     0.0369
+    ]
+   },
+   "kDon": {
+    "m": [
+     -0.4801,
+     0.0661,
+     -0.0353
+    ],
+    "e": [
+     0.1323,
+     0.1323,
+     0.0369
+    ]
+   },
+   "dugme": {
+    "m": [
+     -0.614,
+     0.368,
+     -0.0264
+    ],
+    "e": [
+     0.068,
+     0.1359,
+     0.0547
+    ]
+   },
+   "priz4": {
+    "m": [
+     -0.814,
+     0.1302,
+     -0.0329
+    ],
+    "e": [
+     0.0939,
+     0.1542,
+     0.0417
+    ]
+   },
+   "priz": {
+    "m": [
+     -0.914,
+     0.1361,
+     -0.0264
+    ],
+    "e": [
+     0.0635,
+     0.1424,
+     0.0546
+    ]
+   },
+   "salter": {
+    "m": [
+     -0.9266,
+     0.4178,
+     -0.0276
+    ],
+    "e": [
+     0.1469,
+     0.3788,
+     0.0522
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modular Electric Cables",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/modular_electric_cables",
+   "lisans": "CC0"
+  },
+  "ucgen": 11606
+ },
+ "kanalHava": {
+  "olcu": [
+   4.663,
+   1.099,
+   2.587
+  ],
+  "parca": {
+   "uzun": {
+    "m": [
+     0,
+     0.5489,
+     -0.3933
+    ],
+    "e": [
+     0.6634,
+     0.5126,
+     1.8
+    ]
+   },
+   "kose": {
+    "m": [
+     1.9159,
+     0.5489,
+     -0.8775
+    ],
+    "e": [
+     0.8317,
+     0.5126,
+     0.8317
+    ]
+   },
+   "yarim": {
+    "m": [
+     -2,
+     0.5489,
+     -1.0933
+    ],
+    "e": [
+     0.6634,
+     0.5126,
+     0.4
+    ]
+   },
+   "izgara": {
+    "m": [
+     -1,
+     0.5489,
+     1.2632
+    ],
+    "e": [
+     0.5521,
+     0.42,
+     0.0603
+    ]
+   },
+   "kapak": {
+    "m": [
+     -1,
+     0.5489,
+     0.2663
+    ],
+    "e": [
+     0.5521,
+     0.42,
+     0.0658
+    ]
+   },
+   "aski": {
+    "m": [
+     0,
+     0.5494,
+     0.7067
+    ],
+    "e": [
+     0.658,
+     1.0987,
+     0.0102
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modular Airduct Rectangular 01",
+   "yazar": "James Ray Cock",
+   "url": "https://polyhaven.com/a/modular_airduct_rectangular_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 6492
+ },
+ "panoElektrik": {
+  "olcu": [
+   0.461,
+   0.503,
+   0.399
+  ],
+  "parca": {
+   "kapak": {
+    "m": [
+     -0.1677,
+     -0.0019,
+     0.0437
+    ],
+    "e": [
+     0.1259,
+     0.4871,
+     0.3116
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3455,
+     0.5031,
+     0.0945
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Power Box 01",
+   "yazar": "Rico Cilliers, Yann Kervran",
+   "url": "https://polyhaven.com/a/power_box_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 6998
+ },
+ "panoSigorta": {
+  "olcu": [
+   0.951,
+   0.87,
+   0.261
+  ],
+  "parca": {
+   "acik": {
+    "m": [
+     0,
+     0.4351,
+     0
+    ],
+    "e": [
+     0.951,
+     0.8702,
+     0.2605
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "FuseboxA",
+   "yazar": "BotondBencsik",
+   "url": "https://sketchfab.com/3d-models/0599adf4e47e4ed5966a54cdd2301715",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10855
+ },
+ "kutuElektrik": {
+  "olcu": [
+   0.15,
+   2.158,
+   2.104
+  ],
+  "parca": {
+   "d": {
+    "m": [
+     0,
+     1.2462,
+     -0.0423
+    ],
+    "e": [
+     0.15,
+     0.6874,
+     0.484
+    ]
+   },
+   "e": {
+    "m": [
+     -0.0255,
+     1.6084,
+     0.2118
+    ],
+    "e": [
+     0.0989,
+     0.5,
+     0.28
+    ]
+   },
+   "a": {
+    "m": [
+     -0.0201,
+     1.8562,
+     -0.704
+    ],
+    "e": [
+     0.1098,
+     0.6034,
+     0.6955
+    ]
+   },
+   "b": {
+    "m": [
+     -0.0311,
+     1.6489,
+     0.7553
+    ],
+    "e": [
+     0.0878,
+     0.6972,
+     0.5929
+    ]
+   },
+   "g": {
+    "m": [
+     -0.0124,
+     0.5586,
+     -0.0912
+    ],
+    "e": [
+     0.1253,
+     1.1173,
+     0.9035
+    ]
+   },
+   "c": {
+    "m": [
+     -0.0191,
+     0.6853,
+     0.7583
+    ],
+    "e": [
+     0.1119,
+     0.5983,
+     0.5661
+    ]
+   },
+   "h": {
+    "m": [
+     -0.0191,
+     0.24,
+     0.7409
+    ],
+    "e": [
+     0.1119,
+     0.28,
+     0.5983
+    ]
+   },
+   "f": {
+    "m": [
+     -0.0191,
+     0.5744,
+     -0.7895
+    ],
+    "e": [
+     0.1119,
+     1.1487,
+     0.28
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Electrical Boxes",
+   "yazar": "Outlier Spa",
+   "url": "https://sketchfab.com/3d-models/e5a058d5210448e5b2640cdb3fbcb163",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 2436
+ },
+ "kapiMetal": {
+  "olcu": [
+   0.256,
+   2.103,
+   1.088
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2563,
+     2.1028,
+     1.0883
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Metal Door",
+   "yazar": "Shedmon",
+   "url": "https://sketchfab.com/3d-models/92dd6344744e4ddd89dd554cefec9057",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 1886
+ },
+ "kapiHastane": {
+  "olcu": [
+   2.653,
+   2.843,
+   0.379
+  ],
+  "parca": {
+   "sag": {
+    "m": [
+     0.6329,
+     1.3541,
+     0
+    ],
+    "e": [
+     1.2636,
+     2.644,
+     0.3792
+    ]
+   },
+   "sol": {
+    "m": [
+     -0.6329,
+     1.3541,
+     0
+    ],
+    "e": [
+     1.2636,
+     2.644,
+     0.3792
+    ]
+   },
+   "kasa": {
+    "m": [
+     0,
+     1.4214,
+     0.0114
+    ],
+    "e": [
+     2.6527,
+     2.8427,
+     0.3256
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "hospitalDoor Double swing",
+   "yazar": "azizcharfeddine1997",
+   "url": "https://sketchfab.com/3d-models/80b9534a7d364bafbf12152833fc026e",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 13194
+ },
+ "kapiEski": {
+  "olcu": [
+   0.135,
+   2,
+   0.951
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.1353,
+     2,
+     0.9507
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Hospital Door Olddy",
+   "yazar": "Maycho",
+   "url": "https://sketchfab.com/3d-models/0220e494274a497c86f0fd0704801102",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 748
+ },
+ "elFeneri": {
+  "olcu": [
+   0.165,
+   0.185,
+   0.253
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.1653,
+     0.1853,
+     0.2534
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Portable Searchlight",
+   "yazar": "Elijah Cragg",
+   "url": "https://polyhaven.com/a/portable_searchlight",
+   "lisans": "CC0"
+  },
+  "ucgen": 10998
+ },
+ "elFeneri2": {
+  "olcu": [
+   0.1,
+   0.055,
+   0.227
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.0998,
+     0.0551,
+     0.2275
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Small Plastic Torch",
+   "yazar": "Abiyyu Panggalih (Abiyyu_xyz)",
+   "url": "https://polyhaven.com/a/small_plastic_torch",
+   "lisans": "CC0"
+  },
+  "ucgen": 6999
+ },
+ "floresan": {
+  "olcu": [
+   0.912,
+   0.035,
+   0.546
+  ],
+  "parca": {
+   "cift": {
+    "m": [
+     0,
+     0.0177,
+     0.2526
+    ],
+    "e": [
+     0.9122,
+     0.0354,
+     0.0404
+    ]
+   },
+   "kapakli": {
+    "m": [
+     0,
+     0.0218,
+     -0.2477
+    ],
+    "e": [
+     0.9055,
+     0.027,
+     0.0502
+    ]
+   },
+   "tek": {
+    "m": [
+     0,
+     0.0177,
+     0.1526
+    ],
+    "e": [
+     0.9122,
+     0.0354,
+     0.0404
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Mounted Fluorescent Lights",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/mounted_fluorescent_lights",
+   "lisans": "CC0"
+  },
+  "ucgen": 5768
+ },
+ "rafMetal": {
+  "olcu": [
+   0.915,
+   1.9,
+   0.6
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.9154,
+     1.9,
+     0.6
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Worn Metal Rack",
+   "yazar": "Luca B",
+   "url": "https://polyhaven.com/a/worn_metal_rack",
+   "lisans": "CC0"
+  },
+  "ucgen": 4200
+ },
+ "kutuKarton": {
+  "olcu": [
+   0.387,
+   0.342,
+   0.516
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.387,
+     0.3418,
+     0.5159
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Cardboard Box 01",
+   "yazar": "Rahul Chaudhary",
+   "url": "https://polyhaven.com/a/cardboard_box_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 3000
+ },
+ "kompresor": {
+  "olcu": [
+   0.598,
+   1.179,
+   1.676
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5983,
+     1.1791,
+     1.6755
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Military Compressor",
+   "yazar": "Brian Speight",
+   "url": "https://polyhaven.com/a/old_military_compressor",
+   "lisans": "CC0"
+  },
+  "ucgen": 14152
+ },
+ "arabaTakim": {
+  "olcu": [
+   1.273,
+   0.965,
+   0.754
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.2734,
+     0.9646,
+     0.7536
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Tool Cart",
+   "yazar": "Savva Zakharov",
+   "url": "https://polyhaven.com/a/tool_cart",
+   "lisans": "CC0"
+  },
+  "ucgen": 5997
+ },
+ "dolapDosya": {
+  "olcu": [
+   0.462,
+   1.606,
+   0.895
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4625,
+     1.6064,
+     0.8955
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Rusty Filing Cabinet",
+   "yazar": "Amiel Goco",
+   "url": "https://sketchfab.com/3d-models/619484b78fbe449ea5c0cdb68e8f2bd6",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 676
+ },
+ "otopsiMasa": {
+  "olcu": [
+   1.076,
+   0.729,
+   2.258
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.0758,
+     0.7294,
+     2.2579
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Autopsy Lab - Assets",
+   "yazar": "Evan Petrov",
+   "url": "https://sketchfab.com/3d-models/5ceaaa4482a84774b9922366cfb228e7",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5199
+ },
+ "ameliyatLamba": {
+  "olcu": [
+   0.844,
+   1.661,
+   1.028
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.8438,
+     1.6612,
+     1.0281
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Autopsy Lab - Assets",
+   "yazar": "Evan Petrov",
+   "url": "https://sketchfab.com/3d-models/5ceaaa4482a84774b9922366cfb228e7",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5194
+ },
+ "paravan": {
+  "olcu": [
+   0.564,
+   1.651,
+   1.473
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5641,
+     1.6512,
+     1.4731
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Autopsy Lab - Assets",
+   "yazar": "Evan Petrov",
+   "url": "https://sketchfab.com/3d-models/5ceaaa4482a84774b9922366cfb228e7",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8999
+ },
+ "labTakim": {
+  "olcu": [
+   0.77,
+   0.615,
+   1.374
+  ],
+  "parca": {
+   "tupluk": {
+    "m": [
+     -0.1792,
+     0.0548,
+     0.4197
+    ],
+    "e": [
+     0.4119,
+     0.1096,
+     0.5347
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2275,
+     0.5969,
+     0.1984
+    ]
+   },
+   "mikroskop": {
+    "m": [
+     0.0242,
+     0.2011,
+     -0.2743
+    ],
+    "e": [
+     0.2627,
+     0.3782,
+     0.1905
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Autopsy Lab - Assets",
+   "yazar": "Evan Petrov",
+   "url": "https://sketchfab.com/3d-models/5ceaaa4482a84774b9922366cfb228e7",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8664
+ },
+ "ilacDolap": {
+  "olcu": [
+   0.916,
+   1.716,
+   1.045
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.9162,
+     1.7159,
+     1.0446
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Doctor's Office - Assets",
+   "yazar": "Evan Petrov",
+   "url": "https://sketchfab.com/3d-models/3facd48dff0945f7b96f95ad31c4beb5",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 11742
+ },
+ "serumAski": {
+  "olcu": [
+   0.5,
+   1.711,
+   0.452
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5005,
+     1.7114,
+     0.452
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Doctor's Office - Assets",
+   "yazar": "Evan Petrov",
+   "url": "https://sketchfab.com/3d-models/3facd48dff0945f7b96f95ad31c4beb5",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 4998
+ },
  "kayalar1": {
   "olcu": [
    8.005,
@@ -7545,5 +9085,699 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 8699
+ },
+ "golge": {
+  "kaynak": {
+   "ad": "Ghoul",
+   "yazar": "DJMaesen",
+   "url": "https://sketchfab.com/3d-models/f37f43b23fd541df8a2926571acfce70",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 7012
+ },
+ "yatakHasta": {
+  "olcu": [
+   2.02,
+   1.508,
+   1.328
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.02,
+     1.5077,
+     1.3279
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Hospital Bed",
+   "yazar": "loxfear",
+   "url": "https://sketchfab.com/3d-models/f8c13a19e84343e7b644c19f7b9488d3",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5084
+ },
+ "yatakEski": {
+  "olcu": [
+   2.04,
+   1.266,
+   1.294
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.04,
+     1.2661,
+     1.2939
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old hospital bed (PBR|GR)",
+   "yazar": "tris.blend",
+   "url": "https://sketchfab.com/3d-models/3b2ccb0cc5fc4dda8c929300ccd3d49c",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10395
+ },
+ "sedye": {
+  "olcu": [
+   2.05,
+   1.161,
+   0.98
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.05,
+     1.1614,
+     0.9804
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Stretcher",
+   "yazar": "Odlab",
+   "url": "https://sketchfab.com/3d-models/bd69f5a963714cb2b2c08ee098a03aab",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 11394
+ },
+ "tekerlekliSandalye": {
+  "olcu": [
+   0.649,
+   0.96,
+   0.968
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6489,
+     0.96,
+     0.9677
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Wheelchair",
+   "yazar": "Maxence Rouillet",
+   "url": "https://sketchfab.com/3d-models/54911b7d81a44991804c87c6fc58c4df",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10583
+ },
+ "beklemeKoltuk": {
+  "olcu": [
+   1.496,
+   0.84,
+   0.673
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.4963,
+     0.84,
+     0.6725
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Waiting Room Chairs",
+   "yazar": "Connor Wassall",
+   "url": "https://sketchfab.com/3d-models/fd6f2c8d76ef4a1a8b932516284d50b0",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 1882
+ },
+ "tibbiAraba": {
+  "olcu": [
+   1.02,
+   0.98,
+   0.513
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.0205,
+     0.98,
+     0.5128
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Medical Cart",
+   "yazar": "NicolasVB",
+   "url": "https://sketchfab.com/3d-models/2a0a574f9e374702af8c415fce296f45",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 10199
+ },
+ "yatakPerde": {
+  "olcu": [
+   1.337,
+   2.602,
+   2.341
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.3372,
+     0.4828,
+     2.3414
+    ]
+   },
+   "on": {
+    "m": [
+     0.1772,
+     1.0666,
+     1.1245
+    ],
+    "e": [
+     0.8141,
+     2.1333,
+     0.0882
+    ]
+   },
+   "sag": {
+    "m": [
+     0.619,
+     1.0666,
+     -0.5082
+    ],
+    "e": [
+     0.0882,
+     2.1333,
+     1.2938
+    ]
+   },
+   "sol": {
+    "m": [
+     -0.6208,
+     1.0666,
+     -0.5078
+    ],
+    "e": [
+     0.0882,
+     2.1333,
+     1.2938
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Bed Curtain and Vital Signs Monitor",
+   "yazar": "Ethan Cragun",
+   "url": "https://sketchfab.com/3d-models/295ed50eeaa249e8bbeed7b305d3da71",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5308
+ },
+ "ameliyatKubbe": {
+  "olcu": [
+   0.925,
+   1.35,
+   0.556
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.9251,
+     1.35,
+     0.5559
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Operating room lamps",
+   "yazar": "House Doctor",
+   "url": "https://sketchfab.com/3d-models/04a8ddf6e47141289ce0372e9e842167",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8194
+ },
+ "lavabo": {
+  "olcu": [
+   0.6,
+   0.318,
+   0.573
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6,
+     0.3179,
+     0.5733
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Sink",
+   "yazar": "Shedmon",
+   "url": "https://sketchfab.com/3d-models/4e8ce1e067b6426494cf724dbe4e0f71",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 2675
+ },
+ "oyuncakAyi": {
+  "olcu": [
+   0.334,
+   0.4,
+   0.26
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3336,
+     0.4,
+     0.2601
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Grungy Teddy Bear",
+   "yazar": "Joel Davenport",
+   "url": "https://sketchfab.com/3d-models/2964995f7512435abc447e8feecdab9c",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5199
+ },
+ "kuvoz": {
+  "olcu": [
+   1.33,
+   1.34,
+   0.61
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.3296,
+     1.34,
+     0.6103
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Incubator",
+   "yazar": "Odlab",
+   "url": "https://sketchfab.com/3d-models/b0dfcacde6694dc4b37b8b05459f7d0f",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 12773
+ },
+ "oksijenTup": {
+  "olcu": [
+   0.356,
+   1.18,
+   0.356
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3558,
+     1.18,
+     0.3558
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Simple Oxygen Tank",
+   "yazar": "Blender3D",
+   "url": "https://sketchfab.com/3d-models/b549fd81fdae40948cfb4c36df8c230e",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 2670
+ },
+ "rontgenPano": {
+  "olcu": [
+   1.42,
+   0.735,
+   0.219
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.42,
+     0.7349,
+     0.2188
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Medical X-ray Image Viewer - 200 Uploads!",
+   "yazar": "re1monsen",
+   "url": "https://sketchfab.com/3d-models/1caaa90f0e6b48d08109e517ddd8aab0",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8011
+ },
+ "radyator": {
+  "olcu": [
+   1.1,
+   0.739,
+   0.092
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.1,
+     0.7392,
+     0.0915
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Radiator",
+   "yazar": "thethieme",
+   "url": "https://sketchfab.com/3d-models/8a1a2e0263aa401591c1e87d824a79ef",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 6599
+ },
+ "kitapYigin": {
+  "olcu": [
+   2.3,
+   0.139,
+   1.101
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.3,
+     0.1389,
+     1.1006
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Pile of Books",
+   "yazar": "M.Reslan",
+   "url": "https://sketchfab.com/3d-models/468f4357f36c444c807125c7d3f64ed7",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 9200
+ },
+ "masaCelik": {
+  "olcu": [
+   2,
+   0.788,
+   0.947
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2,
+     0.7875,
+     0.9472
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Metal Office Desk",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/metal_office_desk",
+   "lisans": "CC0"
+  },
+  "ucgen": 7500
+ },
+ "televizyonEski": {
+  "olcu": [
+   0.4,
+   0.411,
+   0.35
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3997,
+     0.4114,
+     0.3502
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Television 02",
+   "yazar": "Benny Weimer",
+   "url": "https://polyhaven.com/a/television_02",
+   "lisans": "CC0"
+  },
+  "ucgen": 3009
+ },
+ "panoKlips": {
+  "olcu": [
+   0.229,
+   0.042,
+   0.337
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2286,
+     0.042,
+     0.3366
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Clipboard",
+   "yazar": "ProgrammerOnCoffee",
+   "url": "https://polyhaven.com/a/clipboard",
+   "lisans": "CC0"
+  },
+  "ucgen": 3254
+ },
+ "klasor": {
+  "olcu": [
+   0.584,
+   0.025,
+   0.2
+  ],
+  "parca": {
+   "acik": {
+    "m": [
+     -0.1094,
+     0.0089,
+     0
+    ],
+    "e": [
+     0.3652,
+     0.0179,
+     0.2
+    ]
+   },
+   "kapali": {
+    "m": [
+     0.2067,
+     0.0126,
+     0
+    ],
+    "e": [
+     0.1706,
+     0.0253,
+     0.2
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Binder Notebook",
+   "yazar": "DaDrood",
+   "url": "https://polyhaven.com/a/binder_notebook",
+   "lisans": "CC0"
+  },
+  "ucgen": 6378
+ },
+ "koltukDegnegi": {
+  "olcu": [
+   0.384,
+   1.605,
+   0.204
+  ],
+  "parca": {
+   "a": {
+    "m": [
+     -0.0609,
+     0.8026,
+     0.0458
+    ],
+    "e": [
+     0.262,
+     1.6048,
+     0.112
+    ]
+   },
+   "b": {
+    "m": [
+     0.0567,
+     0.8024,
+     -0.0409
+    ],
+    "e": [
+     0.2703,
+     1.6047,
+     0.1217
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Vintage Crutches 01",
+   "yazar": "James Ray Cock",
+   "url": "https://polyhaven.com/a/vintage_crutches_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 6496
+ },
+ "ameliyatMasa": {
+  "olcu": [
+   2,
+   0.683,
+   1.507
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2,
+     0.6826,
+     1.5066
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Operating Table",
+   "yazar": "shashkinv1ad",
+   "url": "https://sketchfab.com/3d-models/e3a4512227d34b098e2ef0d11c8a80fd",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8199
+ },
+ "anestezi": {
+  "olcu": [
+   1.479,
+   1.72,
+   1.71
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.4786,
+     1.72,
+     1.7098
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Operating Table",
+   "yazar": "shashkinv1ad",
+   "url": "https://sketchfab.com/3d-models/e3a4512227d34b098e2ef0d11c8a80fd",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 12782
+ },
+ "kadin": {
+  "kaynak": {
+   "ad": "Lady of the Asylum",
+   "yazar": "Kelo",
+   "url": "https://sketchfab.com/3d-models/03c5802f43bb4fa7b7aef87ae290b9e6",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 17212
  }
 }

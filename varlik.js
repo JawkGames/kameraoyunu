@@ -179,15 +179,15 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
   // Sanal model: oyunda kurulan sahne (donmuş insan gibi) kütüphaneye yazılır; V.sacilim / V.kopya hazır model gibi kullanır. Uzak kademeler "_L1", "_L2" adlı ağlardır.
   function sanal(ad, soz, D = {}) { if (modeller.has(ad)) return modeller.get(ad).soz; const k = {}; MODEL[ad] = D; modeller.set(ad, k); k.soz = izle(Promise.resolve(soz).then(sahne => { sahne.name = ad; return k.veri = { sahne, anim: [], iskelet: false, D }; }), ad); return k.soz; }
   // Çok parçalı modelden tek parça (L0 ağları; mil kökte)
-  const tekler = new Map(); function tekParca(v, ad) { const k = v.sahne.name + ":" + ad; if (!tekler.has(k)) { const g = new THREE.Group(); for (const p of parcalar(v, 0, ad)) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = m.receiveShadow = true; g.add(m); } tekler.set(k, g); } return tekler.get(k).clone(); }
+  const tekler = new Map(); function tekParca(v, ad, kat = 0) { const k = v.sahne.name + ":" + ad + ":" + kat; if (!tekler.has(k)) { const g = new THREE.Group(); let L = kat ? parcalar(v, kat, ad) : []; if (!L.length) L = parcalar(v, 0, ad); for (const p of L) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = m.receiveShadow = true; g.add(m); } tekler.set(k, g); } return tekler.get(k).clone(); }
   const gizliVeri = (g, k, v) => Object.defineProperty(g.userData, k, { value: v, enumerable: false, configurable: true });      // Object3D.clone() userData'yı JSON'dan geçirir: model orada olmasın
   // Uzak kademe ağları tekil kopyada çizilmez
   // Kopya: grup hemen döner. ayar: olcek, x/y/z, ry, golge, malz(m) → malzemeyi değiştir (klon), hazir(grup, veri)
   function kopya(ad, a = {}) {
     const g = new THREE.Group(); g.name = "v:" + ad; g.position.set(a.x || 0, a.y || 0, a.z || 0); g.rotation.y = a.ry || 0; if (a.olcek) g.scale.setScalar(a.olcek);
     const doldur = v => {
-      const s = v.iskelet ? iskeletKopya(v.sahne) : a.tek ? tekParca(v, a.tek) : v.sahne.clone(); const klon = new Map();
-      const kt = a.kat ? "_L" + a.kat : ""; let uzakVar = false; if (kt) s.traverse(n => { if (n.name.endsWith(kt)) uzakVar = true; });      // kat: uzakta duran durağan süs için sade sürüm
+      const s = v.iskelet ? iskeletKopya(v.sahne) : a.tek ? tekParca(v, a.tek, a.kat) : v.sahne.clone(); const klon = new Map();
+      const kt = a.kat && !a.tek ? "_L" + a.kat : ""; let uzakVar = false; if (kt) s.traverse(n => { if (n.name.endsWith(kt)) uzakVar = true; });      // kat: uzakta duran durağan süs için sade sürüm
       s.traverse(n => { if (!n.isMesh) return; const l = (n.name.match(/_L\d$/) || n.parent?.name.match(/_L\d$/) || [""])[0]; if (l !== (uzakVar ? kt : "")) { n.visible = false; return; } if (a.golge === false) n.castShadow = false; if (a.malz) { const d = m => { let q = klon.get(m); if (!q) { q = a.malz(m, n) || m; klon.set(m, q); } return q; }; n.material = Array.isArray(n.material) ? n.material.map(d) : d(n.material); } });
       g.add(s); gizliVeri(g, "model", s); gizliVeri(g, "anim", v.anim); g.userData.hazir = true; a.hazir?.(g, v);
     };
@@ -218,11 +218,11 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
     for (const a of ad) g.setAttribute(a, new THREE.BufferAttribute(D[a].d, D[a].n)); if (T) g.setAttribute("aTek", new THREE.BufferAttribute(T, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); return g;
   }
   // DURAĞAN SAHNE PİŞİRME: gruptaki bütün kopyalar inince ağlar malzemeye göre tek ağa birleşir (çizim çağrısı = malzeme sayısı). Dönen grup hemen eklenebilir, inince dolar.
-  function pisir(kaynak, { golge = true, hazir } = {}) {
+  function pisir(kaynak, { golge = true, hazir, bol } = {}) {      // bol(ağ) → bölge anahtarı: aynı malzemeli ağlar bölge bölge birleşir (görünmeyen bölge çizilmez, ağın userData.bolge alanı)
     const son = new THREE.Group(); son.name = "pisik"; const bek = []; kaynak.traverse(n => { if (n.userData.soz) bek.push(n.userData.soz); });
     const yap = () => {
-      kaynak.position.set(0, 0, 0); kaynak.updateMatrixWorld(true); const K = new Map(); const gez = n => { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh && !n.isInstancedMesh) { const M = [].concat(n.material), gr = Array.isArray(n.material) ? n.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }]; for (const q of gr) { const m = M[q.materialIndex]; if (!m) continue; const gol = golge && n.castShadow, k = m.id + "|" + gol + n.receiveShadow + "|" + ["uv", "uv1", "color", "tangent"].filter(a => n.geometry.attributes[a]).join(); let e = K.get(k); if (!e) K.set(k, e = { m, gol, al: n.receiveShadow, L: [] }); e.L.push({ geo: n.geometry, m4: n.matrixWorld.clone(), bas: q.start, say: q.count }); } } for (const c of n.children) gez(c); }; gez(kaynak);
-      for (const e of K.values()) { const m = new THREE.Mesh(birlestir(e.L), e.m); m.castShadow = e.gol; m.receiveShadow = e.al; m.matrixAutoUpdate = false; son.add(m); } son.userData.hazir = true; hazir?.(son);
+      kaynak.position.set(0, 0, 0); kaynak.updateMatrixWorld(true); const K = new Map(); const gez = n => { if (!n.visible) return; if (n.isMesh && !n.isSkinnedMesh && !n.isInstancedMesh) { const M = [].concat(n.material), gr = Array.isArray(n.material) ? n.geometry.groups : [{ start: 0, count: Infinity, materialIndex: 0 }]; for (const q of gr) { const m = M[q.materialIndex]; if (!m) continue; const gol = golge && n.castShadow, by = bol ? bol(n) : "", k = by + "|" + m.id + "|" + gol + n.receiveShadow + "|" + ["uv", "uv1", "color", "tangent"].filter(a => n.geometry.attributes[a]).join(); let e = K.get(k); if (!e) K.set(k, e = { m, gol, al: n.receiveShadow, L: [], by }); e.L.push({ geo: n.geometry, m4: n.matrixWorld.clone(), bas: q.start, say: q.count }); } } for (const c of n.children) gez(c); }; gez(kaynak);
+      for (const e of K.values()) { const m = new THREE.Mesh(birlestir(e.L), e.m); m.castShadow = e.gol; m.receiveShadow = e.al; m.matrixAutoUpdate = false; if (bol) m.userData.bolge = e.by; son.add(m); } son.userData.hazir = true; hazir?.(son);
     };
     if (bek.length) gizliVeri(son, "soz", izle(Promise.allSettled(bek).then(yap), "pişirme")); else yap(); return son;
   }
