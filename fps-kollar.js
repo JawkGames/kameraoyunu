@@ -44,7 +44,7 @@ export function fpsKollarKur(O) {
     const R = { g: new T.Group(), hazir: false, L: null, R: null };
     V.model("kol-" + ad).then(v => {
       const s = V.iskeletKopya(v.sahne); s.traverse(n => { if (!n.isMesh) return; n.frustumCulled = false; n.castShadow = !on; n.receiveShadow = true; n.material = n.material.clone(); n.material.side = T.FrontSide; if (ic) icKaranlik(n.material); if (renk) n.material.color.set(renk).multiplyScalar(2); if (malz) malz(n.material); if (on) onMalzeme(n.material); });
-      R.g.add(s); R.g.updateMatrixWorld(true); const kokT = new T.Matrix4().copy(R.g.matrixWorld).invert();
+      R.g.add(s); R.g.updateWorldMatrix(true, true); const kokT = new T.Matrix4().copy(R.g.matrixWorld).invert();
       for (const yan of ["L", "R"]) {
         const K = {}; s.traverse(n => { if (n.isBone && n.name.startsWith(yan + "_")) K[n.name.slice(2).replace(/_0*\d+$/, "")] = n; });
         const P0 = new T.Matrix4().multiplyMatrices(kokT, K.arm.parent.matrixWorld), pq = new T.Quaternion(), ps = new T.Vector3(); P0.decompose(v1, pq, ps); K.arm.parent.updateWorldMatrix(true, false);

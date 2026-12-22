@@ -72,21 +72,22 @@ export function bitkiKur(O) {
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("aK", new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); return g;
   }
-  function cimAlani({ n = 7000, S = 36, boy = .26, yuk = "0.", maske = "1.", renk = [[.055, .085, .022], [.20, .27, .075]], kuru = [.34, .29, .13], kuruPay = .25, ek = "", uniform = {}, tel = 9, sivri = 1, y0 = 0 } = {}) {
-    const g = new THREE.InstancedBufferGeometry(), t = otGeo(tel, sivri); g.index = t.index; g.setAttribute("position", t.attributes.position); g.setAttribute("aK", t.attributes.aK); g.setAttribute("normal", new THREE.Float32BufferAttribute(new Float32Array(t.attributes.position.count * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  function cimAlani({ n = 7000, S = 36, boy = .26, yuk = "0.", maske = "1.", renk = [[.055, .085, .022], [.20, .27, .075]], kuru = [.34, .29, .13], kuruPay = .25, ek = "", uniform = {}, tel = 9, sivri = 1, y0 = 0, sabit } = {}) {      // sabit: [[x, y, z, ölçek], ...] yerinde duran öbekler (yamaç kenarı); yoksa kameranın çevresine sarılır
+    if (sabit) n = sabit.length; const g = new THREE.InstancedBufferGeometry(), t = otGeo(tel, sivri); g.index = t.index; g.setAttribute("position", t.attributes.position); g.setAttribute("aK", t.attributes.aK); g.setAttribute("normal", new THREE.Float32BufferAttribute(new Float32Array(t.attributes.position.count * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
     const r = (() => { let s = 991; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; })(), Y = new Float32Array(n * 4); const kr = Math.ceil(Math.sqrt(n)); for (let i = 0; i < n; i++) { Y[i * 4] = ((i % kr) + r()) / kr * S; Y[i * 4 + 1] = (Math.floor(i / kr) + r()) / kr * S; Y[i * 4 + 2] = r() * 6.283; Y[i * 4 + 3] = .55 + r() * .75; } for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); for (let q = 0; q < 4; q++) { const x = Y[i * 4 + q]; Y[i * 4 + q] = Y[j * 4 + q]; Y[j * 4 + q] = x; } }
+    if (sabit) { const H = new Float32Array(n); sabit.forEach((q, i) => { Y[i * 4] = q[0]; Y[i * 4 + 1] = q[2]; Y[i * 4 + 2] = r() * 6.283; Y[i * 4 + 3] = q[3]; H[i] = q[1]; }); g.setAttribute("aH", new THREE.InstancedBufferAttribute(H, 1)); }
     g.setAttribute("aY", new THREE.InstancedBufferAttribute(Y, 4)); g.instanceCount = n;
     const u = { uKay: { value: new THREE.Vector2() }, uKam: { value: new THREE.Vector3() }, uTab: { value: tDoku }, ...uniform }, m = new THREE.MeshStandardMaterial({ roughness: .82, metalness: 0, side: THREE.DoubleSide, vertexColors: false });
-    m.customProgramCacheKey = () => "cim" + S + yuk + maske + ek + JSON.stringify([renk, kuru, kuruPay, boy]);
+    m.customProgramCacheKey = () => (sabit ? "sabit" : "") + "cim" + S + yuk + maske + ek + JSON.stringify([renk, kuru, kuruPay, boy]);
     m.onBeforeCompile = s => {
       ortakUniform(s); Object.assign(s.uniforms, u);
-      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nattribute vec4 aY; attribute vec3 aK; uniform vec2 uKay; uniform vec3 uKam; uniform float uSaat; varying vec4 vC; ${GLSL_GUR} ${ek}
+      s.vertexShader = s.vertexShader.replace("#include <common>", `#include <common>\nattribute vec4 aY; ${sabit ? "attribute float aH;" : ""} attribute vec3 aK; uniform vec2 uKay; uniform vec3 uKam; uniform float uSaat; varying vec4 vC; ${GLSL_GUR} ${ek}
         float _yuk( vec2 p ){ return ${yuk}; } float _maske( vec2 p ){ return ${maske}; }`)
         .replace("#include <beginnormal_vertex>", "vec3 objectNormal = vec3( 0., 1., 0. );")
-        .replace("#include <begin_vertex>", `vec2 _k = mod( aY.xy - uKam.xz - uKay + ${(S / 2).toFixed(1)}, ${S.toFixed(1)} ) - ${(S / 2).toFixed(1)}; vec2 _w = _k + uKam.xz, p = _w + uKay; float _ds = length( _k );
-          float _o = aY.w * _maske( p ) * smoothstep( ${(S * .5).toFixed(1)}, ${(S * .34).toFixed(1)}, _ds ); float c = cos( aY.z ), sn = sin( aY.z ); vec3 q = position; q.xz = mat2( c, sn, - sn, c ) * q.xz; q.xz *= mix( .7, 1.2, aK.y ); float t = aK.x;
+        .replace("#include <begin_vertex>", `${sabit ? "vec2 _w = aY.xy, p = _w; float _ds = length( _w - uKam.xz ), _o = aY.w;" : `vec2 _k = mod( aY.xy - uKam.xz - uKay + ${(S / 2).toFixed(1)}, ${S.toFixed(1)} ) - ${(S / 2).toFixed(1)}; vec2 _w = _k + uKam.xz, p = _w + uKay; float _ds = length( _k );
+          float _o = aY.w * _maske( p ) * smoothstep( ${(S * .5).toFixed(1)}, ${(S * .34).toFixed(1)}, _ds );`} float c = cos( aY.z ), sn = sin( aY.z ); vec3 q = position; q.xz = mat2( c, sn, - sn, c ) * q.xz; q.xz *= mix( .7, 1.2, aK.y ); float t = aK.x;
           float rz = sin( uSaat * 1.6 + p.x * .32 + p.y * .21 ) * .5 + sin( uSaat * 3.1 + p.x * .9 - p.y * .7 ) * .22; q.x += rz * t * t * .16; q.z += rz * t * t * .07;
-          vec3 transformed = q * ${boy.toFixed(3)} * _o; transformed += vec3( _w.x, _yuk( p ) + ${y0.toFixed(3)}, _w.y ); if ( _o < .12 ) transformed = vec3( 0., - 99., 0. );
+          vec3 transformed = q * ${boy.toFixed(3)} * _o; transformed += vec3( _w.x, ${sabit ? "aH" : `_yuk( p ) + ${y0.toFixed(3)}`}, _w.y ); if ( _o < .12 ) transformed = vec3( 0., - 99., 0. );
           vC = vec4( t, gT( p * .23 ), aK.y, clamp( _ds * .06, 0., 1. ) ); objectNormal = normalize( vec3( q.x * .55, 1., q.z * .55 ) ); transformedNormal = normalMatrix * objectNormal; vNormal = normalize( transformedNormal );`)
         .replace("#include <defaultnormal_vertex>", "vec3 transformedNormal = normalMatrix * objectNormal;");
       const v = a => `vec3( ${a.map(x => x.toFixed(4)).join()} )`;

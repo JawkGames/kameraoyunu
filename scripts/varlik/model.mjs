@@ -103,7 +103,7 @@ function normalHesapla(doc) { for (const m of doc.getRoot().listMeshes()) for (c
 async function yap(ad) {
   const a = TARIF[ad]; if (!a) throw new Error("tarif yok: " + ad); kaynakAl.coz = a.coz; kaynakAl.lisans = a.lisansKay; const { doc, lisans } = await kaynakAl(a.kay), kok = doc.getRoot(); doc.setLogger({ debug() { }, info() { }, warn() { }, error: console.error });
   const once = tri(doc); await doc.transform(dequantize(), metalRough());
-  if (a.poz) pozla(doc, a.poz); if (a.renkTopla) { renkTopla(doc); a.renkKose = 1; }
+  a.once?.(doc, T); if (a.poz) pozla(doc, a.poz); if (a.renkTopla) { renkTopla(doc); a.renkKose = 1; }
   if (!a.anim) for (const x of kok.listAnimations()) x.dispose();
   let bilgi = null; if (!a.iskelet) bilgi = parcala(doc, a); else for (const n of kok.listNodes()) if (n.getMesh() && a.sil?.test(n.getName())) n.dispose();
   if (a.iskelet && a.animTut) for (const x of kok.listAnimations()) if (!a.animTut.test(x.getName())) x.dispose();

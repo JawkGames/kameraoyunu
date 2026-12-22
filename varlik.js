@@ -121,6 +121,28 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
     return mat;
   }
 
+  // Yakından bakılan modele ince yüzey ayrıntısı: üç eksenli ikinci doku (çizik, toz, pürüz) modelin kendi dokusunu çarpar, normalini kırar. m: doku ölçüsü (m), guc: ton, normal: kabartı
+  const ORT = { yesilMetal: [.05, .074, .034], kaucuk: [.0145, .015, .019], cakil: [.323, .172, .085], pasliMetal: [.106, .072, .053], betonKirli: [.632, .498, .356], kayaGri: [.399, .338, .271], camur: [.091, .072, .047], toprak: [.147, .105, .059], boyaSoyuk: [.306, .15, .11], keten: [.3, .3, .3] };      // dokuların ortalama rengi (doğrusal)
+  const notr = (ad, hedef) => new THREE.Color().setRGB(...hedef.map((x, i) => x / ORT[ad][i]));      // dokunun ortalaması hedef renge gelecek çarpan: V.pbr(ad, { renk: V.notr(ad, [r, g, b]) })
+  function detay(m0, ad, { m = .6, guc = .6, normal = .7, puruz = .4 } = {}) {
+    const s = set(ad, 1, 1), q = m0.clone(), e = m0.onBeforeCompile, k = m0.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? e.toString().length : m0.customProgramCacheKey(), l = (ORT[ad][0] + ORT[ad][1] + ORT[ad][2]) / 3;
+    q.customProgramCacheKey = () => [k, "detay", ad, m, guc, normal, puruz].join("|"); q.onBeforeCompile = function (h, r) {
+      e.call(this, h, r); ortakUniform(h); h.uniforms.uDr = { value: s.map }; h.uniforms.uDn = { value: s.normalMap };
+      h.vertexShader = h.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vDp; varying vec3 vDq; varying vec3 vDx; varying vec3 vDy; varying vec3 vDz;").replace("#include <project_vertex>", `#include <project_vertex>
+        { mat3 _m = mat3( modelMatrix ); vDq = normal; vDp = position;
+        #ifdef USE_INSTANCING
+          _m = _m * mat3( instanceMatrix );
+        #endif
+        vDp *= vec3( length( _m[ 0 ] ), length( _m[ 1 ] ), length( _m[ 2 ] ) ); mat3 _v = mat3( viewMatrix ) * _m; vDx = normalize( _v[ 0 ] ); vDy = normalize( _v[ 1 ] ); vDz = normalize( _v[ 2 ] ); }`);
+      h.fragmentShader = h.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vDp; varying vec3 vDq; varying vec3 vDx; varying vec3 vDy; varying vec3 vDz; uniform sampler2D uDr; uniform sampler2D uDn; vec3 _dtN; float _dtL;")
+        .replace("#include <map_fragment>", `#include <map_fragment>
+          { vec3 w = pow( abs( vDq ), vec3( 5. ) ); w /= w.x + w.y + w.z + 1e-5; vec3 p = vDp / ${m.toFixed(4)}; float l = dot( texture2D( uDr, p.zy ).rgb * w.x + texture2D( uDr, p.xz ).rgb * w.y + texture2D( uDr, p.xy ).rgb * w.z, vec3( .3333 ) ) * ${(1 / l).toFixed(3)}; _dtL = l;
+          vec2 a = texture2D( uDn, p.zy ).xy * 2. - 1., b = texture2D( uDn, p.xz ).xy * 2. - 1., c = texture2D( uDn, p.xy ).xy * 2. - 1.; vec3 o = vec3( 0., a.y, a.x ) * w.x + vec3( b.x, 0., b.y ) * w.y + vec3( c.x, c.y, 0. ) * w.z; _dtN = ( vDx * o.x + vDy * o.y + vDz * o.z ) * float( ${normal.toFixed(3)} ); diffuseColor.rgb *= mix( 1., clamp( l, .25, 2. ), float( ${guc.toFixed(3)} ) ); }`)
+        .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\n roughnessFactor = clamp( roughnessFactor * mix( 1., 1.6 - .6 * _dtL, float( ${puruz.toFixed(3)} ) ), .05, 1. );`)
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n normal = normalize( normal + _dtN );");
+    }; return q;
+  }
+
   // ---- Modeller ----
   const yuk = new GLTFLoader(); yuk.setMeshoptDecoder(MeshoptDecoder); const modeller = new Map();
   function model(ad) {      // → Promise<{ sahne, anim, mesh: Map(ad → Mesh) }>
@@ -223,6 +245,6 @@ export function varlikKur({ THREE, cizer, dokuKaydet, kok = "assets/" }) {
   function tekerli(m, u) { const q = m.clone(), e = m.onBeforeCompile; q.userData = m.userData; q.customProgramCacheKey = () => m.customProgramCacheKey() + "|teker"; q.onBeforeCompile = function (s, r) { e.call(this, s, r); ortakUniform(s); s.uniforms.uTek = u; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aTek; uniform float uTek; vec2 _tk( vec2 p ){ float a = uTek * aTek.z, c = cos( a ), n = sin( a ); return vec2( p.x * c - p.y * n, p.x * n + p.y * c ); }").replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n objectNormal.yz = _tk( objectNormal.yz );").replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed.yz = _tk( transformed.yz - aTek.xy ) + aTek.xy;"); }; return q; }
   // Oyundan çıkınca ekran kartı belleğini boşalt (resimler bellekte kalır, dönünce yeniden yüklenir)
   function bosalt() { for (const k of resimler.values()) for (const t of k.kopya) t.dispose(); for (const k of modeller.values()) k.veri?.sahne.traverse(n => { if (n.isMesh) { n.geometry.dispose(); for (const m of [].concat(n.material)) for (const h of ["map", "normalMap", "roughnessMap", "emissiveMap"]) m[h]?.dispose(); } }); }
-  const Api = { ortakMalz: () => null, birlestir, pisir, izlenen(S) { SAC.add(S); return S; }, pbr, set, doku, model, modelVar, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
+  const Api = { ortakMalz: () => null, detay, notr, ORT, birlestir, pisir, izlenen(S) { SAC.add(S); return S; }, pbr, set, doku, model, modelVar, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
   return Api;
 }
