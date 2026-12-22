@@ -138,17 +138,37 @@ export function fpsEkipmanKur(O) {
     return { nesne: g, poz };
   })();
   // ---------------------------------------------------------------------------------------------
-  //  Masa hokeyi tokmağı: sağ el, ekrandaki dünya tokmağının topuzunu yukarıdan kavrar (sol el boşta, görünmez).
-  //  hedef: tokmak topuzunun kamera önü katmanındaki noktası (oyun kamerasını buna göre kurar).
+  //  Masa hokeyi tokmağı: gerçek yerinde ve gerçek ölçüde. Eldeki tokmak dünyadaki eşiyle üst üste çizilir (tamOlcek), sağ el topuzu üstten kavrar.
+  //  poz(tokmak nesnesi, dünya yeri, oyun kamerası, atılış 0..1)
   // ---------------------------------------------------------------------------------------------
   const tokmak = (() => {
-    const h = new T.Vector3();
-    function poz(hedef, vurus, t) {
-      h.set(hedef[0], hedef[1] + Math.sin(t * 2.1) * .003, hedef[2] - vurus * .02);
-      return { tutus: "hokey", nesne: null, poz: [{ gizle: true }, elTut(h, [1.15 + vurus * .15, .12, -.05], 1)] };
+    const p = new T.Vector3(), h = new T.Vector3(), q = new T.Quaternion(), e = new T.Euler(), qe = new T.Quaternion(), TOPUZ = [0, .079, 0], yer = new T.Vector3(), Y1 = new T.Vector3(0, 1, 0), qy = new T.Quaternion();
+    function poz(nesne, dunya, kamera, vurus) {
+      q.setFromRotationMatrix(kamera.matrixWorldInverse); nesne.position.copy(p.copy(dunya).applyMatrix4(kamera.matrixWorldInverse)); nesne.quaternion.copy(q);
+      h.fromArray(TOPUZ).applyQuaternion(q).add(p); const yan = Math.max(-1, Math.min(1, p.x * 1.6));      // bilek dirseğe doğru döner: tokmak soldayken el içe bakar
+      const m = kamera.matrixWorld.elements; qy.setFromAxisAngle(Y1, Math.atan2(m[8], m[10])).premultiply(q);      // oyuncu masanın hangi ucundaysa oraya döner
+      e.set(-.30 + vurus * .10, .20 - yan * .45, -.10 - yan * .10); qe.setFromEuler(e).premultiply(qy); e.setFromQuaternion(qe);
+      yer.set(0, -.026, -.082).applyQuaternion(qe); return { tutus: "hokey", tamOlcek: true, nesne, poz: [{ gizle: true }, { konum: [h.x - yer.x, h.y - yer.y, h.z - yer.z], donus: [e.x, e.y, e.z] }] };
     }
     return { poz };
   })();
 
-  return { elTut, kurek, kayak, parasut, tokmak, kanopiYap };
+  // ---------------------------------------------------------------------------------------------
+  //  Tırmanış halatı (Ağla Salınış): iki el halatta, halat yukarıdaki kancaya gider, ucu aşağı sarkar.
+  //  h: kancanın kamera uzayındaki yeri; uz: halatın kancaya ulaşma payı (0..1); hiz: savrulma
+  // ---------------------------------------------------------------------------------------------
+  const halat = (() => {
+    const g = new T.Group(); let P = null; const a = new T.Vector3(), b = new T.Vector3(), c = new T.Vector3(), d = new T.Vector3(), k = new T.Vector3();
+    const kur = () => { const m = O.V.ek(new T.MeshStandardMaterial({ name: "tirmanisHalati", color: 0xffffff, roughness: .84 }), "tirmanisHalati", { vb: "varying vec2 vHt;", va: "vHt = vec2( atan( position.z, position.x ) / 6.2832, ( position.y + .5 ) * length( modelMatrix[ 1 ].xyz ) );", fb: "varying vec2 vHt;",
+      boya: "{ vec2 u = vec2( vHt.x * 10., vHt.y / .0135 ); float p = u.x + u.y, q = u.x - u.y, a = abs( fract( p ) - .5 ), b = abs( fract( q ) - .5 ), ust = step( b, a ), w = fwidth( u.y ), yk = 1. - smoothstep( .35, 1.1, w ); vec3 c1 = vec3( .50, .055, .028 ), c2 = vec3( .040, .040, .046 ), iz = vec3( .62, .52, .30 ); vec3 c = mix( c1, c2, ust * step( .5, fract( floor( q ) * .5 ) ) ); if ( mod( floor( p ), 10. ) < 1. ) c = mix( c, iz, ust ); float ck = smoothstep( .5, .30, ust > .5 ? b : a ); c *= mix( 1., .45 + .65 * ck, yk ); diffuseColor.rgb = c * ( .8 + .3 * fract( sin( dot( floor( vec2( p, q ) ), vec2( 12.9, 78.2 ) ) ) * 43758.5 ) * yk ); }" }); P = [0, 1, 2, 3].map(() => { const x = new T.Mesh(new T.CylinderGeometry(.0085, .0085, 1, 16, 1), m); g.add(x); return x; }); };
+    function poz(h, uz, t, hiz = 0) {
+      if (!P) kur(); const L = Math.max(.3, h.length()); d.copy(h).multiplyScalar(1 / L); const te = Math.atan2(d.z, Math.max(.15, d.y)), th = Math.max(-.62, Math.min(.42, te)), yan = Math.max(-.35, Math.min(.35, d.x)), tit = Math.sin(t * 9) * .0022 * Math.min(1, hiz / 12);
+      k.set(yan, Math.cos(th), Math.sin(th)).normalize(); a.set(.030 + yan * .05, -.205 + Math.sin(t * 2.3) * .004 + tit, -.47); b.copy(a).addScaledVector(k, .180); c.copy(b).addScaledVector(k, .055);
+      uzat(P[0], a.clone().addScaledVector(k, -.05), c); k.copy(h).sub(c); uzat(P[1], c, k.multiplyScalar(Math.max(.02, uz)).add(c)); const s = Math.sin(t * 2.1) * .05, u = a.clone().addScaledVector(d, -.045), w = new T.Vector3(a.x + .03 + s * .5, a.y - .28, a.z + .07 + s * .2); uzat(P[2], u, w); uzat(P[3], w, new T.Vector3(w.x + .02 + s, w.y - .55, w.z + .10 + s * .6));
+      const don = y => [th * .82 + .10, y > 0 ? -.34 : .30, -y * 1.40 - yan]; return { tutus: "salin", nesne: g, poz: [elTut(b, don(-1), -1), elTut(a, don(1), 1)] };
+    }
+    return { nesne: g, poz };
+  })();
+
+  return { halat, elTut, kurek, kayak, parasut, tokmak, kanopiYap };
 }

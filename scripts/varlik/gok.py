@@ -12,7 +12,8 @@ TABLO = {
   "sisliCam": ("misty_pines", 4096, 14, 1.0), "karSafak": ("stierberg_sunrise", 4096, 12, .8), "golSafak": ("lakeside_dawn", 4096, 6, .7),
   "aksam": ("evening_road_01_puresky", 4096, 2, .85), "sehirAksam": ("sunset_jhbcentral", 4096, 10, .8), "gunduzBulut": ("kloofendal_48d_partly_cloudy_puresky", 4096, 2, 1.0),
   "kapali": ("overcast_soil_puresky", 4096, 2, .8), "tasOcagi": ("quarry_cloudy", 4096, 10, 1.0), "pistBulut": ("skidpan", 4096, 6, 1.0),
-  "dagVadi": ("table_mountain_1", 4096, 20, 1.0), "col": ("goegap", 4096, 16, 1.0),
+  "gunBatimi": ("the_sky_is_on_fire", 4096, 3, .55), "alacaMor": ("qwantani_dusk_2_puresky", 4096, 2, .5),
+  "dagVadi": ("table_mountain_1", 4096, 20, 1.0), "dagBulut": ("table_mountain_1_puresky", 4096, 2, 1.0), "col": ("goegap", 4096, 16, 1.0),
   "salonBar": ("warm_bar", 1024, 60, .5), "salonGuresh": ("wrestling_gym", 1024, 60, .7), "salonDans": ("dancing_hall", 1024, 60, .5), "tunel": ("concrete_tunnel_02", 512, 60, .4), "harabeOda": ("abandoned_tiled_room", 1024, 60, .5), "studyo": ("studio_small_09", 1024, 60, .7),
 }
 def indir(u, h):
@@ -48,5 +49,5 @@ if __name__ == "__main__":
     kj = Path(__file__).with_name("kaynak-gok.json"); K = json.loads(kj.read_text()) if kj.exists() else {}
     for ad in sys.argv[1:] or [a for a in TABLO if a not in K or not (CIK / f"{a}.webp").exists()]:
         K[ad] = yap(ad); print(ad, K[ad]["gunes"], K[ad]["siddet"], K[ad]["renk"], "gok", K[ad]["gokE"], (CIK / f"{ad}.webp").stat().st_size // 1024, "KB", flush=True)
-    K = {a: K[a] for a in TABLO if a in K}; kj.write_text(json.dumps(K, ensure_ascii=False, indent=1))
-    (KOK / "varlik-gok.js").write_text("// scripts/varlik/gok.py üretir. gunes: güneşin yönü (fotoğraftan), renk / siddet: güneş ışığı, ufuk / alt: ortalama renkler (doğrusal).\nexport const GOK = {\n" + ",\n".join(f'  {a}: {{ gunes: {json.dumps(b["gunes"])}, renk: {json.dumps(b["renk"])}, siddet: {b["siddet"]}, gokE: {json.dumps(b["gokE"])}, ufuk: {json.dumps(b["ufuk"])}, alt: {json.dumps(b["alt"])} }}' for a, b in K.items()) + "\n};\n")
+    K = {**{a: K[a] for a in TABLO if a in K}, **{a: b for a, b in K.items() if a not in TABLO and "deger" in b}}; kj.write_text(json.dumps(K, ensure_ascii=False, indent=1))
+    (KOK / "varlik-gok.js").write_text("// scripts/varlik/gok.py üretir. gunes: güneşin yönü (fotoğraftan), renk / siddet: güneş ışığı, ufuk / alt: ortalama renkler (doğrusal).\nexport const GOK = {\n" + ",\n".join(f'  {a}: {{ gunes: {json.dumps(b["gunes"])}, renk: {json.dumps(b["renk"])}, siddet: {b["siddet"]}, gokE: {json.dumps(b["gokE"])}, ufuk: {json.dumps(b["ufuk"])}, alt: {json.dumps(b["alt"])} }}' for a, b in ((a, b.get("deger", b)) for a, b in K.items())) + "\n};\n")

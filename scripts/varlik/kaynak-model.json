@@ -26,6 +26,24 @@
   },
   "ucgen": 9900
  },
+ "kol-takim": {
+  "kaynak": {
+   "ad": "Free FPS-Hand's",
+   "yazar": "Askasknot",
+   "url": "https://sketchfab.com/3d-models/2111009606fa4a07b355413ffa3c74f9",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 18224
+ },
+ "kol-ciplak": {
+  "kaynak": {
+   "ad": "FPS Arms with Advanced Rig",
+   "yazar": "aidanp",
+   "url": "https://sketchfab.com/3d-models/81706ab4fce644c69fa486de2c6e4953",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 60736
+ },
  "kol-zirh": {
   "kaynak": {
    "ad": "Knight",
@@ -62,6 +80,950 @@
    "lisans": "CC0"
   },
   "ucgen": 7208
+ },
+ "catiKlima": {
+  "olcu": [
+   4.135,
+   1.9,
+   2.253
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     4.1353,
+     1.9,
+     2.253
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "HVAC Unit",
+   "yazar": "kubassa",
+   "url": "https://sketchfab.com/3d-models/0bf1acaa6f1d4a9bb38cfc91fd115f9c",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 12237
+ },
+ "suKulesi": {
+  "olcu": [
+   2.103,
+   6.4,
+   2.141
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.1027,
+     6.4,
+     2.1413
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Free - Water Tower",
+   "yazar": "Emanuel",
+   "url": "https://sketchfab.com/3d-models/56fbfe448a2a41879c382444b9d1c8e1",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 2803
+ },
+ "antenGrup": {
+  "olcu": [
+   1.655,
+   4.6,
+   7.095
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.6555,
+     4.6,
+     7.0953
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Rusted Antennas",
+   "yazar": "Blank2574",
+   "url": "https://sketchfab.com/3d-models/86303d7c8cb442c2bcd138abe2b01c9f",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 5652
+ },
+ "robotKol": {
+  "olcu": [
+   0.774,
+   1.134,
+   0.342
+  ],
+  "parca": {
+   "taban": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3344,
+     0.1111,
+     0.3416
+    ]
+   },
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2827,
+     0.318,
+     0.2287
+    ]
+   },
+   "kol1": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3145,
+     1.0567,
+     0.228
+    ]
+   },
+   "kol2": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3693,
+     0.8173,
+     0.2271
+    ]
+   },
+   "bilekA": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.1947,
+     0.2541,
+     0.1562
+    ]
+   },
+   "bilekB": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.1953,
+     0.2168,
+     0.1561
+    ]
+   },
+   "kiskac": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4699,
+     0.2672,
+     0.1503
+    ]
+   },
+   "parmakL": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2636,
+     0.2112,
+     0.1321
+    ]
+   },
+   "parmakR": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2637,
+     0.1407,
+     0.0968
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Black Honey - Robotic Arm",
+   "yazar": "re1monsen",
+   "url": "https://sketchfab.com/3d-models/c50671f2a8e74de2a2e687103fdc93ab",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 32393
+ },
+ "barTabure": {
+  "olcu": [
+   0.483,
+   0.751,
+   0.486
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4832,
+     0.7505,
+     0.486
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Bar Chair Round 01",
+   "yazar": "Dairon Sanchez",
+   "url": "https://polyhaven.com/a/bar_chair_round_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 15772
+ },
+ "koltukDeri": {
+  "olcu": [
+   1.807,
+   0.709,
+   0.818
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.8072,
+     0.7095,
+     0.8178
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Sofa 02",
+   "yazar": "Kirill Sannikov",
+   "url": "https://polyhaven.com/a/sofa_02",
+   "lisans": "CC0"
+  },
+  "ucgen": 5128
+ },
+ "berjer": {
+  "olcu": [
+   1.009,
+   1.169,
+   1.19
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.0086,
+     1.1691,
+     1.1903
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Mid Century Lounge Chair",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/mid_century_lounge_chair",
+   "lisans": "CC0"
+  },
+  "ucgen": 8148
+ },
+ "koltukTahta": {
+  "olcu": [
+   0.82,
+   1.023,
+   0.987
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.8203,
+     1.0229,
+     0.9866
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modern Arm Chair 01",
+   "yazar": "Vibrant Nordic",
+   "url": "https://polyhaven.com/a/modern_arm_chair_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 8197
+ },
+ "sehpaDemir": {
+  "olcu": [
+   0.778,
+   0.638,
+   0.758
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.7783,
+     0.6384,
+     0.7579
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Industrial Coffee Table",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/industrial_coffee_table",
+   "lisans": "CC0"
+  },
+  "ucgen": 8654
+ },
+ "masaYuvarlak": {
+  "olcu": [
+   1.399,
+   1.005,
+   1.399
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.3993,
+     1.005,
+     1.3993
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Round Wooden Table 01",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/round_wooden_table_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 5798
+ },
+ "sarkitSanayi": {
+  "olcu": [
+   0.55,
+   1.355,
+   0.55
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5496,
+     1.3554,
+     0.5496
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Hanging Industrial Lamp",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/hanging_industrial_lamp",
+   "lisans": "CC0"
+  },
+  "ucgen": 6240
+ },
+ "sarkitKafes": {
+  "olcu": [
+   1.162,
+   0.75,
+   0.315
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.1618,
+     0.7501,
+     0.3149
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Caged Hanging Light",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/caged_hanging_light",
+   "lisans": "CC0"
+  },
+  "ucgen": 8998
+ },
+ "sarkitTop": {
+  "olcu": [
+   0.432,
+   0.952,
+   0.432
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4316,
+     0.9516,
+     0.4317
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Modern Ceiling Lamp 01",
+   "yazar": "James Ray Cock",
+   "url": "https://polyhaven.com/a/modern_ceiling_lamp_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 2744
+ },
+ "aplikKafes": {
+  "olcu": [
+   0.273,
+   0.43,
+   0.14
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.2735,
+     0.4299,
+     0.1404
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Industrial Wall Lamp",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/industrial_wall_lamp",
+   "lisans": "CC0"
+  },
+  "ucgen": 3598
+ },
+ "sarapSise": {
+  "olcu": [
+   0.676,
+   0.331,
+   0.081
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6763,
+     0.3314,
+     0.0806
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Wine Bottles 01",
+   "yazar": "Rico Cilliers, Jurita Burger",
+   "url": "https://polyhaven.com/a/wine_bottles_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 7011
+ },
+ "kasaEski": {
+  "olcu": [
+   0.6,
+   0.621,
+   0.624
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6005,
+     0.6214,
+     0.6242
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Cash Register 01",
+   "yazar": "Joe Seabuhr",
+   "url": "https://polyhaven.com/a/CashRegister_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 8999
+ },
+ "vantilator": {
+  "olcu": [
+   1.463,
+   0.516,
+   1.463
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.4629,
+     0.5163,
+     1.4629
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Ceiling Fan",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/ceiling_fan",
+   "lisans": "CC0"
+  },
+  "ucgen": 5000
+ },
+ "tabloYagli": {
+  "olcu": [
+   0.603,
+   0.464,
+   0.02
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.603,
+     0.4641,
+     0.02
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Fancy Picture Frame 01",
+   "yazar": "Rob Tuytel, Rico Cilliers",
+   "url": "https://polyhaven.com/a/fancy_picture_frame_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 938
+ },
+ "tabloOval": {
+  "olcu": [
+   0.385,
+   0.502,
+   0.032
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.385,
+     0.5024,
+     0.0318
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Hanging Picture Frame 03",
+   "yazar": "James Ray Cock",
+   "url": "https://polyhaven.com/a/hanging_picture_frame_03",
+   "lisans": "CC0"
+  },
+  "ucgen": 2596
+ },
+ "dartTahta": {
+  "olcu": [
+   0.451,
+   0.451,
+   0.04
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4507,
+     0.4507,
+     0.0398
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Dartboard",
+   "yazar": "Satyaki Mandal",
+   "url": "https://polyhaven.com/a/dartboard",
+   "lisans": "CC0"
+  },
+  "ucgen": 1800
+ },
+ "saksiBitki": {
+  "olcu": [
+   0.587,
+   1.35,
+   0.634
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5874,
+     1.3502,
+     0.6336
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Potted Plant 01",
+   "yazar": "Rico Cilliers",
+   "url": "https://polyhaven.com/a/potted_plant_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 10000
+ },
+ "saksiBitki2": {
+  "olcu": [
+   0.701,
+   0.841,
+   0.657
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.7012,
+     0.8412,
+     0.6574
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Potted Plant 02",
+   "yazar": "Rico Cilliers",
+   "url": "https://polyhaven.com/a/potted_plant_02",
+   "lisans": "CC0"
+  },
+  "ucgen": 8971
+ },
+ "telefonSaat": {
+  "olcu": [
+   0.343,
+   0.501,
+   0.193
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.3428,
+     0.5012,
+     0.1926
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Vintage Telephone Wall Clock",
+   "yazar": "Adrian C",
+   "url": "https://polyhaven.com/a/vintage_telephone_wall_clock",
+   "lisans": "CC0"
+  },
+  "ucgen": 4998
+ },
+ "muzikKutusu": {
+  "olcu": [
+   0.919,
+   1.56,
+   0.547
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.9194,
+     1.56,
+     0.5471
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Jukebox",
+   "yazar": "ARIA",
+   "url": "https://sketchfab.com/3d-models/127cd1a00ca143af9db9cf4e58ddd956",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 3580
+ },
+ "arkadeA": {
+  "olcu": [
+   0.689,
+   1.905,
+   0.676
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6889,
+     1.9048,
+     0.6761
+    ]
+   },
+   "ekran": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4434,
+     0.4371,
+     0.1366
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "arcade machine",
+   "yazar": "Logotyp",
+   "url": "https://sketchfab.com/3d-models/a914bf3651e3496ea708dc0782eca212",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 9087
+ },
+ "arkadeB": {
+  "olcu": [
+   0.689,
+   1.905,
+   0.676
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6889,
+     1.9048,
+     0.6761
+    ]
+   },
+   "ekran": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4434,
+     0.4371,
+     0.1366
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "arcade machine",
+   "yazar": "Logotyp",
+   "url": "https://sketchfab.com/3d-models/a914bf3651e3496ea708dc0782eca212",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 9087
+ },
+ "arkadeC": {
+  "olcu": [
+   0.689,
+   1.905,
+   0.676
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6889,
+     1.9048,
+     0.6761
+    ]
+   },
+   "ekran": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.4434,
+     0.4371,
+     0.1366
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "arcade machine",
+   "yazar": "Logotyp",
+   "url": "https://sketchfab.com/3d-models/a914bf3651e3496ea708dc0782eca212",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 9087
+ },
+ "bilardoMasa": {
+  "olcu": [
+   2.84,
+   1.339,
+   1.288
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.84,
+     1.3386,
+     1.2881
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Pool Table (Animation)",
+   "yazar": "Yanez Designs",
+   "url": "https://sketchfab.com/3d-models/0f2ae181a2dd4b00a6ec25073692037f",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 15054
+ },
+ "langirt": {
+  "olcu": [
+   1.331,
+   0.827,
+   1.5
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.3308,
+     0.8273,
+     1.5
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Foosball Table",
+   "yazar": "owestgate",
+   "url": "https://sketchfab.com/3d-models/1303a318d4584639acef729b9fd296fc",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 14000
  },
  "kayalar1": {
   "olcu": [

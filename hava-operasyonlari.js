@@ -31,151 +31,6 @@ export default function havaOperasyonlari(O) {
   function scenery(l, parent, textured=false){
     const m=textured?fitUV(new THREE.Mesh(O.birlestir(l,true),stoneMaterial())):ag(l,false,terrain);m.receiveShadow=true;parent.add(m);return m;
   }
-  function cable(g){
-    const a=new THREE.Float32BufferAttribute(new Float32Array(3*16),3), b=new THREE.BufferGeometry();b.setAttribute("position",a);
-    const mesh=new THREE.Line(b,lineColor);mesh.frustumCulled=false;mesh.visible=false;g.add(mesh);
-    return {mesh,a,set:(x0,y0,z0,x1,y1,z1,bow=0)=>{
-      for(let i=0;i<a.count;i++){const t=i/(a.count-1);a.setXYZ(i,mix(x0,x1,t),mix(y0,y1,t)-Math.sin(t*PI)*bow,mix(z0,z1,t));}a.needsUpdate=true;mesh.visible=true;
-    }};
-  }
-  const cyl=(l, color, x0,y0,z0,x1,y1,z1,r)=>C.boruL(l,color,x0,y0,z0,x1,y1,z1,r);
-  function flare(g,x,y,z){
-    const m=new THREE.Mesh(beaconGeometry,beaconMaterial);m.position.set(x,y,z);g.add(m);return m;
-  }
-  function pad(g,x,y,z,s=1,finish=false){
-    const l=[];
-    const w=s*2.4; // helipad paint + corner edge markers
-    for(const side of [-1,1]){
-      kutu(l,PAPER,x+side*w*.86,y,z,w*.12,.027,w*1.8);
-      kutu(l,PAPER,x,y,z+side*w*.87,w*1.8,.027,w*.10);
-      kutu(l,finish?PAPER:GATE,x+side*w*.22,y,z,w*.074,.029,w*.73);
-      for(const zside of [-1,1])kutu(l,GRAPH,x+side*w*.84,y+.055,z+zside*w*.83,w*.07,.11,w*.07);
-    }
-    kutu(l,finish?PAPER:GATE,x,y,z,w*.44,.03,w*.08);
-    scenery(l,g);
-  }
-  function city(g){
-    const roadPbr=pbrSeti(THREE,"pistAsfalt",14,48);
-    const road=new THREE.Mesh(new THREE.PlaneGeometry(109,392),new THREE.MeshStandardMaterial({color:0x767a7d,map:roadPbr.map,normalMap:roadPbr.normalMap,normalScale:new THREE.Vector2(.78,.78),roughnessMap:roadPbr.roughnessMap,roughness:.41,metalness:.16,envMapIntensity:.85}));
-    road.rotation.x=-PI/2;road.position.set(0,-.02,126);road.receiveShadow=true;g.add(road);
-    const paints=[0x81796d,0x945f51,0x657072,0x777c74,0x766e67,0x59696e,0x9b816f];
-    const glass=[0x485b61,0x35444a,0x29373e,0x394648,0x726347];
-    const cityGlow=[], cityGlass=[], lamp=[], urbanSteel=[], puddles=[];
-    const nightGlass=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.24,metalness:.37,envMapIntensity:.85});
-    const officeLight=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.66,emissive:0xdbb889,emissiveIntensity:.39});
-    const facade=(body,detail,x,z,w,h,d,type,near)=>{
-      const tone=paints[type%paints.length],metal=type%3===1,loft=type%3===2;
-      kutu(body,tone,x,h*.50,z,w,h,d);
-      const roofY=h+.11;
-      kutu(body,0x5e625b,x,roofY,z,w+.24,.22,d+.24);
-      if(!near) {
-        kutu(body,mixTone(tone,.79),x,h+.60,z+d*.13,w*.69,1.10,d*.43);
-        return;
-      }
-      for(const face of [-1,1]){
-        const f=z+face*(d*.5+.029);
-        if(metal){
-          const depth=d*.5+.035;
-          for(let j=-1;j<=1;j++){
-            const lx=j*w*.26;
-            kutu(cityGlass,glass[(j+type+4)%4],x+lx,h*.53,z+face*depth,w*.239,h*.80,.036);
-            if(j!==1)kutu(detail,0x778080,x+lx+w*.09,h*.53,z+face*(depth+.015),.047,h*.82,.024);
-          }
-          for(let y=2.75;y<h-.8;y+=3.15)kutu(detail,0x666c65,x,y,f,w*.89,.106,.06);
-        } else{
-          const cols=loft?3:Math.max(2,Math.min(4,Math.round(w/3.1))), step=w*.85/cols;
-          for(let row=0,y=2.42;y<h-.64;y+=loft?3.70:2.91,row++){
-            if(loft)kutu(detail,0x6e6254,x,y-1.05,f,w+.12,.145,.137);
-            for(let col=0;col<cols;col++){
-              const u=x+((col+.5)/cols-.5)*w*.87;
-              const lit=(row*11+col*7+type+face+1)%9<2;
-              const ww=step*(loft?.77:.57), hh=loft?1.93:1.35;
-              kutu(lit?cityGlow:cityGlass,lit?(row%2?0xb2986f:0x977648):glass[(row+col+type)%4],u,y,f,ww,hh,.038);
-              if(lit)kutu(detail,0x5f5548,u,y,f+face*.023,.049,hh,.025);
-              if(loft)kutu(detail,0x7e7567,u,y,f+face*.023,.054,1.98,.045);
-            }
-          }
-        }
-        // Across the sides, wide bands or recesses are enough at oblique angles.
-        for(let y=3.0;y<h-1;y+=3.7){
-          const tx=x+face*(w*.5+.033);
-          kutu(detail,glass[(type+face+3)%4],tx,y,z,.052,.76,d*(metal?.83:.69));
-          if(near&&metal)for(let j=-1;j<=1;j++)kutu(detail,0x6a726c,tx+face*.03,y,z+j*d*.22,.04,.81,.093);
-        }
-      }
-      kutu(detail,mixTone(tone,.75),x+w*.23,h+.63,z-d*.23,w*.25,1.04,d*.21);
-    };
-    const mixTone=(t,k)=>new THREE.Color(t).multiplyScalar(k).getHex();
-    for(let i=-1;i<roofHeights.length;i++){
-      const l=[],detail=[],z=roofZ(i),x=roofX(i),h=roofHeights[i]||13;
-      facade(l,detail,x,z,13,h,12.8,(i+7)%7,true);
-      const az=z+4.4, ay=h+13.5;
-      if(i>=0){
-        const shape=i%3, start=shape===2?x-3.8:x-8.83, end=shape===1?x+3.8:x+8.83;
-        for(const side of shape===0?[-1,1]:shape===1?[-1]:[1]){
-          const tx=x+side*8.8;
-          cyl(detail,GRAPH,tx,h-2,az,tx,ay,az,.16);
-          cyl(detail,0x65706b,tx,ay-.74,az,tx-side*2.2,ay-3.0,az,.073);
-          cyl(detail,GRAPH,tx,h-.65,az-.87,tx,ay,az,.082);
-        }
-        cyl(detail,GRAPH,start,ay,az,end,ay,az,.17);
-        cyl(detail,0x5e625b,start,ay-.62,az,end,ay-.62,az,.087);
-        const count=Math.round((end-start)/1.2);
-        for(let j=0;j<count;j++)cyl(detail,0x696d61,mix(start,end,j/count),ay-.62,az,mix(start,end,(j+1)/count),ay,az,.046);
-        kutu(detail,0xb59a68,x,ay-.22,az,.78,.64,.49);
-        flare(g,x,ay-.79,az);
-      }
-      for(const side of [-1,1]){
-        kutu(detail,0x66665c,x+side*6.39,h+.39,z,.17,.36,12.7);
-        const ox=x+side*(3.7+Math.sin(i+side)*.45), oz=z-2.25+Math.cos(i+side)*2.6;
-        if((i+side)%3===0){
-          kutu(detail,0x585e57,ox,h+.65,oz,1.5,.79,1.62);
-          kutu(detail,0x6d7064,ox,h+1.07,oz,1.62,.105,1.74);
-          for(let j=0;j<6;j++)kutu(detail,0x464947,ox-.52+j*.21,h+1.131,oz,.070,.030,1.08);
-          cyl(detail,0x8e8270,ox,h+.43,oz+.84,ox,h+.43,z+3,.053);
-        }else if((i+side)%3===1){
-          kutu(detail,0x807665,ox,h+.31,oz,1.36,.17,1.28);
-          silL(detail,0x626b64,ox,h+.89,oz,.31,1.15,0,0,12);
-          silL(detail,0x858379,ox,h+1.46,oz,.38,.115,0,0,12);
-        }
-        for(let j=0;j<3;j++)kutu(detail,j===1?0x8b7650:0xaaaa98,x+side*(1.40+j*.52),h+.234,z+4.7,.37,.016,.145);
-      }
-      if(i===0||i%3===2){
-        const bx=x-4.5,bz=z-4.67;
-        kutu(l,0x747165,bx,h+1.03,bz,1.77,1.84,1.7);
-        kutu(detail,0x464847,bx,h+.93,bz+.87,.72,1.36,.09);
-        kutu(detail,0x999287,bx+.26,h+.93,bz+.936,.079,.039,.071);
-      }
-      for(const side of [-1,1]){
-        const type=(i*2+side+25)%7, sx=side*(18.5+Math.sin(i*1.3+side)*3);
-        const height=10+((i*7+side*4+42)%16), sz=z+Math.sin(i*.9+side)*5.0;
-        facade(l,detail,sx,sz,8+(i+1)%4,height,11+(i+3)%5,type,true);
-        const back=side*(39+(i%3)*4.4);
-        facade(l,detail,back,z-5+Math.sin(i*.82+side)*4.6,14,14+((i*13+side*6+54)%17),17,type+2,false);
-        if(i%2===0)facade(l,detail,side*53,z+4,12,21+(i%5)*2.9,15,type+4,false);
-      }
-      for(const laneEdge of [-9.8,9.8])for(let j=0;j<3;j++)kutu(detail,0x827a62,laneEdge,.022,z-8+j*7,.11,.023,2.75);
-      if(i>=0){
-        for(const side of [-1,1]){
-          const u=side*(11.7+Math.sin(i)*.28),v=z+(i%2?-5:5);
-          cyl(urbanSteel,0x404c50,u,.04,v,u,5.8,v,.081);
-          cyl(urbanSteel,0x586067,u,5.8,v,u-side*1.46,5.38,v,.056);
-          kutu(urbanSteel,0x56514a,u-side*1.35,5.37,v,.46,.115,.22,0,0,side*.12);
-          kutu(lamp,0xd7a866,u-side*1.40,5.30,v,.33,.03,.16);
-          const span=2.4+(i%4)*.6;
-          kutu(puddles,side===1?0x7c7662:0x667582,u-side*1.14,-.012,v-span,.79,.005,span,0,side*.14);
-        }
-      }
-      scenery(l,g,true);scenery(detail,g);
-    }
-    g.add(ag(cityGlass,false,nightGlass),ag(cityGlow,false,officeLight),ag(urbanSteel,false,terrain),
-      ag(lamp,false,new THREE.MeshBasicMaterial({vertexColors:true})),
-      ag(puddles,false,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.19,metalness:.22,transparent:true,opacity:.31})));
-    pad(g,roofX(roofHeights.length-1),roofHeights.at(-1)+.247,finishSwing,1,true);
-  }
-
-  // The tree line stays at least 33 m from the rescue path. A tapered, irregular
-  // crown is useful at that distance; the near-tree branch meshes are not.
   function ridgeHeight(x,z){
     const center=Math.sin(z*.022)*5, dx=Math.abs(x-center), valley=58-z*.156-10.1;
     const rock=Math.max(0,dx-12.5), rib=1+Math.sin(z*.073+x*.15)*.30+Math.sin(z*.158-x*.28)*.19;
@@ -322,7 +177,7 @@ export default function havaOperasyonlari(O) {
   }
   function make(kind,two){
     const cfg=STYLES[kind], n=two?2:1;
-    let g, players=[], views=[], time=0, doneAt=-1, ended=false, touchUI=null;
+    let g, W=null, players=[], views=[], time=0, doneAt=-1, ended=false, touchUI=null; const yk=new THREE.Vector3();
     const id=cfg.id+(two?"2":"");
     const coarse=typeof navigator!=="undefined"&&(navigator.maxTouchPoints>0||globalThis.matchMedia?.("(pointer: coarse)").matches);
     const mobile=()=>coarse&&!O.kameraKontrol();
@@ -333,36 +188,9 @@ export default function havaOperasyonlari(O) {
       Object.assign(s,{x:kind==="swing"?roofX(0):0,z:0,y:kind==="swing"?roofHeights[0]+.31:59,
         vx:0,vy:0,vz:kind==="wing"?12:7,score:0,done:false,checkpoint:0,lastAnchor:-1,snap:null,
         condition:"",target:0,airoff:0,lean:0,fren:0,hand:.48,shift:0,open:false,cam:0,holdPrev:false,grace:0,bank:0});
-      s.cable.mesh.visible=false;
-      s.markerMesh.visible=false;
+      s.haT=0;
       s.anchors?.forEach(o=>o.visible=true);
     };
-    function avatar(i){
-      const g=new THREE.Group(),l=[], arms=[],legs=[];
-      const work=two?O.boya(i):0x785d45, coat=0x4a4a42, pants=0x32383a, harness=0x272d2c;
-      const body=O.govde([{z:0,w:.223,h:.118,y:0},{z:.19,w:.233,h:.133,y:0},{z:.37,w:.174,h:.101,y:0},{z:.55,w:.142,h:.104,y:0}],{n:2.4,seg:19});
-      body.rotateX(-PI/2); // broad shoulders, taper toward the hip
-      l.push(p(body,coat,0,1.50,0,0,0,PI));
-      kureL(l,0x77786c,0,1.63,.015,.151,.172,.151,16);
-      kureL(l,0x566267,0,1.627,.119,.107,.057,.059,12);
-      kutu(l,harness,0,1.22,-.127,.260,.32,.105);
-      kutu(l,work,0,1.17,-.191,.156,.096,.019);
-      for(const side of [-1,1]){
-        cyl(l,harness,side*.168,1.42,-.102,side*.126,.99,-.119,.024);
-        const arm=new THREE.Group(),limb=[];
-        cyl(limb,coat,0,0,0,side*.08,-.25,0,.074);
-        cyl(limb,coat,side*.08,-.25,0,side*.066,-.45,.085,.060);
-        kureL(limb,0x292d2b,side*.066,-.46,.098,.051,.071,.067,9);
-        arm.add(ag(limb,false,terrain));arm.position.set(side*.219,1.41,0);arms.push(arm);g.add(arm);
-        const leg=new THREE.Group(),shoe=[];
-        cyl(shoe,pants,0,0,0,side*.041,-.34,.015,.106);
-        cyl(shoe,pants,side*.041,-.34,.015,side*.062,-.72,-.01,.086);
-        kutu(shoe,0x303332,side*.062,-.755,.045,.164,.135,.251);
-        leg.add(ag(shoe,false,terrain));leg.position.set(side*.115,.845,0);legs.push(leg);g.add(leg);
-      }
-      kutu(l,work,0,.998,.0,.409,.057,.244);
-      g.add(ag(l,false,terrain));return {g,arms,legs};
-    }
     function key(s){
       const t=O.tus, k=(...names)=>names.some(x=>t[x]), a=s.i===0;
       const left=two?(a?k("a"):k("ArrowLeft")):k("a","ArrowLeft"), right=two?(a?k("d"):k("ArrowRight")):k("d","ArrowRight");
@@ -442,19 +270,16 @@ export default function havaOperasyonlari(O) {
       for(const s of players){
         const x=s.x+s.lane, y=s.y, z=s.z;
         s.visual.position.set(x,y,z);
-        s.markerMesh.visible=false;s.cable.mesh.visible=false;
         if(kind==="swing"){
           s.visual.rotation.set(s.snap?clamp(-s.vy*.043,-.47,.50):-.13,0,s.bank);
-          s.model.arms.forEach((arm,i)=>{const side=i?1:-1;arm.rotation.x=s.snap?-2.65:Math.sin(s.z*1.4+i*PI)*.74;arm.rotation.z=side*(s.snap?.19:.08);});
-          s.model.legs.forEach((leg,i)=>{leg.rotation.x=s.snap?-.32+i*.23:Math.sin(s.z*1.4+i*PI+PI)*.59;});
-          if(s.snap){const a=s.snap;s.cable.set(x,y+1.27,z,a.x+s.lane,a.y,a.z,.16);}
-          const j=Math.min(roofHeights.length-1,Math.max(s.checkpoint,s.lastAnchor+1));
-          s.markerMesh.position.set(roofX(j)+s.lane,roofHeights[j]+13.03,roofZ(j)+4.4);s.markerMesh.visible=true;
+          s.haT=s.snap?Math.min(1,s.haT+dt/.13):0;
+          W?.hedef(s.lane,s.snap?-1:Math.min(roofHeights.length-1,Math.max(s.checkpoint,s.lastAnchor+1)));
         } else s.visual.rotation.set(clamp(-s.vy*.049,-.23,.24),Math.atan2(s.vx,Math.max(1,s.vz))*.89,s.bank);
         const camera=views[s.i];
         if(kind==="wing"){camera.poz.set(x,y+.3,z);camera.bak.set(x+s.vx*.35,y-.9,z+12);}      // paraşütteki pilotun gözü
         else {const goz=y+1.63;camera.poz.set(x,goz,z+.12);camera.bak.set(x+s.vx*.25,goz+(s.snap?1.1:-.3),z+10);}      // salınan oyuncunun gözü
       }
+      W?.guncelle(dt,players.map(s=>({x:s.x+s.lane,z:s.z,serit:s.lane})));
       O.hPoz.copy(views[0].poz);O.hBak.copy(views[0].bak);
       if(two){
         O.ikiTakip({x:players[0].x+players[0].lane,z:players[0].z},{x:players[1].x+players[1].lane,z:players[1].z},{hep:true,bol:true,kameralar:views,y:6,geri:10,ileri:10});
@@ -467,26 +292,26 @@ export default function havaOperasyonlari(O) {
     }
     return {
       id,esi:two?cfg.id:undefined,ad:two?cfg.race:cfg.name,ikiKisi:two,elSerbest:true,elGerek:true,ipucu:cfg.hint,
-      fpsPoz:i=>{const s=players[i];return kind==="wing"&&s?O.ekipman.parasut.poz(s.fren||0,s.bank/.37,O.zaman()):undefined;},
+      fpsPoz:(i,kam)=>{const s=players[i];if(!s)return undefined;if(kind==="wing")return O.ekipman.parasut.poz(s.fren||0,s.bank/.37,O.zaman());
+        if(!s.snap||!kam)return {tutus:"salin",kosu:s.vy>-3&&!s.done};
+        // Kancanın yeri oyun kamerasından kol katmanının izdüşümüne çevrilir: halat dünyadaki kancaya tam oturur
+        kam.worldToLocal(yk.set(s.snap.x+s.lane,s.snap.y-.12,s.snap.z));const o=Math.tan((kam.aspect<1.25?58:50)*PI/360)/Math.tan(kam.fov*PI/360);yk.x*=o;yk.y*=o;
+        return O.ekipman.halat.poz(yk,s.haT,O.zaman(),Math.hypot(s.vy,s.vz));},
       ogretici:kind==="swing"?[{tr:"Elleri yukarı kaldır: halata tutun",a:PZ.yukari,b:PZ.yukari,efekt:"↗",sonuc:"İndirince ivmeyle ileri uçarsın"}]:kind==="wing"?[{tr:"Vücudunu yana yatır: uçuşu yönlendir",a:PZ.direL,b:PZ.direR,efekt:"◈",sonuc:"Eller yukarı hava frenini açar"}]:[{tr:"Kolları yana aç: vinci indir",a:O.PZ.yana,b:O.PZ.yana,efekt:"🚁",sonuc:"İşaretin tam üstünde bir süre sabit dur"}],
       kur(){
         g=grupYap();players=[];views=[];
         for(let i=0;i<n;i++){
           const laneX=lane(i),world=new THREE.Group();
           world.position.x=laneX;g.add(world);
-          const model=kind==="swing"?avatar(i):{g:new THREE.Group()};
-          // Salınış ve yamaç paraşütü birinci şahıstır: oyuncunun gövdesi çizilmez, kamera başındadır (eller ve paraşüt kamera önünde)
-          model.g.visible=false;
+          const visual=new THREE.Group();      // iki oyun da birinci şahıs: gövde çizilmez, yalnız yeri tutulur
           const anchors=kind==="wing"?cliffWorld(world):null;
-          if(kind==="swing")city(world);
-          const markerMesh=new THREE.Mesh(new THREE.TorusGeometry(.75,.055,8,36),new THREE.MeshBasicMaterial({color:GATE}));
-          g.add(model.g,markerMesh);
-          players.push({i,lane:laneX,visual:model.g,model,anchors,markerMesh,cable:cable(g)});
+          players.push({i,lane:laneX,visual,anchors});
           views.push(K.kamYeni());
         }
+        if(kind==="swing")W=O.salin.dunya(g,{H:roofHeights,X:roofX,Z:roofZ,serit:players.map(s=>s.lane)});
       },
       ac(){
-        O.zeminGoster(false);g.visible=true;hudSifirla();O.fov(cfg.fov);
+        O.zeminGoster(false);g.visible=true;W?.ac();hudSifirla();O.fov(cfg.fov);
         players.forEach(initial);
         const ch=two?O.oyuncular():[O.karakter()];
         ch.forEach(q=>{q.kok.visible=false;});

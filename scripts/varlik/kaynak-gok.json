@@ -269,6 +269,66 @@
   "kaynak": "https://polyhaven.com/a/skidpan",
   "yazar": "Dimitrios Savva, Jarod Guest"
  },
+ "gunBatimi": {
+  "gunes": [
+   0.192,
+   0.04,
+   0.981
+  ],
+  "renk": [
+   1.0,
+   0.97,
+   0.93
+  ],
+  "siddet": 0.0,
+  "gokE": [
+   2.09,
+   1.722,
+   2.5
+  ],
+  "ufuk": [
+   1.068,
+   0.656,
+   0.434
+  ],
+  "alt": [
+   0.059,
+   0.037,
+   0.037
+  ],
+  "kaynak": "https://polyhaven.com/a/the_sky_is_on_fire",
+  "yazar": "Greg Zaal, Rico Cilliers"
+ },
+ "alacaMor": {
+  "gunes": [
+   0.778,
+   0.198,
+   0.596
+  ],
+  "renk": [
+   1.0,
+   0.97,
+   0.93
+  ],
+  "siddet": 0.0,
+  "gokE": [
+   2.312,
+   2.114,
+   3.144
+  ],
+  "ufuk": [
+   0.827,
+   0.524,
+   0.599
+  ],
+  "alt": [
+   0.281,
+   0.25,
+   0.368
+  ],
+  "kaynak": "https://polyhaven.com/a/qwantani_dusk_2_puresky",
+  "yazar": "Greg Zaal, Jarod Guest"
+ },
  "dagVadi": {
   "gunes": [
    0.635,
@@ -298,6 +358,36 @@
   ],
   "kaynak": "https://polyhaven.com/a/table_mountain_1",
   "yazar": "Greg Zaal, Rico Cilliers"
+ },
+ "dagBulut": {
+  "gunes": [
+   0.635,
+   0.222,
+   0.74
+  ],
+  "renk": [
+   1.0,
+   0.894,
+   0.58
+  ],
+  "siddet": 33.68,
+  "gokE": [
+   3.722,
+   4.269,
+   5.849
+  ],
+  "ufuk": [
+   2.622,
+   3.169,
+   3.634
+  ],
+  "alt": [
+   0.498,
+   0.565,
+   0.757
+  ],
+  "kaynak": "https://polyhaven.com/a/table_mountain_1_puresky",
+  "yazar": "Greg Zaal, Jarod Guest"
  },
  "col": {
   "gunes": [
@@ -508,5 +598,69 @@
   ],
   "kaynak": "https://polyhaven.com/a/studio_small_09",
   "yazar": "Sergej Majboroda"
+ },
+ "odaBar": {
+  "kaynak": "kendi odamızın içinden çekildi (oda-gok.js)",
+  "lisans": "özgün",
+  "deger": {
+   "gunes": [
+    0,
+    1,
+    0
+   ],
+   "renk": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "siddet": 0.0,
+   "gokE": [
+    0.003,
+    0.002,
+    0.001
+   ],
+   "ufuk": [
+    0.039,
+    0.026,
+    0.018
+   ],
+   "alt": [
+    0.007,
+    0.003,
+    0.001
+   ]
+  }
+ },
+ "odaBowling": {
+  "kaynak": "kendi odamızın içinden çekildi (oda-gok.js)",
+  "lisans": "özgün",
+  "deger": {
+   "gunes": [
+    0,
+    1,
+    0
+   ],
+   "renk": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "siddet": 0.0,
+   "gokE": [
+    0.04,
+    0.031,
+    0.021
+   ],
+   "ufuk": [
+    0.033,
+    0.022,
+    0.02
+   ],
+   "alt": [
+    0.025,
+    0.015,
+    0.026
+   ]
+  }
  }
 }

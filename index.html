@@ -465,6 +465,12 @@ import { santiyeKur } from "./santiye.js";
 import { pistKur } from "./pist.js";
 import { suAltiKur } from "./su-alti.js";
 import { denizKur } from "./deniz.js";
+import odaKur from "./oda.js";
+import { lokalKur } from "./lokal.js";
+import { hokeyKur as hokeyTakimKur } from "./hokey-masa.js";
+import { bowlingSalonKur } from "./bowling-salon.js";
+import { kentKur } from "./kent.js";
+import { salinKur } from "./salin.js";
 import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
@@ -3716,6 +3722,7 @@ const ciz2 = new THREE.Vector2();
 const vp4 = new THREE.Vector4();
 function kameraCiz(k, oyuncu = aktif?.ikiKisi ? (aktif.fpsOyuncu?.() ?? -1) : 0) {
   V.guncelle(k); atmosfer.izle(k); ORTAK.uSaat.value = zaman; cizer.getViewport(vp4);
+  aktif?.kamOnce?.(oyuncu);      // oyun bu bakışa özel görünürlüğü ayarlar (kendi gövdesini gizlemek gibi)
   // Ortak 2P kamerada tek kişiye ait kolları bütün ekranın üstüne çizme.
   if (oyuncu >= 0) fpsKollar.hazirla(k, aktif, durum, oyuncu === 0 ? D : fpsSagDurus(), zaman, oyuncu, vp4.z / Math.max(1, vp4.w)); else fpsKollar.gizle();
   hat.ciz(sahne, k, { x: vp4.x, y: vp4.y, w: vp4.z, h: vp4.w });
@@ -4194,7 +4201,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];

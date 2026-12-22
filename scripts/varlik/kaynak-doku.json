@@ -439,6 +439,76 @@
   "kaynak": "https://polyhaven.com/a/painted_metal_shutter",
   "yazar": "Dario Barresi, Rico Cilliers, Charlotte Baglioni"
  },
+ "balikSirti": {
+  "m": [
+   3.4,
+   3.4
+  ],
+  "e": 0,
+  "px": 2048,
+  "kaynak": "https://polyhaven.com/a/herringbone_parquet",
+  "yazar": "Jenelle van Heerden, Sergej Majboroda"
+ },
+ "lambri": {
+  "m": [
+   2.1,
+   2.1
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/wooden_panels",
+  "yazar": "Dimitrios Savva"
+ },
+ "vernik": {
+  "m": [
+   1.0,
+   1.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/lacquered_cherry_wood",
+  "yazar": "Jenelle van Heerden, Rico Cilliers"
+ },
+ "kadife": {
+  "m": [
+   0.284,
+   0.273
+  ],
+  "e": 0,
+  "px": 512,
+  "kaynak": "https://polyhaven.com/a/velour_velvet",
+  "yazar": "colormass, Rico Cilliers"
+ },
+ "serit": {
+  "m": [
+   2.25,
+   2.25
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/rectangular_parquet",
+  "yazar": "Jenelle van Heerden, Sergej Majboroda"
+ },
+ "sivaDuz": {
+  "m": [
+   2.0,
+   2.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/painted_plaster_wall",
+  "yazar": "Amal Kumar"
+ },
+ "akcaagac": {
+  "m": [
+   1.0,
+   1.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/white_maple_veneer",
+  "yazar": "Jenelle van Heerden"
+ },
  "deri": {
   "m": [
    0.4,

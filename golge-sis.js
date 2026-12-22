@@ -12,6 +12,8 @@ export const ORTAK = {
   uSu: { value: null },            // xyz: metre başına ışık kaybı (k, y, m), w: 1 açık
   uSuK: { value: null },           // xyz: derinlikle ışık azalması, w: su yüzünün yüksekliği (m)
   uSuR: { value: null },           // xyz: suyun kendi ışığı (yüzeye yakın), w: kostik gücü 0..1
+  // Oda yansıma kutusu (oda.js): A min + w açık, B max, M ortam fotoğrafının çekildiği nokta
+  uOdaA: { value: null }, uOdaB: { value: null }, uOdaM: { value: null },
   uSuG: { value: null }            // xy: suda kırılmış güneşin yatay kayması (m / m derinlik), z: 1 / kostik karosu (m), w: ortam ışığının ölçüldüğü derinlik
 };
 // Suyun bir yöndeki rengi: yukarı aydınlık, aşağı koyu, güneş yönünde saçılma parıltısı. h: bakan gözün yüksekliği
@@ -24,7 +26,7 @@ export function golgeSisKur(THREE, sahne) {
   ORTAK.uSisA.value = new THREE.Vector4(0, .1, 0, 0);
   ORTAK.uSisGun.value = new THREE.Vector4(0, 1, 0, 0);
   ORTAK.uSisRenk.value = new THREE.Color(1, .9, .7); ORTAK.uPar.value = new THREE.Vector3(1, 1, 1);
-  ORTAK.uSu.value = new THREE.Vector4(); ORTAK.uSuK.value = new THREE.Vector4(); ORTAK.uSuR.value = new THREE.Vector4(); ORTAK.uSuG.value = new THREE.Vector4();
+  ORTAK.uSu.value = new THREE.Vector4(); ORTAK.uSuK.value = new THREE.Vector4(); ORTAK.uSuR.value = new THREE.Vector4(); ORTAK.uSuG.value = new THREE.Vector4(); ORTAK.uOdaA.value = new THREE.Vector4(); ORTAK.uOdaB.value = new THREE.Vector3(1, 1, 1); ORTAK.uOdaM.value = new THREE.Vector3();
   const bos = new THREE.DataTexture(new Uint8Array([128, 140, 150, 255]), 1, 1); bos.needsUpdate = true; ORTAK.uSisGok.value = bos;
   THREE.Material.prototype.onBeforeCompile = function (shader) { ortakUniform(shader); };
 
@@ -67,6 +69,13 @@ export function golgeSisKur(THREE, sahne) {
     if ( uSu.w > .5 ) { float _sd = length( vSisYon ); vec3 _sT = exp( - uSu.xyz * _sd ); gl_FragColor.rgb = gl_FragColor.rgb * _sT + suRenk( vSisYon / max( _sd, 1e-4 ), cameraPosition.y ) * ( 1. - _sT ); }
     else { vec4 _sis = sisHesapla( vSisYon ); gl_FragColor.rgb = mix( gl_FragColor.rgb, _sis.rgb, _sis.a ); }
   #endif`;
+
+  // Ortam yansıması iç mekânda odanın duvarlarına göre kaydırılır (kutu izdüşümü)
+  C.envmap_physical_pars_fragment = C.envmap_physical_pars_fragment.replace("#ifdef USE_ENVMAP", `#ifdef USE_ENVMAP
+    uniform vec4 uOdaA; uniform vec3 uOdaB; uniform vec3 uOdaM;
+    vec3 odaYon( vec3 r ){ if ( uOdaA.w < .5 ) return r; vec3 p = clamp( cameraPosition + ( vec4( - vViewPosition, 0. ) * viewMatrix ).xyz, uOdaA.xyz + .02, uOdaB - .02 ), d = r + step( abs( r ), vec3( 1e-4 ) ) * 1e-4, t = max( ( uOdaB - p ) / d, ( uOdaA.xyz - p ) / d ); return normalize( p + r * min( min( t.x, t.y ), t.z ) - uOdaM ); }`)
+    .replace(/(reflectVec = inverseTransformDirection\( reflectVec, viewMatrix \);)/, "$1 reflectVec = odaYon( reflectVec );");
+  if (!C.envmap_physical_pars_fragment.includes("= odaYon(")) console.warn("oda yansıma kutusu kurulamadı");
 
   // Gölge atan yönlü ışık birden çoksa hepsi AYNI güneşin kademeleridir: her piksel yalnız kendi mesafesinin kademesinden ışık alır.
   // Kademenin bittiği mesafe shadowRadius alanında taşınır (PCF yumuşak gölgede bu alan kullanılmaz).
@@ -136,7 +145,7 @@ export function golgeSisKur(THREE, sahne) {
   const v = new THREE.Vector3(), ileri = new THREE.Vector3(), sag = new THREE.Vector3(), yukari = new THREE.Vector3(), m = new THREE.Vector3();
   // Kademeler her karede kameranın önündeki dilime oturur; dokunun piksel ızgarasına yapışır (gölge kenarı titremez).
   function yerlestir(kamera) {
-    if (!S.golge || !S.adet) { isiklar[0].position.copy(kamera.position).addScaledVector(S.yon, 50); isiklar[0].target.position.copy(kamera.position); return; }
+    if (!S.golge || !S.adet) { for (const l of isiklar) l.shadow.autoUpdate = l.shadow.needsUpdate = false; isiklar[0].position.copy(kamera.position).addScaledVector(S.yon, 50); isiklar[0].target.position.copy(kamera.position); return; }
     kamera.getWorldDirection(ileri);
     sag.crossVectors(Math.abs(S.yon.y) > .98 ? v.set(0, 0, 1) : v.set(0, 1, 0), S.yon).normalize(); yukari.crossVectors(S.yon, sag);
     const t = Math.tan(kamera.fov * Math.PI / 360), k2 = t * t * (1 + kamera.aspect * kamera.aspect);

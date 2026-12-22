@@ -24,6 +24,7 @@ TABLO = {
   "karoDama": ("ph", "floor_tiles_06", 1024), "karoGri": ("ph", "large_floor_tiles_02", 1024),
   "ahsapEski": ("ph", "old_wood_floor", 1024), "ahsapParke": ("ph", "wood_floor_worn", 1024), "ahsapAcik": ("ph", "laminate_floor_02", 1024), "kalas": ("ph", "weathered_planks", 1024),
   "pasliMetal": ("ph", "rusty_metal_04", 512), "pas": ("ph", "rust_coarse_01", 512), "yesilMetal": ("ph", "green_metal_rust", 512), "sacKaplama": ("ph", "metal_plate", 512), "oluklu": ("ph", "corrugated_iron", 512), "kepenk": ("ph", "painted_metal_shutter", 512),
+  "balikSirti": ("ph", "herringbone_parquet", 2048), "lambri": ("ph", "wooden_panels", 1024), "vernik": ("ph", "lacquered_cherry_wood", 1024), "kadife": ("ph", "velour_velvet", 512), "serit": ("ph", "rectangular_parquet", 1024), "sivaDuz": ("ph", "painted_plaster_wall", 1024), "akcaagac": ("ph", "white_maple_veneer", 1024),
   "deri": ("ph", "brown_leather", 512), "deriKirmizi": ("ph", "leather_red_02", 512), "keten": ("ph", "rough_linen", 512), "hali": ("ph", "dirty_carpet", 512), "kaucuk": ("ph", "rubber_tiles", 512),
   "kum": ("ph", "coast_sand_01", 1024), "kumDalga": ("ph", "aerial_beach_01", 1024), "cakil": ("ph", "sandy_gravel_02", 1024), "molozZemin": ("ph", "rock_ground_02", 1024),
   "camur": ("ph", "brown_mud_03", 1024), "yanik": ("ph", "burned_ground_01", 1024), "kaziToprak": ("ph", "dirt_aerial_02", 1024), "kirmiziToprak": ("ph", "red_dirt_mud_01", 1024),

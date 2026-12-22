@@ -1,0 +1,8 @@
+// Pişmiş odanın içinden altı yüz çeker (yansıma ve ortam ışığı için): window.__oda = { ad, yer: [x,y,z], gizle: "hokeyMasa|robotRakip|tokmak|^disk|fpsKollar", n: 768 } → /yaz/oda-<ad>-gok.ham (float32 RGB, +x -x +y -y +z -z)
+(async () => {
+  const q = window.__q, { THREE: T, O, cizer, sahne } = q, A = window.__oda, N = A.n || 768, re = A.gizle ? new RegExp(A.gizle) : null, sak = [], env = sahne.environment; await O.varlikHazir();
+  sahne.traverse(o => { if (o.visible && re && re.test(o.name)) { o.visible = false; sak.push(o); } }); if (A.ortamsiz) sahne.environment = null;
+  const rt = new T.WebGLRenderTarget(N, N, { type: T.FloatType }), kam = new T.PerspectiveCamera(90, 1, .05, 60), Y = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]], U = [[0, 1, 0], [0, 1, 0], [0, 0, -1], [0, 0, 1], [0, 1, 0], [0, 1, 0]], c = new Float32Array(N * N * 18), tm = cizer.toneMapping; cizer.toneMapping = T.NoToneMapping;
+  for (let k = 0; k < 2; k++) { for (let i = 0; i < 6; i++) { kam.position.set(...A.yer); kam.up.set(...U[i]); kam.lookAt(A.yer[0] + Y[i][0], A.yer[1] + Y[i][1], A.yer[2] + Y[i][2]); kam.updateMatrixWorld(true); cizer.setRenderTarget(rt); cizer.clear(); cizer.render(sahne, kam); if (!k) continue; const b = new Float32Array(N * N * 4); cizer.readRenderTargetPixels(rt, 0, 0, N, N, b); for (let j = 0, o = i * N * N * 3; j < N * N; j++) { c[o++] = b[j * 4]; c[o++] = b[j * 4 + 1]; c[o++] = b[j * 4 + 2]; } } await O.varlikHazir(); }
+  cizer.setRenderTarget(null); cizer.toneMapping = tm; sahne.environment = env; for (const o of sak) o.visible = true; const r = await fetch("/yaz/oda-" + A.ad + "-gok.ham", { method: "POST", body: new Blob([new Uint32Array([N, 6]), c]) }); return N + " " + r.status + " gizlenen " + sak.length;
+})()

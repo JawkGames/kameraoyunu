@@ -14,16 +14,19 @@ export const POZ = {
   kavra:   { bas: [.18, .50, .55], isaret: [.62, 1.22, .72], orta: [.72, 1.26, .76], yuzuk: [.80, 1.26, .76], serce: [.86, 1.20, .72] },
   yumruk:  { bas: [.30, .70, .80], isaret: [1.00, 1.50, .95], orta: [1.08, 1.55, 1.0], yuzuk: [1.14, 1.55, 1.0], serce: [1.20, 1.50, .95] },
   acik:    { bas: [-.10, .08, .05], isaret: [-.04, .10, .06], orta: [0, .12, .08], yuzuk: [.02, .14, .08], serce: [.02, .16, .10] },
-  top:     { bas: [.10, .50, .45], isaret: [.05, .30, .20], orta: [.42, .78, .50], yuzuk: [.44, .80, .50], serce: [.18, .40, .25] },
+  top:     { bas: [.10, .50, .45], isaret: [.24, .46, .34], orta: [.42, .78, .50], yuzuk: [.44, .80, .50], serce: [.18, .40, .25] },
+  destek:  { bas: [-.05, .20, .20], isaret: [.14, .34, .24], orta: [.16, .36, .26], yuzuk: [.18, .38, .28], serce: [.20, .40, .30] },
   topuz:   { bas: [.22, .42, .42], isaret: [.42, .72, .44], orta: [.50, .78, .48], yuzuk: [.56, .80, .48], serce: [.60, .78, .46] }
 };
 const STIL = {
-  normal: { rig: "siyah", poz: "gevsek" }, kosu: { rig: "siyah", poz: "kosu" }, bowling: { rig: "deri", poz: "top" }, pole: { rig: "deri", poz: "kavra" }, lamba: { rig: "ceket", poz: "kavra", sag: "gevsek" },
+  normal: { rig: "siyah", poz: "gevsek" }, kosu: { rig: "siyah", poz: "kosu" }, bowling: { rig: "ciplak", poz: "top" }, pole: { rig: "deri", poz: "kavra" }, lamba: { rig: "ceket", poz: "kavra", sag: "gevsek" },
   klinik: { rig: "ceket", poz: "gevsek" }, salin: { rig: "siyah", poz: "kavra" }, kurek: { rig: "siyah", poz: "kavra" }, kayak: { rig: "ceket", poz: "kavra", renk: 0x5a6a86 }, parasut: { rig: "ceket", poz: "kavra", renk: 0x8f8a80 },
-  zirh: { rig: "zirh", poz: "kavra", ic: true }, hokey: { rig: "deri", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }, boks: { rig: "ceket", poz: "yumruk", renk: 0x8b9097 }
+  zirh: { rig: "zirh", poz: "kavra", ic: true }, hokey: { rig: "takim", poz: "topuz" }, motor: { rig: "siyah", poz: "kavra" }, boks: { rig: "ceket", poz: "yumruk", renk: 0x8b9097 }
 };
 const TEMA = { kosu: "kosu", bowling: "bowling", ipcambazi: "pole", ip: "pole", karanliklabirent: "lamba", terkedilmishastane: "klinik", aglasalinis: "salin" };
 const PARMAK = { bas: "thumb", isaret: "point", orta: "middle", yuzuk: "ring", serce: "pink" };
+
+const TEN = { ciplak: /./, takim: /^Material$/ };      // çıplak ten: yakın planda gözenek kabartısı (ince deri dokusu)
 
 export function fpsKollarKur(O) {
   const T = O.THREE, { sahne, V } = O, uP = { value: new T.Matrix4() }, izdusum = new T.PerspectiveCamera(52, 1, .03, 30);
@@ -43,7 +46,7 @@ export function fpsKollarKur(O) {
   function rigYap(ad, { on = true, renk, malz, ic } = {}) {
     const R = { g: new T.Group(), hazir: false, L: null, R: null };
     V.model("kol-" + ad).then(v => {
-      const s = V.iskeletKopya(v.sahne); s.traverse(n => { if (!n.isMesh) return; n.frustumCulled = false; n.castShadow = !on; n.receiveShadow = true; n.material = n.material.clone(); n.material.side = T.FrontSide; if (ic) icKaranlik(n.material); if (renk) n.material.color.set(renk).multiplyScalar(2); if (malz) malz(n.material); if (on) onMalzeme(n.material); });
+      const s = V.iskeletKopya(v.sahne); s.traverse(n => { if (!n.isMesh) return; n.frustumCulled = false; n.castShadow = !on; n.receiveShadow = true; n.material = TEN[ad]?.test(n.material.name) ? V.detay(n.material, "deri", { m: .055, guc: .10, normal: .30, puruz: .12 }) : n.material.clone(); n.material.side = T.FrontSide; if (ic) icKaranlik(n.material); if (renk) n.material.color.set(renk).multiplyScalar(2); if (malz) malz(n.material); if (on) onMalzeme(n.material); });
       R.g.add(s); R.g.updateWorldMatrix(true, true); const kokT = new T.Matrix4().copy(R.g.matrixWorld).invert();
       for (const yan of ["L", "R"]) {
         const K = {}; s.traverse(n => { if (n.isBone && n.name.startsWith(yan + "_")) K[n.name.slice(2).replace(/_0*\d+$/, "")] = n; });
@@ -87,10 +90,16 @@ export function fpsKollarKur(O) {
 
   // ---- Kamera önü katmanı (oyuncu başına) ----
   const oyuncular = [0, 1].map(() => ({ g: new T.Group(), rig: new Map(), elde: null, lamba: null, sopa: null, d: { l: 0, r: 0, ls: 0, rs: 0 }, pz: [null, null] })); oyuncular.forEach(o => { o.g.visible = false; o.g.name = "fpsKollar"; sahne.add(o.g); });
-  function dengeSopasi() {
-    const g = new T.Group(), ahsap = V.pbr("ahsapAcik", { tekrar: [1, 8], renk: 0xc9a06e, puruz: .8 }), ipM = V.pbr("ip", { tekrar: [3, 3] }), celik = new T.MeshStandardMaterial({ color: 0x8d9290, roughness: .32, metalness: 1 });
-    const parca = (mat, r, e, w, x) => { const m = new T.Mesh(new T.CylinderGeometry(r, e, w, 20), mat); m.rotation.z = Math.PI * .5; m.position.x = x; g.add(m); };
-    parca(ahsap, .0135, .0135, 2.08, 0); for (const i of [-1, 1]) { parca(ipM, .0165, .0165, .15, i * .216); parca(celik, .0145, .0145, .05, i * 1.025); } return onKat(g);
+  // Denge sopası: eklemli alüminyum boru, tutuş yerlerinde sarma bant. boy: yarı uzunluk; dunya: true → dünya katmanı (öbür cambazın elindeki uzun, ucları sarkan sopa)
+  let sopaM = null; function dengeSopasi(boy = 1.7, dunya = false) {
+    const m = sopaM && dunya === sopaM.dunya ? sopaM.m : V.ek(new T.MeshStandardMaterial({ name: "dengeSopa", color: 0xffffff, roughness: .4, metalness: 1 }), "dengeSopa", { vb: "varying vec3 vDs;", va: "vDs = position;", fb: `varying vec3 vDs; ${V.GURULTU}`,
+      boya: `float _dt, _dh, _dr, _dm; { float x = abs( vDs.x ), a = atan( vDs.z, vDs.y ) / 6.2832; _dt = smoothstep( .078, .080, x ) * ( 1. - smoothstep( .372, .374, x ) ); _dh = fract( vDs.x / .024 + a ); float k = fract( x / .50 ), ek = _dt < .5 && x > .4 ? 1. - smoothstep( .010, .013, abs( k - .5 ) * .50 - .010 ) : 0., gr = _gur3( vec2( vDs.x * 9., a * 40. ) ), g2 = _gur3( vec2( vDs.x * 260., a * 5. ) );
+        vec3 al = vec3( .60, .61, .62 ) * ( .72 + .34 * g2 ) * ( 1. - .34 * smoothstep( .60, .82, gr ) ), bn = vec3( .030, .029, .028 ) * ( .7 + .9 * _gur3( vec2( vDs.x * 420., a * 90. ) ) ); bn = mix( bn, vec3( .105, .088, .070 ), .55 * smoothstep( .45, .8, gr ) ); bn *= .55 + .45 * smoothstep( 0., .10, _dh ); float kr = step( .386, x ) * step( x, .412 );
+        vec3 c = mix( al, vec3( .36, .37, .38 ), ek ); c = mix( c, vec3( .42, .016, .020 ), kr ); diffuseColor.rgb = mix( c, bn, _dt ); _dr = mix( mix( .30 + .22 * gr, .26, ek ), .86, max( _dt, kr * .6 ) ); _dm = ( 1. - _dt ) * ( 1. - kr ); }`,
+      nor: "roughnessFactor = _dr; metalnessFactor = _dm; { float e = smoothstep( .10, 0., _dh ) - smoothstep( .90, 1., _dh ); normal = normalize( normal + ( viewMatrix * vec4( e * .55 * _dt, 0., 0., 0. ) ).xyz ); }" }); if (!sopaM) sopaM = { m, dunya };
+    const P = [[0, -boy], [.0150, -boy], [.0158, -boy + .004]]; const N = Math.ceil(boy * 26); for (let i = 1; i < N; i++) { const x = -boy + i / N * 2 * boy; P.push([.0158, x]); } P.push([.0158, boy - .004], [.0150, boy], [0, boy]); for (const s of [-1, 1]) for (const [r, x] of [[.0158, .0785], [.0172, .080], [.0172, .372], [.0158, .3735]]) P.push([r, s * x]); P.sort((a, b) => a[1] - b[1] || 0);
+    const ic = P.filter(q => q[0]).map(q => { const x = Math.abs(q[1]); return new T.Vector2(x > .0795 && x < .3725 ? .0172 : q[0], q[1]); }), g = new T.LatheGeometry([new T.Vector2(.0001, -boy), ...ic, new T.Vector2(.0001, boy)], 24).rotateZ(-Math.PI / 2); if (dunya) { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) - .021 * x * x); } g.computeVertexNormals(); }
+    const o = new T.Mesh(g, m), G = new T.Group(); o.castShadow = true; G.add(o); return dunya ? G : onKat(G);
   }
   function sifirla() { oyuncular.forEach(o => { o.d.l = o.d.r = o.d.ls = o.d.rs = 0; o.pz = [null, null]; }); }
   function gizle() { oyuncular.forEach(o => { o.g.visible = false; }); }
@@ -99,12 +108,12 @@ export function fpsKollarKur(O) {
   // Çizimden hemen önce: kolları bu kameranın önüne koy. Kol yoksa false.
   function hazirla(kamera, oyun, durum, D, zaman, i, en) {
     gizle(); if (durum !== "oyun" || !fpsKollarGerekir(oyun?.id)) return false;
-    const o = oyuncular[i], q = oyun.fpsPoz?.(i), ad = q?.tutus || TEMA[oyun.id.replace(/2$/, "")] || "normal", st = STIL[ad] || STIL.normal;
+    kamera.updateMatrixWorld(); const o = oyuncular[i], q = oyun.fpsPoz?.(i, kamera), ad = q?.tutus || TEMA[oyun.id.replace(/2$/, "")] || "normal", st = STIL[ad] || STIL.normal;
     let R = o.rig.get(ad); if (!R) { for (const r of o.rig.values()) r.g.visible = false; R = rigYap(st.rig, { renk: st.renk }); o.rig.set(ad, R); o.g.add(R.g); } for (const [k, r] of o.rig) r.g.visible = k === ad;
     const yE = q?.nesne || null; if (o.elde !== yE) { o.elde?.removeFromParent(); o.elde = yE; if (yE) { if (!yE.userData.onKatli) { yE.userData.onKatli = true; onKat(yE); } o.g.add(yE); } }
-    if (izdusum.aspect !== en) { izdusum.aspect = en; izdusum.fov = en < 1.25 ? 58 : 50; izdusum.updateProjectionMatrix(); } uP.value.copy(izdusum.projectionMatrix);
-    kamera.updateMatrixWorld(); kamera.matrixWorld.decompose(o.g.position, o.g.quaternion, v1); o.g.visible = true;
-    const yakin = en < 1.25, hareket = ad === "kosu", d = o.d, egil = clamp(q?.egil || 0, 0, 1);
+    if (izdusum.aspect !== en) { izdusum.aspect = en; izdusum.fov = en < 1.25 ? 58 : 50; izdusum.updateProjectionMatrix(); } uP.value.copy(q?.tamOlcek ? kamera.projectionMatrix : izdusum.projectionMatrix);      // tamOlcek: eldeki nesne dünyadaki eşiyle aynı yerde çizilir (oyun kamerasının izdüşümü)
+    kamera.matrixWorld.decompose(o.g.position, o.g.quaternion, v1); o.g.visible = true;
+    const yakin = en < 1.25, hareket = ad === "kosu" || !!q?.kosu, d = o.d, egil = clamp(q?.egil || 0, 0, 1);
     d.l += (clamp(-(D?.lKolX || 0), -.55, 1.2) - d.l) * .20; d.r += (clamp(-(D?.rKolX || 0), -.55, 1.2) - d.r) * .20; d.ls += (clamp(D?.lKolZ || 0, -.75, .75) - d.ls) * .18; d.rs += (clamp(D?.rKolZ || 0, -.75, .75) - d.rs) * .18;
     const faz = zaman * (hareket ? 9.7 : 2.4), sal = Math.sin(faz) * (hareket ? .034 * (1 - egil * .68) : .004), kalk = Math.cos(faz * 2) * (hareket ? .011 * (1 - egil * .66) : .003), sopaEgi = clamp(q?.egim || 0, -.49, .49), gen = clamp(en * .165, .115, .27);
     const lam = ad === "lamba", sop = ad === "pole" && !q?.dusuyor; if (lam && !o.lamba) { o.lamba = onKat(fpsLambaYap(O)); o.g.add(o.lamba); } if (sop && !o.sopa) { o.sopa = dengeSopasi(); o.g.add(o.sopa); } if (o.lamba) o.lamba.visible = lam; if (o.sopa) o.sopa.visible = sop;
@@ -117,7 +126,7 @@ export function fpsKollarKur(O) {
       if (lam && j === 0) { K.set(-gen * 1.06, -.075 + sal, -.47); e1.set(.12, -.26, .20); }
       else if (sop) { const x = yon * .216 * o.sopa.scale.x; e1.set(.14, yon * .08, sopaEgi - yon * .19); q1.setFromEuler(e1); K.set(x * Math.cos(sopaEgi), o.sopa.position.y + x * Math.sin(sopaEgi), o.sopa.position.z).sub(v3.set(EL_TUT[0] * yon, EL_TUT[1], EL_TUT[2]).applyQuaternion(q1)); }
       else if (ad === "pole") { K.set(yon * gen * 1.18, -.19 + yon * sal, -.46); e1.set(.57, yon * -.28, -yon * .49); }
-      else if (ad === "salin") { K.y += .12 + yuk * .06; e1.x += .18 + yuk * .31; }
+      else if (ad === "salin" && !hareket) { K.y += .12 + yuk * .06; e1.x += .18 + yuk * .31; }
       if (p?.konum) K.fromArray(p.konum); if (p?.donus) e1.set(...p.donus);
       const Q = q1.setFromEuler(e1).clone(), hp = POZ[p?.parmak || (j && st.sag) || st.poz]; o.pz[j] = o.pz[j] ? pozKaris(o.pz[j], hp, .25) : hp;
       kolKoy(R, j ? "R" : "L", K, Q, o.pz[j], v3.set(yon * (yakin ? .13 : .19), -.34, .06).clone(), !!p?.gizle);
@@ -125,5 +134,5 @@ export function fpsKollarKur(O) {
     }
     return true;
   }
-  return { hazirla, onYukle, gizle, sifirla, elYap, onKat, onMalzeme, rigYap, kolKoy, izdusum };
+  return { hazirla, onYukle, gizle, sifirla, elYap, onKat, onMalzeme, rigYap, kolKoy, izdusum, dengeSopasi };
 }
