@@ -33,7 +33,7 @@ export function fpsEkipmanKur(O) {
     const tutA = new T.Vector3(), tutB = new T.Vector3();
     function poz(sol, sag, t) {
       const d = sol - sag, k = Math.abs(d);
-      g.position.set(-d * .08, -.255 + k * .035 + Math.sin(t * 1.7) * .004, -.6 + k * .03);
+      g.position.set(-d * .08, -.218 + k * .035 + Math.sin(t * 1.7) * .004, -.6 + k * .03);
       g.rotation.set(.04, -d * .45, d * .5);      // çekilen tarafın palası öne ve aşağı: suya giriş
       g.updateMatrix();
       tutA.set(-.24, .02, 0).applyMatrix4(g.matrix); tutB.set(.24, .02, 0).applyMatrix4(g.matrix);

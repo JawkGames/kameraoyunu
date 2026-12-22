@@ -18,10 +18,10 @@ export function bitkiKur(O) {
 
   // ---- Yaprak malzemesi: kart normalleri yuvarlak (arka yüz çevrilmez), rüzgâr, güneşe karşı bakınca parlayan yaprak ----
   const RUZGAR = `float _rz = uSaat; vec3 _rk = ( modelMatrix * _im4 * vec4( 0., 0., 0., 1. ) ).xyz; float _rf = _rz * 1.3 + _rk.x * .21 + _rk.z * .17; float _es = color.b;`;
-  function yaprakIsle(m, { ruzgar = 1, gec = .55, kar = 0, kart = true, oz = 1, resim: rs = false } = {}) {
-    m.customProgramCacheKey = () => "yaprak" + ruzgar + "|" + gec + "|" + kar + kart + oz + rs;
+  function yaprakIsle(m, { ruzgar = 1, gec = .55, kar = 0, kart = true, oz = 1, resim: rs = null } = {}) {      // resim: uzak kademenin kabartı dokusu (agac-resim.py)
+    m.customProgramCacheKey = () => "yaprak" + ruzgar + "|" + gec + "|" + kar + kart + oz + !!rs;
     m.onBeforeCompile = s => {
-      ortakUniform(s);
+      ortakUniform(s); if (rs) s.uniforms.tNr = { value: rs };
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nuniform float uSaat; varying vec3 vDuN;" + (rs ? " varying vec2 vYk;" : ""))
         .replace("#include <begin_vertex>", `#include <begin_vertex>
           #ifdef USE_INSTANCING
@@ -49,16 +49,16 @@ export function bitkiKur(O) {
           #endif
           ${oz < 1 ? `reflectedLight.directDiffuse *= ${oz.toFixed(2)}; reflectedLight.indirectDiffuse *= ${(.4 + .6 * oz).toFixed(2)};` : ""}`);
       if (kart) s.fragmentShader = s.fragmentShader.replace("#include <normal_fragment_begin>", rs
-        ? "float faceDirection = 1.; vec3 _V0 = normalize( vViewPosition ), _yu = ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz, _sg = normalize( cross( _yu, _V0 ) ); vec3 normal = normalize( _V0 * .80 + _sg * vYk.x * .95 + _yu * ( .15 + .55 * vYk.y ) ); vec3 nonPerturbedNormal = normal;"
+        ? "float faceDirection = 1.; vec3 _V0 = normalize( vViewPosition ), _yu = ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz, _sg = normalize( cross( _yu, _V0 ) ); vec3 _nr = texture2D( tNr, vMapUv ).xyz * 2. - 1.; _nr.x *= dFdx( vMapUv.x ) < 0. ? - 1. : 1.; vec3 normal = normalize( _V0 * ( _nr.z + .30 ) + _sg * ( _nr.x * .85 + vYk.x * .30 ) + _yu * ( _nr.y * .85 + .10 + .25 * vYk.y ) ); vec3 nonPerturbedNormal = normal;"
         : "float faceDirection = 1.; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;");
-      if (rs) s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vYk;");
+      if (rs) s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vYk; uniform sampler2D tNr;");
     };
     return m;
   }
   const mal = new Map(), al = (k, f) => mal.get(k) || (mal.set(k, f()), mal.get(k));
   const kabuk = tur => al("k:" + tur, () => { const m = V.pbr(tur === "mese" ? "kabukMese" : "kabuk", { tekrar: [2, 1], vertexColors: true, renk: tur === "mese" ? 0xb8b0a4 : 0xc2a896, puruz: 1 }); const e = m.onBeforeCompile; m.customProgramCacheKey = () => "kabukAgac"; m.onBeforeCompile = function (s, r) { e.call(this, s, r); s.vertexShader = s.vertexShader.replace("#include <color_vertex>", "#include <color_vertex>\n #ifdef USE_COLOR\n vColor = vec3( color.r );\n #endif"); }; return m; });
   const yaprak = (tur, a = {}) => al("y:" + tur + JSON.stringify(a), () => { const t = V.doku(`doku/yaprak-${tur}.webp`, { srgb: true, sar: false }); return yaprakIsle(new THREE.MeshStandardMaterial({ name: "yaprak:" + tur, map: t, alphaTest: .32, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .78, metalness: 0, color: a.renk || 0xffffff }), a); });
-  const resim = (ad, a = {}) => al("r:" + ad + JSON.stringify(a), () => { const t = V.doku(`doku/resim-${ad}.webp`, { srgb: true, sar: false }); return yaprakIsle(new THREE.MeshStandardMaterial({ name: "resim:" + ad, map: t, alphaTest: .32, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .9, metalness: 0, color: a.renk || 0xffffff }), { ...a, ruzgar: .5, oz: .78, resim: true }); });      // oz: resimde yaprakların birbirine düşürdüğü gölge yok, ışık o kadar kısılır
+  const resim = (ad, a = {}) => al("r:" + ad + JSON.stringify(a), () => { const t = V.doku(`doku/resim-${ad}.webp`, { srgb: true, sar: false }); return yaprakIsle(new THREE.MeshStandardMaterial({ name: "resim:" + ad, map: t, alphaTest: .32, alphaToCoverage: true, side: THREE.DoubleSide, vertexColors: true, roughness: .9, metalness: 0, color: a.renk || 0xffffff }), { ...a, ruzgar: .5, oz: .92, resim: V.doku(`doku/resim-${ad}-n.webp`, { sar: false }) }); });      // oz: resimde yaprakların birbirine düşürdüğü gölge yok, ışık o kadar kısılır
   V.ortakMalz = ad => { const [t, d] = ad.slice(1).split(":"); return t === "kabuk" ? kabuk(d) : t === "yaprak" ? yaprak(d) : t === "resim" ? resim(d) : null; };
   // Çok sayıda ağaç: ad "cam1"; yaprak: başka doku (ladinKar), resimAd: uzak kademe resmi
   function agaclar(ad, n, { yaprakTur, resimAd, renk, kar = 0, ...a } = {}) {
@@ -67,17 +67,17 @@ export function bitkiKur(O) {
   }
 
   // ---- Sonsuz çim: örnekler kameranın çevresindeki S x S karede sarılır (işlemci işi yok). yuk / maske: GLSL ifadeleri (p: dünya xz + kaydırma) ----
-  function otGeo(tel = 9, sivri = 1) {
+  function otGeo(tel = 9, sivri = 1, yay = 1) {      // yay: öbeğin yayılması (kısa çimde geniş, seyrek otta dar)
     const P = [], K = [], I = [], r = (() => { let s = 77; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; })();
     for (let i = 0; i < tel; i++) {
-      const a = r() * 6.283, d = Math.sqrt(r()) * .11, x = Math.cos(a) * d, z = Math.sin(a) * d, b = r() * 6.283, h = .55 + r() * .6, eg = .18 + r() * .42, w = (.007 + r() * .006) * sivri, bx = Math.cos(b), bz = Math.sin(b), of = P.length / 3;
+      const a = r() * 6.283, d = Math.sqrt(r()) * .11 * yay, x = Math.cos(a) * d, z = Math.sin(a) * d, b = r() * 6.283, h = .55 + r() * .6, eg = .18 + r() * .42, w = (.007 + r() * .006) * sivri, bx = Math.cos(b), bz = Math.sin(b), of = P.length / 3;
       for (const [t, k] of [[0, 1], [.5, .82], [1, 0]]) for (const s of t === 1 ? [0] : [-1, 1]) { P.push(x + bx * eg * t * t * h - bz * w * s * k, h * t * (1 - eg * .28 * t), z + bz * eg * t * t * h + bx * w * s * k); K.push(t, r() * .3 + i / tel * .7, 0); }
       I.push(of, of + 1, of + 2, of + 2, of + 1, of + 3, of + 2, of + 3, of + 4);
     }
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("aK", new THREE.Float32BufferAttribute(K, 3)); g.setIndex(I); return g;
   }
-  function cimAlani({ n = 7000, S = 36, boy = .26, yuk = "0.", maske = "1.", renk = [[.055, .085, .022], [.20, .27, .075]], kuru = [.34, .29, .13], kuruPay = .25, ek = "", uniform = {}, tel = 9, sivri = 1, y0 = 0, sabit } = {}) {      // sabit: [[x, y, z, ölçek], ...] yerinde duran öbekler (yamaç kenarı); yoksa kameranın çevresine sarılır
-    if (sabit) n = sabit.length; const g = new THREE.InstancedBufferGeometry(), t = otGeo(tel, sivri); g.index = t.index; g.setAttribute("position", t.attributes.position); g.setAttribute("aK", t.attributes.aK); g.setAttribute("normal", new THREE.Float32BufferAttribute(new Float32Array(t.attributes.position.count * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
+  function cimAlani({ n = 7000, S = 36, boy = .26, yuk = "0.", maske = "1.", renk = [[.055, .085, .022], [.20, .27, .075]], kuru = [.34, .29, .13], kuruPay = .25, ek = "", uniform = {}, tel = 9, sivri = 1, yay = 1, y0 = 0, sabit } = {}) {      // sabit: [[x, y, z, ölçek], ...] yerinde duran öbekler (yamaç kenarı); yoksa kameranın çevresine sarılır
+    if (sabit) n = sabit.length; const g = new THREE.InstancedBufferGeometry(), t = otGeo(tel, sivri, yay); g.index = t.index; g.setAttribute("position", t.attributes.position); g.setAttribute("aK", t.attributes.aK); g.setAttribute("normal", new THREE.Float32BufferAttribute(new Float32Array(t.attributes.position.count * 3).map((_, i) => i % 3 === 1 ? 1 : 0), 3));
     const r = (() => { let s = 991; return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296; })(), Y = new Float32Array(n * 4); const kr = Math.ceil(Math.sqrt(n)); for (let i = 0; i < n; i++) { Y[i * 4] = ((i % kr) + r()) / kr * S; Y[i * 4 + 1] = (Math.floor(i / kr) + r()) / kr * S; Y[i * 4 + 2] = r() * 6.283; Y[i * 4 + 3] = .55 + r() * .75; } for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); for (let q = 0; q < 4; q++) { const x = Y[i * 4 + q]; Y[i * 4 + q] = Y[j * 4 + q]; Y[j * 4 + q] = x; } }
     if (sabit) { const H = new Float32Array(n); sabit.forEach((q, i) => { Y[i * 4] = q[0]; Y[i * 4 + 1] = q[2]; Y[i * 4 + 2] = r() * 6.283; Y[i * 4 + 3] = q[3]; H[i] = q[1]; }); g.setAttribute("aH", new THREE.InstancedBufferAttribute(H, 1)); }
     g.setAttribute("aY", new THREE.InstancedBufferAttribute(Y, 4)); g.instanceCount = n;

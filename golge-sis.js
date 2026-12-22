@@ -104,6 +104,9 @@ export function golgeSisKur(THREE, sahne) {
     sahne.add(l, l.target); return l;
   });
   const S = { yon: new THREE.Vector3(.3, .8, .2).normalize(), mesafe: [9, 30, 95], adet: 3, boy: 2048, golge: true, ust: 40 };
+  // Uzak kademeler her karede yeniden çizilmez (2. kademe 2, 3. kademe 3 karede bir); arada gölge dokusu ve matrisi yerinde kalır. Kayan dünyada (kaydir) matris dünya adımı kadar taşınır.
+  let kare = 0, zorla = true, sonKam = null; const SIK = [1, 2, 3], G = [0, 1, 2].map(() => ({ p: new THREE.Vector3(1e9, 0, 0), y: new THREE.Vector3(), f: 0 })), kM = new THREE.Matrix4();
+  function kaydir(dz) { if (dz) for (let i = 1; i < S.adet; i++) if (!isiklar[i].shadow.autoUpdate) { isiklar[i].shadow.matrix.multiply(kM.makeTranslation(0, 0, -dz)); G[i].p.z += dz; } }
   const v = new THREE.Vector3(), ileri = new THREE.Vector3(), sag = new THREE.Vector3(), yukari = new THREE.Vector3(), m = new THREE.Vector3();
   // Kademeler her karede kameranın önündeki dilime oturur; dokunun piksel ızgarasına yapışır (gölge kenarı titremez).
   function yerlestir(kamera) {
@@ -111,11 +114,12 @@ export function golgeSisKur(THREE, sahne) {
     kamera.getWorldDirection(ileri);
     sag.crossVectors(Math.abs(S.yon.y) > .98 ? v.set(0, 0, 1) : v.set(0, 1, 0), S.yon).normalize(); yukari.crossVectors(S.yon, sag);
     const t = Math.tan(kamera.fov * Math.PI / 360), k2 = t * t * (1 + kamera.aspect * kamera.aspect);
-    let n = 0;
+    let n = 0; kare++; const tek = kamera === sonKam && !zorla; sonKam = kamera; zorla = false;
     for (let i = 0; i < S.adet; i++) {
       const M = S.mesafe, f = S.adet === 3 ? M[i] : S.adet === 2 ? (i ? M[1] * 1.6 : M[0] * 1.35) : M[1], l = isiklar[i];
       // Dilimi içine alan en küçük küre
       let c = (f + n) * .5 * (1 + k2), r; if (c > f) { c = f; r = f * Math.sqrt(k2); } else r = Math.hypot(c - n, n * Math.sqrt(k2)); r = Math.max(r, Math.hypot(f - c, f * Math.sqrt(k2))); r = Math.ceil(r * 4) / 4;
+      { const g = G[i], sh = l.shadow, bekle = i > 0 && tek && sh.map && g.f === f && (kare + i) % SIK[i] !== 0 && g.p.distanceToSquared(kamera.position) < r * r * .004 && g.y.dot(ileri) > .9985; sh.autoUpdate = false; if (bekle) { n = f * .86; continue; } sh.needsUpdate = true; g.p.copy(kamera.position); g.y.copy(ileri); g.f = f; }
       m.copy(kamera.position).addScaledVector(ileri, c);
       const px = 2 * r / l.shadow.mapSize.x, a = Math.round(m.dot(sag) / px) * px, b = Math.round(m.dot(yukari) / px) * px, d = m.dot(S.yon);
       m.set(0, 0, 0).addScaledVector(sag, a).addScaledVector(yukari, b).addScaledVector(S.yon, d);
@@ -125,7 +129,7 @@ export function golgeSisKur(THREE, sahne) {
     }
   }
   function ayarla({ adet = S.adet, boy = S.boy } = {}) {
-    S.adet = adet; S.boy = boy;
+    S.adet = adet; S.boy = boy; zorla = true;
     isiklar.forEach((l, i) => {
       l.castShadow = adet > 0 && i < adet; l.visible = i < Math.max(1, adet);
       const b = i ? Math.max(512, boy >> (S.yumusak || 0)) : Math.max(512, boy >> (S.yumusak || 0));
@@ -137,7 +141,7 @@ export function golgeSisKur(THREE, sahne) {
   function tema({ yon, renk, siddet, mesafe = [9, 30, 95], ust = Math.min(125, Math.max(40, 24 / Math.tan(Math.asin(Math.min(.99, Math.max(.05, yon.y)))))), yumusak = 0 }) {
     S.yon.copy(yon).normalize(); S.mesafe = mesafe; S.ust = ust; S.yumusak = yumusak;
     for (const l of isiklar) { l.color.copy(renk); l.intensity = siddet; }
-    ayarla();
+    zorla = true; ayarla();
   }
-  return { isiklar, yerlestir, ayarla, tema, S };
+  return { isiklar, yerlestir, ayarla, tema, kaydir, S };
 }

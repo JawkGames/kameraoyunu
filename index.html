@@ -462,6 +462,7 @@ import { aynaKur, suKur } from "./su.js";
 import { nehirKur } from "./nehir.js";
 import { savasKur } from "./savas.js";
 import { santiyeKur } from "./santiye.js";
+import { pistKur } from "./pist.js";
 import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
@@ -4191,7 +4192,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...geceKorku(O), ...havaOperasyonlari(O)];
@@ -4644,6 +4645,7 @@ function dongu(damga) {
     zeminDoku.offset.y = (zeminDoku.offset.y + adim / ZEMIN_KARO) % 1; O.orman.kaydir(adim);
     if (susGorunur) for (const s of susler) { s.ag.position.z += adim; if (s.ag.position.z > 16) susYerlestir(s, s.ag.position.z - SUS_TUR); }
     O.cevre.seritKaydir(adim);      // kenar ağaç / ev / dağ şeritleri de dünyayla akar (v5.169)
+    atmosfer.golge.kaydir(adim);
   }
   elmasCiz();
   parGuncelle(dt, adim);

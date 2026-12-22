@@ -5516,5 +5516,361 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 5186
+ },
+ "kart": {
+  "olcu": [
+   1.253,
+   0.672,
+   1.98
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.2531,
+     0.6272,
+     1.98
+    ]
+   },
+   "direksiyon": {
+    "m": [
+     -0.0028,
+     0.5572,
+     0.1649
+    ],
+    "e": [
+     0.2652,
+     0.1172,
+     0.3235
+    ]
+   },
+   "arL": {
+    "m": [
+     -0.5353,
+     0.1472,
+     -0.6126
+    ],
+    "e": [
+     0.1704,
+     0.2941,
+     0.2947
+    ]
+   },
+   "arR": {
+    "m": [
+     0.5412,
+     0.1472,
+     -0.607
+    ],
+    "e": [
+     0.1704,
+     0.2943,
+     0.2939
+    ]
+   },
+   "onL": {
+    "m": [
+     -0.5356,
+     0.1386,
+     0.4622
+    ],
+    "e": [
+     0.158,
+     0.2754,
+     0.275
+    ]
+   },
+   "onR": {
+    "m": [
+     0.5279,
+     0.1386,
+     0.4677
+    ],
+    "e": [
+     0.157,
+     0.2754,
+     0.275
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Go-Kart",
+   "yazar": "ROY",
+   "url": "https://sketchfab.com/3d-models/4462e8d8d0784c1f91f06c18408b1deb",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 25635
+ },
+ "yarisci": {
+  "kaynak": {
+   "ad": "Racer Girl",
+   "yazar": "Peter_D",
+   "url": "https://sketchfab.com/3d-models/c64ba6f76a804c7f99563bfcef225f06",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 15999
+ },
+ "lastikEski": {
+  "olcu": [
+   0.62,
+   0.62,
+   0.17
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.62,
+     0.62,
+     0.1705
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Tyre",
+   "yazar": "MP",
+   "url": "https://polyhaven.com/a/old_tyre",
+   "lisans": "CC0"
+  },
+  "ucgen": 1416
+ },
+ "takimDolap": {
+  "olcu": [
+   0.685,
+   0.652,
+   0.407
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6854,
+     0.6518,
+     0.4072
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Metal Tool Chest",
+   "yazar": "Yann Kervran, John Hutcheson",
+   "url": "https://polyhaven.com/a/metal_tool_chest",
+   "lisans": "CC0"
+  },
+  "ucgen": 5099
+ },
+ "jenerator": {
+  "olcu": [
+   0.818,
+   0.577,
+   0.564
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.8183,
+     0.5769,
+     0.564
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Portable Generator",
+   "yazar": "James Ray Cock",
+   "url": "https://polyhaven.com/a/portable_generator",
+   "lisans": "CC0"
+  },
+  "ucgen": 6715
+ },
+ "bidonBenzin": {
+  "olcu": [
+   0.268,
+   0.318,
+   0.341
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.268,
+     0.3184,
+     0.3409
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Plastic Jerrycan",
+   "yazar": "Ulan Cabanilla",
+   "url": "https://polyhaven.com/a/plastic_jerrycan",
+   "lisans": "CC0"
+  },
+  "ucgen": 1850
+ },
+ "sandalyePlastik": {
+  "olcu": [
+   0.642,
+   0.88,
+   0.628
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.6419,
+     0.8798,
+     0.6276
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Plastic Monobloc Chair 01",
+   "yazar": "Kuutti Siitonen",
+   "url": "https://polyhaven.com/a/plastic_monobloc_chair_01",
+   "lisans": "CC0"
+  },
+  "ucgen": 1658
+ },
+ "koltukTribun": {
+  "olcu": [
+   0.43,
+   0.308,
+   0.384
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.43,
+     0.3081,
+     0.384
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "2rows Tribune",
+   "yazar": "iyaroslavm",
+   "url": "https://sketchfab.com/3d-models/323842978d164cc991e9890674ac4d44",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 826
+ },
+ "tribunAhsap": {
+  "olcu": [
+   5.6,
+   2.174,
+   2.906
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     5.6,
+     2.174,
+     2.9055
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Tribune",
+   "yazar": "StefanD",
+   "url": "https://sketchfab.com/3d-models/4968b9225f714064a30586e8c1b75f7d",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8196
+ },
+ "kisi1": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Male_Adult_04",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7234
+ },
+ "kisi2": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Female_Adult_08",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7111
+ },
+ "kisi3": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Male_Adult_10",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7134
+ },
+ "kisi4": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Female_Adult_14",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7150
+ },
+ "kisi5": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Male_Adult_12",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7111
+ },
+ "kisi6": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Female_Adult_12",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 7111
+ },
+ "isaretci": {
+  "kaynak": {
+   "ad": "Microsoft Rocketbox Construction_Male_07",
+   "yazar": "Microsoft",
+   "url": "https://github.com/microsoft/Microsoft-Rocketbox",
+   "lisans": "MIT"
+  },
+  "ucgen": 8058
  }
 }

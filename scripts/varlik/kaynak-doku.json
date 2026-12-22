@@ -658,5 +658,15 @@
   "px": 512,
   "kaynak": "https://ambientcg.com/view?id=Rope001",
   "yazar": "ambientCG"
+ },
+ "cakilGri": {
+  "m": [
+   2.0,
+   2.0
+  ],
+  "e": 0,
+  "px": 1024,
+  "kaynak": "https://polyhaven.com/a/gravel_floor_02",
+  "yazar": "Jenelle van Heerden, Dimitrios Savva"
  }
 }

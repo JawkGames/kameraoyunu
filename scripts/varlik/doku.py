@@ -29,6 +29,7 @@ TABLO = {
   "bitum": ("ph", "bitumen", 512), "catiBeton": ("ph", "gravel_concrete_03", 512), "kabuk": ("ph", "pine_bark", 512), "kabukMese": ("ph", "bark_brown_02", 512),
   "cephe1": ("acg", "Facade018B", 1024, 12), "cephe2": ("acg", "Facade019A", 1024, 12), "cephe3": ("acg", "Facade021B", 1024, 20), "cephe4": ("acg", "Facade022C", 1024, 20), "cephe5": ("acg", "Facade023C", 1024, 20), "cephe6": ("acg", "Facade024B", 1024, 20), "cephe7": ("acg", "Facade006", 1024, 20), "cephe8": ("acg", "Facade020B", 1024, 12),
   "ip": ("acg", "Rope001", 512, .25),
+  "cakilGri": ("ph", "gravel_floor_02", 1024),
 }
 def indir(url, hedef):
     if not hedef.exists() or hedef.stat().st_size < 500: subprocess.run(["curl", "-sL", "--retry", "3", "-m", "300", "-o", str(hedef), url], check=True)

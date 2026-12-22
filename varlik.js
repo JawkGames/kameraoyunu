@@ -45,7 +45,7 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
 
   // ---- Malzeme ----
   // esle: "uv" (geometrinin kendi UV'si, tekrar ile), "zemin" (dünya xz), "uc" (üç eksen, nesne uzayı), "ucDunya" (üç eksen, dünya uzayı)
-  // karistir: tekrar izini bozan ikinci örnekleme + geniş ton dalgası; islak: 0..1 su birikintisi; ikinci: { ad, m, maske: "gurultu"|"ust"|"koseR", oran } ikinci yüzey
+  // karistir: tekrar izini bozan ikinci örnekleme + geniş ton dalgası; islak: 0..1 su birikintisi; ikinci: { ad, m, maske: "gurultu"|"ust"|"koseR", oran } ikinci yüzey (maske "kod": kod GLSL ifadesi, on bildirimleri, uniform ekleri)
   function pbr(ad, a = {}) {
     const D = DOKU[ad]; if (!D) throw new Error("doku yok: " + ad);
     const { esle = "uv", tekrar, m = D.m[0], renk = 0xffffff, puruz = 1, metal = 1, normal = 1, ortam = 1, ao = 1, fizik, karistir = false, islak = 0, ikinci, isima = 1, koyu = 1, ...ek } = a;
@@ -56,10 +56,10 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
     const kay = { value: new THREE.Vector2() }, isl = { value: islak }; mat.userData.kay = kay.value; mat.userData.islak = isl;
     const i2 = ikinci ? set(ikinci.ad) : null, m2 = ikinci ? ikinci.m || DOKU[ikinci.ad].m[0] : 1, uc = esle === "uc" || esle === "ucDunya", dunya = esle !== "uc" && esle !== "uv";
     const oran = { value: ikinci?.oran ?? .5 }; mat.userData.oran = oran;      // maske "yol": oran = yolun yarı eni (metre)
-    mat.customProgramCacheKey = () => ["pbr", esle, m.toFixed(3), karistir ? 1 : 0, islak ? 1 : 0, ikinci ? ikinci.maske + m2.toFixed(3) + (ikinci.keskin || "") : "", koyu].join("|");
+    mat.customProgramCacheKey = () => ["pbr", esle, m.toFixed(3), karistir ? 1 : 0, islak ? 1 : 0, ikinci ? ikinci.maske + m2.toFixed(3) + (ikinci.keskin || "") + (ikinci.kod || "") + (ikinci.on || "") + (ikinci.renk || "") : "", koyu].join("|");
     mat.onBeforeCompile = sh => {
       ortakUniform(sh); sh.uniforms.uKay = kay; sh.uniforms.uIslak = isl; sh.uniforms.uOran = oran;
-      if (i2) { sh.uniforms.uR2 = { value: i2.map }; sh.uniforms.uN2 = { value: i2.normalMap }; sh.uniforms.uA2 = { value: i2.orm }; }
+      if (ikinci?.uniform) Object.assign(sh.uniforms, ikinci.uniform); if (i2) { sh.uniforms.uR2 = { value: i2.map }; sh.uniforms.uN2 = { value: i2.normalMap }; sh.uniforms.uA2 = { value: i2.orm }; }
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vUcP; varying vec3 vUcN; varying vec3 vUcW; varying vec3 vUcX; varying vec3 vUcY; varying vec3 vUcZ;")
         .replace("#include <project_vertex>", `#include <project_vertex>
           vec4 _l = vec4( transformed, 1. ); vec3 _n = objectNormal; mat3 _mm = mat3( modelMatrix );
@@ -78,7 +78,7 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
       let f = sh.fragmentShader.replace("#include <common>", `#include <common>
         varying vec3 vUcP; varying vec3 vUcN; varying vec3 vUcW; varying vec3 vUcX; varying vec3 vUcY; varying vec3 vUcZ; uniform vec2 uKay; uniform float uIslak; uniform float uOran;
         ${i2 ? "uniform sampler2D uR2; uniform sampler2D uN2; uniform sampler2D uA2;" : ""}
-        ${GURULTU}
+        ${GURULTU} ${ikinci?.on || ""}
         struct Yuzey { vec3 r; vec3 n; vec3 a; };
         // tek düzlemde örnekle; karistir: ikinci ölçek ve açıyla karışım (tekrar izi kaybolur)
         Yuzey _ornek( sampler2D tr, sampler2D tn, sampler2D ta, vec2 u, float ks ){
@@ -101,9 +101,10 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
         ${i2 ? `{ Yuzey _y; ${kod("uR2", "uN2", "uA2", m2, "1.")} float k;
           ${ikinci.maske === "ust" ? `k = smoothstep( 1. - uOran - .18, 1. - uOran + .18, normalize( ${uc && !dunya ? "vUcN" : "vUcN"} ).y + ( _yuz.a.r - .7 ) * .5 + ( _gur3( vUcW.xz * .9 ) - .5 ) * .35 );`
             : ikinci.maske === "yol" ? "k = 1. - smoothstep( uOran - .5, uOran + .5, abs( vUcW.x ) + ( _gur3( ( vUcW.xz + uKay ) * .8 ) - .5 ) * 1.7 + ( _yuz.r.g - _y.r.g ) * 1.2 );"
+            : ikinci.maske === "kod" ? `k = clamp( ${ikinci.kod}, 0., 1. );`
             : ikinci.maske === "kose" ? "k = smoothstep( .35, .65, vColor.r + ( _gur3( vUcW.xz * 1.7 ) - .5 ) * .5 );"
             : `k = smoothstep( .5 - ${(ikinci.keskin ?? .12).toFixed(3)}, .5 + ${(ikinci.keskin ?? .12).toFixed(3)}, _gur3( ( vUcW.xz + uKay ) * ${(ikinci.sik ?? .35).toFixed(3)} ) + ( uOran - .5 ) + ( _y.r.g - _yuz.r.g ) * .4 );`}
-          _yuz.r = mix( _yuz.r, _y.r, k ); _yuz.a = mix( _yuz.a, _y.a, k ); _yuz.n = normalize( mix( _yuz.n, _y.n, k ) ); }` : ""}
+          ${ikinci.renk ? `_y.r *= vec3( ${ikinci.renk.map(x => x.toFixed(3)).join()} );` : ""} _yuz.r = mix( _yuz.r, _y.r, k ); _yuz.a = mix( _yuz.a, _y.a, k ); _yuz.n = normalize( mix( _yuz.n, _y.n, k ) ); }` : ""}
         ${karistir ? "{ float g = _gur3( ( vUcW.xz + uKay ) * .045 ); _yuz.r *= .74 + g * .52; _yuz.r *= mix( vec3( 1.04, 1., .95 ), vec3( .96, 1., 1.03 ), _gur( ( vUcW.xz + uKay ) * .021 + 9. ) ); }" : ""}
         ${islak ? `if ( uIslak > 0. ) { float g = _gur3( ( vUcW.xz + uKay ) * .28 ) + ( 1. - _yuz.a.r ) * .25 - dot( _yuz.r, vec3( .33 ) ) * .12; _su = smoothstep( .97 - uIslak * .86, 1.10 - uIslak * .86, g ); float nem = clamp( uIslak * 1.3, 0., 1. ); _yuz.r *= mix( 1., .58, max( nem * .8, _su ) ); _yuz.a.g = mix( mix( _yuz.a.g, _yuz.a.g * .55, nem ), .04, _su ); _yuz.n = normalize( mix( _yuz.n, normalize( vNormal ), _su * .97 ) ); }` : ""}
         diffuseColor.rgb *= _yuz.r${koyu !== 1 ? " * float( " + koyu.toFixed(3) + " )" : ""};`)
@@ -120,7 +121,7 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
   }
 
   // Yakından bakılan modele ince yüzey ayrıntısı: üç eksenli ikinci doku (çizik, toz, pürüz) modelin kendi dokusunu çarpar, normalini kırar. m: doku ölçüsü (m), guc: ton, normal: kabartı
-  const ORT = { yesilMetal: [.05, .074, .034], kaucuk: [.0145, .015, .019], cakil: [.323, .172, .085], pasliMetal: [.106, .072, .053], betonKirli: [.632, .498, .356], kayaGri: [.399, .338, .271], camur: [.091, .072, .047], toprak: [.147, .105, .059], boyaSoyuk: [.306, .15, .11], keten: [.3, .3, .3] };      // dokuların ortalama rengi (doğrusal)
+  const ORT = { yesilMetal: [.05, .074, .034], kaucuk: [.0145, .015, .019], cakil: [.323, .172, .085], pasliMetal: [.106, .072, .053], betonKirli: [.632, .498, .356], kayaGri: [.399, .338, .271], camur: [.091, .072, .047], toprak: [.147, .105, .059], boyaSoyuk: [.306, .15, .11], keten: [.284, .411, .613], pist: [.055, .045, .036], asfalt: [.105, .103, .091], cim: [.313, .231, .102], cakilGri: [.406, .387, .331], beton: [.208, .196, .176], betonZemin: [.191, .161, .107], oluklu: [.403, .452, .427], kepenk: [.216, .231, .24], kalas: [.081, .058, .044], hali: [.036, .029, .019], ahsapAcik: [.331, .219, .126], ahsapParke: [.253, .1, .028] };      // dokuların ortalama rengi (doğrusal)
   const notr = (ad, hedef) => new THREE.Color().setRGB(...hedef.map((x, i) => x / ORT[ad][i]));      // dokunun ortalaması hedef renge gelecek çarpan: V.pbr(ad, { renk: V.notr(ad, [r, g, b]) })
   function detay(m0, ad, { m = .6, guc = .6, normal = .7, puruz = .4 } = {}) {
     const s = set(ad, 1, 1), q = m0.clone(), e = m0.onBeforeCompile, k = m0.customProgramCacheKey === THREE.Material.prototype.customProgramCacheKey ? e.toString().length : m0.customProgramCacheKey(), l = (ORT[ad][0] + ORT[ad][1] + ORT[ad][2]) / 3;
@@ -166,6 +167,8 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
     }), ad); return k.soz;
   }
   const modelVar = ad => modeller.get(ad)?.veri || null;
+  // Sanal model: oyunda kurulan sahne (donmuş insan gibi) kütüphaneye yazılır; V.sacilim / V.kopya hazır model gibi kullanır. Uzak kademeler "_L1", "_L2" adlı ağlardır.
+  function sanal(ad, soz, D = {}) { if (modeller.has(ad)) return modeller.get(ad).soz; const k = {}; MODEL[ad] = D; modeller.set(ad, k); k.soz = izle(Promise.resolve(soz).then(sahne => { sahne.name = ad; return k.veri = { sahne, anim: [], iskelet: false, D }; }), ad); return k.soz; }
   // Çok parçalı modelden tek parça (L0 ağları; mil kökte)
   const tekler = new Map(); function tekParca(v, ad) { const k = v.sahne.name + ":" + ad; if (!tekler.has(k)) { const g = new THREE.Group(); for (const p of parcalar(v, 0, ad)) { const m = new THREE.Mesh(p.geo, p.mat); m.castShadow = m.receiveShadow = true; g.add(m); } tekler.set(k, g); } return tekler.get(k).clone(); }
   const gizliVeri = (g, k, v) => Object.defineProperty(g.userData, k, { value: v, enumerable: false, configurable: true });      // Object3D.clone() userData'yı JSON'dan geçirir: model orada olmasın
@@ -175,7 +178,8 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
     const g = new THREE.Group(); g.name = "v:" + ad; g.position.set(a.x || 0, a.y || 0, a.z || 0); g.rotation.y = a.ry || 0; if (a.olcek) g.scale.setScalar(a.olcek);
     const doldur = v => {
       const s = v.iskelet ? iskeletKopya(v.sahne) : a.tek ? tekParca(v, a.tek) : v.sahne.clone(); const klon = new Map();
-      s.traverse(n => { if (!n.isMesh) return; if (/_L\d$/.test(n.name) || /_L\d$/.test(n.parent?.name || "")) { n.visible = false; return; } if (a.golge === false) n.castShadow = false; if (a.malz) { const d = m => { let q = klon.get(m); if (!q) { q = a.malz(m, n) || m; klon.set(m, q); } return q; }; n.material = Array.isArray(n.material) ? n.material.map(d) : d(n.material); } });
+      const kt = a.kat ? "_L" + a.kat : ""; let uzakVar = false; if (kt) s.traverse(n => { if (n.name.endsWith(kt)) uzakVar = true; });      // kat: uzakta duran durağan süs için sade sürüm
+      s.traverse(n => { if (!n.isMesh) return; const l = (n.name.match(/_L\d$/) || n.parent?.name.match(/_L\d$/) || [""])[0]; if (l !== (uzakVar ? kt : "")) { n.visible = false; return; } if (a.golge === false) n.castShadow = false; if (a.malz) { const d = m => { let q = klon.get(m); if (!q) { q = a.malz(m, n) || m; klon.set(m, q); } return q; }; n.material = Array.isArray(n.material) ? n.material.map(d) : d(n.material); } });
       g.add(s); gizliVeri(g, "model", s); gizliVeri(g, "anim", v.anim); g.userData.hazir = true; a.hazir?.(g, v);
     };
     const v = modelVar(ad); if (v) doldur(v); else gizliVeri(g, "soz", model(ad).then(doldur).catch(e => console.warn(e.message || e))); return g;
@@ -247,6 +251,6 @@ export function varlikKur({ THREE, cizer, kok = "assets/" }) {
   function tekerli(m, u) { const q = m.clone(), e = m.onBeforeCompile; q.userData = m.userData; q.customProgramCacheKey = () => m.customProgramCacheKey() + "|teker"; q.onBeforeCompile = function (s, r) { e.call(this, s, r); ortakUniform(s); s.uniforms.uTek = u; s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 aTek; uniform float uTek; vec2 _tk( vec2 p ){ float a = uTek * aTek.z, c = cos( a ), n = sin( a ); return vec2( p.x * c - p.y * n, p.x * n + p.y * c ); }").replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\n objectNormal.yz = _tk( objectNormal.yz );").replace("#include <begin_vertex>", "#include <begin_vertex>\n transformed.yz = _tk( transformed.yz - aTek.xy ) + aTek.xy;"); }; return q; }
   // Kapanan oyunun nesneleri (kökler) ekran kartından silinir; yeniden çizilirse kendiliğinden geri yüklenir
   function bosalt(kokler) { const M = new Set(); for (const k of kokler) k.traverse(n => { if (n.geometry) n.geometry.dispose(); if (n.isInstancedMesh) n.dispose(); n.skeleton?.dispose?.(); if (n.material) for (const m of [].concat(n.material)) M.add(m); }); for (const m of M) m.dispose(); }
-  const Api = { akis, ortakMalz: () => null, detay, notr, ORT, birlestir, pisir, izlenen(S) { SAC.add(S); return S; }, pbr, set, doku, model, modelVar, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
+  const Api = { akis, ortakMalz: () => null, detay, notr, ORT, birlestir, pisir, izlenen(S) { SAC.add(S); return S; }, pbr, set, doku, model, modelVar, sanal, kopya, oynatici, parcalar, sacilim, guncelle, kalite, kaliteDinle(f) { kaliteDinle.add(f); }, bekle, bosalt, dinle(f) { dinleyen.add(f); return () => dinleyen.delete(f); }, get kalan() { return iste.size; }, get ilerleme() { return toplam ? biten / toplam : 1; }, DOKU, MODEL, GURULTU, ORTAK, ortakUniform, iskeletKopya, aniso };
   return Api;
 }

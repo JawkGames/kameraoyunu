@@ -5,6 +5,9 @@ export const ES = {
   // Microsoft Rocketbox insanları (Biped iskeleti): bütün kıyafetler aynı kemik adlarını kullanır
   rb: { kalca: "Bip01.Pelvis$", bel: ["Bip01.Spine$", "Spine1$"], gogus: ["Spine2$"], bas: ["Bip01.Head$"], on: 0,
     kol: y => ({ kopru: `${y}.Clavicle$`, ust: `${y}.UpperArm$`, alt: `${y}.Forearm$`, el: `${y}.Hand$`, kok: [`${y}.Finger1$`, `${y}.Finger2$`, `${y}.Finger3$`, `${y}.Finger4$`] }), bacak: y => ({ ust: `${y}.Thigh$`, alt: `${y}.Calf$`, ayak: `${y}.Foot$`, uc: `${y}.Toe0$` }) },
+  // Yarış sürücüsü (tulum + kask): Bip001 iskeleti, adların sonunda sıra numarası var
+  yarisci: { kalca: "Bip001_Pelvis", bel: ["Bip001_Spine_", "Spine1"], gogus: ["Spine2"], bas: ["Bip001_Head"], on: 0,
+    kol: y => ({ kopru: `${y}_Clavicle`, ust: `${y}_UpperArm`, alt: `${y}_Forearm`, el: `${y}_Hand`, kok: [`${y}_Finger1_`, `${y}_Finger2_`, `${y}_Finger3_`, `${y}_Finger4_`] }), bacak: y => ({ ust: `${y}_Thigh`, alt: `${y}_Calf`, ayak: `${y}_Foot`, uc: `${y}_Toe0` }) },
   sovalye: { tasi: [["handIKL", "^armL_"], ["handIKR", "^armR_"], ["toeL_", "footL_"], ["toeR_", "footR_"]], kalca: "spine0", bel: ["spine_1", "spine_2_"], gogus: ["coreIK", "spine_3", "spine_4"], bas: ["head_0"], on: 0,
     kol: y => ({ kopru: `clavicle${y}_`, ust: `upperarm${y}`, alt: `^arm${y}_`, el: `handIK${y}`, kok: [`pointer2${y}`, `middle2${y}`, `ring2${y}`, `ittle2${y}`] }), bacak: y => ({ ust: `^leg${y}`, alt: `leg2${y}`, ayak: `foot${y}`, uc: `foot${y}_end` }) }
 };
@@ -12,10 +15,11 @@ export function insanKur(O) {
   const { THREE: T, V } = O, V3 = T.Vector3, Q = T.Quaternion, sm = t => t * t * (3 - 2 * t), kl = (x, a, b) => Math.min(b, Math.max(a, x));
   const e0 = new T.Euler(), m0 = new T.Matrix4(), oy = (a, q = new Q()) => q.setFromEuler(e0.set(a?.[0] || 0, a?.[1] || 0, a?.[2] || 0, "YXZ"));
   const cer = (d, n) => { const z = d.clone().normalize(), x = n.clone().addScaledVector(z, -n.dot(z)); if (x.lengthSq() < 1e-8) x.set(z.y, z.z, -z.x).addScaledVector(z, -(z.y * z.x + z.z * z.y - z.x * z.z)); x.normalize(); return new Q().setFromRotationMatrix(m0.makeBasis(x, z.clone().cross(x), z)); };
-  function yap(ad, { es, boy = 1.82, malz, hazir, golge = true } = {}) {
+  function yap(ad, { es, boy = 1.82, malz, hazir, golge = true, kademeler = false } = {}) {
     const I = { kok: new T.Group(), hazir: false, B: [], olc: null, son: null, el: {} }; I.kok.name = "insan:" + ad;
-    V.model(ad).then(v => {
+    I.soz = V.model(ad).then(v => {
       const s = V.iskeletKopya(v.sahne), ic = new T.Group(); ic.add(s); ic.rotation.y = es.on || 0; I.kok.add(ic); const klon = new Map();
+      if (!kademeler) s.traverse(n => { if (n.isMesh && (/_L\d$/.test(n.name) || /_L\d$/.test(n.parent?.name || ""))) n.visible = false; });
       s.traverse(n => { if (!n.isMesh) return; n.castShadow = golge; n.receiveShadow = true; n.frustumCulled = false; if (malz) { let k = klon.get(n.material); if (!k) { k = n.material.clone(); k.userData = { ...n.material.userData }; malz(k, n); klon.set(n.material, k); } n.material = k; } });
       const ks = []; s.traverse(n => { if (n.isBone) ks.push(n); }); const bul = r => { const q = new RegExp(r, "i"); return ks.find(b => q.test(b.name)); };
       const u = I.kok.parent; if (u) I.kok.removeFromParent(); const kp = I.kok.position.clone(), kq = I.kok.quaternion.clone(), ko = I.kok.scale.clone(); I.kok.position.set(0, 0, 0); I.kok.quaternion.identity(); I.kok.scale.set(1, 1, 1); I.kok.updateMatrixWorld(true);
@@ -57,6 +61,17 @@ export function insanKur(O) {
     I.tuttur = (y, nesne, { tut = [0, 0, 0], ters = 1, don = 0 } = {}) => { const kur = () => { const c = I["kol" + y], yn = y === "R" ? 1 : -1, b = I.el[y], g = new T.Group(), o = I.sira[c.el].o, ol = c.elBoy / .100; g.quaternion.copy(c.canD); g.scale.setScalar(1 / o); const uf = new V3(-.006 * yn, -.036, -.092).multiplyScalar(ol / o).applyQuaternion(c.canD); g.position.copy(uf); const ig = new T.Group(); ig.rotation.set(0, 0, yn * Math.PI / 2 * ters); ig.rotateY(don); nesne.position.set(...tut); ig.add(nesne); g.add(ig); b.add(g); }; if (I.hazir) kur(); else { const e = I.hazirT || []; e.push(kur); I.hazirT = e; const bek = () => I.hazir ? kur() : setTimeout(bek, 30); bek(); } return nesne; };
     return I;
   }
+  // ---- Donmuş insan: verilen duruşta sabit ağ → V.sanal(yeni) (kalabalık: V.sacilim(yeni, n) ile tek çizimde, uzaklık kademeli) ----
+  function heykel(yeni, ad, P, { es = ES.rb, boy = 1.76 } = {}) {
+    return V.sanal(yeni, (async () => {
+      const I = yap(ad, { es, boy, kademeler: true }); await I.soz; I.poz(P); I.kok.updateMatrixWorld(true); const s = new T.Group(), b = new T.Matrix4(), m = new T.Matrix4(), v = new V3(), k4 = new T.Vector4(), w4 = new T.Vector4(), e = new Float32Array(16); let j = 0;
+      I.kok.traverse(n => {
+        if (!n.isSkinnedMesh) return; n.skeleton.update(); const g = n.geometry, A = g.attributes, N = A.position.count, B = n.skeleton.boneMatrices, po = new Float32Array(N * 3), no = new Float32Array(N * 3), uv = new Float32Array(N * 2);
+        for (let i = 0; i < N; i++) { k4.fromBufferAttribute(A.skinIndex, i); w4.fromBufferAttribute(A.skinWeight, i); e.fill(0); const top = w4.x + w4.y + w4.z + w4.w || 1; for (let q = 0; q < 4; q++) { const w = w4.getComponent(q) / top; if (w <= 0) continue; const o = k4.getComponent(q) * 16; for (let r = 0; r < 16; r++) e[r] += B[o + r] * w; } m.fromArray(e).multiply(n.bindMatrix); v.fromBufferAttribute(A.position, i).applyMatrix4(m).toArray(po, i * 3); v.fromBufferAttribute(A.normal, i).transformDirection(m).toArray(no, i * 3); uv[i * 2] = A.uv.getX(i); uv[i * 2 + 1] = A.uv.getY(i); }
+        const y = new T.BufferGeometry(); y.setAttribute("position", new T.BufferAttribute(po, 3)); y.setAttribute("normal", new T.BufferAttribute(no, 3)); y.setAttribute("uv", new T.BufferAttribute(uv, 2)); y.setIndex(g.index); const L = (n.name.match(/_L(\d)$/) || n.parent?.name.match(/_L(\d)$/) || [])[1], q = new T.Mesh(y, n.material); q.name = "h" + j++ + (L ? "_L" + L : ""); q.castShadow = q.receiveShadow = true; s.add(q);
+      }); return s;
+    })());
+  }
   // ---- Yürüyüş / koşu: faz 0..1 (sol ayak basar = 0). hiz m/sn, bacak boyu ~1 m. P'nin ayak, kalça ve gövde alanlarını doldurur
   function adim(P, faz, hiz, { gen = .11, agir = 0, ayakY = .09 } = {}) {
     const kos = kl((hiz - 1.7) / 1.6, 0, 1), dur = .62 - .24 * kos, T0 = 1.12 - .40 * kos, S = hiz * dur * T0, kal = .07 + .17 * kos; const f = ((faz % 1) + 1) % 1;
@@ -66,5 +81,5 @@ export function insanKur(O) {
   // Anahtar kareler: [[t, {alan: değer}], ...] → t anındaki ara değer (yumuşak)
   function kare(L, t) { let i = 0; while (i < L.length - 2 && t > L[i + 1][0]) i++; const [a, A] = L[i], [b, B] = L[i + 1], u = kl((t - a) / Math.max(1e-6, b - a), 0, 1), e = B.dog ? u : sm(u), o = {}; for (const k in A) if (Array.isArray(A[k])) o[k] = A[k].map((x, j) => x + ((B[k] || A[k])[j] - x) * e); else if (typeof A[k] === "number") o[k] = A[k] + ((B[k] ?? A[k]) - A[k]) * e; return o; }
   const karis = (P, A, k) => { for (const n in A) if (Array.isArray(A[n])) P[n] = (P[n] || [0, 0, 0]).map((x, i) => x + (A[n][i] - x) * k); return P; };
-  return { yap, adim, kare, karis, ES };
+  return { yap, heykel, adim, kare, karis, ES };
 }
