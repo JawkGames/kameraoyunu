@@ -64,10 +64,10 @@ export function cizimHattiKur(THREE, cizer) {
       return v; }
     vec3 agxT( vec3 v ){ return mat3( 1.19687900512017, - .0528968517574562, - .0529716355144438, - .0980208811401368, 1.15190312990417, - .0980434501171241, - .0990297440797205, - .0989611768448433, 1.15107367264116 ) * v; }
     void main(){
-      vec3 c = texture2D( tR, vUv ).rgb;
+      vec4 c0 = texture2D( tR, vUv ); vec3 c = c0.rgb;      // c0.a: ortam gölgesi payı (su gibi yansıtan yüzey 0'a yakın yazar)
       if ( uEk.x > 0. ) { vec3 o = texture2D( tR, vUv + vec2( uPx.x, 0. ) ).rgb + texture2D( tR, vUv - vec2( uPx.x, 0. ) ).rgb + texture2D( tR, vUv + vec2( 0., uPx.y ) ).rgb + texture2D( tR, vUv - vec2( 0., uPx.y ) ).rgb; o *= .25;
         vec3 f = c - o; float l = max( max( c.r, c.g ), c.b ) + .05; c = max( c + clamp( f * uEk.x * 2., - l * .22, l * .22 ), 0. ); }
-      if ( uX.y > 0. ) { float a = mix( 1., aoAl(), uX.y ); float l = dot( c, vec3( .2126, .7152, .0722 ) ) * uX.x; a = mix( a, 1., smoothstep( .8, 3., l ) * .7 ); c *= mix( vec3( a ), pow( vec3( a ), vec3( .82, .94, 1.06 ) ), .5 ); }
+      if ( uX.y > 0. ) { float a = mix( 1., aoAl(), uX.y * clamp( c0.a, 0., 1. ) ); float l = dot( c, vec3( .2126, .7152, .0722 ) ) * uX.x; a = mix( a, 1., smoothstep( .8, 3., l ) * .7 ); c *= mix( vec3( a ), pow( vec3( a ), vec3( .82, .94, 1.06 ) ), .5 ); }
       if ( uX.z > 0. ) c += texture2D( tB, vUv ).rgb * uX.z;
       if ( uX.w > 0. ) c += texture2D( tH, vUv ).rgb * uX.w;
       c *= uX.x; vec2 m = ( vUv - .5 ) * vec2( 1.06, 1. ); c *= 1. - uY.x * smoothstep( .16, .92, dot( m, m ) * 2.3 );
@@ -95,7 +95,7 @@ export function cizimHattiKur(THREE, cizer) {
   function ciz(sahne, kamera, vp, ek) {
     const pr = cizer.getPixelRatio(), w = Math.max(2, Math.floor(vp.w * pr)), h = Math.max(2, Math.floor(vp.h * pr)), t = hedef(w, h);
     const oto = cizer.autoClear, sTest = cizer.getScissorTest(), tm = cizer.toneMapping; cizer.toneMapping = THREE.NoToneMapping; cizer.setScissorTest(false);
-    cizer.autoClear = true; cizer.setRenderTarget(t.ana); cizer.render(sahne, kamera);
+    cizer.autoClear = true; Api.once?.(kamera, w, h); cizer.setRenderTarget(t.ana); cizer.render(sahne, kamera);
     cizer.autoClear = false;
     if (ek) { gl.depthRange(0, .02); try { ek(w, h); } finally { gl.depthRange(0, 1); } }
     const golgeOto = cizer.shadowMap.autoUpdate; cizer.shadowMap.autoUpdate = false;
@@ -117,9 +117,10 @@ export function cizimHattiKur(THREE, cizer) {
     ag.material = mSon; cizer.setRenderTarget(null); cizer.setViewport(vp.x, vp.y, vp.w, vp.h); if (sTest) { cizer.setScissorTest(true); cizer.setScissor(vp.x, vp.y, vp.w, vp.h); } cizer.render(sq, kam);
     cizer.autoClear = oto; cizer.toneMapping = tm; cizer.shadowMap.autoUpdate = golgeOto; saat = (saat + .137) % 7;
   }
-  return {
+  const Api = {
+    once: null,      // ana çizimden hemen önce (ayna yansıması)
     ciz, KADEME, gorunum(y) { g = { ...GORUNUM0, ...y }; return g; }, get g() { return g; }, gunesYon,
     kalite(k) { const y = KADEME[Math.min(k, 3)]; if (y === kd) return; kd = y; for (const o of hedefler.values()) birak(o); hedefler.clear(); },
     temizle() { for (const o of hedefler.values()) birak(o); hedefler.clear(); }
-  };
+  }; return Api;
 }

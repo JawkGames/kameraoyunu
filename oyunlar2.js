@@ -164,16 +164,15 @@ export default function oyunlar2Kur(O) {
   //  10. SANDAL — iki kürekli sandal: sol el sol kürek, sağ el sağ kürek; ikisi birlikte = düz ve hızlı
   // ===================================================================================================
   function kano(iki = false) {
-    const nehirSaat={value:0};
     const GEN = 8, D2 = O.yeniDurus(), tk = [0, 1].map(() => ({ a: izci(), b: izci(), hazir: true }));
     let ks;
-    let grup, suDk, kiyiDk, kayaKiyi, sandal, kurekler = {}, susler = [], kiyi = [], nesneler = [], x, baslik, donus, hiz, ekHiz, sure, mesafe, can, dokunulmaz, elmas, sonraki;
+    let grup, dunya, sandal, pruva, kurekler = {}, nesneler = [], x, baslik, donus, hiz, ekHiz, sure, mesafe, can, dokunulmaz, elmas, sonraki;
     const kurekT = { sol: 0, sag: 0 }, sonCekis = { sol: -9, sag: -9 }; let kenarT = 0, kenarda = false;
     const L = izci(), Rr = izci(); let hazirL = true, hazirR = true;
-    const havuz = {}, GEO = {};
-    const al = ad => { const h = havuz[ad] || (havuz[ad] = []); let m = h.pop(); if (!m) { m = new THREE.Mesh(GEO[ad], mPlastik); m.castShadow = true; grup.add(m); } m.visible = true; return m; };
+    const UZAK = -150, havuz = {};
+    const al = ad => { const h = havuz[ad] || (havuz[ad] = []); let m = h.pop(); if (!m) { m = dunya.al(ad); grup.add(m); } m.visible = true; return m; };
     const birak = n => { n.m.visible = false; havuz[n.ad].push(n.m); };
-    function ekle(ad, nx, z, r) { const m = al(ad); m.position.set(nx, ad === "kutuk" ? 0.25 : 0, z); m.rotation.y = ad === "kutuk" ? (Math.random() - 0.5) * 0.8 : Math.random() * 6; nesneler.push({ m, ad, x: nx, z, r }); }
+    function ekle(ad, nx, z, r) { const m = al(ad); m.position.set(nx, 0, z); m.rotation.y = ad === "kaya" ? (Math.random() - 0.5) * 0.5 : ad === "kutuk" ? (Math.random() - 0.5) * 0.8 : Math.random() * 6; nesneler.push({ m, ad, x: nx, z, r }); }
     function dalga(z) {
       const zr = Z(), n = zr.kolay ? 1 : zr.zor ? 3 : 2, bos = (Math.random() - 0.5) * (GEN * 2 - 5);
       for (let k = 0; k < n; k++) { let nx; do { nx = (Math.random() - 0.5) * (GEN * 2 - 2); } while (Math.abs(nx - bos) < 2.8); const t = Math.random(); ekle(t < 0.5 ? "kaya" : t < 0.8 ? "kutuk" : "girdap", nx, z - k * 4, t < 0.5 ? 1.0 : t < 0.8 ? 1.4 : 1.3); }
@@ -185,13 +184,12 @@ export default function oyunlar2Kur(O) {
       sonCekis[taraf] = simdi; kurekT[taraf] = 0.55;
       ekHiz = Math.min(ekHiz + (ikisi ? 2.6 : 1.6), 9);
       if (ikisi) donus *= 0.25; else donus += (taraf === "sol" ? 1 : -1) * 0.6;
-      O.parAt(x + (taraf === "sol" ? -1.6 : 1.6), 0.15, 0.4, 6, 0xffffff, 3, 0.1); O.cal("kurek", 0.8, 0.92 + Math.random() * 0.16);
+      O.su.sicrat(x + (taraf === "sol" ? -1.1 : 1.1), 0.08, -0.35, 12, 2.2); O.cal("kurek", 0.8, 0.92 + Math.random() * 0.16);
     }
     const skor = () => Math.floor(mesafe / 2) + elmas * O.ELMAS_PUAN;
     function sahne_(dt) {
-      nehirSaat.value = O.zaman();
-      sandal.position.set(x, 0.05 + Math.sin(O.zaman() * 3) * 0.025, 0); sandal.rotation.set(0, -baslik, Math.sin(O.zaman() * 2) * 0.03);
-     
+      sandal.position.set(x, 0.05 + Math.sin(O.zaman() * 1.9) * 0.02, 0); sandal.rotation.set(Math.sin(O.zaman() * 1.3) * 0.012, -baslik, Math.sin(O.zaman() * 1.6) * 0.025);
+      pruva.position.set(x + Math.sin(baslik) * 1.2, dunya.SU + 0.012, -1.2 * Math.cos(baslik)); pruva.rotation.y = -baslik; pruva.userData.u.uG.value = sinirla((hiz - 3) / 9, 0.15, 1);
       if (iki) {      // iki oyuncak yan yana oturur: solda Ponçik sol küreği, sağda Zıpır sağ küreği çeker
         ks.forEach((k, i) => { const ox = i ? 0.42 : -0.42, oz = 0.6; k.kok.position.set(x + ox * Math.cos(baslik) + oz * Math.sin(-baslik), 0.12, -ox * Math.sin(-baslik) + oz * Math.cos(baslik)); k.kok.rotation.set(0, -baslik, 0); });
         [["sol", D], ["sag", D2]].forEach(([t, Dd]) => {
@@ -230,78 +228,9 @@ export default function oyunlar2Kur(O) {
         { tr: "Kayalardan, kütüklerden ve girdaplardan kaç", a: Pz("onde"), b: Pz("onde"), efekt: "🪨🪵🌀", sonuc: "" }
       ],
       kur() {
-        grup = grupYap(); suDk = suDoku();
-        const suMalzeme = C.suMalzeme(suDk, { color: 0x56676b, envMapIntensity: 0.32, roughness: 0.2, ufuk: [[0.012, 0.035, 0.042], [0.09, 0.13, 0.15]] }, shader => {      // karanlık, bulutlu nehir
-          shader.uniforms.uNehirSaat = nehirSaat;
-          shader.vertexShader = shader.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 suKonum;")
-            .replace("#include <project_vertex>", "#include <project_vertex>\nsuKonum = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-          shader.fragmentShader = shader.fragmentShader
-            .replace("#include <common>", "#include <common>\nuniform float uNehirSaat;\nvarying vec3 suKonum;")
-            .replace("#include <color_fragment>",`#include <color_fragment>
-              float nehirKenar=smoothstep(${GEN-2.7},${GEN-.45},abs(suKonum.x));
-              float zN=suKonum.z-uNehirSaat*2.25;
-              float akinti=.56*sin(zN*2.1+2.7*sin(suKonum.x*1.8+zN*.17))+.44*sin(zN*4.3+suKonum.x*8.2);
-              float bolge=.53+.47*cos(zN*.38+suKonum.x*.33);
-              float nehirAkis=max(nehirKenar*.82,bolge*.51);
-              float kopuk=smoothstep(.48,.92,akinti)*nehirAkis;
-              diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.46,.53,.53),kopuk*.5);
-              `);
-        });
-        const su = new THREE.Mesh(new THREE.PlaneGeometry(GEN * 2 + 1, O.ZEMIN_BOY), suMalzeme);
-        su.rotation.x = -PI / 2; su.position.set(0, 0.03, O.zeminZ); grup.add(su);
-
-        const kiyiEn = O.ZEMIN_EN / 2 - GEN;
-        kiyiDk = cimDoku(); kiyiDk.repeat.set(kiyiEn / 8, O.ZEMIN_BOY / 8);
-        const kiyiMalzeme = new THREE.MeshStandardMaterial({ map: kiyiDk, color: 0x6b7364, bumpMap: kiyiDk, bumpScale: 0.04, roughness: 0.94 });
-        for (const yan of [-1, 1]) {
-          const kiyilik = new THREE.Mesh(new THREE.PlaneGeometry(kiyiEn, O.ZEMIN_BOY), kiyiMalzeme);
-          kiyilik.rotation.x = -PI / 2;
-          kiyilik.position.set(yan * (GEN + kiyiEn / 2), 0, O.zeminZ);
-          kiyilik.receiveShadow = true; grup.add(kiyilik);
-        }
-        // Shallow slanted shale banks. Repeat with terrain motion like the scenery.
-        kayaKiyi=C.kayanSerit(l=>{
-          for(const yan of [-1,1])for(let i=0;i<21;i++){
-            const z=2-i*2.55, a=Math.sin(i*2.33+yan*.8), x=yan*(GEN+.58+a*.21), r=.45+(i*17%13)*.070;
-            O.N.kayaL(l,x,-.16,z,r*1.32,r*.72,r*1.71,[0x676b63,0x7a7c70,0x4b5957][i%3],false,i*.37);
-            if(i%4===0)O.N.kayaL(l,x+yan*.65,-.23,z+.76,r*1.60,r*.99,r*1.33,0x56605a,true,i*.63);
-          }
-        },53.55, C.dogal,16);
-        grup.add(kayaKiyi.g);
-        GEO.kaya = kaya(1.1);
-        // Girdabın üstünde boğazına kayan aralıklı ince köpük dikişleri.
-        GEO.girdap = birlestir(Array.from({length:9},(_,i)=>p(simit(.39+i*.147,.031-(i%3)*.004,PI*(.68+(i%3)*.20),24),[0xc8d4cd,0x89a9a4,0xa5bfb5][i%3],0,.035+i*.004,0,PI/2,0,i*1.47)));
-        const devrik=[]; O.N.kutukL(devrik,0,-.32,0,2.64,.32,0,0x675540);
-        O.N.egreltiL(devrik,.38,-.16,.27,0x5b6746,.25);
-        GEO.kutuk=birlestir(devrik);
+        grup = grupYap(); dunya = O.nehir.kur(grup, { GEN }); pruva = O.su.kopuk("pruva", iki ? 3.4 : 2.2, iki ? 7.5 : 5.4); grup.add(pruva);
         sandal = new THREE.Group();
-        // Deniz kanosu (kayak): örülmüş kompozit gövde (O.govde), V kesitli karina, sivri baş-kıç, kokpit ve neopren etek,
-        // güverte lastikleri, kapaklı ambarlar, kıçta dümen. Baş -z yönünde (oyuncu kokpitten başa doğru bakar).
-        const KAB_W = 0.42, KAB_L = 2.25;
-        const karina = O.govde([{ z: -KAB_L, w: 0.01, h: 0.035, y: 0.2 }, { z: -1.6, w: 0.25, h: 0.12, y: 0.13, n: 2.1 }, { z: -0.6, w: KAB_W, h: 0.17, y: 0.11, n: 2.2 },
-          { z: 0.4, w: KAB_W, h: 0.17, y: 0.11, n: 2.2 }, { z: 1.4, w: 0.27, h: 0.13, y: 0.13, n: 2.1 }, { z: KAB_L, w: 0.01, h: 0.035, y: 0.21 }], { n: 2.2, adim: 40, seg: 26 });
-        const guverte = O.govde([{ z: -KAB_L + 0.05, w: 0.01, h: 0.02, y: 0.23 }, { z: -1.5, w: 0.24, h: 0.06, y: 0.25 }, { z: -0.5, w: KAB_W * 0.97, h: 0.09, y: 0.26 },
-          { z: 0.5, w: KAB_W * 0.97, h: 0.085, y: 0.26 }, { z: 1.5, w: 0.23, h: 0.05, y: 0.245 }, { z: KAB_L - 0.05, w: 0.01, h: 0.02, y: 0.235 }], { n: 2.6, adim: 40, seg: 26 });
-        const kompozit = mPlastik.clone(); kompozit.roughness = 0.38; kompozit.metalness = 0.04;
-        O.triplanarPbrUygula?.(kompozit, { olcek: 2.4, ton: .1, puruz: .18, kabarti: .006, ao: .06, anahtar: "kanoKompozit" });
-        const kayakParca = [p(karina, 0x3c3f3d, 0, 0, 0), p(guverte, 0x8a3324, 0, 0, 0)];
-        // Kokpit kenarı (koaming) ve üstünü örten koyu neopren etek; ön ve arka ambar kapakları
-        kayakParca.push(p(simit(1, 0.03, PI * 2, 28), 0x1d1f20, 0, 0.36, 0.42, PI / 2, 0, 0, 0.36, 0.6, 1));
-        kayakParca.push(p(sil(28), 0x222628, 0, 0.35, 0.42, 0, 0, 0, 0.35, 0.02, 0.58));
-        for (const [z, r] of [[-1.05, 0.19], [1.25, 0.17]]) {
-          kayakParca.push(p(sil(24), 0x1f2224, 0, 0.33, z, 0, 0, 0, r, 0.035, r * 1.15));
-          kayakParca.push(p(simit(1, 0.012, PI * 2, 20), 0x3a3e40, 0, 0.35, z, PI / 2, 0, 0, r, r * 1.15, 1));
-        }
-        // Güverte lastikleri: çapraz bağlanmış siyah elastik ipler ve kenar halkaları
-        for (const z0 of [-0.55, 1.0]) for (const s2 of [-1, 1]) {
-          C.boruL(kayakParca, 0x15171a, -0.3, 0.34, z0, 0.3, 0.34, z0 + s2 * 0.26, 0.008);
-          kayakParca.push(p(simit(0.022, 0.006, PI * 2, 10), 0x9a9c98, s2 * 0.31, 0.33, z0, PI / 2, 0, 0));
-        }
-        C.boruL(kayakParca, 0x15171a, -0.34, 0.31, -1.6, 0.34, 0.31, -1.6, 0.006);
-        // Kıç dümeni (kalkık durumda) ve taşıma tutamakları
-        kayakParca.push(p(yKutu(0.02, 0.32, 0.12, 0.008), 0x2a2d2f, 0, 0.42, KAB_L - 0.12, -0.5, 0, 0));
-        for (const z of [-KAB_L + 0.12, KAB_L - 0.22]) kayakParca.push(p(simit(0.045, 0.01, PI, 10), 0x15171a, 0, 0.27, z, 0, PI / 2, 0));
-        sandal.add(ag(kayakParca, true, kompozit));
+        { const k = iki ? O.V.kopya("kanoKirmizi", {}) : O.nehir.kayakYap(); k.position.y = iki ? -0.16 : -0.15; k.position.z = iki ? 0 : 0.18; sandal.add(k); }
         for (const [t, yon] of [["sol", -1], ["sag", 1]]) {
           const g = new THREE.Group(); g.position.set(yon * 0.46, 0.5, 0.42);
           g.add(ag([
@@ -314,33 +243,20 @@ export default function oyunlar2Kur(O) {
           sandal.add(g); kurekler[t] = g;
         }
         grup.add(sandal);
-        const sg = [agac(), cam(), kaya(1.6)];
-        for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(sg[i % 3], mPlastik); m.castShadow = true; grup.add(m); susler.push({ m, yon: i % 2 ? 1 : -1 }); }
-        // Kıyı süsleri: kenarda sazlık ve yosunlu taşlar, kıyıya yakın suda çiçekli nilüferler
-        const sazlik = (() => { const l = []; for (let i = 0; i < 9; i++) { const a = i * 2.4, r = 0.12 + (i % 3) * 0.1, h = 1.0 + (i * 37 % 5) * 0.16, x = Math.cos(a) * r, z = Math.sin(a) * r, eg = (i % 2 ? 1 : -1) * 0.08;
-          l.push(p(sil(6), 0x485832, x, h / 2, z, eg, 0, eg, 0.04, h, 0.04)); if (i % 2 === 0) l.push(p(kapsul(0.07, 0.24), 0x7a4a26, x + eg * h * 0.5, h + 0.1, z, eg, 0, eg));
-          else l.push(p(koni(4), 0x55643a, x, h * 0.45, z, 0, a, eg * 3, 0.09, h * 0.9, 0.02)); } for (const q of l) { q.x *= 1.4; q.y *= 1.3; q.z *= 1.4; q.sx *= 1.3; q.sy *= 1.3; q.sz *= 1.3; } return birlestir(l); })();
-        const nilufer = birlestir([p(sil(18), 0x33472e, 0, 0.04, 0, 0, 0, 0, 0.5, 0.03, 0.5), p(sil(14), 0x3d5434, 0.7, 0.04, 0.35, 0, 0, 0, 0.34, 0.03, 0.34),
-          ...[0, 1, 2, 3, 4, 5].map(i => p(kure(8), i % 2 ? 0xcfc8b8 : 0xdcd6c8, Math.cos(i * 1.05) * 0.13, 0.12, Math.sin(i * 1.05) * 0.13, 0, -i * 1.05, 0.5, 0.12, 0.06, 0.06)), p(kure(8), 0xa8924e, 0, 0.15, 0, 0, 0, 0, 0.07)]);
-        const taslar = birlestir([p(kure(10), 0x5e625e, 0, 0.12, 0, 0, 0, 0, 0.42, 0.24, 0.36), p(kure(10), 0x54585a, 0.45, 0.1, 0.2, 0, 0.6, 0, 0.3, 0.2, 0.26), p(kure(8), 0x45563a, -0.05, 0.28, 0, 0, 0, 0, 0.3, 0.07, 0.26), p(kure(8), 0x63676a, -0.35, 0.08, -0.2, 0, 0, 0, 0.22, 0.14, 0.2)]);
-        const kg = [sazlik, nilufer, taslar, sazlik];
-        for (let i = 0; i < 32; i++) { const t = i % 4, m = new THREE.Mesh(kg[t], mPlastik); m.castShadow = t !== 1; grup.add(m); kiyi.push({ m, yon: (i >> 2) % 2 ? 1 : -1, su: t === 1 }); }
       },
       ac() {
-        grup.visible = true; O.zeminGoster(false); kiyiDk.offset.y = 0; suDk.offset.y = 0; sandal.visible = true;kayaKiyi.sifirla();
+        grup.visible = true; dunya.ac(); sandal.visible = true;
         for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0;
-        sandal.scale.setScalar(iki ? 1.5 : 1);      // iki kişilikte büyük (çift kişilik) kano
+        
         kurekler.sol.visible = kurekler.sag.visible = iki;      // 1 kişilikte kürek oyuncunun elinde (FPS çift palalı kürek)
         if (iki) { ks = O.oyuncular(); ks.forEach(k => O.karakterTak(k, grup, 0, 0.12, 0.35, 0.85, 0)); tk.forEach(t => { t.hazir = true; t.a.var = t.b.var = false; }); }
         else O.karakterTak(O.karakter(), grup, 0, 0.05, 0.25, 1, 0);
-        susler.forEach((s, i) => s.m.position.set(s.yon * (GEN + 2.5 + Math.random() * 10), 0, 10 - i * 4.4));
-        kiyi.forEach((s, i) => { s.m.position.set(s.yon * (s.su ? GEN - 0.7 : GEN + 1.1 + Math.random() * 0.6), 0, 10 - i * 3.6 - Math.random() * 2); s.m.rotation.y = Math.random() * 6; });
         x = 0; baslik = 0; donus = 0; hiz = 6; ekHiz = 0; sure = 0; mesafe = 0; can = Z().kolay ? 5 : 3; dokunulmaz = 0; elmas = 0; sonraki = 0;
         kurekT.sol = kurekT.sag = 0; sonCekis.sol = sonCekis.sag = -9;
-        dalga(-45); dalga(-75);
+        for (let z = -45; z > UZAK; z -= 30) dalga(z);
         O.solYaz("0"); O.sagYaz(kalp(can)); O.fov(58); sahne_(0.001);
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0; },
+      kapat() { grup.visible = false; dunya.kapat(); for (const n of nesneler) birak(n); nesneler = []; O.elmasListe().length = 0; },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         const zr = Z(); sure += dt; const zor = Math.min(1, sure / 420);
@@ -361,18 +277,14 @@ export default function oyunlar2Kur(O) {
           kenarda = true;
         } else if (Math.abs(x) < kiyiSiniri - 0.6) kenarda = false;
         if (dokunulmaz > 0) dokunulmaz -= dt;
-        suDk.offset.y = (suDk.offset.y + adim * suDk.repeat.y / O.ZEMIN_BOY) % 1;
-        kiyiDk.offset.y = (kiyiDk.offset.y + adim * kiyiDk.repeat.y / O.ZEMIN_BOY) % 1;
-        kayaKiyi.kaydir(adim);      // kıyı taşları dünyayla akar (oyun adım döndürmediği için şeridi kendisi kaydırır)
-        for (const s of susler) { s.m.position.z += adim; if (s.m.position.z > 14) s.m.position.z -= 26 * 4.4; }
-        for (const s of kiyi) { s.m.position.z += adim; if (s.m.position.z > 14) s.m.position.z -= 32 * 3.6; }
-        if (mesafe >= sonraki) { dalga(-96); sonraki = mesafe + hiz * (2.6 - zor * 1.0) / zr.yogun; }
+        dunya.kaydir(adim);
+        if (mesafe >= sonraki) { dalga(UZAK); sonraki = mesafe + hiz * (2.6 - zor * 1.0) / zr.yogun; }
         for (let i = nesneler.length - 1; i >= 0; i--) {
-          const n = nesneler[i]; n.z += adim; n.m.position.z = n.z; if (n.ad === "girdap") n.m.rotation.y += dt * 3;
+          const n = nesneler[i]; n.z += adim; n.m.position.z = n.z; 
           if (dokunulmaz <= 0 && Math.abs(n.z) < (n.ad === "kutuk" ? 0.8 : 1.6) * (iki ? 1.4 : 1) && Math.abs(n.x - x) < n.r + (iki ? 1.3 : 0.9)) {
             if (n.ad === "girdap") { donus += (Math.random() - 0.5) * 4; ekHiz = 0; dokunulmaz = 0.8; O.cal("girdap", 0.9); O.durumYaz("🌀"); }
             else {
-              can--; dokunulmaz = 1.5; O.cal("sandalCarp"); O.flas(); O.sarsinti(0.35); O.parAt(x, 0.5, 0, 14, 0xffffff, 5, 0.13); O.sagYaz(kalp(can));
+              can--; dokunulmaz = 1.5; O.cal("sandalCarp"); O.flas(); O.sarsinti(0.35); O.su.sicrat(x, 0.2, -1.2, 40, 5, 1.6); O.sagYaz(kalp(can));
               if (can <= 0) { O.cal("kaybet"); O.bitir(skor(), { baslik: "Sandal devrildi!", satir: "💎 " + elmas }); return 0; }
             }
           }
@@ -380,8 +292,6 @@ export default function oyunlar2Kur(O) {
         }
         const l = O.elmasListe();
         for (let i = l.length - 1; i >= 0; i--) { const e = l[i]; e.z += adim; if (Math.abs(e.z) < 1.2 && Math.abs(e.x - x) < (iki ? 1.8 : 1.3)) { elmas++; O.elmasAl(); O.cal("elmas", 0.6); O.parAt(e.x, e.y, e.z, 5, 0x9defff, 3, 0.09); l[i] = l[l.length - 1]; l.pop(); } else if (e.z > 10) { l[i] = l[l.length - 1]; l.pop(); } }
-        const gor = dokunulmaz <= 0 || Math.floor(O.zaman() * 12) % 2 === 0;
-        (iki ? ks : [O.karakter()]).forEach(k => { k.kok.visible = gor; });
         sahne_(dt); O.solYaz(String(skor()));
         return 0;
       },

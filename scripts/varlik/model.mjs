@@ -35,16 +35,23 @@ function hizala(L, y) {
   if (!y.uzun) { const k = ax[y.kisa || "z"], n = H[k], g = new T.Vector3(0, 1, 0); g.addScaledVector(n, -g.dot(n)).normalize(); H[k === 1 ? 2 : 1] = g; } for (let i = 0; i < 3; i++) if (H[i]) H[i].multiplyScalar(t[i]); const b = H.findIndex(x => !x); H[b] = H[(b + 1) % 3].clone().cross(H[(b + 2) % 3]);
   const M = new T.Matrix4().makeBasis(H[0], H[1], H[2]).transpose(); for (const q of L) q.m.premultiply(M); console.log("  yasla", H.map(h => h.toArray().map(x => +x.toFixed(2))).join(" | "));
 }
+// ada(kutu, T, i): tek ağa kaydedilmiş ayrı parçalar (kano + kürek) bağlı bileşenlerine ayrılır; false dönen bileşen atılır. kutu: bileşenin dünya kutusu
+function adaAyikla(L, ada) {
+  const e = [], v = new T.Vector3(); for (const q of L) { const P = q.p.getAttribute("POSITION"), ix = q.p.getIndices(), t = ix ? ix.getArray() : Uint32Array.from({ length: P.getCount() }, (_, i) => i), n = P.getCount(), es = new Map(), kok = new Int32Array(n), bul = i => { while (kok[i] !== i) { kok[i] = kok[kok[i]]; i = kok[i]; } return i; }; for (let i = 0; i < n; i++) { P.getElement(i, e); const k = e.map(x => x.toFixed(4)).join(); if (!es.has(k)) es.set(k, i); kok[i] = es.get(k); } for (let i = 0; i < t.length; i += 3) { const a = bul(t[i]); kok[bul(t[i + 1])] = a; kok[bul(t[i + 2])] = a; }
+    const K = new Map(); for (let i = 0; i < n; i++) { const r = bul(i); let b = K.get(r); if (!b) K.set(r, b = new T.Box3()); P.getElement(i, e); b.expandByPoint(v.fromArray(e).applyMatrix4(q.m)); } const tut = new Map([...K].map(([r, b], i) => [r, ada(b, T, i)])), y = []; for (let i = 0; i < t.length; i += 3) if (tut.get(bul(t[i]))) y.push(t[i], t[i + 1], t[i + 2]); q.p = q.p.clone().setIndices(q.p.getIndices()?.clone().setArray(new Uint32Array(y)) || null); q.bos = !y.length; if (process.env.ADA) for (const [r, b] of K) console.log("  ada", b.getSize(new T.Vector3()).toArray().map(x => +x.toFixed(2)).join(), "@", b.getCenter(new T.Vector3()).toArray().map(x => +x.toFixed(2)).join(), tut.get(r)); }
+  return L.filter(q => !q.bos);
+}
 // İskeletsiz model: her ağ, adına göre bir parçaya (grup) girer; dönüşümler köşelere işlenir, aynı malzemeliler birleşir.
 function parcala(doc, a) {
   const kok = doc.getRoot(), sahne = kok.getDefaultScene() || kok.listScenes()[0], L = [], onM = new T.Matrix4();
   { const [rx, ry, rz] = (a.don || [0, 0, 0]).map(rad); onM.makeRotationFromEuler(new T.Euler(rx, ry, rz, "YXZ")); }
   const gez = (n, ust, yol) => { const ad = yol + "/" + n.getName(), m = M4(n.getMatrix()).premultiply(ust); if (n.getMesh() && !(a.sil && a.sil.test(ad)) && !(a.tut && !a.tut.test(ad))) for (const p of n.getMesh().listPrimitives()) { const mt = p.getMaterial(); if (a.silMat && a.silMat.test(mt?.getName() || "")) continue; if (a.tutMat && !a.tutMat.test(mt?.getName() || "")) continue; L.push({ p, m: m.clone().premultiply(onM), ad: ad + "|" + (mt?.getName() || "") }); } n.listChildren().forEach(c => gez(c, m, ad)); };
   sahne.listChildren().forEach(n => gez(n, new T.Matrix4(), ""));
+  if (a.ada) { const y = adaAyikla(L, a.ada); L.length = 0; L.push(...y); }
   if (a.yasla) hizala(L, a.yasla); if (a.yerlestir) for (const q of L) a.yerlestir(q, T);
   const parca = Object.entries(a.parca || {}); for (const q of L) q.g = (parca.find(([, r]) => r.test(q.ad)) || ["govde"])[0];
   const kutu = new T.Box3(), v = new T.Vector3(), kv = new Map();
-  for (const q of L) { const pa = q.p.getAttribute("POSITION"), e = []; q.P = new Float32Array(pa.getCount() * 3); const kb = kv.get(q.g) || new T.Box3(); for (let i = 0; i < pa.getCount(); i++) { pa.getElement(i, e); v.fromArray(e).applyMatrix4(q.m).toArray(q.P, i * 3); kutu.expandByPoint(v); kb.expandByPoint(v); } kv.set(q.g, kb); }
+  for (const q of L) { const pa = q.p.getAttribute("POSITION"), e = []; q.P = new Float32Array(pa.getCount() * 3); const kb = kv.get(q.g) || new T.Box3(), kl = q.p.getIndices() && new Set(q.p.getIndices().getArray()); for (let i = 0; i < pa.getCount(); i++) { pa.getElement(i, e); v.fromArray(e).applyMatrix4(q.m).toArray(q.P, i * 3); if (kl && !kl.has(i)) continue; kutu.expandByPoint(v); kb.expandByPoint(v); } kv.set(q.g, kb); }
   if (!L.length) throw new Error("ağ kalmadı");
   const b = a.kutuParca ? kv.get(a.kutuParca) : kutu, s = b.getSize(new T.Vector3()), o = b.getCenter(new T.Vector3()); let k = a.olcek || 1; if (a.boy) k = a.boy / s[a.eksen || "y"]; if (a.enb) k = a.enb / Math.max(s.x, s.y, s.z);
   const kay = new T.Vector3(-o.x, a.taban === "orta" ? -o.y : a.taban === "ust" ? -b.max.y : -b.min.y, -o.z); if (a.merkezsiz || a.parcaTaban) kay.set(0, 0, 0); if (a.otele) kay.add(new T.Vector3(...a.otele).multiplyScalar(1 / k));

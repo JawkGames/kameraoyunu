@@ -29,15 +29,7 @@ export function fpsEkipmanKur(O) {
   //  Çift palalı kürek (Kürek Çek): sol çekiş sol palayı suya indirip geriye süpürür, sağ çekiş sağı.
   // ---------------------------------------------------------------------------------------------
   const kurek = (() => {
-    const g = new T.Group(), karbon = mat(0x24282b, .42, .35), kaucuk = mat(0x34393a, .92), pala = mat(0x35473f, .5, .05, { side: T.DoubleSide });
-    const sap = silindir(.016, 1.8, karbon, 14); sap.rotation.z = Math.PI / 2; g.add(sap);
-    for (const s of [-1, 1]) {
-      const tutma = silindir(.02, .15, kaucuk, 14); tutma.rotation.z = Math.PI / 2; tutma.position.x = s * .24; g.add(tutma);
-      const halka = new T.Mesh(new T.TorusGeometry(.045, .008, 6, 20), kaucuk); halka.rotation.y = Math.PI / 2; halka.position.x = s * .66; g.add(halka);
-      // Kaşık pala: ucu geniş, sapa doğru daralan, hafif içbükey ve sağda 45° açılı (feathering)
-      const b = new T.Mesh(new T.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI * .55), pala);
-      b.scale.set(.25, .03, .09); b.rotation.set(s > 0 ? .78 : 0, 0, 0); b.position.x = s * 1.08; g.add(b);
-    }
+    const g = new T.Group(); O.V.kopya("kurekCift", { golge: false, hazir: k => { O.fps.onKat(k); g.add(k); } });
     const tutA = new T.Vector3(), tutB = new T.Vector3();
     function poz(sol, sag, t) {
       const d = sol - sag, k = Math.abs(d);

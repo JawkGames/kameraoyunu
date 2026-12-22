@@ -100,7 +100,7 @@ export function golgeSisKur(THREE, sahne) {
   // ---- Güneş kademeleri ----
   const isiklar = [0, 1, 2].map(i => {
     const l = new THREE.DirectionalLight(0xffffff, 0); l.name = "gunes" + i; l.castShadow = true;
-    l.shadow.camera.near = .5; l.shadow.bias = [-.0003, -.0005, -.0008][i]; l.shadow.normalBias = [.02, .05, .12][i]; l.shadow.radius = 1e4;
+    l.shadow.camera.near = .5; l.shadow.normalBias = [.02, .05, .12][i]; l.shadow.radius = 1e4;
     sahne.add(l, l.target); return l;
   });
   const S = { yon: new THREE.Vector3(.3, .8, .2).normalize(), mesafe: [9, 30, 95], adet: 3, boy: 2048, golge: true, ust: 40 };
@@ -120,7 +120,7 @@ export function golgeSisKur(THREE, sahne) {
       const px = 2 * r / l.shadow.mapSize.x, a = Math.round(m.dot(sag) / px) * px, b = Math.round(m.dot(yukari) / px) * px, d = m.dot(S.yon);
       m.set(0, 0, 0).addScaledVector(sag, a).addScaledVector(yukari, b).addScaledVector(S.yon, d);
       const L = r + S.ust; l.position.copy(m).addScaledVector(S.yon, L); l.target.position.copy(m);
-      const q = l.shadow.camera; if (q.right !== r || q.far !== L + r + 6) { q.left = q.bottom = -r; q.right = q.top = r; q.far = L + r + 6; q.updateProjectionMatrix(); }
+      const q = l.shadow.camera; if (q.right !== r || q.far !== L + r + 6) { q.left = q.bottom = -r; q.right = q.top = r; q.far = L + r + 6; q.updateProjectionMatrix(); l.shadow.bias = -[.021, .06, .20][i] / q.far; }      // sapma dünya biriminde sabit kalsın (alçak güneşte derinlik aralığı uzar)
       l.shadow.radius = f; n = f * .86;
     }
   }
@@ -133,7 +133,8 @@ export function golgeSisKur(THREE, sahne) {
     });
   }
   // yumusak: 0 keskin güneş, 1-2 bulutlu gün (küçük harita = geniş yarı gölge)
-  function tema({ yon, renk, siddet, mesafe = [9, 30, 95], ust = 40, yumusak = 0 }) {
+  // ust: güneşe doğru gölge atan nesne payı; alçak güneşte uzaktaki ağacın gölgesi de gelsin
+  function tema({ yon, renk, siddet, mesafe = [9, 30, 95], ust = Math.min(125, Math.max(40, 24 / Math.tan(Math.asin(Math.min(.99, Math.max(.05, yon.y)))))), yumusak = 0 }) {
     S.yon.copy(yon).normalize(); S.mesafe = mesafe; S.ust = ust; S.yumusak = yumusak;
     for (const l of isiklar) { l.color.copy(renk); l.intensity = siddet; }
     ayarla();

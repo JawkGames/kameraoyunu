@@ -3480,5 +3480,309 @@
    "lisans": "CC BY 4.0"
   },
   "ucgen": 978
+ },
+ "kanoTek": {
+  "olcu": [
+   0.529,
+   0.46,
+   4.4
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     0.5289,
+     0.4601,
+     4.4
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Kayak",
+   "yazar": "gribbox",
+   "url": "https://sketchfab.com/3d-models/15d71bbd00454e63ad7d23914dc70b66",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 1422
+ },
+ "kurekCift": {
+  "olcu": [
+   2.2,
+   0.196,
+   0.224
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.2,
+     0.1959,
+     0.224
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Kayak",
+   "yazar": "gribbox",
+   "url": "https://sketchfab.com/3d-models/15d71bbd00454e63ad7d23914dc70b66",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 416
+ },
+ "kanoKirmizi": {
+  "olcu": [
+   1.254,
+   1.114,
+   6.4
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.2541,
+     1.114,
+     6.4
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Red Canoe",
+   "yazar": "meeww",
+   "url": "https://sketchfab.com/3d-models/7a3bae8253074931a05d45788dee5852",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8996
+ },
+ "sazlik": {
+  "olcu": [
+   1.853,
+   2.074,
+   0.324
+  ],
+  "parca": {
+   "a": {
+    "m": [
+     -0.5027,
+     -0.0063,
+     0.0939
+    ],
+    "e": [
+     0.8925,
+     2.0478,
+     0.3225
+    ]
+   },
+   "b": {
+    "m": [
+     0.1852,
+     -0.0061,
+     0.0665
+    ],
+    "e": [
+     0.6094,
+     2.0733,
+     0.2708
+    ]
+   },
+   "c": {
+    "m": [
+     0.7471,
+     -0.0049,
+     0.0485
+    ],
+    "e": [
+     0.3144,
+     1.3493,
+     0.1804
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Рогоз (Cattail)",
+   "yazar": "Hakujin",
+   "url": "https://sketchfab.com/3d-models/00cf5598ba274050b784b8a4beb00f03",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 607
+ },
+ "iskeleEski": {
+  "olcu": [
+   2.998,
+   2.099,
+   6.6
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     2.9977,
+     2.0988,
+     6.6
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old pier (Game ready)",
+   "yazar": "PT34",
+   "url": "https://sketchfab.com/3d-models/3c21842960a74452a13609a584f38762",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 9587
+ },
+ "kopruHalat": {
+  "olcu": [
+   26,
+   3.777,
+   4.064
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     26,
+     3.7772,
+     4.0644
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Bridge",
+   "yazar": "IProZenoN",
+   "url": "https://sketchfab.com/3d-models/886efeb526374777b6b6d4e8fb1ebfdb",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 8999
+ },
+ "sandalFener": {
+  "olcu": [
+   1.711,
+   1.443,
+   4.4
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.7105,
+     1.4427,
+     4.4
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Victorian Row Boat",
+   "yazar": "Ashley Aslett",
+   "url": "https://sketchfab.com/3d-models/3e9093b6f0ce474da4d8cfea7e01f420",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 7313
+ },
+ "sandalEski": {
+  "olcu": [
+   4.315,
+   1.284,
+   4.4
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     4.3155,
+     1.2843,
+     4.4
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Old Rowboat",
+   "yazar": "TooManyDemons",
+   "url": "https://sketchfab.com/3d-models/9922d5678af84adeb1c9b479856446ca",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 6099
+ },
+ "sandalYesil": {
+  "olcu": [
+   1.6,
+   0.965,
+   4.8
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.5999,
+     0.9654,
+     4.8
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Boat with oars",
+   "yazar": "Kitaec312",
+   "url": "https://sketchfab.com/3d-models/3363d47916c04d6786566b94d5bca0b8",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 2629
+ },
+ "nilufer": {
+  "olcu": [
+   1.667,
+   1.146,
+   1.7
+  ],
+  "parca": {
+   "govde": {
+    "m": [
+     0,
+     0,
+     0
+    ],
+    "e": [
+     1.6668,
+     1.1462,
+     1.7
+    ]
+   }
+  },
+  "kaynak": {
+   "ad": "Lilypads",
+   "yazar": "sligocreatures",
+   "url": "https://sketchfab.com/3d-models/9c55bc7d174a42878a47f31c2895a607",
+   "lisans": "CC BY 4.0"
+  },
+  "ucgen": 6214
  }
 }
