@@ -163,9 +163,9 @@ export default function gokartKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(karts[i], H, dt || 0.033); }); }
-        else girdiOku(karts[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(karts[i], H, dt || 0.033, ara); }); }
+        else girdiOku(karts[0], P, dt || 0.033, ara);
       },
       onizle() {
         this.ac(); geri = 0; const gi = 20; karts.forEach((k, i) => { const j = gi - i * 5 + (i % 2 ? 2 : 0), c = YOL[j], t = TEG[j], nn = [-t[1], t[0]], yan = (i % 2 ? 1.8 : -1.8); k.x = c[0] + nn[0] * yan; k.z = c[1] + nn[1] * yan; k.a = Math.atan2(t[0], t[1]); k.idx = j; k.tur = 0; k.v = 7; k.turbo = i === 0 ? 1 : 0; k.sal = i === 0 ? 0.6 : 0; });

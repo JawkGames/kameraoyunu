@@ -1,6 +1,7 @@
 // Hareket algılama iş parçacığı (modül worker).
-// Kamera karesini ana sayfadan alır, vücut noktalarını bulur, sadece gereken 13 noktayı geri yollar.
-// Böylece algılama oyunun çizimini hiç bekletmez.
+// Vücut noktalarını bulur, sadece gereken 13 noktayı geri yollar; algılama oyunun çizimini hiç bekletmez.
+// Kare iki yoldan gelir:  "akis" (doğrudan yol): kamera akışı bu iş parçacığına bağlanır, kare oyunun çizim sırasını hiç beklemez.
+//                         "kare" (eski yol): akış bağlanamayan cihazda ana sayfa kareyi kopyalayıp yollar.
 let alg = null, elAlg = null, elKuruluyor = false, kurulum = null, kisiSay = 3;      // elAlg: el modeli (21 nokta), sadece isteyen oyunda kurulur
 // burun, omuzlar, dirsekler, bilekler, kalçalar | dizler, ayak bilekleri
 const NOKTA = [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28];
@@ -32,6 +33,39 @@ function elPaketle(sonuc) {
   return v;
 }
 
+// Zaman: iki iş parçacığının saati farklı başlar, bu yüzden bütün zamanlar "timeOrigin + now" (ms) olarak gider.
+const simdi = () => performance.timeOrigin + performance.now();
+let durum = { dur: true, el: false, kisi: 3 }, sonZaman = 0, elSira = 0, okur = null, olcum = false;      // olcum: hız denemesi, noktalar yollanmaz
+
+async function algila(kare, zaman, ek) {
+  let veri = null, hata = null, el = null;
+  if (durum.kisi && durum.kisi !== kisiSay) { kisiSay = durum.kisi; try { await alg.setOptions({ numPoses: kisiSay }); } catch (h) {} }
+  const t0 = performance.now(), t = sonZaman = Math.max(sonZaman + 1, t0);      // modele giden zaman hep artmalı
+  try { veri = paketle(alg.detectForVideo(kare, t)); } catch (h) { hata = String((h && h.message) || h); }
+  const sure = performance.now() - t0;
+  if (durum.el && elAlg && ++elSira % 2 === 0) { try { el = elPaketle(elAlg.detectForVideo(kare, t)); } catch (h) {} }
+  try { kare.close(); } catch (h) {}
+  const aktar = []; if (veri && !olcum) aktar.push(veri.buffer); if (el) aktar.push(el.buffer);
+  self.postMessage({ tip: "sonuc", veri: olcum ? null : veri, el, hata, zaman, sure, kisi: kisiSay, ...ek }, aktar);
+}
+
+// Doğrudan yol: her turda EN YENİ kare alınır (akış yalnız son kareyi tutar), bekleyen eski kare birikmez.
+async function akisOku(akis) {
+  const r = okur = akis.getReader(); let fark = Infinity;
+  try {
+    for (;;) {
+      const { value: k, done } = await r.read();
+      if (done || okur !== r) { if (k) k.close(); break; }
+      const varis = simdi(), ts = k.timestamp / 1000;
+      if (durum.dur || !alg) { k.close(); continue; }
+      // Çekim anı: tarayıcı veriyorsa o; yoksa karenin kendi saatinden (varış titremesi ayıklanır, saat kayması yavaşça izlenir)
+      let cekim = 0; try { const c = k.metadata && k.metadata().captureTime; if (c) { const a = performance.timeOrigin + c; if (varis - a >= 0 && varis - a < 250) cekim = a; } } catch (h) {}
+      fark = Math.min(fark + .05, varis - ts); if (Math.abs(varis - ts - fark) > 400) fark = varis - ts;
+      await algila(k, cekim || ts + fark, { varis, cekim: !!cekim, en: k.displayWidth, boy: k.displayHeight, don: k.rotation || 0, akis: true });
+    }
+  } catch (h) { self.postMessage({ tip: "akisBitti", mesaj: String((h && h.message) || h) }); }
+}
+
 self.onmessage = async (e) => {
   const m = e.data;
   if (m.tip === "kur") {
@@ -42,13 +76,13 @@ self.onmessage = async (e) => {
         runningMode: "VIDEO", numPoses: kisiSay,      // ilk değer 3; sonra sayfanın istediği sayı (kare mesajındaki kisi)
         minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5
       });
-      let delege = "GPU";
+      let delege = m.delege || "GPU"; olcum = !!m.olcum;
       // Wasm yükleyicisini bir kez al; GPU olmazsa CPU ile ikinci kez kurabilmek için elde tutulur
       const fabrika = (await import(m.wasm + "/vision_wasm_module_internal.js")).default;
       const fs = { wasmBinaryPath: m.wasm + "/vision_wasm_module_internal.wasm" };
       const kur = (delege) => { self.ModuleFactory = fabrika; return v.PoseLandmarker.createFromOptions(fs, ayar(delege)); };
-      try { alg = await kur("GPU"); }
-      catch (h) { delege = "CPU"; alg = await kur("CPU"); }
+      try { alg = await kur(delege); }
+      catch (h) { if (delege === "CPU") throw h; delege = "CPU"; alg = await kur("CPU"); }
       kurulum = { v, fabrika, fs, delege };
       self.postMessage({ tip: "hazir", delege });
     } catch (h) {
@@ -62,13 +96,9 @@ self.onmessage = async (e) => {
     try { self.ModuleFactory = fabrika; elAlg = await v.HandLandmarker.createFromOptions(fs, ayar(delege)); }
     catch (h) { try { self.ModuleFactory = fabrika; elAlg = await v.HandLandmarker.createFromOptions(fs, ayar("CPU")); } catch (h2) { self.postMessage({ tip: "elHata", mesaj: String((h2 && h2.message) || h2) }); } }
     elKuruluyor = false;
-  } else if (m.tip === "kare") {
-    let veri = null, hata = null, el = null;
-    if (m.kisi && m.kisi !== kisiSay) { kisiSay = m.kisi; try { await alg.setOptions({ numPoses: kisiSay }); } catch (h) {} }      // 1 kişilikte 2, 2 kişilikte 3 kişi aranır
-    try { veri = paketle(alg.detectForVideo(m.bmp, m.zaman)); } catch (h) { hata = String((h && h.message) || h); }
-    if (m.el && elAlg) { try { el = elPaketle(elAlg.detectForVideo(m.bmp, m.zaman)); } catch (h) {} }
-    try { m.bmp.close(); } catch (h) {}
-    const aktar = []; if (veri) aktar.push(veri.buffer); if (el) aktar.push(el.buffer);
-    self.postMessage({ tip: "sonuc", veri, el, hata, zaman: m.zaman }, aktar);
-  }
+  } else if (m.tip === "durum") Object.assign(durum, m.durum);
+  else if (m.tip === "olcum") olcum = m.ac;
+  else if (m.tip === "akis") akisOku(m.akis);
+  else if (m.tip === "akisBirak") { const r = okur; okur = null; if (r) r.cancel().catch(() => {}); }
+  else if (m.tip === "kare") await algila(m.bmp, m.zaman, { varis: m.varis, cekim: m.cekim });
 };

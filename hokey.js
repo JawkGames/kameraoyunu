@@ -71,7 +71,7 @@ export default function hokeyKur(O) {
     function tokmak(s, i, dt) {
       const kam = O.kameraKontrol() && s.kamT > 0, y = yon(i), ox = s.x, oz = s.z;
       const yat = kam ? s.yatH : s.tusX || 0, hx = sinirla(-y * yat * 1.25, -1, 1) * (GX - SR - 0.05);      // ekranda sağa yatınca tokmak ekranın sağına
-      s.x += (hx - s.x) * us(dt, 9);
+      s.x += (hx - s.x) * us(dt, 20);
       const yukari = kam ? (s.elH > 0.62 ? 1 : s.elH < 0.42 ? 0 : s.yukari || 0) : (s.tusYukari ? 1 : 0);
       if (yukari && !s.yukari) { s.atHiz = kam ? sinirla(4 + (s.kalkHiz || 0) * 4.5, 5, 22) : 14; O.cal("tokmakKay", 0.45, 0.95 + Math.min(0.25, s.atHiz / 60)); }      // kollar ne kadar hızlı kalktıysa o kadar hızlı atılır
       s.yukari = yukari;
@@ -161,9 +161,9 @@ export default function hokeyKur(O) {
         if (t === "ArrowUp" || t === "w" || t === " ") { const s = iki && t === "ArrowUp" ? s1 : s0; if (s) { s.tusYukari = true; clearTimeout(s.tusZ); s.tusZ = setTimeout(() => { s.tusYukari = false; }, 450); } }
       },
       dokun() { if (ks[0]) { ks[0].tusYukari = true; clearTimeout(ks[0].tusZ); ks[0].tusZ = setTimeout(() => { ks[0].tusYukari = false; }, 450); } },
-      poz(P, dt) {
+      pozAra: true, poz(P, dt, ara) {
         const oku = (s, H) => {
-          girdiOku(s, H, dt || 0.033);
+          girdiOku(s, H, dt || 0.033, ara); if (ara) return;
           const v = ((s.elH || 0) - (s.oncElH || 0)) / Math.max(dt || 0.033, 0.016); s.oncElH = s.elH || 0;      // kolların kalkış hızı (saniyede el yüksekliği)
           s.kalkHiz = Math.max(v, (s.kalkHiz || 0) * Math.exp(-(dt || 0.033) * 5));
         };

@@ -226,7 +226,7 @@ export default function sovalyeKur(O) {
           kilicGrup.rotation.set(-0.45 - yay * 0.65, y * (0.3 - yay * 1.65), y * (0.35 + yay * 0.95));
         }
       } else if (elHedef.sag) {      // kamera: kılıç sağ ele doğrudan bağlı
-        const e = elHedef.sag, y = us(dt, 22);
+        const e = elHedef.sag, y = us(dt, 42);
         kilicGrup.position.lerp(_a.set(e.x, e.y, e.z), y);
         kilicGrup.rotation.x += (-0.45 - e.on * 0.7 - kilicGrup.rotation.x) * y;
         kilicGrup.rotation.y += (0.1 - kilicGrup.rotation.y) * y;
@@ -242,7 +242,7 @@ export default function sovalyeKur(O) {
       // Kalkan pozisyonu
       const kHedef = elHedef.sol ? _a.set(elHedef.sol.x, elHedef.sol.y, elHedef.sol.z)      // kamera: kalkan sol ele bağlı, el kalkanın ortasında
         : kalkanAcik ? _a.set(-0.14, -0.12, -0.58) : _a.set(-0.46, -0.34, -0.72);
-      kalkanGrup.position.lerp(kHedef, us(dt, elHedef.sol ? 22 : 16));
+      kalkanGrup.position.lerp(kHedef, us(dt, elHedef.sol ? 42 : 16));
       kalkanGrup.rotation.y += ((kalkanAcik ? 0.08 : 0.42) - kalkanGrup.rotation.y) * us(dt, 16);
 
       dusmanlar.forEach(d => { d.vurT = Math.max(0, (d.vurT || 0) - dt); });
@@ -319,7 +319,7 @@ export default function sovalyeKur(O) {
       if (y < 0.34) kilicSavur(0);
       else kilicSavur(x < 0.5 ? -1 : 1);
     },
-    poz(P) {      // iki el doğrudan: sağ bilek kılıcı, sol bilek kalkanı taşır; sol el göğüs hizasına kalkınca kalkan savunur
+    pozAra: true, poz(P) {      // iki el doğrudan: sağ bilek kılıcı, sol bilek kalkanı taşır; sol el göğüs hizasına kalkınca kalkan savunur
       if (!P || !P.var) { elHedef.sag = elHedef.sol = null; return; }
       const gen = Math.max(P.tgen || P.gen || 0.2, 0.05), oran = P.oran || 1;
       elHedef.sag = elYeri(P.sag, 1, gen, oran);

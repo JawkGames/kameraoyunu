@@ -178,9 +178,9 @@ export default function ipKur(O) {
         return { tutus:'pole', egim: -s.th * .39, dusuyor: !!s.dus };
       },
       tus() {}, dokun() {},
-      poz(P, dt) {
-        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033); }); }
-        else girdiOku(ks[0], P, dt || 0.033);
+      pozAra: true, poz(P, dt, ara) {
+        if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
+        else girdiOku(ks[0], P, dt || 0.033, ara);
       },
       onizle() { this.ac(); ks.forEach((s, i) => { s.z = 14 + i * 4; s.th = 0.4 * (i ? -1 : 1); }); sahne_(0.05); yaz(); }
     };

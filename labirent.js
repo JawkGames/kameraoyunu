@@ -191,11 +191,11 @@ export default function labirentKur(O) {
   // başlar, EGIL_TAM daha yatınca tam (1) olur. Yürüme yalnız bacaklar (ayak bileği / diz); kollar, baş, gövde kayması sayılmaz.
   const EGIL_OLU = Math.PI / 6, EGIL_TAM = Math.PI * 25 / 180;
   const YAT_DON = Math.PI / 2, YAT_HIS = 0.08, FARE_DON = 0.0026;      // FARE_DON: fare pikseli başına dönüş (rad)
-  function poz(P, dt) {
+  function poz(P, dt, ara) {      // ara: kamera kareleri arasındaki tazeleme (yürüme hızı yalnız yeni kareden)
     if (!s || !P?.var) return;
     const gen = Math.max(P.tgen || P.gen || 0.2, 0.05), oran = P.oran || 1;
     const bacak = (P.ayakSol.g > 0.4 || P.dizSol.g > 0.4) && (P.ayakSag.g > 0.4 || P.dizSag.g > 0.4);
-    if (bacak) { O.uzuvHiz(s.uzD, P, dt, "sira"); s.ad = s.uzD.eL + s.uzD.eR; } else { O.uzuvSifirla(s.uzD); s.ad = 0; }      // bacaklar görünmüyor: yürüme yok
+    if (ara); else if (bacak) { O.uzuvHiz(s.uzD, P, dt, "sira"); s.ad = s.uzD.eL + s.uzD.eR; } else { O.uzuvSifirla(s.uzD); s.ad = 0; }      // bacaklar görünmüyor: yürüme yok
     if (P.kalcaG > 0.5) {      // + sağa yatık (P aynalı: x büyüdükçe oyuncunun sağı)
       const aci = Math.atan2((P.ox - P.kalcaX) * oran, Math.max(0.02, P.kalcaY - P.oy)), fazla = Math.abs(aci) - EGIL_OLU;
       s.egim = fazla > 0 ? Math.sign(aci) * Math.min(1, fazla / EGIL_TAM) : 0;
@@ -279,7 +279,7 @@ export default function labirentKur(O) {
   }
   function etkilesim(dt) {
     const el = s.el;
-    el.nx += (el.gx - el.nx) * Math.min(1, dt * 14); el.ny += (el.gy - el.ny) * Math.min(1, dt * 14);
+    { const k = 1 - Math.exp(-dt * 34); el.nx += (el.gx - el.nx) * k; el.ny += (el.gy - el.ny) * k; }
     if (!el.var) { s.hedef = null; s.tutT = 0; s.surukle = null; return; }
     if (s.surukle) {      // tutulan kol / vana: el hareketi işi yapar
       const g = s.surukle; g.t = (g.t || 0) + dt;
@@ -329,7 +329,7 @@ export default function labirentKur(O) {
   // Fener sol elde: yeri kameranın sol önü, yönü elin gösterdiği yer. Gölge yaklaşınca ışık titrer.
   const _f = new THREE.Vector3(), _p = new THREE.Vector3(), goz = () => 1.62 + Math.sin(s.iz * 7.14) * Math.min(0.024, s.adimHiz * 0.009);
   function isikHesap(dt = 1 / 60) {
-    const L = s.lamba; L.ax += (L.x - L.ax) * 0.2; L.ay += (L.y - L.ay) * 0.2;
+    const L = s.lamba; L.ax += (L.x - L.ax) * 0.42; L.ay += (L.y - L.ay) * 0.42;
     const a = s.a, fx = Math.sin(a), fz = Math.cos(a), yan = 0.30 - L.ax * 0.12, yaw = a - L.ax * 0.55, pitch = -0.07 + L.ay * 0.38, zaman = O.zaman(), av = s.av;
     { const g = goz(), ileri = Math.max(0.1, Math.min(0.62, W.mekan.isin(s.x, g, s.z, _w.set(fx, 0, fz), 1.2, isikAcik) - 0.22)); _p.set(s.x + fx * ileri + fz * yan, g - 0.27 + L.ay * 0.12, s.z + fz * ileri - fx * yan); if (!isikAcik(...hucreOf(_p))) _p.set(s.x + fx * ileri * 0.5, _p.y, s.z + fz * ileri * 0.5); } _f.set(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
     const yakin = av.aktif && av.bekle <= 0 ? yumusak(7, 1.5, Math.hypot(av.x - s.x, av.z - s.z)) : 0, titre = (s.gec > 3.4 ? 0.35 + 0.3 * Math.random() : 1) * (1 - yakin * 0.45 * Math.max(0, Math.sin(zaman * 31) * Math.sin(zaman * 13.7)));
@@ -432,7 +432,7 @@ export default function labirentKur(O) {
     bekle(dt) { if (s) { sahneGuncelle(0); isikHesap(dt || 0.016); golgeCiz(dt || 0.016); kameraYaz(); } },
     tus() {}, dokun() {},
     fpsPoz,
-    poz(P, dt) { poz(P, dt || 0.033); },
+    pozAra: true, poz(P, dt, ara) { poz(P, dt || 0.033, ara); },
     guncelle(dt) {
       if (sonKur) return 0;
       mesajT = Math.max(0, mesajT - dt); 

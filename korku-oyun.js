@@ -28,7 +28,7 @@ export default function korkuOyun(O) {
     let W = null, ks = [], sonYazi = "", sonKur = false, dtS = 1 / 60, rakip = []; const kam = [0, 1].slice(0, iki ? 2 : 1).map(() => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
     const gorev = klinik ? "Üç kaydı incele ve danışmaya dön. Koşmak gürültü yapar." : "Üç sigortayı al, acil çıkışı aç ve gölgeden uzak dur.";
     const isim = klinik ? (iki ? "Hastaneden Çıkış" : "Terk Edilmiş Hastane") : (iki ? "Labirent Yarışı" : "Karanlık Labirent");
-    const poz = (s, H, dt) => { if (!H?.var || !H.sol || !H.sag) return; s.ad = O.adimHiz(s.adD, H, dt); s.egim = O.yatis(H); s.kam = .36; };
+    const poz = (s, H, dt, ara) => { if (!H?.var || !H.sol || !H.sag) return; if (!ara) s.ad = O.adimHiz(s.adD, H, dt); s.egim = O.yatis(H); s.kam = .36; };
     const tusBas = (ok, hf, i) => i === 0 && iki ? !!(O.tus[hf] || O.tus[hf.toUpperCase()]) : i === 1 ? !!O.tus[ok] : !!(O.tus[ok] || O.tus[hf] || O.tus[hf.toUpperCase()]);
     function kumanda(s, i, dt) {
       const g = Number(tusBas("ArrowUp", "w", i)) - Number(tusBas("ArrowDown", "s", i)), don = Number(tusBas("ArrowLeft", "a", i)) - Number(tusBas("ArrowRight", "d", i));      // +Z'ye bakarken pozitif dünya açısı ekranda sola döner
@@ -84,7 +84,7 @@ export default function korkuOyun(O) {
       kapat() { W.g.visible = false; W.kapat?.(); KM.fener.kapat(); rakip.forEach(r => { r.g.visible = false; }); O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.kamHiz(4); },
       bekle(dt) { goruntu(dt || 1 / 60); }, tus() { }, dokun() { }, kamOnce: i => bak(Math.max(0, i)),
       fpsPoz(i) { const h = ks[i]?.fen; return h ? { tutus: klinik ? "fener2" : "lamba", fener: [h.y, h.p], isik: Math.min(1, h.guc / 36) } : null; },
-      poz(P, dt) { if (!ks.length) return; (iki ? O.ikiP() : [P]).forEach((H, i) => poz(ks[i], H, dt || .033)); },
+      pozAra: true, poz(P, dt, ara) { if (!ks.length) return; (iki ? O.ikiP() : [P]).forEach((H, i) => poz(ks[i], H, dt || .033, ara)); },
       guncelle(dt) {
         if (sonKur) return 0;
         ks.forEach((s, i) => {

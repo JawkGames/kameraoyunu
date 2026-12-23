@@ -85,7 +85,7 @@ export default function kepceKur(O) {
 
     // ---------- kare güncellemesi: kontrol → kinematik → kazı / dökme ----------
     function isle(dt) {
-      s.don += (s.donH - s.don) * us(dt, 9); s.yuk += (s.yukH - s.yuk) * us(dt, 9);
+      s.don += (s.donH - s.don) * us(dt, 17); s.yuk += (s.yukH - s.yuk) * us(dt, 17);
       const yaw = -s.don * PI / 2, sY = Math.sin(yaw), cY = Math.cos(yaw), yaw0 = s.yaw ?? yaw; s.yawV = (s.yawV || 0) + ((yaw - yaw0) / Math.max(dt, 1e-3) - (s.yawV || 0)) * us(dt, 8); s.yaw = yaw;
       const duvarK = 1 - sm(DUVAR_ACI, DUVAR_ACI + 0.3, Math.abs(yaw)), kamK = sm(KAMYON_ACI - 0.35, KAMYON_ACI, -yaw);
       const yH = Math.max(-0.35 + s.yuk * 6.3, 0.25 + 3.9 * (1 - duvarK));      // duvardan ayrılınca kova kamyon kasasının üstünden geçecek kadar yüksekte kalır
@@ -98,14 +98,14 @@ export default function kepceKur(O) {
         for (let k = 0; k < 2; k++) { const x = dunyaX(BOM.x, wz, yaw); const yuz = yH > DUV_Y - 0.15 ? -0.55 : duvar.yuzey(x, yH) + (inen ? 0.16 : -0.5); wz = (WZ + yuz + BOM.x * sY) / Math.max(cY, 0.3); }
         tz = tz + (wz - tz) * duvarK;
       }
-      s.tz += (tz - s.tz) * us(dt, 11);
+      s.tz += (tz - s.tz) * us(dt, 18);
       // kova açısı: boşken dişler duvara, dolarken kıvrılır, doluyken kapalı taşır, dökerken açılır
       let a3H;
       if (s.dokT > 0) a3H = -1.3;
       else if (s.temas && inen && s.dolu < 1) a3H = -0.25 + s.dolu * 1.5;
       else if (s.dolu > 0.05) a3H = 2.65;
       else a3H = duvarK > 0.5 ? -0.25 : 0.55;
-      const a30 = s.a3; s.a3 += (a3H - s.a3) * us(dt, s.dokT > 0 ? 14 : 8);
+      const a30 = s.a3; s.a3 += (a3H - s.a3) * us(dt, 14);
       const e = eklemler(s.tz, s.ty, s.a3);
       ek.ust.rotation.y = yaw; ek.durus(e);
       // dişlerin dünyadaki yeri
@@ -197,7 +197,7 @@ export default function kepceKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P) {
+      pozAra: true, poz(P) {
         const w = P.sag.g > 0.35 ? P.sag : P.sol.g > 0.35 ? P.sol : null; if (!w) return;
         const gen = Math.max(P.tgen || P.gen || 0.2, 0.05), oran = P.oran || 1;
         s.donH = sinirla((w.x - w.sx) / gen / 1.05, -0.45, 1.12);      // bilek omzun önünde: duvar • kol yana açık: kamyon (x ayna: + = oyuncunun sağı)
@@ -311,7 +311,7 @@ export default function kepceKur(O) {
         return 0;
       },
       tus() {}, dokun() {},
-      poz(P, dt) { O.ikiP().forEach((H, i) => { if (H.var) girdiOku(pl[i], H, dt || 0.033); }); },
+      pozAra: true, poz(P, dt, ara) { O.ikiP().forEach((H, i) => { if (H.var) girdiOku(pl[i], H, dt || 0.033, ara); }); },
       onizle() {
         this.ac(); const L = pl[0], Pp = pl[1]; L.x = -6; L.z = -10; L.a = PI * 1.1; L.el = L.elH = 0.85; L.dolu = 1; Pp.x = 14; Pp.z = 20; Pp.a = PI * 0.3; Pp.dolu = 1; alanlar[0].yuk = alanlar[0].yuk_ = 3; alanlar[1].yuk = alanlar[1].yuk_ = 2;
         for (let i = 0; i < 6; i++) sahne_(0.05); kameralar();

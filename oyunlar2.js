@@ -33,8 +33,8 @@ export default function oyunlar2Kur(O) {
   }
   // Tek zıplama algılayıcı: omuzlar ölçülen duruştan yükselince bir kez tetikler
   function ziplamaAlgila(st, P) {
-    const fark = (P.ty - P.oy) / P.tgovde, esik = 0.11 / O.has(), simdi = performance.now();
-    if (st.hazir && fark > esik && simdi > st.bekle) { st.hazir = false; st.bekle = simdi + 600; return true; }
+    const fark = (P.ty - P.oy) / P.tgovde, esik = 0.11 / O.has(), simdi = performance.now(), ham = P.ham ? (P.ty - P.ham.oy) / P.tgovde : fark;
+    if (st.hazir && fark > esik && ham > esik * 0.4 && simdi > st.bekle) { st.hazir = false; st.bekle = simdi + 600; return true; }
     if (!st.hazir && fark < esik * 0.4) st.hazir = true;
     return false;
   }
@@ -124,7 +124,7 @@ export default function oyunlar2Kur(O) {
           hedefYon = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefYon = sinirla((O.isaretci.x - 0.5) * 3, -1, 1);
           hedefComel = O.tus.ArrowDown ? 1 : 0;
         }
-        yon += (hedefYon - yon) * us(dt, 6); comel += (hedefComel - comel) * us(dt, 8);
+        yon += (hedefYon - yon) * us(dt, 14); comel += (hedefComel - comel) * us(dt, 15);
         hiz = (14 + 12 * zor) * (1 + comel * 0.3);
         x = sinirla(x + yon * 9 * dt, -6.2, 6.2);
         if (havada) { vy -= 22 * dt; py += vy * dt; if (py <= 0) { py = 0; havada = false; O.cal("kayakInis", 0.7); O.parAt(x, 0.1, 0.3, 8, 0xffffff, 3, 0.1); } }
@@ -151,10 +151,10 @@ export default function oyunlar2Kur(O) {
         return adim;
       },
       tus(k) { if ((k === " " || k === "ArrowUp") && !havada) { havada = true; vy = 8; O.cal("zipla", 0.5); } },
-      poz(P) {
+      pozAra: true, poz(P, dt, ara) {
         hedefYon = O.yatis(P);      // ortak yatış
         hedefComel = comelOku(P);
-        if (ziplamaAlgila(zip, P) && !havada) { havada = true; vy = 8; O.cal("zipla", 0.5); }
+        if (!ara && ziplamaAlgila(zip, P) && !havada) { havada = true; vy = 8; O.cal("zipla", 0.5); }
       },
       onizle() { this.ac(); x = 1.5; yon = 0.5; comel = 0.6; ekle("bayrak", 1.6, -12, 0); ekle("cam", -3.5, -18, 0.9); for (let k = 0; k < 5; k++) O.elmasEkle(1.6, 0.9, -3 - k * 2.4); sahne_(0.001); }
     };
@@ -297,11 +297,11 @@ export default function oyunlar2Kur(O) {
       },
       tus(k) { if (k === "a" || k === "ArrowLeft") kurekCek("sol"); else if (k === "d" || k === "ArrowRight") kurekCek("sag"); else if (k === " " || k === "ArrowUp") { kurekCek("sol"); kurekCek("sag"); } },
       dokun(px) { kurekCek(px < 0.5 ? "sol" : "sag"); },
-      poz(P, dt) {
-        const esik = 2.4 / O.has();
+      poz(P, dt) {      // kürek çekişi hızdan anlaşılır: ham noktalar
+        const esik = 2.4 / O.has(); P = P.ham || P;
         if (iki) {      // soldaki kişi hangi koluyla çekerse çeksin sol kürek; sağdaki kişi sağ kürek
           O.ikiP().forEach((H, i) => {
-            if (!H.var) return; const t = tk[i];
+            if (!H.var) return; const t = tk[i]; H = H.ham || H;
             if (H.sol.g > 0.35) izle(t.a, H.sol.x, H.sol.y, H.tgen, H.oran, dt); if (H.sag.g > 0.35) izle(t.b, H.sag.x, H.sag.y, H.tgen, H.oran, dt);
             const v = Math.max(t.a.var ? t.a.vy : 0, t.b.var ? t.b.vy : 0);
             if (t.hazir && v > esik) { t.hazir = false; kurekCek(i ? "sag" : "sol"); } else if (!t.hazir && v < esik * 0.25) t.hazir = true;
@@ -383,7 +383,7 @@ export default function oyunlar2Kur(O) {
       if (yon && (s.yonHazir || simdi > s.yonT)) { serit(s, yon); s.yonHazir = false; s.yonT = simdi + AKMA_SN * 1000; }
       else if (Math.abs(kayma) < sE * 0.55) s.yonHazir = true;
       const fark = (H.ty - H.oy) / Math.max(H.tgovde, 0.05);
-      if (s.zHazir && simdi > s.zBekle && fark > zE) { s.zipla = true; s.zHazir = false; s.zBekle = simdi + 800; s.egilYasak = simdi + 750; }
+      if (s.zHazir && simdi > s.zBekle && fark > zE && (!H.ham || (H.ty - H.ham.oy) / Math.max(H.tgovde, 0.05) > zE * 0.4)) { s.zipla = true; s.zHazir = false; s.zBekle = simdi + 800; s.egilYasak = simdi + 750; }
       else if (!s.zHazir && fark < zE * 0.4) s.zHazir = true;
       const acik = w => w.g > 0.4 && Math.abs(w.x - w.sx) > H.tgen * 0.85 && Math.abs(w.y - w.sy) < H.tgovde * 0.6;
       if (acik(H.sol) && acik(H.sag)) { if (s.kHazir && simdi > s.zBekle) { s.zipla = true; s.kHazir = false; s.zBekle = simdi + 800; } }

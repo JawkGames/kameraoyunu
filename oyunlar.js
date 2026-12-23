@@ -127,7 +127,7 @@ export default function oyunlariKur(O) {
         const adim = hiz * dt; mesafe += adim; O.yol.tekerDon(aracKiz, -adim);
         O.sesDongu(araba ? "arabaMotor" : "motorMotor", 0.45, 0.85 + 0.45 * sinirla((hiz - H0) / (H1 - H0), 0, 1));
         if (!O.kameraKontrol()) { hedefDir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefDir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
-        direksiyon += (hedefDir - direksiyon) * us(dt, araba ? 9 : 6);
+        direksiyon += (hedefDir - direksiyon) * us(dt, araba ? 17 : 14);
         x = sinirla(x + direksiyon * (araba ? 7.5 : 8.5) * dt, -YARI + 0.9, YARI - 0.9);
         if (dokunulmaz > 0) dokunulmaz -= dt;
         if (mesafe >= sonraki) { dalga(UZAK); sonraki = mesafe + hiz * (2.1 - zor * 0.9) / zr.yogun; }
@@ -147,7 +147,7 @@ export default function oyunlariKur(O) {
         yerlestir(); O.fov((araba ? 60 : 70) + zor * 8); O.solYaz(String(skor()));
         return adim;
       },
-      poz(P) {
+      pozAra: true, poz(P) {
         const elVar = P.sol.g > 0.4 && P.sag.g > 0.4, has = O.has();
         const direk = elVar ? Math.atan2(P.sag.y - P.sol.y, (P.sag.x - P.sol.x) * P.oran) : 0;   // iki yumruğun çizgisi = direksiyon açısı
         const egri = (v, olum, us_) => { const d = sinirla(olu(v * has, olum), -1, 1); return Math.sign(d) * Math.pow(Math.abs(d), us_); };   // ortada ince, uçta tam
@@ -233,7 +233,7 @@ export default function oyunlariKur(O) {
         yh.lerp(yd, Math.min(1, k * 1.25)).normalize(); dn = yaklas(dn, -yon * v.dn, Math.min(1, k * 1.3));
         if (!e.temas && u >= TEMAS_U) { e.temas = true; temas(i); }
       }
-      const s = e.t > 0 ? 1 : us(dt, 20); g.position.lerp(ey, s); mL.lookAt(SIFIR, yh, YUK); tmpQ.setFromRotationMatrix(mL).multiply(qr.setFromAxisAngle(ZEK, dn)); g.quaternion.slerp(tmpQ, e.t > 0 ? 0.75 : us(dt, 16));
+      const s = e.t > 0 ? 1 : us(dt, 40); g.position.lerp(ey, s); mL.lookAt(SIFIR, yh, YUK); tmpQ.setFromRotationMatrix(mL).multiply(qr.setFromAxisAngle(ZEK, dn)); g.quaternion.slerp(tmpQ, e.t > 0 ? 0.75 : us(dt, 26));
       SL.kolBagla(i, KAM[0] + yon * 0.42, KAM[1] - 0.42, KAM[2] + 0.10 - on * 0.12);
     }
     return {
@@ -259,7 +259,9 @@ export default function oyunlariKur(O) {
         if (sure <= 0) { bitti = true; O.cal("zil", 0.9); O.bitir(skor, { baslik: "Süre doldu!", satir: "🥊 " + vurusSay + "   💥 " + enGuclu + "%" }); }
         return 0;
       },
-      poz(P, dt) {
+      pozAra: true, poz(P, dt, ara) {
+        if (ara) { [P.sol, P.sag].forEach((w, i) => { if (w.g >= 0.4) { el[i].x = (w.x - 0.5) * 1.6; el[i].y = 1.62 + (0.5 - w.y) * 0.9; } }); return; }      // eldiven eli izler; yumruk hızı ham kareden
+        const G = P; P = P.ham || P;
         // Hızlar omuz genişliği/saniye cinsinden. Kamera ileri yumruğu göremez: yandan içeri savuruş kroşe (omuz hizasının
         // altındaysa gövdeye), baş üstünden aşağı iniş yukarıdan vuruş, göğüs altından hızlı kalkış aparkattır. Hız = güç.
         const gen = P.tgen, omuzY = (P.sol.sy + P.sag.sy) / 2, esik = 3.2 / O.has(), simdi = O.zaman(), d = Math.max(dt, 0.02);
@@ -269,7 +271,7 @@ export default function oyunlariKur(O) {
           if (w.g < 0.4) { e.var = false; return; }
           if (e.var) { e.vx += ((w.x - e.px) / d / gen - e.vx) * 0.6; e.vy += ((w.y - e.py) / d / (gen * P.oran) - e.vy) * 0.6; } else e.vx = e.vy = 0;
           e.var = true; e.px = w.x; e.py = w.y;
-          e.x = (w.x - 0.5) * 1.6; e.y = 1.62 + (0.5 - w.y) * 0.9;
+          const o = i ? G.sag : G.sol; e.x = (o.x - 0.5) * 1.6; e.y = 1.62 + (0.5 - o.y) * 0.9;
           if (w.y < P.by - 0.25 * gen * P.oran) e.ustT = simdi;                    // yumruk başın üstünde
           if (w.y > omuzY + 0.9 * gen * P.oran) e.altT = simdi;                    // yumruk göğsün altında
           const iceri = i ? -e.vx : e.vx;

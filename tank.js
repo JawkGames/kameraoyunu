@@ -121,8 +121,8 @@ export default function tankKur(O, Y) {
 
     // ---------------- giriş (kamera) ----------------
     // Direksiyon: iki bileğin eğimi (araba oyunu gibi). Gaz: ayak açma. Ateş: tekme.
-    function girdiOku(H, dt) {
-      G.dir = O.direksiyon(H) ?? 0; G.ag = O.ayakGaz(G.agD || (G.agD = {}), H, dt);      // ortak araç girişi
+    function girdiOku(H, dt, ara) {
+      G.dir = O.direksiyon(H) ?? 0; if (ara) return; H = H.ham || H; G.ag = O.ayakGaz(G.agD || (G.agD = {}), H, dt);      // ortak araç girişi
       const w = Math.max(H.tgovde || .25, .05);
       // Tekme: bir ayak bileği hızla yukarı kalkıp diğer ayaktan belirgin yükselince top atar (sağ ya da sol ayak)
       if (H.ayakSol.g > .4 && H.ayakSag.g > .4) {
@@ -175,7 +175,7 @@ export default function tankKur(O, Y) {
         if (O.kameraKontrol() && !bitti) O.ayakUyari(!!(G.agD && G.agD.yok));
         if (!O.kameraKontrol()) { dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); gaz = O.tus.ArrowDown ? .2 : .55; if (O.isaretci.basili) dir = sinirla((O.isaretci.x - .5) * 3, -1, 1); }
         if (bitti) { dir = 0; gaz = 0; }
-        const x0 = S.x, z0 = S.z, yon0 = S.yon; S.donus += (dir * 1.5 - S.donus) * us(dt, 6); S.yon -= S.donus * dt;      // direksiyon sağa → tank sağa döner
+        const x0 = S.x, z0 = S.z, yon0 = S.yon; S.donus += (dir * 1.5 - S.donus) * us(dt, 13); S.yon -= S.donus * dt;      // direksiyon sağa → tank sağa döner
         S.hiz += (gaz * 7.5 - S.hiz) * us(dt, 3); const [fx, fz] = ileri(); S.x += fx * S.hiz * dt; S.z += fz * S.hiz * dt;
         const r = Math.hypot(S.x, S.z), sinir = ARENA - TANK_BOY - 1.5; if (r > sinir) { S.x *= sinir / r; S.z *= sinir / r; S.hiz *= .5; }
         izBirak(x0, z0, yon0); O.sesDongu("arabaMotor", .2, .55 + Math.abs(S.hiz) * .06); O.sesDongu("tankPalet", Math.abs(S.hiz) > .35 ? .22 : 0, .8 + Math.abs(S.hiz) * .05);
@@ -184,7 +184,7 @@ export default function tankKur(O, Y) {
       },
       tus(k) { if (k === " ") ates(); },
       dokun() { if (!O.kameraKontrol()) ates(); },
-      poz(P, dt) { girdiOku(P, dt || .033); },
+      pozAra: true, poz(P, dt, ara) { girdiOku(P, dt || .033, ara); },
       onizle() {
         this.ac(); S.yon = .3; for (const [tur, x, z] of [["asker", -4, 4], ["robot", 5, 6], ["dev", 1, 14], ["asker", -7, 9], ["asker", 7, 1], ["robot", -2, 8]]) { const e = dusmanAl(tur); dogur(e, x, z - 4, { faz: Math.random() * 3, vurT: 1, hiz: 0 }); dusmanGuncelle(e, .016); }
         yukleT = 0; ates(); for (let i = 0; i < 6; i++) sahne_(.02);

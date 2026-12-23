@@ -60,9 +60,9 @@ export default function yarisIkili(O, c) {
       const eski = dRef;
       pl.forEach(s => {
         if (s.yavasT > 0) s.yavasT -= dt; if (s.dok > 0) s.dok -= dt; if (s.hizlanT > 0) s.hizlanT -= dt;
-        s.yon += (s.hedef - s.yon) * us(dt, c.donusYum || 7);
+        s.yon += (s.hedef - s.yon) * us(dt, 14);
         s.x = sinirla(s.x + s.yon * c.yanHiz * dt, -c.yari + 0.9, c.yari - 0.9);
-        if (c.comelHiz) s.comel += (s.hedefComel - s.comel) * us(dt, 8);
+        if (c.comelHiz) s.comel += (s.hedefComel - s.comel) * us(dt, 15);
         s.v = taban * (s.yavasT > 0 ? 0.45 : 1) * (s.hizlanT > 0 ? 1.25 : 1) * (1 + (c.comelHiz || 0) * s.comel); s.d += s.v * dt;
         if (c.comelHiz && Math.random() < s.comel * 0.6) O.parAt(s.x + (Math.random() - 0.5) * 0.4, 0.1, s.z + 0.8, 1, 0xffffff, 1.5, 0.07);      // çömelince kar tozu
         if (s.havada) { s.vy -= 22 * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.havada = false; } }
@@ -98,9 +98,9 @@ export default function yarisIkili(O, c) {
       yerlestir(dt);
       return adim;
     },
-    poz(P, dt) {
+    pozAra: true, poz(P, dt, ara) {
       const [L, Rr] = O.ikiP();
-      [L, Rr].forEach((H, i) => { if (!H.var) return; const s = pl[i]; s.hedef = c.girdi(H, s); if (c.zipla && O.ziplaAlgila(s.zip, H) && !s.havada) { s.havada = true; s.vy = 8; O.cal("zipla", 0.5); } });
+      [L, Rr].forEach((H, i) => { if (!H.var) return; const s = pl[i]; s.hedef = c.girdi(H, s); if (!ara && c.zipla && O.ziplaAlgila(s.zip, H) && !s.havada) { s.havada = true; s.vy = 8; O.cal("zipla", 0.5); } });
     },
     onizle() { this.ac(); pl[0].d = 30; pl[1].d = 24; dRef = 27; pl.forEach(s => { s.z = -(s.d - dRef); }); pl[0].x = -1.6; pl[1].x = 1.8; pl[0].yon = -0.3; pl[1].yon = 0.3; c.dalga(-18, ekle); yerlestir(0); }
   };

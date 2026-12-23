@@ -137,19 +137,19 @@ export default function havaOperasyonlari(O) {
         s.score=Math.max(0,s.score-5);s.x=roofX(s.checkpoint);s.y=roofHeights[s.checkpoint]+.31;s.z=roofZ(s.checkpoint)-2;
         s.snap=null;s.lastAnchor=s.checkpoint-1;s.vz=7;s.vy=0;s.grace=2;s.holdPrev=false;O.cal("kusCarp",.27,.73);
       }
-      s.bank=damp(s.bank,in_.x*.18,5,dt);s.condition=fly?T("Halat takılı"):T("Çatı")+" "+(s.checkpoint+1)+"/"+roofHeights.length;
+      s.bank=damp(s.bank,in_.x*.18,10,dt);s.condition=fly?T("Halat takılı"):T("Çatı")+" "+(s.checkpoint+1)+"/"+roofHeights.length;
       if(s.checkpoint===roofHeights.length-1){s.done=true;s.score+=100;O.cal("kazan",.58);}
     }
     function wing(s,in_,dt){
       s.vz=damp(s.vz,in_.hold?8.8:in_.dive?22:14.9,2.8,dt);
-      s.vx=damp(s.vx,in_.x*(in_.hold?8.2:10.5),3.3,dt);
+      s.vx=damp(s.vx,in_.x*(in_.hold?8.2:10.5),5,dt);
       s.x=clamp(s.x+s.vx*dt,-18,18);s.z+=s.vz*dt;
       s.airoff=clamp(s.airoff+dt*(in_.hold?1.42:in_.dive?-3.1:-.14),-5.3,5.4);
       const prevY=s.y;
       s.y=damp(s.y,59-.156*s.z+s.airoff,3.8,dt);
       s.vy=damp(s.vy,(s.y-prevY)/Math.max(dt,1/240),5,dt);
-      s.bank=damp(s.bank,in_.x*.37,4.5,dt);
-      s.fren=damp(s.fren||0,in_.hold?1:in_.dive?-1:0,6,dt);
+      s.bank=damp(s.bank,in_.x*.37,10,dt);
+      s.fren=damp(s.fren||0,in_.hold?1:in_.dive?-1:0,14,dt);
       while(s.target<gates.length&&s.z>=gates[s.target].z){
         const q=gates[s.target],hit=Math.hypot(s.x-q.x,s.y-q.y)<2.95;
         if(hit){s.score+=45;O.cal("halka",.58,.86+s.target*.018);}
@@ -243,7 +243,7 @@ export default function havaOperasyonlari(O) {
         frame(dt);redraw();return 0;
       },
       tus(){},dokun(){},
-      poz(P,dt){
+      pozAra:true,poz(P,dt){
         const H=two?O.ikiP():[P];
         players.forEach((s,i)=>{
           if(!H[i]?.var)return;const q=H[i];
@@ -251,10 +251,10 @@ export default function havaOperasyonlari(O) {
           s.lean=clamp(O.yatis(q)||0,-1,1);
           const l=O.elYuk(q,q.sol),r=O.elYuk(q,q.sag);
           if(l==null||r==null)return;
-          s.hand=damp(s.hand,(l+r)*.5,9,dt||.033);
+          s.hand=damp(s.hand,(l+r)*.5,22,dt||.033);
           const o=q.oran||1.78,spread=q.sol?.g>.4&&q.sag?.g>.4?Math.abs(q.sol.x-q.sag.x)*o/Math.max(.10,q.tgovde||.21):0;
           s.open=spread>2.24&&s.hand>.16&&s.hand<.67;
-          s.shift=damp(s.shift,clamp((r-l)*3.2,-1,1),7,dt||.033);
+          s.shift=damp(s.shift,clamp((r-l)*3.2,-1,1),18,dt||.033);
         });
       },
       onizle(){this.ac();players.forEach(s=>{if(kind==="swing"){s.z=7;s.y=roofHeights[0]+3.4;s.snap={x:roofX(0),y:roofHeights[0]+12.75,z:4.4};}else{s.z=12;s.x=2;s.y=56;s.bank=.21;}});frame(.019);redraw();}
