@@ -23,7 +23,8 @@ export default function sovalyeKur(O) {
   // ---- Avlu: taranmış kale parçaları (assets/model/kale.glb), ıslak arnavut kaldırımı, sur dibinde ot ----
   const V = O.V, B = O.B;
   function kaleKur(g) {
-    const parca = (tek, x, z, ry = 0, y = 0, olcek = 1) => { const k = V.kopya("kale", { tek, x, y, z, ry, olcek }); g.add(k); return k; };
+    const D = new THREE.Group();      // durağan yapı ve eşya: inince malzemeye göre tek ağa pişer (yüzlerce çizim çağrısı yerine birkaç)
+    const parca = (tek, x, z, ry = 0, y = 0, olcek = 1) => { const k = V.kopya("kale", { tek, x, y, z, ry, olcek }); D.add(k); return k; };
     const yuk = (x, z) => (B.gur(x * .35 + 7, z * .35) - .5) * .09 + (B.gur(x * 1.3, z * 1.3 + 9) - .5) * .03;
     const zm = V.pbr("arnavut", { esle: "zemin", islak: .46, normal: 1.35, renk: 0xb8afa2, karistir: true, ikinci: { ad: "camur", maske: "gurultu", oran: .30, keskin: .10, sik: .20 } });
     const zemin = new THREE.Mesh(B.yuzeyGeo(B.aralik(-17, 17, 60), B.aralik(-46, 14, 100), yuk), zm); zemin.receiveShadow = true; g.add(zemin);
@@ -33,10 +34,10 @@ export default function sovalyeKur(O) {
     parca("kapi", 0, -37.4, PI / 2); for (const s of [-1, 1]) parca(s < 0 ? "sur2" : "sur", s * 11.05, -37.4, PI / 2);
     parca("kule", -15.6, -41.5, .4); parca("kule", 16.4, -40.5, 2.1); parca("kule", 13.6, -73, 1, 1.5, 1.35); parca("sur", 21, -58, .3, 1);
     // Kapı kanatları açık; dışarıda sis içinde yol
-    for (const s of [-1, 1]) { const k = V.kopya("kaleKapi", { tek: s < 0 ? "sol" : "sag", x: s * 2.15, y: 2.2, z: -35.4, ry: s * 1.25, olcek: 1.5 }); g.add(k); }
+    for (const s of [-1, 1]) { const k = V.kopya("kaleKapi", { tek: s < 0 ? "sol" : "sag", x: s * 2.15, y: 2.2, z: -35.4, ry: s * 1.25, olcek: 1.5 }); D.add(k); }
     const dis = new THREE.Mesh(B.yuzeyGeo(B.aralik(-60, 60, 40), B.aralik(-150, -38.6, 50), (x, z) => -.12 + B.gur(x * .06, z * .06) * 2.2 * B.smooth(4, 18, Math.abs(x))), V.pbr("cimKaya", { esle: "zemin", karistir: true })); dis.receiveShadow = true; g.add(dis);
     // Avlu eşyası
-    const ekle = (ad, x, z, a = {}) => g.add(V.kopya(ad, { x, z, ...a }));
+    const ekle = (ad, x, z, a = {}) => D.add(V.kopya(ad, { x, z, ...a }));
     ekle("kuyu", -5.9, -21, { ry: .5 }); ekle("atArabasi", 5.6, -14.6, { ry: -.55 }); ekle("balista", -5.2, -30.5, { ry: 2.7 }); ekle("atArabasi", -6.6, 2.5, { ry: 1.2 });
     for (const [x, z, t, ry, y] of [[-6.4, -9.6, "a", 0], [-6.95, -10.35, "a", 1], [-6.2, -10.5, "a", 2], [7.7, -5.4, "a", 1], [8.3, -6.1, "a", 2], [7.4, -20.6, "a", .4], [6.7, -7.4, "kirik", 2.2], [-5.3, -11.5, "kirik2", .8], [7.95, -5.7, "a", .3, .92], [8.3, -20.0, "a", 1.4], [-6.6, -26, "a", 2]]) ekle("fici", x, z, { tek: t, ry, y: y || 0 });
     for (const [x, z, ry, y, ad] of [[6.6, -10.4, .3, 0, "kasa"], [7.3, -10.0, -.4, 0, "kasa"], [6.9, -10.2, .1, .35 * 1.7, "kasa"], [-6.1, -14.6, .7, 0, "kasa"], [-7.0, -34, .2, 0, "kasa"], [6.6, -31.6, -.2, 0, "kasa"], [6.8, -32.6, .4, 0, "kasa"]]) ekle(ad, x, z, { ry, y, olcek: 1.7 });
@@ -48,6 +49,7 @@ export default function sovalyeKur(O) {
     // Mangallar ve ateş
     atesler = []; for (const [x, z, isik] of [[-4.7, -4.2, 26], [4.9, -4.6, 26], [-4.5, -17.5, 34], [5.0, -21, 34]]) { ekle("mangal", x, z, { ry: x * 2 }); const a = O.ates.ates({ boy: 1.05, en: .78, guc: 1.1, dumanBoy: 4.6, kiv: 22, isik, isikR: 13 }); a.position.set(x, .84, z); g.add(a); atesler.push(a); }
     for (const [x, z] of [[-2.75, -36.0], [2.75, -36.0]]) { const a = O.ates.ates({ boy: .62, en: .42, guc: 1.2, dumanBoy: 2.4, kiv: 10 }); a.position.set(x, 3.0, z); g.add(a); atesler.push(a); }
+    const on = new THREE.Vector3(); g.add(V.pisir(D, { bol: n => n.getWorldPosition(on).z > -15 ? "on" : "arka" }));
   }
   let atesler = [], _sg = null;
   function sancakGeo() { if (_sg) return _sg; const g = new THREE.PlaneGeometry(1.35, 2.9, 14, 26), v = g.attributes.position; for (let i = 0; i < v.count; i++) { const x = v.getX(i), y = v.getY(i) - 1.45, u = -y / 2.9; v.setXYZ(i, x * (1 - .06 * u), y - (u > .86 ? (u - .86) * 2.4 * (.35 - Math.abs(Math.abs(x) - .34)) : 0), .10 + .05 * Math.sin(x * 8 + u * 2) * u + .03 * Math.sin(x * 17 + u * 9) * u); } g.computeVertexNormals(); return _sg = g; }
@@ -226,11 +228,11 @@ export default function sovalyeKur(O) {
           kilicGrup.rotation.set(-0.45 - yay * 0.65, y * (0.3 - yay * 1.65), y * (0.35 + yay * 0.95));
         }
       } else if (elHedef.sag) {      // kamera: kılıç sağ ele doğrudan bağlı
-        const e = elHedef.sag, y = us(dt, 42);
-        kilicGrup.position.lerp(_a.set(e.x, e.y, e.z), y);
+        const e = elHedef.sag, eg = sinirla(-e.egim, -1.6, 1.6) - kilicGrup.rotation.z; _a.set(e.x, e.y, e.z); const y = Math.max(O.uyumlu(_a.distanceTo(kilicGrup.position), .035, dt, 9, 60), O.uyumlu(eg, .12, dt, 9, 60));      // el sabitken namlu ucu titremez
+        kilicGrup.position.lerp(_a, y);
         kilicGrup.rotation.x += (-0.45 - e.on * 0.7 - kilicGrup.rotation.x) * y;
         kilicGrup.rotation.y += (0.1 - kilicGrup.rotation.y) * y;
-        kilicGrup.rotation.z += (sinirla(-e.egim, -1.6, 1.6) - kilicGrup.rotation.z) * y;
+        kilicGrup.rotation.z += eg * y;
       } else {
         const nefes = Math.sin(zm * 2.8) * 0.014;
         kilicGrup.position.lerp(new THREE.Vector3(0.42, -0.34 + nefes, -0.78), us(dt, 14));
@@ -242,7 +244,7 @@ export default function sovalyeKur(O) {
       // Kalkan pozisyonu
       const kHedef = elHedef.sol ? _a.set(elHedef.sol.x, elHedef.sol.y, elHedef.sol.z)      // kamera: kalkan sol ele bağlı, el kalkanın ortasında
         : kalkanAcik ? _a.set(-0.14, -0.12, -0.58) : _a.set(-0.46, -0.34, -0.72);
-      kalkanGrup.position.lerp(kHedef, us(dt, elHedef.sol ? 42 : 16));
+      kalkanGrup.position.lerp(kHedef, elHedef.sol ? O.uyumlu(kHedef.distanceTo(kalkanGrup.position), .035, dt, 9, 60) : us(dt, 16));
       kalkanGrup.rotation.y += ((kalkanAcik ? 0.08 : 0.42) - kalkanGrup.rotation.y) * us(dt, 16);
 
       dusmanlar.forEach(d => { d.vurT = Math.max(0, (d.vurT || 0) - dt); });

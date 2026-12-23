@@ -85,7 +85,7 @@ export default function kepceKur(O) {
 
     // ---------- kare güncellemesi: kontrol → kinematik → kazı / dökme ----------
     function isle(dt) {
-      s.don += (s.donH - s.don) * us(dt, 17); s.yuk += (s.yukH - s.yuk) * us(dt, 17);
+      { const a = s.donH - s.don, b = s.yukH - s.yuk; s.don += a * O.uyumlu(a, .045, dt, 2.5); s.yuk += b * O.uyumlu(b, .05, dt, 2.5); }      // el sabitken makine titremez, hareket edince elle aynı anda döner
       const yaw = -s.don * PI / 2, sY = Math.sin(yaw), cY = Math.cos(yaw), yaw0 = s.yaw ?? yaw; s.yawV = (s.yawV || 0) + ((yaw - yaw0) / Math.max(dt, 1e-3) - (s.yawV || 0)) * us(dt, 8); s.yaw = yaw;
       const duvarK = 1 - sm(DUVAR_ACI, DUVAR_ACI + 0.3, Math.abs(yaw)), kamK = sm(KAMYON_ACI - 0.35, KAMYON_ACI, -yaw);
       const yH = Math.max(-0.35 + s.yuk * 6.3, 0.25 + 3.9 * (1 - duvarK));      // duvardan ayrılınca kova kamyon kasasının üstünden geçecek kadar yüksekte kalır
@@ -98,14 +98,14 @@ export default function kepceKur(O) {
         for (let k = 0; k < 2; k++) { const x = dunyaX(BOM.x, wz, yaw); const yuz = yH > DUV_Y - 0.15 ? -0.55 : duvar.yuzey(x, yH) + (inen ? 0.16 : -0.5); wz = (WZ + yuz + BOM.x * sY) / Math.max(cY, 0.3); }
         tz = tz + (wz - tz) * duvarK;
       }
-      s.tz += (tz - s.tz) * us(dt, 18);
+      s.tz += (tz - s.tz) * us(dt, 28);
       // kova açısı: boşken dişler duvara, dolarken kıvrılır, doluyken kapalı taşır, dökerken açılır
       let a3H;
       if (s.dokT > 0) a3H = -1.3;
       else if (s.temas && inen && s.dolu < 1) a3H = -0.25 + s.dolu * 1.5;
       else if (s.dolu > 0.05) a3H = 2.65;
       else a3H = duvarK > 0.5 ? -0.25 : 0.55;
-      const a30 = s.a3; s.a3 += (a3H - s.a3) * us(dt, 14);
+      const a30 = s.a3; s.a3 += (a3H - s.a3) * us(dt, 24);
       const e = eklemler(s.tz, s.ty, s.a3);
       ek.ust.rotation.y = yaw; ek.durus(e);
       // dişlerin dünyadaki yeri
@@ -144,7 +144,7 @@ export default function kepceKur(O) {
       isci.guncelle(dt, t.durum === "don" ? 1 : 0);
       blop.ciz();
       // kamera: operatörün gözü, bakış kovayı biraz izler, kazarken sarsılır
-      const yaw = ek.ust.rotation.y, tr = s.titre * 0.03;
+      const yaw = ek.ust.rotation.y, tr = s.titre * 0.008;
       O.hPoz.set(dunyaX(GOZ.x, GOZ.z, yaw) + (Math.random() - 0.5) * tr, GOZ.y + (Math.random() - 0.5) * tr + Math.sin(zm * 62) * 0.0006, dunyaZ(GOZ.x, GOZ.z, yaw));
       const bz = 7.5, bx = -0.55, by = 0.9 + 0.42 * sinirla(s.uy, 0, 6);
       O.hBak.set(dunyaX(bx, bz, yaw), by, dunyaZ(bx, bz, yaw));
@@ -168,7 +168,7 @@ export default function kepceKur(O) {
         { tr: "Kamyon dolunca gider, boşaltıp geri gelir", a: pz({ ru: 1.57, rl: 1.57 }), b: pz({ ru: 2.6, rl: 2.6 }), efekt: "🚛💨🔁", sonuc: "Her kamyon ek süre verir" }
       ],
       kur() {
-        grup = grupYap(); isci = S.ocak(grup, { X: DUV_X, Y: DUV_Y, z: WZ, kamX: KAM.x }).isci; duvar = duvarKur(grup); ek = S.ekskavator(); grup.add(ek.g); blop = S.topaklar(grup);
+        grup = grupYap(); isci = S.ocak(grup, { X: DUV_X, Y: DUV_Y, z: WZ, kamX: KAM.x }).isci; duvar = duvarKur(grup); ek = S.ekskavator(); grup.add(O.V.onCiz(ek.g)); blop = S.topaklar(grup);
         const t = S.damperli(); t.kaldir_ = t.kaldir; t.kaldir = 0; t.g.rotation.y = PI; grup.add(t.g); kamyon = t;
       },
       ac() {
@@ -242,7 +242,7 @@ export default function kepceKur(O) {
       blop.ciz();
     }
     function kameralar() {
-      kamAyarla(kam[0], pl[0], 9.5, 6.2, 6, 1.0); kamAyarla(kam[1], pl[1], 9.5, 6.2, 6, 1.0);
+      pl.forEach((s, i) => kamAyarla(kam[i], s, 9.5 + Math.abs(s.v) * .2, 6.2, 6, 1.0));
       O.hPoz.set((pl[0].x + pl[1].x) / 2, 14, Math.max(pl[0].z, pl[1].z) + 12); O.hBak.set((pl[0].x + pl[1].x) / 2, 0, (pl[0].z + pl[1].z) / 2);
       O.ikiTakip({ x: pl[0].x, z: pl[0].z }, { x: pl[1].x, z: pl[1].z }, { y: 7, geri: 9, ileri: 7, hep: true, bol: true, kameralar: kam });
     }

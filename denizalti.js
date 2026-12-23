@@ -53,8 +53,8 @@ export default function denizaltiKur(O) {
       elmaslar.forEach((c, i) => { const m = c.m; m.visible = c.canli; m.position.y = c.y + Math.sin(zm * 2.5 + i) * .15; m.rotation.y = zm * .35 + i * .9; const k = c.canli ? 2.3 + .35 * Math.sin(zm * 3.1 + i * 2) : 0; hale.userData.aA.array.set([c.x, m.position.y + .1, c.z, k], i * 4); }); hale.userData.aA.needsUpdate = true;
       mayin.forEach(m => { m.m.position.set(m.x, m.y - 2.62 + Math.sin(zm * 1.5 + m.ph) * .4, m.z); m.m.rotation.set(Math.sin(zm * .8 + m.ph) * .10, zm * .22 + m.ph, Math.cos(zm * .7 + m.ph * 2) * .10); });
       const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach((q, i) => surucuDurus(q, subs[i], i ? subs[i].D : O.D, subs[i].sersem > 0 ? 1 : 0));
-      if (!iki) { kamAyarla(kamB[0], subs[0], 7.4, subs[0].y + 1.95, 7.5, subs[0].y - .60); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); if (sars > 0) { const k = sars * .5; O.hPoz.x += Math.sin(zm * 61) * k; O.hPoz.y += Math.sin(zm * 73) * k; } }
-      else { subs.forEach((s, i) => kamAyarla(kamB[i], s, 7.6, s.y + 2.18, 7.5, s.y - .58)); O.hPoz.set(0, 60, 50); O.hBak.set(0, 8, 0); O.ikiTakip({ x: subs[0].x, z: subs[0].z }, { x: subs[1].x, z: subs[1].z }, { y: 16, geri: 9, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
+      if (!iki) { kamAyarla(kamB[0], subs[0], 7.4 + Math.abs(subs[0].v) * .22, subs[0].y + 1.95, 7.5, subs[0].y - .60); O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak); if (sars > 0) { const k = sars * .04; O.hPoz.x += Math.sin(zm * 61) * k; O.hPoz.y += Math.sin(zm * 73) * k; } }
+      else { subs.forEach((s, i) => kamAyarla(kamB[i], s, 7.6 + Math.abs(s.v) * .22, s.y + 2.18, 7.5, s.y - .58)); O.hPoz.set(0, 60, 50); O.hBak.set(0, 8, 0); O.ikiTakip({ x: subs[0].x, z: subs[0].z }, { x: subs[1].x, z: subs[1].z }, { y: 16, geri: 9, ileri: 6, hep: true, bol: true, kameralar: kamB }); }
     }
     function elmasKoy(c) { const [x, y, z] = rastgele(); c.x = x; c.y = y; c.z = z; c.canli = true; c.bekle = 0; c.m.position.set(x, y, z); }
     return {
@@ -69,7 +69,7 @@ export default function denizaltiKur(O) {
       ],
       kur() {
         grup = grupYap(); dunya = O.deniz.alan(grup, { KAYA, yukH, SINIR }); canlilar(grup); subs = []; const n = iki ? 2 : 1;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = O.deniz.gemi(i === 1 ? 0xd8d6cf : 0); grup.add(s.g); subs.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.g = O.deniz.gemi(i === 1 ? 0xd8d6cf : 0); grup.add(O.V.onCiz(s.g)); subs.push(s); }
         elmaslar = []; for (let i = 0; i < 12; i++) { const m = O.deniz.elmas(O.elmasYap(1.40, 0.19)); grup.add(m); elmaslar.push({ m, x: 0, y: 0, z: 0, canli: true, bekle: 0 }); }
         hale = O.Y.hale(elmaslar.map(() => [0, 0, 0, 1.7, .30, .95, 1.25, 0])); grup.add(hale);
         mayin = []; const ms = O.deniz.mayinlar(6); grup.add(ms.g); for (let i = 0; i < 6; i++) { const m = new THREE.Group(); grup.add(m); ms.bagla(i, m); mayin.push({ m, x: 0, y: 0, z: 0, dx: 0, dz: 0, ph: i }); }
@@ -92,8 +92,8 @@ export default function denizaltiKur(O) {
         subs.forEach((s, i) => {
           s.sersem = Math.max(0, s.sersem - dt);
           surus(s, dt, { vmax: (iki ? 6.4 : 7.0) * (s.sersem > 0 ? 0.4 : 1), don: 1.3 }, iki);
-          const hv = (s.el - 0.4) * 9; s.vy += (hv - s.vy) * us(dt, 3); s.y = sinirla(s.y + s.vy * dt, 0, YMAX);
-          s.sal += (s.dir - s.sal) * us(dt, 4);
+          const hv = (s.el - 0.4) * 9; s.vy += (hv - s.vy) * us(dt, 5); s.y = sinirla(s.y + s.vy * dt, 0, YMAX);
+          s.sal += (s.dir - s.sal) * us(dt, 7);
           const zem = yukH(s.x, s.z) + 1.3; if (s.y < zem) { s.y = zem; if (s.vy < -1.5 && s.sersem <= 0) { O.cal("suAltiCarp", 0.6); s.sersem = 0.7; sars = .35; O.par.toz(s.x, s.y - 1.1, s.z, 10, 0x9a8f78, 1.4, .9, { sure: 2.4, yog: .5, yer: -.05 }); } s.vy = Math.max(0, s.vy); s.v *= 0.9; }
           K.sinirKay(s, SINIR, dt);      // kenarda takılmaz: burnu içeri bükülür, akıp gider
         });

@@ -79,9 +79,9 @@ export default function korkuOyun(O) {
       kur() { W = dunya(klinik, plan); plan.engel = W.engel || []; for (let i = 0; i < (iki ? 2 : 1); i++) W.yaratik(i); if (iki) rakip = [0, 1].map(i => rakipYap(["insanIsci", "insanKirmizi"][i], W.g)); },
       ac() {
         W.g.visible = true; W.mekan.ac(); W.ac?.(); KM.fener.ac(W.g, { yog: klinik ? .0085 : .0105 }); O.zeminGoster(false); O.oyuncular().forEach(x => { x.kok.visible = false; });
-        sonKur = false; sonYazi = "\0"; ks = kam.map(() => korkuDurum(plan, O.Z().kolay, O.Z().zor)); if (iki) { ks[0].x -= .32; ks[1].x += .32; } O.fov(69); O.kamHiz(12); goruntu(0); yaz();
+        sonKur = false; sonYazi = "\0"; ks = kam.map(() => korkuDurum(plan, O.Z().kolay, O.Z().zor)); if (iki) { ks[0].x -= .32; ks[1].x += .32; } O.fov(69); goruntu(0); yaz();
       },
-      kapat() { W.g.visible = false; W.kapat?.(); KM.fener.kapat(); rakip.forEach(r => { r.g.visible = false; }); O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.kamHiz(4); },
+      kapat() { W.g.visible = false; W.kapat?.(); KM.fener.kapat(); rakip.forEach(r => { r.g.visible = false; }); O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); },
       bekle(dt) { goruntu(dt || 1 / 60); }, tus() { }, dokun() { }, kamOnce: i => bak(Math.max(0, i)),
       fpsPoz(i) { const h = ks[i]?.fen; return h ? { tutus: klinik ? "fener2" : "lamba", fener: [h.y, h.p], isik: Math.min(1, h.guc / 36) } : null; },
       pozAra: true, poz(P, dt, ara) { if (!ks.length) return; (iki ? O.ikiP() : [P]).forEach((H, i) => poz(ks[i], H, dt || .033, ara)); },

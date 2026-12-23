@@ -106,7 +106,7 @@ export default function oyunlariKur(O) {
         aracG = new THREE.Group(); grup.add(aracG);
         aracKiz = araba ? O.yol.superOto(VURGU[0]) : O.yol.motorYap(VURGU[0]);
         aracErkek = aracKiz;
-        aracG.add(aracKiz);
+        aracG.add(O.V.onCiz(aracKiz));
         if (araba) { kalpAg = O.V.kopya("takimCantasi", { olcek: 1.5 }); kalpAg.visible = false; grup.add(kalpAg); }
       },
       ac() {
@@ -118,7 +118,7 @@ export default function oyunlariKur(O) {
         
         O.karakterTak(kr, aracG, 0, araba ? -0.05 : 0.4, araba ? 0.25 : 0.3, araba ? 0.8 : 0.85);
         for (let z = -50; z > UZAK; z -= 34) dalga(z);
-        O.solYaz("0"); O.sagYaz(kalp(3)); O.fov(araba ? 60 : 70); if (!araba) O.kamHiz(36); yerlestir();
+        O.solYaz("0"); O.sagYaz(kalp(3)); O.fov(araba ? 60 : 70); if (araba) O.kamHiz(14); yerlestir();
       },
       kapat() { grup.visible = false; if (kalpAg) kalpAg.visible = false; yolGorsel.kapat(); for (const t of trafik) birak(t); trafik = []; O.elmasListe().length = 0; },
       bekle() { dokunulmaz = 0; yerlestir(); },
@@ -127,7 +127,7 @@ export default function oyunlariKur(O) {
         const adim = hiz * dt; mesafe += adim; O.yol.tekerDon(aracKiz, -adim);
         O.sesDongu(araba ? "arabaMotor" : "motorMotor", 0.45, 0.85 + 0.45 * sinirla((hiz - H0) / (H1 - H0), 0, 1));
         if (!O.kameraKontrol()) { hedefDir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefDir = sinirla((O.isaretci.x - 0.5) * 3, -1, 1); }
-        direksiyon += (hedefDir - direksiyon) * us(dt, araba ? 17 : 14);
+        direksiyon += (hedefDir - direksiyon) * us(dt, 28);
         x = sinirla(x + direksiyon * (araba ? 7.5 : 8.5) * dt, -YARI + 0.9, YARI - 0.9);
         if (dokunulmaz > 0) dokunulmaz -= dt;
         if (mesafe >= sonraki) { dalga(UZAK); sonraki = mesafe + hiz * (2.1 - zor * 0.9) / zr.yogun; }
@@ -233,7 +233,7 @@ export default function oyunlariKur(O) {
         yh.lerp(yd, Math.min(1, k * 1.25)).normalize(); dn = yaklas(dn, -yon * v.dn, Math.min(1, k * 1.3));
         if (!e.temas && u >= TEMAS_U) { e.temas = true; temas(i); }
       }
-      const s = e.t > 0 ? 1 : us(dt, 40); g.position.lerp(ey, s); mL.lookAt(SIFIR, yh, YUK); tmpQ.setFromRotationMatrix(mL).multiply(qr.setFromAxisAngle(ZEK, dn)); g.quaternion.slerp(tmpQ, e.t > 0 ? 0.75 : us(dt, 26));
+      const s = e.t > 0 ? 1 : us(dt, 55); g.position.lerp(ey, s); mL.lookAt(SIFIR, yh, YUK); tmpQ.setFromRotationMatrix(mL).multiply(qr.setFromAxisAngle(ZEK, dn)); g.quaternion.slerp(tmpQ, e.t > 0 ? 0.75 : us(dt, 38));
       SL.kolBagla(i, KAM[0] + yon * 0.42, KAM[1] - 0.42, KAM[2] + 0.10 - on * 0.12);
     }
     return {
@@ -300,7 +300,7 @@ export default function oyunlariKur(O) {
     const kamB = [0, 1].map(() => ({ poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
     return yarisIkili(O, {
       id: tur + "2", esi: tur, ad: araba ? "Araba Yarışı" : "Motosiklet", elGerek: true, yari: YARI, bitis: araba ? 1400 : 1600, hiz0: araba ? 15 : 19, hiz1: araba ? 30 : 36,
-      yanHiz: araba ? 7.5 : 8.5, donusYum: araba ? 9 : 6, kamY: araba?3.83:1.74, kamZ: araba?7.45:0.32, fps: !araba, fov: araba ? 62 : 70, kamHiz: araba ? 0 : 36, geo, dongu: araba ? "arabaMotor" : "motorMotor", kaza: "kaza", uzak: 200, carp: (t, s) => O.yol.carp(t, s.x), trafikEk: (t, dt) => O.yol.savrul(t, dt),
+      yanHiz: araba ? 7.5 : 8.5, donusYum: araba ? 9 : 6, kamY: araba?3.83:1.74, kamZ: araba?7.45:0.32, fps: !araba, fov: araba ? 62 : 70, kamHiz: araba ? 14 : 0, geo, dongu: araba ? "arabaMotor" : "motorMotor", kaza: "kaza", uzak: 200, carp: (t, s) => O.yol.carp(t, s.x), trafikEk: (t, dt) => O.yol.savrul(t, dt),
       ipucu: araba ? "İkiniz de yumruklarınızı direksiyon gibi tutup çevirin" : "İkiniz de gidonu tutup vücudunuzu yatırın",
       kur(g) { yolGorsel=gercekYol(g,YARI,SERIT,araba); },
       ac() { yolGorsel.ac(); },

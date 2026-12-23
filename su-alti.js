@@ -54,7 +54,8 @@ export function suAltiKur(O) {
   }
   let acik = false, eski = null; const _b = new T.Vector2();
   // Her karede: kostik ve dalga dokuları çizilir
-  function guncelle() { if (!acik) return; const r = R, h = cizer.getRenderTarget(), a = cizer.autoClear, tm = cizer.toneMapping; cizer.toneMapping = T.NoToneMapping; cizer.autoClear = true; cizer.setRenderTarget(r.kh); cizer.setClearColor(0, 1); cizer.clear(); cizer.render(r.kS, r.kam); cizer.setRenderTarget(r.kos); cizer.render(r.bS, r.kam); cizer.setRenderTarget(r.eg); cizer.render(r.eS, r.kam); cizer.setRenderTarget(h); cizer.autoClear = a; cizer.toneMapping = tm; ORTAK.uSisGok.value = r.kos.texture; cizer.getDrawingBufferSize(_b); r.pM.uniforms.uBoy.value = _b.y * .95; }
+  let tek = 0; function guncelle() { if (!acik) return; const r = R, ilk = !tek++, kos = ilk || tek % 2;      // ışık ağı bir karede, yüzey eğimi ötekinde çizilir (180 bin üçgenlik ızgara her karede kırılmasın)
+    const h = cizer.getRenderTarget(), a = cizer.autoClear, tm = cizer.toneMapping; cizer.toneMapping = T.NoToneMapping; cizer.autoClear = true; if (kos) { cizer.setRenderTarget(r.kh); cizer.setClearColor(0, 1); cizer.clear(); cizer.render(r.kS, r.kam); cizer.setRenderTarget(r.kos); cizer.render(r.bS, r.kam); } if (ilk || !kos) { cizer.setRenderTarget(r.eg); cizer.render(r.eS, r.kam); } cizer.setRenderTarget(h); cizer.autoClear = a; cizer.toneMapping = tm; ORTAK.uSisGok.value = r.kos.texture; cizer.getDrawingBufferSize(_b); r.pM.uniforms.uBoy.value = _b.y * .95; }
   function ac(grup) { const r = kaynak(); if (!acik) { acik = true; eski = ORTAK.uSisGok.value; } hat.hacim = { mat: r.hM }; grup.add(r.ys, r.pt); for (const v of r.uL.value) v.w = 0; guncelle(); }
   function kapat() { if (!acik) return; acik = false; hat.hacim = null; ORTAK.uSisGok.value = eski; R.ys.removeFromParent(); R.pt.removeFromParent(); }
   // Far: i. koni; p kaynak, y yön (birim), aci: yarım açı (derece), guc: 0 kapalı

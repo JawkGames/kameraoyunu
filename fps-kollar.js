@@ -33,7 +33,7 @@ export function fpsKollarKur(O) {
   const v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), m1 = new T.Matrix4(), e1 = new T.Euler(), XE = new T.Vector3(1, 0, 0), ILERI = new T.Vector3(0, 0, -1);
   // Kamera önü malzemesi: kendi izdüşümü + derinliği [0, .04] dilimine sıkıştır
   function onMalzeme(m) {
-    if (m.userData.onKat) return m; m.userData.onKat = true; const eski = m.onBeforeCompile, anahtar = m.customProgramCacheKey === T.Material.prototype.customProgramCacheKey ? eski.toString() : m.customProgramCacheKey();
+    if (m.userData.onKat) return m; m.userData.onKat = true; m.userData.sira = -1; const eski = m.onBeforeCompile, anahtar = m.customProgramCacheKey === T.Material.prototype.customProgramCacheKey ? eski.toString() : m.customProgramCacheKey();
     m.customProgramCacheKey = () => anahtar + "|on";
     m.onBeforeCompile = function (s, r) { eski.call(this, s, r); const y = "\n gl_Position = uFpsP * mvPosition; gl_Position.z = gl_Position.z * .04 - gl_Position.w * .96;\n"; s.uniforms.uFpsP = uP; s.uniforms.uFpsT = uTv; s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "outgoingLight = min( outgoingLight, vec3( uFpsT ) );\n#include <opaque_fragment>").replace("#include <common>", "#include <common>\nuniform float uFpsT;"); s.vertexShader = m.isShaderMaterial ? "uniform mat4 uFpsP;\n" + s.vertexShader.replace("/*ON*/", y) : s.vertexShader.replace("#include <common>", "#include <common>\nuniform mat4 uFpsP;").replace("#include <project_vertex>", "#include <project_vertex>" + y); };      // özel gölgelendiricide yer: /*ON*/
     m.needsUpdate = true; return m;
@@ -117,7 +117,8 @@ export function fpsKollarKur(O) {
     if (izdusum.aspect !== en) { izdusum.aspect = en; izdusum.fov = en < 1.25 ? 58 : 50; izdusum.updateProjectionMatrix(); } uP.value.copy(q?.tamOlcek ? kamera.projectionMatrix : izdusum.projectionMatrix);      // tamOlcek: eldeki nesne dünyadaki eşiyle aynı yerde çizilir (oyun kamerasının izdüşümü)
     kamera.matrixWorld.decompose(o.g.position, o.g.quaternion, v1); o.g.visible = true;
     const yakin = en < 1.25, hareket = ad === "kosu" || !!q?.kosu, d = o.d, egil = clamp(q?.egil || 0, 0, 1);
-    d.l += (clamp(-(D?.lKolX || 0), -.55, 1.2) - d.l) * .20; d.r += (clamp(-(D?.rKolX || 0), -.55, 1.2) - d.r) * .20; d.ls += (clamp(D?.lKolZ || 0, -.75, .75) - d.ls) * .18; d.rs += (clamp(D?.rKolZ || 0, -.75, .75) - d.rs) * .18;
+    const gc = clamp(zaman - (o.sonT ?? zaman), 0, .1), yk = 1 - Math.exp(-gc * 28); o.sonT = zaman;      // geçen süreye göre: kare hızı değişse de kollar aynı çabuklukta
+    d.l += (clamp(-(D?.lKolX || 0), -.55, 1.2) - d.l) * yk; d.r += (clamp(-(D?.rKolX || 0), -.55, 1.2) - d.r) * yk; d.ls += (clamp(D?.lKolZ || 0, -.75, .75) - d.ls) * yk; d.rs += (clamp(D?.rKolZ || 0, -.75, .75) - d.rs) * yk;
     const faz = zaman * (hareket ? 9.7 : 2.4), sal = Math.sin(faz) * (hareket ? .034 * (1 - egil * .68) : .004), kalk = Math.cos(faz * 2) * (hareket ? .011 * (1 - egil * .66) : .003), sopaEgi = clamp(q?.egim || 0, -.49, .49), gen = clamp(en * .165, .115, .27);
     const lam = st.fener, sop = ad === "pole" && !q?.dusuyor; if (lam) fenerAl(o, lam); if (sop && !o.sopa) { o.sopa = dengeSopasi(); o.g.add(o.sopa); } if (o.lamba) o.lamba.visible = !!lam; if (o.sopa) o.sopa.visible = sop;
     if (sop) { o.sopa.position.set(0, -.235, -.602); o.sopa.rotation.z = sopaEgi; o.sopa.scale.x = clamp(en * .86, .63, 1); }
@@ -131,7 +132,7 @@ export function fpsKollarKur(O) {
       else if (ad === "pole") { K.set(yon * gen * 1.18, -.19 + yon * sal, -.46); e1.set(.57, yon * -.28, -yon * .49); }
       else if (ad === "salin" && !hareket) { K.y += .12 + yuk * .06; e1.x += .18 + yuk * .31; }
       if (p?.konum) K.fromArray(p.konum); if (p?.donus) e1.set(...p.donus);
-      const fen = lam && j === 0, Q = fen ? qF.setFromEuler(e1.set(q?.fener?.[1] || 0, q?.fener?.[0] || 0, .03 * Math.sin(zaman * 1.7), "YXZ")).clone().multiply(FENER_Q) : q1.setFromEuler(e1).clone(), hp = POZ[p?.parmak || (j && st.sag) || st.poz]; e1.order = "XYZ"; o.pz[j] = o.pz[j] ? pozKaris(o.pz[j], hp, .25) : hp;
+      const fen = lam && j === 0, Q = fen ? qF.setFromEuler(e1.set(q?.fener?.[1] || 0, q?.fener?.[0] || 0, .03 * Math.sin(zaman * 1.7), "YXZ")).clone().multiply(FENER_Q) : q1.setFromEuler(e1).clone(), hp = POZ[p?.parmak || (j && st.sag) || st.poz]; e1.order = "XYZ"; o.pz[j] = o.pz[j] ? pozKaris(o.pz[j], hp, 1 - Math.exp(-gc * 20)) : hp;
       kolKoy(R, j ? "R" : "L", K, Q, o.pz[j], fen ? v3.set(-.66, -.50, -.02).clone() : v3.set(yon * (yakin ? .13 : .19), -.34, .06).clone(), !!p?.gizle, fen);
       if (fen) { o.lamba.position.copy(v3.set(-EL_TUT[0], EL_TUT[1], EL_TUT[2]).applyQuaternion(Q).add(K)); o.lamba.quaternion.copy(qF); o.lamba.userData.isik?.(q?.isik ?? 1); }
     }

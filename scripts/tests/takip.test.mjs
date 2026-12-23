@@ -18,6 +18,9 @@ function kos(f, gec = .07, gur = 0) {
 test("öngörü: hareket eden noktanın gecikme hatası yarıdan aza iner", () => {
   for (const hz of [.4, .8, 1.2]) { const r = kos(t => .5 + .15 * Math.sin(6.2832 * hz * t)); assert.ok(r.ong < r.ham * .5, hz + " Hz: " + r.ham.toFixed(4) + " → " + r.ong.toFixed(4)); }
 });
+test("öngörü: ağır yatış da (yavaş, küçük hareket) öngörülür", () => {
+  for (const [a, hz] of [[.035, .5], [.06, .4]]) { const r = kos(t => .5 + a * Math.sin(6.2832 * hz * t), .07, .0015); assert.ok(r.ong < r.ham * .65, a + ": " + r.ham.toFixed(4) + " → " + r.ong.toFixed(4)); }
+});
 test("öngörü: duran nokta titremez", () => { const r = kos(() => .5, .07, .004); assert.ok(r.oyn < .008, String(r.oyn)); });
 test("öngörü: takip başka yere atlayınca ve kare uzun süre gelmeyince savrulmaz", () => {
   const o = new Ongoru(), c = new Float32Array(52); for (let i = 0; i < 20; i++) o.besle(kisi(.3 + i * .005), i / 30);

@@ -59,9 +59,9 @@ export default function gokartKur(O) {
 
     // Takip kamerası: kartın arkasında, dönüşü biraz gecikmeli izler; hızla ve turboyla hafif geri açılır
     function takip(i, dt, geriM, yuk, ileri, bakY) {
-      const k = karts[i], b = kamB[i]; k.ka = k.ka === undefined ? k.a : k.ka + sar(k.a - k.ka) * us(dt, 7); k.kg = (k.kg || 0) + (Math.min(1, Math.abs(k.v) / 14) + (k.turbo > 0 ? 0.6 : 0) - (k.kg || 0)) * us(dt, 3);
+      const k = karts[i], b = kamB[i]; k.ka = k.ka === undefined ? k.a : k.ka + sar(k.a - k.ka) * us(dt, 9); k.kg = (k.kg || 0) + (Math.min(1, Math.abs(k.v) / 14) + (k.turbo > 0 ? 0.6 : 0) - (k.kg || 0)) * us(dt, 3);
       let yak = 9; for (const q of karts) if (q !== k) yak = Math.min(yak, Math.hypot(q.x - b.poz.x, q.z - b.poz.z)); k.kal = (k.kal || 0) + ((yak < 3.4 ? Math.min(1, (3.4 - yak) / 1.8) : 0) - (k.kal || 0)) * us(dt, 4);      // araya rakip girerse kamera üstünden bakar
-      const g = geriM + k.kg * 0.55 - k.kal * 0.5, h = yuk + k.kal * 0.75 + (Math.sin(O.zaman() * 37) + Math.sin(O.zaman() * 53.7)) * 0.004 * k.kg; b.poz.set(k.x - Math.sin(k.ka) * g, h, k.z - Math.cos(k.ka) * g); b.bak.set(k.x + Math.sin(k.a) * ileri, bakY, k.z + Math.cos(k.a) * ileri);
+      const g = geriM + Math.abs(k.v) * 0.2 + k.kg * 0.55 - k.kal * 0.5, h = yuk + k.kal * 0.75 + (Math.sin(O.zaman() * 37) + Math.sin(O.zaman() * 53.7)) * 0.004 * k.kg; b.poz.set(k.x - Math.sin(k.ka) * g, h, k.z - Math.cos(k.ka) * g); b.bak.set(k.x + Math.sin(k.a) * ileri, bakY, k.z + Math.cos(k.a) * ileri);
     }
     function enYakin(k) {
       let bi = k.idx, bd = 1e9; for (let d = -14; d <= 14; d++) { const i = (k.idx + d + N) % N, dx = k.x - YOL[i][0], dz = k.z - YOL[i][1], q = dx * dx + dz * dz; if (q < bd) { bd = q; bi = i; } }
@@ -92,7 +92,7 @@ export default function gokartKur(O) {
       ],
       kur() {
         grup = grupYap(); pist = O.pist.alan(grup, { YOL, TEG, YOLW, DUVAR }); karts = []; const n = iki ? 2 : 4;
-        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.kart = O.pist.kart(TAKIM[i]); s.g = s.kart.g; s.bot = !iki && i > 0; grup.add(s.g); karts.push(s); }
+        for (let i = 0; i < n; i++) { const s = oyuncuYeni(i); s.kart = O.pist.kart(TAKIM[i]); s.g = s.kart.g; s.bot = !iki && i > 0; grup.add(O.V.onCiz(s.g)); karts.push(s); }
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); O.susGoster(false); hudSifirla();
@@ -136,7 +136,7 @@ export default function gokartKur(O) {
             if (turbo) k.meter = Math.max(0, k.meter - dt * 0.45); else k.meter = Math.min(1, k.meter + dt * 0.14);
             surus(k, dt, { vmax: 10.4 * (k.mes > YOLW + 0.6 ? 0.8 : 1) * (turbo ? 1.45 : 1), don: 2.1 }, iki);
           } else { k.v *= Math.exp(-dt * 2); k.x += Math.sin(k.a) * k.v * dt; k.z += Math.cos(k.a) * k.v * dt; }
-          k.sal += (k.dir * Math.min(1, Math.abs(k.v) / 6) - k.sal) * us(dt, 6);
+          k.sal += (k.dir * Math.min(1, Math.abs(k.v) / 6) - k.sal) * us(dt, 10);
           const eskiTur = k.tur; enYakin(k);
           if (!k.bot && k.tur > eskiTur && k.tur > 0 && k.tur < TUR) O.cal("bayrak", 0.65);
           if (!k.bot && !k.bitti) { const tg = TEG[k.idx], ia = Math.atan2(tg[0], tg[1]), sp = K.sar(ia - k.a); if (Math.abs(sp) > 1.75) k.a += sp * Math.min(1, 2.2 * dt); }      // ters yöne dönülmez: burun geriye dönerse yarış yönüne çekilir

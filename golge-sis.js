@@ -178,5 +178,5 @@ export function golgeSisKur(THREE, sahne) {
     for (const l of isiklar) { l.color.copy(renk); l.intensity = siddet; }
     zorla = true; ayarla();
   }
-  return { isiklar, yerlestir, ayarla, tema, kaydir, S };
+  return { isiklar, yerlestir, ayarla, tema, kaydir, S, get kare() { return kare; } };
 }

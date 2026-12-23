@@ -7,12 +7,14 @@ export function aynaKur(O) {
   const v1 = new T.Vector3(), v2 = new T.Vector3(), v3 = new T.Vector3(), N = new T.Vector3(0, 1, 0), M = new T.Matrix4(), P = new T.Plane(), k4 = new T.Vector4(), q4 = new T.Vector4(), boyut = new T.Vector2();
   const HF = cizer.extensions.has("EXT_color_buffer_float") || cizer.extensions.has("EXT_color_buffer_half_float") ? T.HalfFloatType : T.UnsignedByteType;
   const gorunur = o => { while (o) { if (!o.visible) return false; if (o.isScene) return true; o = o.parent; } return false; };
-  // yuzey: yansıtan ağ (y: dünya yüksekliği işlevi ya da sabit); çizim sırasında gizlenir
-  function ekle(yuzey, y = 0) { L.push({ yuzey, y }); return yuzey; }
+  // yuzey: yansıtan ağ (y: dünya yüksekliği işlevi ya da sabit); çizim sırasında gizlenir. sik: 2 → tek görüntülü oyunda iki karede bir çizilir (bulanık yansıtan zemin; ayna matrisi de o kareninki kaldığı için kaymaz),
+  // 2. gölge kademesinin çizilmediği karelere denk gelir: iş karelere eşit dağılır
+  let sira = 0, sonK = null; function ekle(yuzey, y = 0, { sik = 1 } = {}) { L.push({ yuzey, y, sik }); return yuzey; }
   // Yansımada görünmesin (çim, parçacık, küçük süs): 1. katman yalnız ana kamerada açık
   function disla(o) { o.traverse(n => n.layers.set(1)); return o; } kamera.layers.enable(1);
   function ciz(k, w, h) {
     const a = OL > 0 && L.find(q => gorunur(q.yuzey)); if (!a) { U.uAynaVar.value = 0; return; } const y = typeof a.y === "function" ? a.y() : a.y; v1.setFromMatrixPosition(k.matrixWorld); if (v1.y <= y + .01) { U.uAynaVar.value = 0; return; }
+    sira++; if (a.sik > 1 && k === sonK && rt && U.uAynaVar.value && O.golgeKare?.() % a.sik) return; sonK = k;
     const rw = Math.max(8, Math.round(w * OL)), rh = Math.max(8, Math.round(h * OL)); if (!rt || rt.width !== rw || rt.height !== rh) { rt?.dispose(); rt = new T.WebGLRenderTarget(rw, rh, { type: HF, generateMipmaps: true, minFilter: T.LinearMipmapLinearFilter, magFilter: T.LinearFilter, depthBuffer: true, stencilBuffer: false }); rt.texture.name = "ayna"; }
     // Aynalı kamera: konum ve bakış düzleme göre yansıtılır, yakın düzlem ayna yüzeyine eğilir (su altındakiler çizilmez)
     kam.position.set(v1.x, 2 * y - v1.y, v1.z); v2.set(0, 0, -1).transformDirection(k.matrixWorld); v2.y = -v2.y; kam.up.set(0, 1, 0).transformDirection(k.matrixWorld); kam.up.y = -kam.up.y; kam.lookAt(v2.add(kam.position)); kam.near = k.near; kam.far = k.far; kam.updateMatrixWorld(); kam.projectionMatrix.copy(k.projectionMatrix); kam.projectionMatrixInverse.copy(k.projectionMatrixInverse);
@@ -48,7 +50,7 @@ export function suKur(O) {
         .replace("#include <opaque_fragment>", `{ vec3 V_ = normalize( vViewPosition ); float nv = saturate( dot( normal, V_ ) ), F = .02 + .98 * pow( 1. - nv, 5. ); F = min( F, .94 ); float sg = exp( - _suD * ${bulanik.toFixed(2)} ); vec3 su = mix( uDer, uSig, sg ) * uPar; 
             vec3 R = reflectedLight.indirectSpecular / max( .04, F ); if ( uAynaVar > .5 ) { float uz = length( vViewPosition ); vec2 b = _suE * vec2( .28, .55 ) / ( 1. + uz * .035 ); R = aynaAl( vSu, b, .6 ) * .55 + aynaAl( vSu, b * 1.7 + vec2( 0., .012 ), 1.8 ) * .45; }
             outgoingLight = su * ( 1. - F ) + R * F + reflectedLight.directSpecular * 1.15; float k = clamp( _suK, 0., 1. ); outgoingLight = mix( outgoingLight, vec3( .80, .84, .84 ) * uPar * .72, k * .75 ); diffuseColor.a = clamp( ( 1. - sg ) * ( 1. - F ) + F + k * .6, 0., 1. ) * smoothstep( .0, .05, _suD ); }\n#include <opaque_fragment>`); };
-    const a = new T.Mesh(new T.PlaneGeometry(en, boy).rotateX(-PI / 2), m); a.position.set(x, y, z); a.receiveShadow = true; a.castShadow = false; a.renderOrder = 3; a.userData.u = u; a.name = "su"; if (aynali) ayna.ekle(a, () => a.getWorldPosition(_v).y); return a;
+    const a = new T.Mesh(new T.PlaneGeometry(en, boy).rotateX(-PI / 2), m); a.position.set(x, y, z); a.receiveShadow = true; a.castShadow = false; a.renderOrder = 3; a.userData.u = u; a.name = "su"; if (aynali) ayna.ekle(a, () => a.getWorldPosition(_v).y, { sik: 2 }); return a;
   }
   const _v = new T.Vector3();
   // Köpük: suda kayanın çevresi, pruva dalgası ya da girdap. tur: "halka" | "pruva" | "girdap"; en: metre

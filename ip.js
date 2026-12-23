@@ -139,9 +139,9 @@ export default function ipKur(O) {
         bolum = 1; can = 3; toplam = 0; LEN = iki ? LEN2 : 40; ipBoy();
         ks.forEach((s, i) => cambazSifirla(s, i));
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].g, 0, 0.1, 0, 0.4, PI)); ch.forEach(q => { q.kok.visible = false; });
-        bitti = false; bitirildi = false; bitisT = 0; sonuc = null; araT = 0; mesaj = ""; mesajT = 0; O.kent.U.uGece.value = .8; O.kent.U.uGok.value.set(.5, .45, .55); O.kent.U.uYerY.value = -GY; O.fov(64); O.kamHiz(12); sahne_(0.016); yaz();
+        bitti = false; bitirildi = false; bitisT = 0; sonuc = null; araT = 0; mesaj = ""; mesajT = 0; O.kent.U.uGece.value = .8; O.kent.U.uGok.value.set(.5, .45, .55); O.kent.U.uYerY.value = -GY; O.fov(64); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.kamHiz(4); },
+      kapat() { grup.visible = false; O.zeminGoster(true); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         if (bitti) {

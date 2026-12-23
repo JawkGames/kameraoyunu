@@ -124,7 +124,7 @@ export default function oyunlar2Kur(O) {
           hedefYon = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); if (O.isaretci.basili) hedefYon = sinirla((O.isaretci.x - 0.5) * 3, -1, 1);
           hedefComel = O.tus.ArrowDown ? 1 : 0;
         }
-        yon += (hedefYon - yon) * us(dt, 14); comel += (hedefComel - comel) * us(dt, 15);
+        yon += (hedefYon - yon) * us(dt, 28); comel += (hedefComel - comel) * us(dt, 24);
         hiz = (14 + 12 * zor) * (1 + comel * 0.3);
         x = sinirla(x + yon * 9 * dt, -6.2, 6.2);
         if (havada) { vy -= 22 * dt; py += vy * dt; if (py <= 0) { py = 0; havada = false; O.cal("kayakInis", 0.7); O.parAt(x, 0.1, 0.3, 8, 0xffffff, 3, 0.1); } }
@@ -501,7 +501,7 @@ export default function oyunlar2Kur(O) {
           if (!s.sendele) s.geri = Math.max(0, s.geri - YETIS * dt);      // geri düşen yavaşça yetişir
           s.zK += (s.geri - s.zK) * us(dt, 5);
           s.mesafe += adim;
-          const onceX = s.ox; s.ox += (X5[s.serit] - s.ox) * us(dt, 14); s.vxY += ((s.ox - onceX) / Math.max(dt, 1e-3) - s.vxY) * Math.min(1, dt * 12);
+          const onceX = s.ox; s.ox += (X5[s.serit] - s.ox) * us(dt, 17); s.vxY += ((s.ox - onceX) / Math.max(dt, 1e-3) - s.vxY) * Math.min(1, dt * 12);
           // Zıplama (yardımlı)
           if (s.zipla) {
             s.zipla = false;
@@ -521,7 +521,7 @@ export default function oyunlar2Kur(O) {
           s.egilOnce = egilG;
           if (s.egilHedef && (!s.egilHedef.aktif || s.egilHedef.z - s.zK >= 0.6)) s.egilHedef = null;
           const egik = (egilG || sure < s.egilTutT || !!s.egilHedef) && !s.havada;
-          s.egikK += ((egik ? 1 : 0) - s.egikK) * us(dt, 16); s.havaK += ((s.havada ? 1 : 0) - s.havaK) * us(dt, 14);
+          s.egikK += ((egik ? 1 : 0) - s.egikK) * us(dt, 22); s.havaK += ((s.havada ? 1 : 0) - s.havaK) * us(dt, 14);
           const kosOran = 1 - 0.62 * Math.min(1, s.sendele * 1.5);
           s.faz += dtO * (6.5 + hiz * 0.5) * Math.min(1, kosOran * 1.3);
           s.dm += (DINO_MES[s.hata] - s.dm) * us(dt, 3);

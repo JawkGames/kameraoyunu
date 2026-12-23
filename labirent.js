@@ -279,7 +279,7 @@ export default function labirentKur(O) {
   }
   function etkilesim(dt) {
     const el = s.el;
-    { const k = 1 - Math.exp(-dt * 34); el.nx += (el.gx - el.nx) * k; el.ny += (el.gy - el.ny) * k; }
+    { const k = 1 - Math.exp(-dt * 50); el.nx += (el.gx - el.nx) * k; el.ny += (el.gy - el.ny) * k; }
     if (!el.var) { s.hedef = null; s.tutT = 0; s.surukle = null; return; }
     if (s.surukle) {      // tutulan kol / vana: el hareketi işi yapar
       const g = s.surukle; g.t = (g.t || 0) + dt;
@@ -425,10 +425,10 @@ export default function labirentKur(O) {
       s = labirentDurum(O.Z().kolay, O.Z().zor); s.tam = s.sure; s.gorunT = 0;
       tasinan = null; W.anahtar.visible = false; W.murekkep.forEach(m => { m.material.opacity = 0; }); W.kapakSemboller(s);      // ipucu: doğru kapağın sembolü; kapaklara sırayla semboller
       sonKur = false; sonYazi = "\0"; sonSol = "\0"; mesajT = 0;
-      O.fov(69); O.kamHiz(12); sahneGuncelle(0); isikHesap(); golgeCiz(0); kameraYaz(); yaz();
+      O.fov(69); sahneGuncelle(0); isikHesap(); golgeCiz(0); kameraYaz(); yaz();
       O.fareKilit(true); if (O.pcTest) mesajYaz(T("PC testi: W/S ileri geri, A/D yana, fare ile dön (ekrana tıkla, Esc bırakır), E kullan"), 6);
     },
-    kapat() { O.fareKilit(false); W.g.visible = false; KM.fener.kapat(); O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.kamHiz(4); O.sesDongu("buhar", 0); },
+    kapat() { O.fareKilit(false); W.g.visible = false; KM.fener.kapat(); O.zeminGoster(true); O.oyuncular().forEach(x => { x.kok.visible = true; }); O.tehlike(0); O.sureBar(null); O.sesDongu("buhar", 0); },
     bekle(dt) { if (s) { sahneGuncelle(0); isikHesap(dt || 0.016); golgeCiz(dt || 0.016); kameraYaz(); } },
     tus() {}, dokun() {},
     fpsPoz,

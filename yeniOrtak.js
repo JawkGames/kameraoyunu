@@ -43,7 +43,7 @@ export default function ortakKur(O) {
   function surus(s, dt, a, iki = false) {
     const kam = O.kameraKontrol(); let gaz, dir;
     if (kam && a.vmax > 0 && !a.yurume && !a.kendi && !a.sabit) O.ayakUyari(!!(s.agD && s.agD.yok));      // bacak açma gazı: ayaklar kadrajda değilse araç durur, uyarı çıkar
-    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.sabit ? a.sabit : a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 18); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
+    if (kam) { s.kamT -= dt; if (s.kamT > 0) { gaz = a.sabit ? a.sabit : a.kendi ? a.kendi : a.yurume ? Math.min(1, s.ad / (2.4 * (a.yurumeK || 1))) : s.ag; dir = a.kendi ? s.yatH : s.dirH; s.el += (s.elH - s.el) * us(dt, 30); } else { gaz = 0; dir = 0; s.ad *= Math.exp(-dt * 3); } }
     else {
       const t = O.tus, ok = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"], hf = ["a", "d", "w", "s"], K = iki ? (s.idx ? ok : hf) : null;
       const bas = i => K ? !!t[K[i]] : !!(t[ok[i]] || t[hf[i]]);
@@ -53,7 +53,7 @@ export default function ortakKur(O) {
     if (s.gazZorla) { gaz = Math.max(gaz, s.gazZorla); s.gazZorla = 0; }      // hamle / turbo gibi kısa zorunlu gaz
     s.dir = dir; s.gaz = gaz;
     s.v += (gaz * a.vmax - s.v) * us(dt, 4.2);
-    s.don += (dir * a.don - s.don) * us(dt, 13);      // v0.44: direksiyon elle aynı anda döner
+    s.don += (dir * a.don - s.don) * us(dt, 24);      // direksiyon elle aynı anda döner
     s.a -= s.don * dt * (0.12 + 0.88 * Math.min(1, Math.abs(s.v) / (a.vmax || 1)));      // dönüş hıza oranlı: yavaş giderken yavaş döner (hassas iş), durunca çok az
     s.x += Math.sin(s.a) * s.v * dt; s.z += Math.cos(s.a) * s.v * dt;
   }

@@ -9,6 +9,7 @@ const KADEME = [
 export const GORUNUM0 = { poz: 1, ao: 1, aoCap: .7, tasma: .10, tasEsik: 1.15, kontrast: 1.12, doygun: 1.12, golgeTon: [1, 1, 1], isikTon: [1, 1, 1], vinyet: .22, gren: .018, keskin: .22, huzme: 0 };
 
 export function cizimHattiKur(THREE, cizer) {
+  let kareNo = 0, iskeletKare = 0; { const f = THREE.Skeleton.prototype.update; THREE.Skeleton.prototype.update = function () { if (iskeletKare && this._kare === iskeletKare) return; this._kare = iskeletKare; f.call(this); }; }
   const yari = cizer.extensions.has("EXT_color_buffer_float") || cizer.extensions.has("EXT_color_buffer_half_float");
   const TIP = yari ? THREE.HalfFloatType : THREE.UnsignedByteType;
   const gl = cizer.getContext(), kam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), sq = new THREE.Scene();
@@ -93,9 +94,11 @@ export function cizimHattiKur(THREE, cizer) {
   function gec(m, r) { ag.material = m; cizer.setRenderTarget(r); cizer.render(sq, kam); }
   // vp: css piksel cinsinden { x, y, w, h } (bölünmüş ekranda yarı), ek: ana sahneden sonra aynı hedefe çizilecek katman (FPS kollar)
   function ciz(sahne, kamera, vp, ek) {
-    const pr = cizer.getPixelRatio(), w = Math.max(2, Math.floor(vp.w * pr)), h = Math.max(2, Math.floor(vp.h * pr)), t = hedef(w, h);
+    const pr = cizer.getPixelRatio() * Api.olcek, w = Math.max(2, Math.floor(vp.w * pr)), h = Math.max(2, Math.floor(vp.h * pr)), t = hedef(w, h);
     const oto = cizer.autoClear, sTest = cizer.getScissorTest(), tm = cizer.toneMapping; cizer.toneMapping = THREE.NoToneMapping; cizer.setScissorTest(false);
-    cizer.autoClear = true; Api.once?.(kamera, w, h); cizer.setRenderTarget(t.ana); cizer.render(sahne, kamera);
+    // Ayna ve ana çizim aynı dünyayı görür: matrisler ve iskeletler bu görüntü için bir kez hesaplanır
+    sahne.updateMatrixWorld(); const oto2 = sahne.matrixWorldAutoUpdate; sahne.matrixWorldAutoUpdate = false; iskeletKare = ++kareNo;
+    try { cizer.autoClear = true; Api.once?.(kamera, w, h); cizer.setRenderTarget(t.ana); cizer.render(sahne, kamera); } finally { sahne.matrixWorldAutoUpdate = oto2; iskeletKare = 0; }
     cizer.autoClear = false;
     if (ek) { gl.depthRange(0, .02); try { ek(w, h); } finally { gl.depthRange(0, 1); } }
     const golgeOto = cizer.shadowMap.autoUpdate; cizer.shadowMap.autoUpdate = false;
@@ -120,6 +123,7 @@ export function cizimHattiKur(THREE, cizer) {
     cizer.autoClear = oto; cizer.toneMapping = tm; cizer.shadowMap.autoUpdate = golgeOto; saat = (saat + .137) % 7;
   }
   const Api = {
+    olcek: 1,        // iç çözünürlük (grafik-kalite.js olcekButcesiKur): sahne küçük çizilir, son geçiş ekran çözünürlüğüne keskinleştirerek büyütür
     once: null,      // ana çizimden hemen önce (ayna yansıması)
     hacim: null,     // { mat, hazirla(kamera) }: hacimli ışık gölgelendiricisi (tD, uP, uKM değişkenleri doldurulur)
     ciz, KADEME, gorunum(y) { g = { ...GORUNUM0, ...y }; return g; }, get g() { return g; }, gunesYon,

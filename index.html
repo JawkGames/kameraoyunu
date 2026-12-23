@@ -481,7 +481,7 @@ import { parcacikKur } from "./parcacik.js";
 import { ORTAK } from "./golge-sis.js";
 import { yuzeyDokulari, pbrSeti, triplanarDetayDokusu } from "./asinma-dokulari.js";
 import { profilStudyosu } from "./sunum-gorsel.js";
-import { kareButcesiKur, dokuButcesiKur } from "./grafik-kalite.js";
+import { kareButcesiKur, dokuButcesiKur, olcekButcesiKur, ekranDuzeniKur } from "./grafik-kalite.js";
 import { gercekCimDoku, gercekZeminDoku, govdeOr } from "./gercekci.js";
 import { nesneKur } from "./nesne.js";
 import oyunlariKur from "./oyunlar.js";
@@ -493,6 +493,7 @@ import denizalti from "./denizalti.js";
 import gokart from "./gokart.js";
 import oyunlar2Kur from "./oyunlar2.js";
 import cocukKit from "./cocuk.js";
+import { KamIz } from "./kam-izle.js";
 import { Ongoru } from "./takip.js";
 import menuKapagi, { fotoKapakKonumu } from "./assets/ui/kart-kapak.js";
 import { LISTE as COCUKLAR, yukle as cocukDosya } from "./karakterler/hepsi.js";
@@ -523,7 +524,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.44";
+const SURUM = "0.45";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1322,7 +1323,10 @@ addEventListener("click", e => {
 const tuval = $("oyun");
 // Kenar yumuşatma görüntü hattının HDR hedefinde yapılır (cizim-hatti.js); tuvalin kendi MSAA'sı kapalı.
 tuval.addEventListener("webglcontextrestored", () => location.reload());      // telefon ekran kartı belleğini geri almışsa (uzun süre arka planda) temiz başlangıç
-const cizer = new THREE.WebGLRenderer({ canvas: tuval, antialias: false, powerPreference: "high-performance", stencil: false, depth: false });
+// Opak tuval (alpha: false): tarayıcı oyunu sayfanın arkasıyla karıştırmaz, uygun cihazda doğrudan ekrana verir. three.js kendi açarsa tuval hep saydam olur.
+const cizerAyar = { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: "high-performance", premultipliedAlpha: true, preserveDrawingBuffer: false };
+const cizer = new THREE.WebGLRenderer({ canvas: tuval, ...cizerAyar, context: tuval.getContext("webgl2", cizerAyar) || null });
+cizer.debug.checkShaderErrors = new URLSearchParams(location.search).has("ikonCek");      // oyuncuda kapalı: her programın ilk çiziminde ekran kartını bekleten hata sorgusu yapılmaz
 cizer.toneMapping = THREE.NoToneMapping;      // film tonlaması görüntü hattının son adımında
 cizer.shadowMap.enabled = true;
 cizer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1348,6 +1352,8 @@ function dokuYap(w, h, ciz, tx = 1, ty = 1) {
 
 const atmosfer = atmosferKur(THREE, sahne, cizer);
 const hat = cizimHattiKur(THREE, cizer);
+// Opak çizim sırası: önce kamera önündeki kollar / kabin, sonra nesneler, en son zemin ve duvarlar (userData.sira). Pahalı zemin malzemesi yalnız gerçekten görünen piksellerde hesaplanır.
+cizer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || (a.material.userData.sira || 0) - (b.material.userData.sira || 0) || a.material.id - b.material.id || a.z - b.z || a.id - b.id);
 // Arka planda kurulup gizlenen oyunlar (ve kapatılan oyunun parçaları) her karede dünya matrisi hesabına girmez:
 // sahnenin doğrudan çocuğu 30 kare üst üste görünmez kalınca uyur, görünür olduğu karede yeniden hesaplanır.
 // (Yanıp sönen parçalar 30 kareye varmadan geri geldiği için etkilenmez.)
@@ -2285,9 +2291,8 @@ function dinoGuncelle(dt) {
 // Koşu kamerasının arkaya bakışı: geri sayımda ve yakalanınca (0 ileri, 1 arka)
 function dinoKamera(dt) {
   if (!dino || aktif !== KOSU) return;
-  if (durum === "oyun" && geriSayT > 0 && !geriSayDevam) { const g = geriSayT / GERI_SAY_SN, k = sinirla((g - .16) / .22, 0, 1), a = Math.PI * (k * k * (3 - 2 * k)); hPoz.set(0, 1.62, .1); hBak.set(Math.sin(a) * 8, 1.62 + .25 * k, -Math.cos(a) * 8 + .1); hFov = 66 - 14 * k; kamHizD = 14; }
-  else if (durum === "bitti") { const i = dino.isir, k = sinirla(i / .42, 0, 1), a = Math.PI * (k * k * (3 - 2 * k)), d = sinirla((i - .1) / .6, 0, 1); hPoz.set(ox, 1.62 - .95 * d * d, .35 + .5 * d); hBak.set(ox + Math.sin(a) * 6, 1.5 + 1.15 * d, -Math.cos(a) * 6 + .4); hFov = 66 - 4 * d; kamHizD = 16; }
-  else kamHizD = 4;
+  if (durum === "oyun" && geriSayT > 0 && !geriSayDevam) { const g = geriSayT / GERI_SAY_SN, k = sinirla((g - .16) / .22, 0, 1), a = Math.PI * (k * k * (3 - 2 * k)); hPoz.set(0, 1.62, .1); hBak.set(Math.sin(a) * 8, 1.62 + .25 * k, -Math.cos(a) * 8 + .1); hFov = 66 - 14 * k; }
+  else if (durum === "bitti") { const i = dino.isir, k = sinirla(i / .42, 0, 1), a = Math.PI * (k * k * (3 - 2 * k)), d = sinirla((i - .1) / .6, 0, 1); hPoz.set(ox, 1.62 - .95 * d * d, .35 + .5 * d); hBak.set(ox + Math.sin(a) * 6, 1.5 + 1.15 * d, -Math.cos(a) * 6 + .4); hFov = 66 - 4 * d; }
 }
 let UCUNCU = null;
 let secili = "kiz";      // 1 Player her zaman P1 ("kiz" yuvası); "erkek" yuvasına sadece geliştirici araçları geçer
@@ -2517,15 +2522,26 @@ async function isciKur() { isci = await isciYap(lsAl("ig_alg") || "GPU"); isci.o
 let isciDurumSon = "";
 function isciDurum() {
   if (!isci) return;
-  const d = { dur: pozDurum !== "hazir" || !kameraVar || engel || document.hidden, el: elIste(), kisi: kisiHedef() }, y = JSON.stringify(d);
+  const d = { dur: pozDurum !== "hazir" || !kameraVar || engel || document.hidden, el: elIste(), kisi: kisiHedef(), ara: algAra() }, y = JSON.stringify(d);
   if (d.el && !elIstendi) { elIstendi = true; isci.postMessage({ tip: "elKur", model: EL_MODEL }); }
   if (y !== isciDurumSon) { isciDurumSon = y; isci.postMessage({ tip: "durum", durum: d }); }
 }
+// Algılama sıklığı: oyun rahat akıyor ve algılama hafifse kameranın her karesi (60'a kadar), yoksa en taze kareden saniyede ~30. Sıklaşınca oyun zorlanırsa o oyunda geri dönülür.
+let araKilit = false;
+function algAra() {
+  if (durum !== "oyun") { araKilit = false; return 28; }
+  const hizli = !araKilit && kareBilgi && kareBilgi.sure < 11 && kareBilgi.kam < 24; if (!hizli) return 28;
+  if (olcekButcesi.rahat) araHizli = true; else if (araHizli && olcekButcesi.sira > 0) { araHizli = false; araKilit = true; }
+  return araHizli ? 0 : 28;
+}
+let araHizli = false;
 function akisBagla(w) {      // kamera akışını iş parçacığına bağlar; true: bağlandı
-  if (!kameraVar || akisRed || !w || !window.MediaStreamTrackProcessor) return false;
+  if (!kameraVar || akisRed || !w) return false;
   try {
-    const iz = video.srcObject.getVideoTracks()[0], akis = new MediaStreamTrackProcessor({ track: iz, maxBufferSize: 1 }).readable;
-    w.postMessage({ tip: "akis", akis }, [akis]); if (w === isci) { akisAcik = true; akisT = 0; isciDurumSon = ""; isciDurum(); } return true;
+    const iz = video.srcObject.getVideoTracks()[0];
+    if (window.MediaStreamTrackProcessor) { const akis = new MediaStreamTrackProcessor({ track: iz, maxBufferSize: 1 }).readable; w.postMessage({ tip: "akis", akis }, [akis]); }
+    else { const es = iz.clone(); try { w.postMessage({ tip: "akisIz", iz: es }, [es]); } catch (e) { es.stop(); throw e; } }      // Safari 18+: akış yalnız iş parçacığında kurulur, kamera izinin eşi yollanır
+    if (w === isci) { akisAcik = true; akisT = 0; isciDurumSon = ""; isciDurum(); } return true;
   } catch (e) { console.warn("Doğrudan kamera yolu açılamadı:", e.message); akisBirak(); return false; }
 }
 function akisBirak() { akisRed = true; if (akisAcik && isci) isci.postMessage({ tip: "akisBirak" }); akisAcik = false; isciMesgul = false; }      // eski yola dön
@@ -2587,6 +2603,8 @@ function pozKur() {
   })().catch(e => { pozDurum = "hata"; pozSoz = null; throw e; });
   return pozSoz;
 }
+let tersSay = 0;
+const basAsagi = v => !!v && v[2] > .5 && v[5] > .5 && v[8] > .5 && v[23] > .5 && v[26] > .5 && v[1] > Math.max(v[4], v[7]) + .04 && (v[22] + v[25]) / 2 < Math.min(v[4], v[7]) - .04;
 function isciSonuc(e) {
   const m = e.data;
   if (m.tip === "akisBitti") { if (kameraVar && akisAcik) akisBirak(); return; }
@@ -2605,10 +2623,12 @@ function isciSonuc(e) {
   // Akıştaki kare videodan farklı duruyorsa (yan / ters gelen cihaz) noktalar yanlış olur
   if (m.akis && (m.don || video.videoWidth && (m.en > m.boy) !== (video.videoWidth > video.videoHeight))) { if (++isciHataSay >= 12) { isciHataSay = 0; akisBirak(); } return; }
   isciHataSay = 0; isci.dinle?.(m); algOlc(m.sure);
+  if (m.akis && basAsagi(m.veri)) { if (++tersSay >= 12) { tersSay = 0; akisBirak(); return; } } else tersSay = 0;      // akış baş aşağı geliyorsa (yönü bildirmeyen cihaz)
   const t = m.zaman - performance.timeOrigin;
   if (m.el) { elVeri = m.el; elT = performance.now(); }
   if (sonKareT) kareAralik += (Math.min(200, Math.max(0, t - sonKareT)) - kareAralik) * .1; sonKareT = t;
-  gecikme += ((performance.now() - t) / 1000 - gecikme) * 0.1; kareBilgi = m;
+  gecikme += ((performance.now() - t) / 1000 - gecikme) * 0.1; kareBilgi = m; if (m.kam && m.sure > m.kam * .7) m.kam = Math.min(m.kam, kamAdi);      // algılama kameradan yavaşsa arada kaçan kareler aralığı büyük gösterir: kameranın bildirdiği hız geçerli
+  if (m.isik !== undefined) kamIsikDenet(m.isik);
   pozIsle(kisiAyir(m.veri, m.kisi), t / 1000, m.cekim);
   if (yeniKare && !akisAcik) kareIsle();      // algılama sürerken gelen en yeni kare hemen işlenir
 }
@@ -2710,6 +2730,7 @@ function uyariKontrol(dt) {
   }
   if ((isikT -= dt) <= 0) {      // ortam ışığı: küçük bir kopya üzerinden ortalama parlaklık
     isikT = 1;
+    if (akisAcik && kareBilgi && kareBilgi.isik >= 0) { isikDusuk = kareBilgi.isik < 38 ? isikDusuk + 1 : 0; if (isikDusuk >= 4) { isikDusuk = 0; uyariGoster("karanlik", "💡 Ortam çok karanlık; algılama zayıflayabilir. Işığı açmayı dene."); } return; }
     try {
       const c = isikTuval.getContext("2d", { willReadFrequently: true }); c.drawImage(video, 0, 0, 24, 18);
       const d = c.getImageData(0, 0, 24, 18).data; let top = 0; for (let i = 0; i < d.length; i += 4) top += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11;
@@ -2730,20 +2751,28 @@ let kameraNesil = 0;      // her açılışta artar: kapatılıp açılınca esk
 function kamerayiKapat() {      // akışı durdurur, görüntüyü gizler (hareket algılama modeli bellekte kalır, yeniden açılış hızlı)
   try { video.srcObject && video.srcObject.getTracks().forEach(tr => tr.stop()); } catch (e) {}
   video.srcObject = null; video.style.display = "none";
+  if (akisAcik && isci) isci.postMessage({ tip: "akisBirak" });
   kameraVar = false; rafPompa = false; akisAcik = false; kameraNesil++; isciDurum();
   kameraDugmeYaz();
 }
 const kameraDugmeYaz = () => $("kameraAc").classList.toggle("secili", kameraVar);
+// Kamera 60 kare istenir: pozlama ve teslim süresi yarıya iner (hareket daha taze gelir), vermeyen kamera kendi en yükseğini verir. Loş odada 60 karede
+// görüntü kararırsa 30'a dönülür. 640×480 kameraların kendi boyudur: tarayıcı araya küçültme koymaz.
+let kamHizi = 60, kamLos = 0, kamAdi = 33.3;      // kamAdi: kameranın bildirdiği kare aralığı (ms)
+const kamIstek = f => ({ facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: f }, resizeMode: { ideal: "none" } });
+function kamIsikDenet(isik) {
+  if (kamHizi !== 60 || isik < 0) return; kamLos = isik < 42 && kareBilgi.kam < 24 ? kamLos + 1 : 0; if (kamLos < 90) return;
+  kamHizi = 30; video.srcObject?.getVideoTracks()[0]?.applyConstraints(kamIstek(30)).then(() => { kamAdi = 33.3; }).catch(() => {});
+}
 async function kamerayiAc() {
   if (kameraVar) return;
   const nesil = ++kameraNesil;
-  const akis = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 360 }, frameRate: { ideal: 30 } }, audio: false });
+  const akis = await navigator.mediaDevices.getUserMedia({ video: kamIstek(kamHizi), audio: false });
   video.srcObject = akis;
   await video.play();
   video.style.display = "block";
   if (nesil !== kameraNesil) { akis.getTracks().forEach(tr => tr.stop()); return; }      // açılırken kapatıldı
-  kameraVar = true; kameraDugmeYaz();
+  kameraVar = true; kameraDugmeYaz(); kamAdi = 1000 / (akis.getVideoTracks()[0]?.getSettings?.().frameRate || 30);
   akisBagla(isci);      // doğrudan yol; olmayan cihazda aşağıdaki eski yol çalışır
   if (video.requestVideoFrameCallback) {
     const geri = (_, b) => { if (nesil !== kameraNesil) return; video.requestVideoFrameCallback(geri); kareIsle(b && b.captureTime); };
@@ -2779,10 +2808,12 @@ const P = { var: false, oran: 1, gen: 0.2, govde: 0.25, ox: 0.5, oy: 0.4, bx: 0.
   kalcaX: 0.5, kalcaY: 0.7, kalcaG: 0, dizSol: { x: 0, y: 0, z: 0, g: 0 }, dizSag: { x: 0, y: 0, z: 0, g: 0 }, ayakSol: { x: 0, y: 0, z: 0, g: 0 }, ayakSag: { x: 0, y: 0, z: 0, g: 0 } };
 P.ham = JSON.parse(JSON.stringify(P));      // öngörüsüz ham noktalar: hız / enerji ölçen algılayıcılar bunu okur
 const PANA = P;
-// ÖNGÖRÜ (takip.js): noktalar kareyi ekranda göreceğimiz ana taşınır. EKRAN_PAY: çizimin ekrana çıkması, KAMERA_PAY: kameranın kareyi teslim süresi
+// ÖNGÖRÜ (takip.js): noktalar kareyi ekranda göreceğimiz ana taşınır. ekranPay: çizimin ekrana çıkması (gerçek kare süresinin 1,3 katı), kameraPay: kameranın kareyi
+// pozlama + teslim süresi (gerçek kare aralığına bağlı: 60 karede 26, 30 karede 40 ms)
 // (tarayıcı çekim anını veriyorsa eklenmez). Ayrıca kamera kareleri arasında her çizimde yenilenir (pozTaze): 30 karelik kamera 60 karede akar.
-const EKRAN_PAY = .022, KAMERA_PAY = .04, ongAna = new Ongoru(), ongIki = [new Ongoru(), new Ongoru()], ongV = new Float32Array(52); let ongPay = KAMERA_PAY, ongOran = 1;
-const ongAn = () => performance.now() / 1000 + EKRAN_PAY + ongPay;
+const ongAna = new Ongoru(), ongIki = [new Ongoru(), new Ongoru()], ongV = new Float32Array(52); let ekranPay = .022, ongPay = .04, ongOran = 1;
+const kameraPay = b => sinirla(.012 + .00084 * (b && b.kam || 33.3), .02, .06), modelPay = b => b && b.kisi === 1 ? .008 * Math.min(1, kareAralik / 33) : 0;      // model tek kişide kendi de biraz yumuşatır
+const ongAn = () => performance.now() / 1000 + ekranPay + ongPay;
 function ongYaz(o, P) { const v = o.al(ongAn(), ongV); pDoldur(v, ongOran, P.gen, P.govde, (v[3] + v[6]) / 2, (v[4] + v[7]) / 2, P); }
 function pozTaze(dt) {      // çizimden hemen önce: oyunun okuduğu noktalar bu karenin anına taşınır (oyun "pozAra" ile ister)
   if (!aktif.pozAra || !kameraKontrol() || !P.var || performance.now() - sonGorulme > 250) return;
@@ -3021,7 +3052,7 @@ function pDoldur(v, oran, gen, govdeBoy, omuzX, omuzY, P = PANA) {
   alt(P.dizSol, 0); alt(P.dizSag, 1); alt(P.ayakSol, 2); alt(P.ayakSag, 3);
 }
 function pozIsle(v, tSn, cekim = false) {      // tSn: karenin çekildiği an (sn); cekim: bu an kameranın kendi bildirdiği an
-  const simdi = performance.now(), dtPoz = Math.min(0.2, Math.max(0, tSn - sonPozT)); sonPozT = tSn; ongPay = (cekim ? 0 : KAMERA_PAY) + (kareBilgi && kareBilgi.kisi === 1 ? .008 : 0);      // model tek kişide kendi de ~8 ms yumuşatır
+  const simdi = performance.now(), dtPoz = Math.min(0.2, Math.max(0, tSn - sonPozT)); sonPozT = tSn; ongPay = (cekim ? 0 : kameraPay(kareBilgi)) + modelPay(kareBilgi);
   if (!v || v[5] < 0.5 || v[8] < 0.5) {
     girdi.elHavada = false; elHavaT = 0; ayna.var = false; P.var = false;      // kişi yok: oyunların poz(P) girişi boşalır
     if (durum === "olcum") olcumSifirla("Seni göremiyorum, kadraja gir");
@@ -3358,7 +3389,7 @@ function satirKaydir(d) {      // bir üst / alt satır, aynı sütun; uçta di�
 }
 function secimBaslat() { const o = OYUNLAR[secIdx]; cal("tikla", 0.8, 0.9); oyunAc(o); }
 function oyunAc(o) { if (!acikMi(o)) { kilitGoster(o); return; } lsYaz("ig_ilk", "1"); ilkIpucuYaz(); oyunaGir(o); }
-async function oyunaGir(o) { if (dokunmatik) tamEkranAc(); girisAc(o); await ikiKare(); modGec(o); baslaTiklandi(); }      // tam ekran dokunma anında istenir
+async function oyunaGir(o) { if (dokunmatik) tamEkranAc(); girisAc(o); await ikiKare(); kademeSec(); modGec(o); baslaTiklandi(); }      // tam ekran dokunma anında istenir
 function ilkIpucuYaz() {      // yeni oyuncu ne yapacağını bilsin: ilk (ücretsiz) kartta el işareti, ilk oyun açılınca bir daha çıkmaz
   document.querySelectorAll(".ilkIpucu").forEach(e => e.remove());
   if (lsAl("ig_ilk") || oyuncuModu !== 1) return;
@@ -3703,7 +3734,7 @@ async function girisYukle() {      // modGec'ten sonra
     await isit(); await en(O.varlikHazir()); yaz(.93);      // dokular
     await isit(); yaz(1);
   } finally { birak(); }
-  kamPoz.copy(hPoz); kamBak.copy(hBak);      // kamera yerinde başlar
+  kamIz.kur(hPoz, hBak);      // kamera yerinde başlar
   if (!e) return; await new Promise(r => setTimeout(r, 160)); e.classList.add("bitti"); if (giris === e) giris = null; setTimeout(() => e.remove(), 380);
 }
 // Oyunun nesneleri ve dokuları ekran kartından silinir; oyun yeniden açılınca girisYukle geri getirir
@@ -3774,6 +3805,7 @@ function malzemeKalite(kok) {
     const ml = n.material; if (!ml) return;
     for (const m of Array.isArray(ml) ? ml : [ml]) {
       if (m.envMapIntensity !== undefined && m.userData.ortam === undefined) { m.userData.ortam = 1; m.envMapIntensity = Math.max(m.envMapIntensity, 1); }      // ortam ışığı artık gerçek ölçekte: eski kısılmış değerler düzelir
+      if (m.transparent && m.side === THREE.DoubleSide) m.forceSinglePass = true;      // iki geçişli saydam çizim malzemeyi her karede "değişti" işaretler, program yeniden seçilir
       if (!m.isMeshPhysicalMaterial) continue;
       const a = m.userData.ekAsil ||= {}, s = m.userData.ekSon ||= {};
       for (const k of EK_KATMAN) {
@@ -3792,8 +3824,28 @@ if (!["auto","0","1","2"].includes(tercih)) tercih = "auto";
 const mobilDenge = (navigator.deviceMemory || 8) <= 3 || (navigator.hardwareConcurrency || 8) <= 4;
 const ilkKalite = () => tercih !== "auto" ? Number(tercih) :
   dokunmatik && mobilDenge ? 2 : (devicePixelRatio >= 2.5 || mobilDenge || dokunmatik) ? 1 : 0;
-const kareButcesi = kareButcesiKur({ enIyi: dokunmatik || mobilDenge ? 1 : 0, enDusuk: KALITE.length - 1 });
+const KAL_EN = dokunmatik || mobilDenge ? 1 : 0, kareButcesi = kareButcesiKur({ enIyi: KAL_EN, enDusuk: KALITE.length - 1 });
+// AKICILIK: önce iç çözünürlük (olcekButcesi) ayarlanır; o yetmezse grafik kademesi değişir. Kademe değişimi gölgelendiricileri yeniden derlettiği için oyun
+// ortasında yalnız çok yavaş cihazda (saniyede 31 kareden az) yapılır, ötekilerde bir sonraki oyun açılırken. Bulunan ayar cihazda saklanır (ig_akis).
+const olcekButcesi = olcekButcesiKur({ basla: 0 }), akis = { darda: 0, rahat: 0, tavan: KAL_EN };
+try { const k = JSON.parse(localStorage.getItem("ig_akis") || "null"); if (k && k.s === SURUM) { akis.tavan = Math.max(KAL_EN, k.t | 0); olcekButcesi.koy(k.o | 0); akis.kalite = k.k | 0; } } catch {}
+const akisSakla = () => { try { localStorage.setItem("ig_akis", JSON.stringify({ s: SURUM, k: kalite, o: olcekButcesi.sira, t: akis.tavan })); } catch {} };
+function akicilikOlc(aralik) {
+  const olculur = kaliteSabit === null && durum === "oyun" && geriSayT <= 0 && !duraklat && !durdu();
+  if (olculur && aralik < .1) ekranPay += (sinirla(aralik * 1.3, .014, .045) - ekranPay) * .05;
+  hat.olcek = olcekButcesi.olc(aralik, Math.max(ekranDuzeni.ara, 16.6) / 1000, olculur);
+  if (!olculur) return; if (olcekButcesi.darda) akis.darda += aralik; else if (olcekButcesi.rahat) akis.rahat += aralik;
+  const y = kareButcesi.olc(aralik, kalite, tercih === "auto" && olcekButcesi.darda);
+  if (y > kalite) { kalite = akis.tavan = y; akis.darda = 0; olcekButcesi.koy(olcekButcesi.sira - 2); kaliteUygula(); akisSakla(); }
+}
+function kademeSec() {      // oyun açılırken: son oyunda yetişemediyse bir kademe düş, uzun süre rahat aktıysa bir kademe çık
+  if (kaliteSabit !== null) return; const o = kalite;
+  if (tercih === "auto") { if (akis.darda > 6 && kalite < KALITE.length - 1) akis.tavan = ++kalite; else if (akis.rahat > 90 && !akis.darda && kalite > akis.tavan) kalite--; }
+  akis.darda = akis.rahat = 0; if (o !== kalite) { olcekButcesi.koy(olcekButcesi.sira - 2); kaliteUygula(); } akisSakla();
+}
 let kalite = kaliteSabit === null ? ilkKalite() : sinirla(parseInt(kaliteSabit) || 0, 0, 3);
+if (kaliteSabit === null && tercih === "auto" && akis.kalite >= KAL_EN) kalite = Math.min(akis.kalite, KALITE.length - 1);
+olcekButcesi.tabanla(tercih === "auto" ? 9 : 3);
 function grafikYaz() {
   $("grafikBaslik").textContent = dil === "tr" ? "Grafik kalitesi" : "Graphics";
   for (const b of $("grafikSec").children) {
@@ -3807,7 +3859,7 @@ $("grafikSec").addEventListener("click", e => {
   if (!e.target.dataset.q || kaliteSabit !== null) return;
   tercih = e.target.dataset.q;
   try { localStorage.setItem("ig_grafik", tercih); } catch {}
-  kalite = ilkKalite(); kareButcesi.sifirla(1);
+  kalite = ilkKalite(); kareButcesi.sifirla(1); akis.tavan = KAL_EN; akis.darda = akis.rahat = 0; olcekButcesi.koy(0); olcekButcesi.tabanla(tercih === "auto" ? 9 : 3);      // elle seçilen kademede çözünürlük en çok %77'ye iner
   kaliteUygula(); grafikYaz();
 });
 let dar = false;
@@ -3835,11 +3887,11 @@ function fpsSagDurus() {
 const fpsSag = {};
 const bolV = new THREE.Vector3(), bolD = new THREE.Vector3(), bolF = new THREE.Vector3(), bolP = new THREE.Vector3(), bolB = new THREE.Vector3();
 const yumusak = x => x * x * (3 - 2 * x);
-function ikiKamGuncelle(ist, dt, kk, w, h) {
+function ikiKamGuncelle(ist, dt, w, h) {
   const a = ist.ayar, yeni = !ikiAcik; ikiAcik = true;
   ist.o.forEach((o, i) => {      // her oyuncunun kendi kamerası (oyunun verdiği ya da arkasından takip)
     const b = bolKam[i], hp = a.kameralar?.[i].poz || bolP.set(o.x * 0.6, a.y, o.z + a.geri), hb = a.kameralar?.[i].bak || bolB.set(o.x * 0.6, 1, o.z - a.ileri);
-    if (yeni) { b.poz.copy(hp); b.bak.copy(hb); } else { b.poz.lerp(hp, kk); b.bak.lerp(hb, kk); }
+    if (yeni) b.iz.kur(hp, hb); else b.iz.izle(hp, hb, dt, kamHizD);
   });
   // Ortak kamera: iki kameranın ortası, ikisini de sığdıracak kadar geri çekilmiş
   const P0 = bolKam[0].poz, P1 = bolKam[1].poz;
@@ -3862,11 +3914,11 @@ function ikiKamGuncelle(ist, dt, kk, w, h) {
   else if (bolHedef && bolYakinS >= BOL_SURE) bolHedef = false;
   bolT = sinirla(bolT + (bolHedef ? dt / 2.4 : -dt / 1.8), 0, 1);
 }
-function ekranCiz(dt, kk) {
+function ekranCiz(dt) {
   const ist = ikiTakipIstek; ikiTakipIstek = null;
   cizer.getSize(ciz2); const w = ciz2.x, h = ciz2.y;
   if (!ist) { ikiAcik = false; bolT = 0; bolucuYaz(0); kameraCiz(kamera); return; }
-  ikiKamGuncelle(ist, dt, kk, w, h);
+  ikiKamGuncelle(ist, dt, w, h);
   const sars = () => sarsinti > 0 ? (Math.random() - 0.5) * sarsinti * 0.7 : 0;
   if (bolT <= 0) {      // tek ortak görüntü
     const c = ortak.kam; c.position.copy(ortak.poz); c.position.x += sars(); c.position.y += sars(); c.lookAt(ortak.bak);
@@ -3919,12 +3971,12 @@ kaliteUygula();
 // =====================================================================================================
 //  ANA DÖNGÜ
 // =====================================================================================================
-const kamPoz = new THREE.Vector3(0, 1.5, 5), kamBak = new THREE.Vector3(0, 1, 0), hPoz = new THREE.Vector3(), hBak = new THREE.Vector3();
+const kamPoz = new THREE.Vector3(0, 1.5, 5), kamBak = new THREE.Vector3(0, 1, 0), hPoz = new THREE.Vector3(), hBak = new THREE.Vector3(), kamIz = new KamIz(kamPoz, kamBak);
 // 2 kişilik oyunlarda oyuncular uzaklaşınca ekran ikiye bölünür: her yarı ekranda o tarafta kalan oyuncuyu izler.
 // Oyun her karede O.ikiTakip(a, b, ayar) çağırır (a, b: { x, z }; ayar: { y, geri, ileri, kameralar, bol }; bol: true = kamera araçla döner, ekran hep bölük); çağırmazsa ekran tektir. Bölünme ekranCiz'de (yakın: tek ortak kamera).
 // gerek: ikisini kadraja sığdırmak için kameranın ne kadar geri çekilmesi gerektiği (1 = hiç). BOL_UZAK üstü uzak, BOL_YAKIN altı yakın sayılır.
 const BOL_UZAK = 1.8, BOL_YAKIN = 1.45, BOL_KMAX = 2.4, BOL_SURE = 5;
-const bolKam = [0, 1].map(() => ({ kam: new THREE.PerspectiveCamera(58, 1, 0.1, 900), poz: new THREE.Vector3(), bak: new THREE.Vector3() }));
+const bolKam = [0, 1].map(() => { const poz = new THREE.Vector3(), bak = new THREE.Vector3(); return { kam: new THREE.PerspectiveCamera(58, 1, 0.1, 900), poz, bak, iz: new KamIz(poz, bak) }; });
 const ortak = { kam: new THREE.PerspectiveCamera(58, 1, 0.1, 900), poz: new THREE.Vector3(), bak: new THREE.Vector3() };
 let ikiTakipIstek = null, ikiAcik = false, bolT = 0, bolHedef = false, bolSol = 0, bolUzakS = 0, bolYakinS = 0;
 const ikiTakip = (a, b, ayar) => { ikiTakipIstek = { o: [a, b], ayar }; };
@@ -3952,7 +4004,7 @@ function oyunGuncelle(dt) {
   // Şerit
   serit = girdi.serit;
   const oncekiX = ox;
-  ox += (SERIT_X[serit] - ox) * (1 - Math.exp(-dt * 14));
+  ox += (SERIT_X[serit] - ox) * (1 - Math.exp(-dt * 17));
   vxY += ((ox - oncekiX) / dt - vxY) * Math.min(1, dt * 12);
 
   // Zıplama (yardımlı: yakındaki alçak engel geçilmiş sayılır, zıplama onu aşacak kadar uzar)
@@ -4291,6 +4343,8 @@ const V = varlikKur({ THREE, cizer }); varlikKalite = V.kalite; V.kalite(kalite)
 const O = { V, atmosfer, hat, cizer, kosuBakisYaz, fpsElYap: (...a) => fpsKollar.elYap(...a), PZ: OG_PZ, govde: (ist, ayar) => govdeOr(THREE, ist, ayar), grafikDuzeyi, kaliteDokuKaydet: dokuButcesi.kaydet, triplanarPbrUygula, pbrSeti: (tur, tx, ty) => pbrSeti(THREE, tur, tx, ty), boya, aracRengi, get dar() { return dar; }, KALCA_Y,
   KOSU: { HIZ_BAS, HIZ_MAX, ZORLUK_SURE, ARALIK_BAS, ARALIK_SON, DOGMA_Z, ZIPLA_TEPE, ZIPLA_SURE, ZIPLA_YARDIM_SN, EGIL_YARDIM_SN, TOLERANS_KAMERA, TOLERANS_TUS, ZIPLA_ESIK, EGIL_ESIK, SERIT_ESIK, ELMAS_PUAN, DINO_BAS, DINO_ISIR },      // 1 ve 2 kişilik Dinozordan Kaç aynı kuralları kullanır
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
+  // Uyarlanır izleme payı: fark (hedefe uzaklık) esik'in altındayken kamera titremesi sayılır ve ağır, üstündeyken gerçek harekettir ve anında izlenir. x += fark * O.uyumlu(fark, .05, dt)
+  uyumlu: (fark, esik, dt, yavas = 4, hizli = 36) => { const u = Math.min(1, Math.abs(fark) / esik); return 1 - Math.exp(-dt * (yavas + (hizli - yavas) * u * u)); },
   rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
@@ -4306,7 +4360,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O); O.yamac = yamacKur(O); O.yaratik = yaratikKur(O); O.korku = korkuMekanKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; O.golgeKare = () => atmosfer.golge.kare; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O); O.yamac = yamacKur(O); O.yaratik = yaratikKur(O); O.korku = korkuMekanKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...korkuOyun(O), ...havaOperasyonlari(O)];
@@ -4322,7 +4376,7 @@ for (const o of OYUNLAR) if (o.ikiKisi) { const e = o.esi && OYUNLAR.find(x => x
 
 for (const o of OYUNLAR) o.amac = AMAC[o.id] || o.ipucu;
 
-let kamHizD = 4;
+let kamHizD = 0;      // 0: kamera oyuncuyu gecikmesiz izler (kam-izle.js) • > 0: arkadan takip kamerası, saniyede bu kadar hızla yaklaşır
 function durdu() { return ogAcik() || $("ayarCubuk").style.display === "flex" || cikisAcik(); }
 const cikisAcik = () => $("cikisPanel").style.display === "flex";
 function duraklatYaz() { $("duraklatYazi").style.display = durum !== "menu" && ($("ayarCubuk").style.display === "flex") ? "flex" : "none"; }
@@ -4361,7 +4415,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   if(yeniGorev(o.id)) document.body.dataset.gorev=o.id; else delete document.body.dataset.gorev;
   O.par.sifirla(); oyunSesleri(o); if (dino) dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
-  hasYaz(); kamHizD = 4; sureBar(null); araSayim(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
+  hasYaz(); kamHizD = 0; kamIz.yeni = true; sureBar(null); araSayim(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
   atmosfer.sec(o.id);
   zemin.visible = true; { const d = tabanDoku(o); zeminHarita(d, d && TABAN_PURUZ[O.cevre.kaplama.tabanTur(o)]); }      // oyun kendi zeminini ac()'ta yine verebilir
   O.cevre.salonGoster(o.id);
@@ -4718,10 +4772,9 @@ function kafalariYaz() {
 }
 function kafaTiklandi() {}
 
-// Kare sınırı: 90/120/144 Hz ekranlarda da en çok 60 kare çizilir (ekran kartı iki katı iş yapıp ısınmaz, pil gitmez; hareket algılama zaten 30 kare).
-// Damgalar ekran tazelemesine bağlı olduğundan aralık birikerek tutulur: 144 Hz'de de ortalama 60 kare çıkar. 60 Hz ekranda hiç kare atlanmaz.
-const KARE_ARA = 1000 / 60, KARE_PAY = 2;
-let sonZamanDamga = 0, sonKare = 0, sonDamga = 0;
+// Kare düzeni (grafik-kalite.js ekranDuzeniKur): 120 / 144 Hz ekranda iki tazelemede bir çizilir (ekran kartı iki katı iş yapıp ısınmaz), 60 / 90 Hz'de her tazelemede.
+const ekranDuzeni = ekranDuzeniKur();
+let sonZamanDamga = 0, sonDamga = 0;
 function dongu(damga) {
   requestAnimationFrame(dongu);
   if (kameraVar) akisDenet(damga - sonDamga); sonDamga = damga;
@@ -4730,14 +4783,12 @@ function dongu(damga) {
     const m = muzikIstenen();
     if (m !== muzikSon) { if (MENU_LISTE.includes(muzikSon) && !menuMuzigi()) menuSiradaki(); muzikSon = m; muzikGuncelle(); }      // oyuna girişte ana sayfa listesi bir ilerler
   }
-  const gecen = damga - sonKare;
-  if (gecen < KARE_ARA - KARE_PAY) return;
-  sonKare = gecen > KARE_ARA * 3 ? damga : damga - gecen % KARE_ARA;
+  if (!ekranDuzeni.ciz(damga, durum === "menu")) return;
   const gercekAralik = sonZamanDamga ? (damga - sonZamanDamga) / 1000 : 0;
   const dt = Math.min(gercekAralik || 0.016, 0.05);
   sonZamanDamga = damga;
-  if (secimAcik() && !document.hidden) { kareButcesi.sifirla(); secimCiz(dt); return; }      // karakter seçim ekranı: sadece oda sahnesi çizilir
-  if (engel || document.hidden || durum === "menu" || giris) { kareButcesi.sifirla(); return; }      // ana ekranda ana sahne çizilmez (pil)
+  if (secimAcik() && !document.hidden) { olcekButcesi.sifirla(1); secimCiz(dt); return; }      // karakter seçim ekranı: sadece oda sahnesi çizilir
+  if (engel || document.hidden || durum === "menu" || giris) { olcekButcesi.sifirla(1); return; }      // ana ekranda ana sahne çizilmez (pil)
   zaman += dt;
 
   let adim = 0;
@@ -4766,17 +4817,14 @@ function dongu(damga) {
   parGuncelle(dt, adim);
 
   // Kamera
-  const kk = 1 - Math.exp(-dt * kamHizD);
-  kamPoz.lerp(hPoz, kk); kamBak.lerp(hBak, kk);
+  kamIz.izle(hPoz, hBak, dt, kamHizD);
   kamera.position.copy(kamPoz);
   if (sarsinti > 0) { sarsinti -= dt; kamera.position.x += (Math.random() - 0.5) * sarsinti * 0.7; kamera.position.y += (Math.random() - 0.5) * sarsinti * 0.7; }
   kamera.lookAt(kamBak);
-  if (Math.abs(kamera.fov - hFov) > 0.05) { kamera.fov = yaklas(kamera.fov, hFov, kk); kamera.updateProjectionMatrix(); }
-  ekranCiz(dt, kk);
+  if (Math.abs(kamera.fov - hFov) > 0.05) { kamera.fov = yaklas(kamera.fov, hFov, 1 - Math.exp(-dt * 10)); kamera.updateProjectionMatrix(); }
+  ekranCiz(dt);
 
-  const oyunOlculur = kaliteSabit === null && tercih === "auto" && durum === "oyun" && geriSayT <= 0 && !duraklat && !durdu();
-  const sonrakiKalite = kareButcesi.olc(gercekAralik, kalite, oyunOlculur);
-  if (sonrakiKalite !== kalite) { kalite = sonrakiKalite; kaliteUygula(); }
+  akicilikOlc(gercekAralik);
 }
 
 // Geliştirici: adres ?ikonCek ile açılırsa oyun kartı resimleri oyunun kendi sahnesinden çekilir (normal açılışı etkilemez)
@@ -4819,7 +4867,7 @@ if (window.ikonCek) window.ikonCek.magaza = () => {      // mağaza ekran görü
   return OYUNLAR.map(o => ({ id: o.id, iki: !!o.ikiKisi }));
 };
 if (window.ikonCek) window.ikonCek.kalite = k => { kalite = k; kaliteUygula(); };      // çekimde: oynarken en düşük (yavaş tarayıcıda oyun zamanı ilerlesin), çekerken en yüksek
-window.oyunBilgi = () => ({ oyun: aktif && aktif.id, durum, kalite, pozDurum, pozMod, akisAcik, delege: isci && isci.delege, algSure: kareBilgi && kareBilgi.sure, kareAralik, gecikme, hiz, mesafe, elmasSayi, cizim: cizer.info.render.calls, ucgen: cizer.info.render.triangles });
+window.oyunBilgi = () => ({ oyun: aktif && aktif.id, durum, kalite, pozDurum, pozMod, akisAcik, delege: isci && isci.delege, algSure: kareBilgi && kareBilgi.sure, kareAralik, gecikme, kam: kareBilgi && kareBilgi.kam, isik: kareBilgi && kareBilgi.isik, kamHizi, olcek: hat.olcek, ekranT: ekranDuzeni.T, hiz, mesafe, elmasSayi, cizim: cizer.info.render.calls, ucgen: cizer.info.render.triangles });
 // İkon ve mağaza görseli üretimi için (oyunda kullanılmaz): iki oyuncak yan yana, bize el sallar
 window.ikonCiz = (w, h, kamZ, kamY, bakY) => {
   modGec(KOSU); durum = "menu"; hub.style.display = "none"; panel.style.display = "none";

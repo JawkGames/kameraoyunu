@@ -1,6 +1,7 @@
 // Hareket algılama iş parçacığı (modül worker).
 // Vücut noktalarını bulur, sadece gereken 13 noktayı geri yollar; algılama oyunun çizimini hiç bekletmez.
 // Kare iki yoldan gelir:  "akis" (doğrudan yol): kamera akışı bu iş parçacığına bağlanır, kare oyunun çizim sırasını hiç beklemez.
+//                         (Chrome: sayfa akışı kurup yollar; Safari 18+: "akisIz" ile kamera izi yollanır, akış burada kurulur.)
 //                         "kare" (eski yol): akış bağlanamayan cihazda ana sayfa kareyi kopyalayıp yollar.
 let alg = null, elAlg = null, elKuruluyor = false, kurulum = null, kisiSay = 3;      // elAlg: el modeli (21 nokta), sadece isteyen oyunda kurulur
 // burun, omuzlar, dirsekler, bilekler, kalçalar | dizler, ayak bilekleri
@@ -35,7 +36,7 @@ function elPaketle(sonuc) {
 
 // Zaman: iki iş parçacığının saati farklı başlar, bu yüzden bütün zamanlar "timeOrigin + now" (ms) olarak gider.
 const simdi = () => performance.timeOrigin + performance.now();
-let durum = { dur: true, el: false, kisi: 3 }, sonZaman = 0, elSira = 0, okur = null, olcum = false;      // olcum: hız denemesi, noktalar yollanmaz
+let durum = { dur: true, el: false, kisi: 3, ara: 0 }, sonZaman = 0, elSira = 0, okur = null, okurIz = null, olcum = false;      // olcum: hız denemesi, noktalar yollanmaz
 
 async function algila(kare, zaman, ek) {
   let veri = null, hata = null, el = null;
@@ -50,18 +51,31 @@ async function algila(kare, zaman, ek) {
 }
 
 // Doğrudan yol: her turda EN YENİ kare alınır (akış yalnız son kareyi tutar), bekleyen eski kare birikmez.
-async function akisOku(akis) {
-  const r = okur = akis.getReader(); let fark = Infinity;
+// ara (ms): iki algılama arası en az süre; 60 karelik kamerada güçlü cihaz her kareyi, ötekiler en taze ikinci kareyi işler (ekran kartı oyuna kalır).
+// kam: kameranın gerçek kare aralığı (ms), isik: ortalama parlaklık (0..255); ikisi de gecikme payını ve kamera hızını ayarlamak için sayfaya gider.
+let isikTuval = null, isikT = -1e9, isik = -1;
+function isikOlc(k) {
+  const t = performance.now(); if (t - isikT < 1500) return; isikT = t;
+  try {
+    const c = (isikTuval ||= new OffscreenCanvas(16, 12)).getContext("2d", { willReadFrequently: true }); c.drawImage(k, 0, 0, 16, 12);
+    const d = c.getImageData(0, 0, 16, 12).data; let top = 0; for (let i = 0; i < d.length; i += 4) top += d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11; isik = top / (d.length / 4);
+  } catch (h) { isikT = Infinity; }
+}
+async function akisOku(akis, iz = null) {
+  const r = okur = akis.getReader(); okurIz = iz; let fark = Infinity, sonTs = 0, kam = 0, sonBas = -1e9;
   try {
     for (;;) {
       const { value: k, done } = await r.read();
       if (done || okur !== r) { if (k) k.close(); break; }
       const varis = simdi(), ts = k.timestamp / 1000;
-      if (durum.dur || !alg) { k.close(); continue; }
+      if (sonTs && ts > sonTs) { const a = ts - sonTs; kam = !kam || a < kam ? Math.max(a, 5) : kam + Math.min(a - kam, kam) * .04; } sonTs = ts;      // atlanan kareler aralığı büyütmesin: alttan izlenir
+      if (durum.dur || !alg || varis - sonBas < durum.ara - 5) { k.close(); continue; }
+      sonBas = varis;
       // Çekim anı: tarayıcı veriyorsa o; yoksa karenin kendi saatinden (varış titremesi ayıklanır, saat kayması yavaşça izlenir)
       let cekim = 0; try { const c = k.metadata && k.metadata().captureTime; if (c) { const a = performance.timeOrigin + c; if (varis - a >= 0 && varis - a < 250) cekim = a; } } catch (h) {}
       fark = Math.min(fark + .05, varis - ts); if (Math.abs(varis - ts - fark) > 400) fark = varis - ts;
-      await algila(k, cekim || ts + fark, { varis, cekim: !!cekim, en: k.displayWidth, boy: k.displayHeight, don: k.rotation || 0, akis: true });
+      isikOlc(k);
+      await algila(k, cekim || ts + fark, { kam, isik, varis, cekim: !!cekim, en: k.displayWidth, boy: k.displayHeight, don: k.rotation || 0, akis: true });
     }
   } catch (h) { self.postMessage({ tip: "akisBitti", mesaj: String((h && h.message) || h) }); }
 }
@@ -99,6 +113,9 @@ self.onmessage = async (e) => {
   } else if (m.tip === "durum") Object.assign(durum, m.durum);
   else if (m.tip === "olcum") olcum = m.ac;
   else if (m.tip === "akis") akisOku(m.akis);
-  else if (m.tip === "akisBirak") { const r = okur; okur = null; if (r) r.cancel().catch(() => {}); }
+  else if (m.tip === "akisIz") {
+    try { akisOku(new self.MediaStreamTrackProcessor({ track: m.iz, maxBufferSize: 1 }).readable, m.iz); }
+    catch (h) { try { m.iz.stop(); } catch (y) {} self.postMessage({ tip: "akisBitti", mesaj: String((h && h.message) || h) }); }
+  } else if (m.tip === "akisBirak") { const r = okur, z = okurIz; okur = okurIz = null; if (r) r.cancel().catch(() => {}); if (z) z.stop(); }
   else if (m.tip === "kare") await algila(m.bmp, m.zaman, { varis: m.varis, cekim: m.cekim });
 };

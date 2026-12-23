@@ -145,7 +145,7 @@ export default function tankKur(O, Y) {
       tozT -= dt; if (tozT <= 0) { const h = Math.abs(S.hiz), y = S.hiz >= 0 ? -1 : 1; tozT = h > .8 ? .05 : .16; if (h > .8) for (const s of [-1, 1]) { const x = S.x + fx * y * 2.6 + fz * s * 1.16, z = S.z + fz * y * 2.6 - fx * s * 1.16; O.par.ekle(x, alan.yuk(x, z) + .15, z, { tur: 1, renk: 0x8f8a82, yog: .10 + h * .03, boy: .34 + h * .05, buyu: 3.4, sure: 1.2 + Math.random() * .7, vx: fx * y * 1.2 + (Math.random() - .5), vy: .5 + Math.random() * .5, vz: fz * y * 1.2 + (Math.random() - .5), yer: .05, sur: 1.6, sek: 0 }); if (Math.random() < .5) O.par.enkaz(x, alan.yuk(x, z) + .1, z, 1, 1.6, [0x5a5046, 0x6c6052], .035); } if (Math.random() < .7) O.par.ekle(S.x - fx * 3.3, S.y + .95, S.z - fz * 3.3, { tur: 1, renk: 0x3a3632, yog: .22 + h * .03, boy: .22, buyu: 3.4, sure: .9, vx: -fx * 1.4, vy: .9, vz: -fz * 1.4, yer: -.3, sur: 1.4, sek: 0 }); }
       FX.guncelle(dt); alan.guncelle(dt);
       // kamera tankın arkasından, tank döndükçe birlikte döner
-      O.hPoz.set(S.x - fx * 9.6, S.y * .6 + 4.7, S.z - fz * 9.6); O.hBak.set(S.x + fx * 9, S.y * .6 + 1.5, S.z + fz * 9);
+      O.hPoz.set(S.x - fx * 10.8, S.y * .6 + 4.7, S.z - fz * 10.8); O.hBak.set(S.x + fx * 9, S.y * .6 + 1.5, S.z + fz * 9);
     }
     // Mermi: pirinç renkli değil, izli çelik çekirdek; arkasında sıcak parıltı
     function mermiYap() { const g = new THREE.Group(), c = new THREE.Mesh(new THREE.CylinderGeometry(.035, .05, .42, 12).rotateX(PI / 2), O.Y.koyu), p = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), O.Y.isikM(0xff9a40, 9)); p.scale.z = 3.4; p.position.z = -.34; g.add(c, p); g.visible = false; grup.add(g); return g; }
@@ -160,12 +160,12 @@ export default function tankKur(O, Y) {
         { tr: "Tekme at", a: { yan: true, kol: 0.3 }, b: { yan: true, kol: -0.4, bacak: 1.4, egim: -0.15 }, efekt: "🦵💥", sonuc: "Tank topu atar" },
         { tr: "Robotları ez, ağır robota top at", a: Pz("onde"), b: Pz("onde"), efekt: "🪖🤖🚜💣", sonuc: "Tanka yapışan düşman can götürür" }
       ],
-      kur() { grup = grupYap(); alan = O.savas.alan(grup, { R: ARENA }); izKur(); FX.kur(grup); tk = O.savas.tankYap(); grup.add(tk.g); RB = O.savas.robotlar(grup, ADET); for (let i = 0; i < 4; i++) mermiler.push({ m: mermiYap(), aktif: false }); },
+      kur() { grup = grupYap(); alan = O.savas.alan(grup, { R: ARENA }); izKur(); FX.kur(grup); tk = O.savas.tankYap(); grup.add(O.V.onCiz(tk.g)); RB = O.savas.robotlar(grup, ADET); for (let i = 0; i < 4; i++) mermiler.push({ m: mermiYap(), aktif: false }); },
       ac() {
         grup.visible = true; FX.sifirla(); izSira = 0; izler.count = 0; izKalan.fill(0); O.zeminGoster(false); O.susGoster(false); O.karakter().kok.visible = false;
         dusmanlar.forEach(kapatD); mermiler.forEach(m => { m.aktif = false; m.m.visible = false; });
         Object.assign(S, { x: 0, z: -6, yon: 0, hiz: 0, donus: 0, geri: 0, dal: 0, oncHiz: 0, y: alan.yuk(0, -6), rx: 0, rz: 0 }); Object.assign(G, { dir: 0, tekOnc: null, tekV: 0, tekHazir: true });
-        can = Z().kolay ? 8 : 6; skor = 0; ezilen = 0; sure = 0; sayac = 2; ilk = 0; bitti = false; yukleT = 0; hasarT = 0; skorYaz(); O.fov(62); sahne_(.001);
+        can = Z().kolay ? 8 : 6; skor = 0; ezilen = 0; sure = 0; sayac = 2; ilk = 0; bitti = false; yukleT = 0; hasarT = 0; skorYaz(); O.kamHiz(12); O.fov(62); sahne_(.001);
       },
       kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("tankPalet", 0); },
       bekle(dt) { sahne_(dt); },
@@ -175,7 +175,7 @@ export default function tankKur(O, Y) {
         if (O.kameraKontrol() && !bitti) O.ayakUyari(!!(G.agD && G.agD.yok));
         if (!O.kameraKontrol()) { dir = (O.tus.ArrowRight ? 1 : 0) - (O.tus.ArrowLeft ? 1 : 0); gaz = O.tus.ArrowDown ? .2 : .55; if (O.isaretci.basili) dir = sinirla((O.isaretci.x - .5) * 3, -1, 1); }
         if (bitti) { dir = 0; gaz = 0; }
-        const x0 = S.x, z0 = S.z, yon0 = S.yon; S.donus += (dir * 1.5 - S.donus) * us(dt, 13); S.yon -= S.donus * dt;      // direksiyon sağa → tank sağa döner
+        const x0 = S.x, z0 = S.z, yon0 = S.yon; S.donus += (dir * 1.5 - S.donus) * us(dt, 24); S.yon -= S.donus * dt;      // direksiyon sağa → tank sağa döner
         S.hiz += (gaz * 7.5 - S.hiz) * us(dt, 3); const [fx, fz] = ileri(); S.x += fx * S.hiz * dt; S.z += fz * S.hiz * dt;
         const r = Math.hypot(S.x, S.z), sinir = ARENA - TANK_BOY - 1.5; if (r > sinir) { S.x *= sinir / r; S.z *= sinir / r; S.hiz *= .5; }
         izBirak(x0, z0, yon0); O.sesDongu("arabaMotor", .2, .55 + Math.abs(S.hiz) * .06); O.sesDongu("tankPalet", Math.abs(S.hiz) > .35 ? .22 : 0, .8 + Math.abs(S.hiz) * .05);

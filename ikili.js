@@ -32,7 +32,7 @@ export default function yarisIkili(O, c) {
     kur() {
       grup = new THREE.Group(); grup.visible = false; sahne.add(grup);
       c.kur(grup);
-      araclar = [0, 1].map(i => { const g = new THREE.Group(); c.aracYap(g, i); grup.add(g); return g; });
+      araclar = [0, 1].map(i => { const g = new THREE.Group(); c.aracYap(g, i); grup.add(O.V.onCiz(g)); return g; });
       pl[1].D = O.yeniDurus();
       bitisG = O.yol.bitisKapi(c.yari); grup.add(bitisG);
     },
@@ -60,9 +60,9 @@ export default function yarisIkili(O, c) {
       const eski = dRef;
       pl.forEach(s => {
         if (s.yavasT > 0) s.yavasT -= dt; if (s.dok > 0) s.dok -= dt; if (s.hizlanT > 0) s.hizlanT -= dt;
-        s.yon += (s.hedef - s.yon) * us(dt, 14);
+        s.yon += (s.hedef - s.yon) * us(dt, 28);
         s.x = sinirla(s.x + s.yon * c.yanHiz * dt, -c.yari + 0.9, c.yari - 0.9);
-        if (c.comelHiz) s.comel += (s.hedefComel - s.comel) * us(dt, 15);
+        if (c.comelHiz) s.comel += (s.hedefComel - s.comel) * us(dt, 24);
         s.v = taban * (s.yavasT > 0 ? 0.45 : 1) * (s.hizlanT > 0 ? 1.25 : 1) * (1 + (c.comelHiz || 0) * s.comel); s.d += s.v * dt;
         if (c.comelHiz && Math.random() < s.comel * 0.6) O.parAt(s.x + (Math.random() - 0.5) * 0.4, 0.1, s.z + 0.8, 1, 0xffffff, 1.5, 0.07);      // çömelince kar tozu
         if (s.havada) { s.vy -= 22 * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.havada = false; } }
