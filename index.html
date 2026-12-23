@@ -83,6 +83,9 @@
   #grafikSec button { flex: 1; min-width: 0; padding: 9px 2px; font-size: 13px; }
   #grafikSec { gap: 4px; flex-wrap: nowrap; }
   #ayarPanel .secim { margin: 6px 0 0; }
+  #ayKaynak { margin: 8px 0 -6px; padding: 6px 12px; border: 0; background: none; color: inherit; font: inherit; font-size: 11px; opacity: .5; }      /* göze batmayan küçük bağlantı */
+  #bilgiPanel .kaynak { max-height: 52vh; overflow: auto; text-align: left; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
+  #bilgiPanel .kaynak p { font-size: 11px; font-weight: 500; } #bilgiPanel .kaynak a { color: inherit; }
   #dilSecim { flex-wrap: wrap; gap: 6px; }
   #dilSecim .kart { flex: 1 1 28%; padding: 7px 4px; font-size: 13px; border-radius: 12px; }
   #tehlike { position: fixed; inset: 0; pointer-events: none; z-index: 6; opacity: 0; box-shadow: inset 0 0 70px 26px rgba(255,30,40,.9); }      /* kuş: çok yüksek uyarısı */
@@ -419,7 +422,7 @@ body[data-gorev] #bolucu{width:2px;margin-left:-1px;background:#bacdce;box-shado
   <div class="secim"><button class="kart" id="ayMuzik"></button></div>
   <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div>
   <div class="secim"><button class="kart" id="ayPuan"></button></div><p class="kucuk" id="ayMesaj"></p>
-  <button class="ana" id="ayKapat"></button></div></div>
+  <button class="ana" id="ayKapat"></button><div><button id="ayKaynak"></button></div></div></div>
 <div id="hub"><div id="hubUst"><h1>Kamera Oyunu <small id="surumYazi"></small></h1><div id="modSec"><button data-m="1">👤 1 Player</button><button data-m="2">👥 2 Player</button></div>
   <button class="kart" id="zSec"></button><button class="kart" id="sesAc" aria-label="Ses">🔊</button><button class="kart" id="kameraAc" aria-label="Kamera">📷</button><button class="kart" id="ogMenu" aria-label="Menü hareketleri">❓</button><button class="kart" id="ayarAc" aria-label="Ayarlar">⚙️</button>
   <button class="kart kafa" data-k="kiz"></button><button class="kart kafa" data-k="erkek"></button></div><div id="hubBilgi"></div><div id="kartlar"></div><div id="jestIpucu"></div></div>
@@ -519,7 +522,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.42";
+const SURUM = "0.43";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -915,7 +918,9 @@ const EN = {
   "PC testi: W/S ileri geri, A/D yana, fare ile dön (ekrana tıkla, Esc bırakır), E kullan": "PC test: W/S forward and back, A/D sideways, mouse to turn (click the screen, Esc releases), E to use",
   "Kılıç sağ elinde, kalkan sol elinde: elin nereye giderse onlar da gider. Kılıcı askere değdirerek savur. Sol elini göğsüne kaldırınca kalkan saldırıyı engeller.": "The sword is in your right hand and the shield in your left: wherever your hand goes, they go. Swing the sword so it touches a soldier. Raise your left hand to your chest and the shield blocks the attack.",
   "Sağ elini askere doğru savur: kılıç darbesi": "Swing your right hand at a soldier: sword strike",
-  "Sol elini göğsüne kaldır: çelik kalkan": "Raise your left hand to your chest: steel shield"
+  "Sol elini göğsüne kaldır: çelik kalkan": "Raise your left hand to your chest: steel shield",
+  "Kaynaklar": "Credits",
+  "Bu 3D modeller yapımcılarının izniyle kullanıldı ve oyun için değiştirildi.": "These 3D models are used under their creators' license and were modified for the game."
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -4117,6 +4122,12 @@ function guvenlikGoster() {
     "</ul><p class='kucuk'>" + t("Kamera görüntüsü sadece telefonunda işlenir; kaydedilmez ve hiçbir yere gönderilmez.") + "</p>", [{ yazi: "👍 " + t("Anladım"), deger: true }])
     .then(() => lsYaz("ig_guvenlik", "1"));
 }
+async function kaynakGoster() {      // hazır modellerin yapımcıları ve lisansları (CC BY bunu ister)
+  const { MODELLER, MIT } = await import("./kaynaklar.js"), kac = x => x.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";"), bag = (u, y) => "<a href='" + u + "' target='_blank' rel='noopener'>" + kac(y) + "</a>";
+  return bilgiGoster("<h2>" + t("Kaynaklar") + "</h2><div class='kaynak'><p>" + t("Bu 3D modeller yapımcılarının izniyle kullanıldı ve oyun için değiştirildi.") + " " + bag("https://creativecommons.org/licenses/by/4.0/", "CC BY 4.0") + "</p>" +
+    MODELLER.map(([ad, y, id]) => "<div>" + bag("https://sketchfab.com/3d-models/" + id, ad) + " · " + kac(y) + "</div>").join("") +
+    "<p>Poly Haven, ambientCG (CC0) · MediaPipe © Google (" + bag("https://www.apache.org/licenses/LICENSE-2.0", "Apache 2.0") + ")</p><p>Microsoft Rocketbox © Microsoft Corporation · three.js © three.js authors · meshoptimizer © Arseny Kapoulkine (MIT)</p>" + MIT.map(x => "<p>" + kac(x) + "</p>").join("") + "</div>", [{ yazi: t("Kapat"), deger: true }]);
+}
 async function skorPaylas(skor) {
   const metin = t("Interactive Camera Motion Game'de") + " " + t(aktif.ad) + ": " + skor + " " + t("puan yaptım!") + " 🏆";
   const S = window.capacitorShare && window.capacitorShare.Share;
@@ -4285,7 +4296,7 @@ function dilUygula() {
   document.documentElement.dir = SAGDAN_SOLA.has(dil) ? "rtl" : "ltr";
   $("ayDil").textContent = "🌐 " + (dil === "tr" ? "Dil / Language" : "Language / Dil"); $("ayKapat").textContent = t("Tamam");
   sesDugmesiYaz();
-  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️";
+  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayKaynak").textContent = t("Kaynaklar"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️";
   zYaz();
   for (const o of OYUNLAR) if (o.kartAd) {
     o.kartAd.textContent=t(o.ad); o.kart.title=o.kartAd.textContent;
@@ -4373,7 +4384,7 @@ function hubKur() {
   $("ayKapat").addEventListener("click", () => { $("ayarPanel").style.display = "none"; menuGoster(); });
   $("sesAc").addEventListener("click", sesAcKapa); $("sesBtn").addEventListener("click", sesAcKapa); sesDugmesiYaz();
   $("ayMuzik").addEventListener("click", () => { if (sesAcik()) sesModunuDegistir(muzikAcik() ? "effects" : "all"); });
-  $("ayGeri").addEventListener("click", () => geriYukle(false)); $("ayGuvenlik").addEventListener("click", () => { $("ayarPanel").style.display = "none"; guvenlikGoster(); }); $("ayHata").addEventListener("click", sorunBildir);
+  $("ayGeri").addEventListener("click", () => geriYukle(false)); $("ayGuvenlik").addEventListener("click", () => { $("ayarPanel").style.display = "none"; guvenlikGoster(); }); $("ayHata").addEventListener("click", sorunBildir); $("ayKaynak").addEventListener("click", () => { $("ayarPanel").style.display = "none"; kaynakGoster(); });
   $("ayPuan").addEventListener("click", () => { window.location.href = PLAY_URL; });      // oyunun Play sayfası (puan / yorum)
   for (const b of document.querySelectorAll("#zPanel [data-z]")) b.addEventListener("click", () => { zorlukAd = b.dataset.z; try { localStorage.setItem("igZorluk", zorlukAd); } catch (e) {} lsYaz("ig_zSec","1"); $("zPanel").close(); dilUygula(); menuGoster(); ogreticiGoster(t("Menü hareketleri"), MENU_OG, { amac: MENU_AMAC, otoKapat: true }); });      // zorluk seçilince menü hareketleri kendiliğinden gelir, son sayfadan sonra kapanır
   for (const [k, ad] of DILLER) {

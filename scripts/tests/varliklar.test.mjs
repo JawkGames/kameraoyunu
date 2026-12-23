@@ -54,3 +54,8 @@ test("yolu elle yazılan doku / model / gök dosyaları diskte var", () => {
   for (const [f, k] of kodlar) for (const m of k.matchAll(/["'`](?:assets\/)?((?:doku|model|gok|oda)\/[\w-]+\.(?:webp|glb|bin))["'`]/g)) if (!var_("assets/" + m[1])) eksik.push(f + ": " + m[1]);
   assert.deepEqual(eksik, []);
 });
+
+test("Kaynaklar sayfası model kayıtlarıyla güncel (node scripts/varlik/kaynaklar.mjs)", async () => {
+  const { uret } = await import("../varlik/kaynaklar.mjs");
+  assert.equal(fs.readFileSync(path.join(kok, "kaynaklar.js"), "utf8"), uret());
+});
