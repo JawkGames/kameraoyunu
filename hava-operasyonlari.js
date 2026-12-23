@@ -141,14 +141,14 @@ export default function havaOperasyonlari(O) {
       if(s.checkpoint===roofHeights.length-1){s.done=true;s.score+=100;O.cal("kazan",.58);}
     }
     function wing(s,in_,dt){
-      s.vz=damp(s.vz,in_.hold?8.8:in_.dive?22:14.9,2.8,dt);
-      s.vx=damp(s.vx,in_.x*(in_.hold?8.2:10.5),8,dt);
+      s.vz=damp(s.vz,in_.hold?10.5:in_.dive?31:19,5,dt);
+      const fx=in_.x*(in_.hold?11:15)-s.vx;s.vx+=fx*O.uyumlu(fx,1.2,dt,9,34);      // v0.46: gövdeyle aynı anda yana kayar, dik dururken titremez
       s.x=clamp(s.x+s.vx*dt,-18,18);s.z+=s.vz*dt;
-      s.airoff=clamp(s.airoff+dt*(in_.hold?1.42:in_.dive?-3.1:-.14),-5.3,5.4);
+      s.airoff=clamp(s.airoff+dt*(in_.hold?2.3:in_.dive?-4.4:-.14),-5.3,5.4);
       const prevY=s.y;
-      s.y=damp(s.y,59-.156*s.z+s.airoff,3.8,dt);
+      s.y=damp(s.y,59-.156*s.z+s.airoff,9,dt);
       s.vy=damp(s.vy,(s.y-prevY)/Math.max(dt,1/240),5,dt);
-      s.bank=damp(s.bank,in_.x*.37,18,dt);
+      s.bank=damp(s.bank,in_.x*.37,30,dt);
       s.fren=damp(s.fren||0,in_.hold?1:in_.dive?-1:0,24,dt);
       while(s.target<gates.length&&s.z>=gates[s.target].z){
         const q=gates[s.target],hit=Math.hypot(s.x-q.x,s.y-q.y)<2.95;
@@ -173,7 +173,7 @@ export default function havaOperasyonlari(O) {
           W?.hedef?.(s.lane,s.snap?-1:Math.min(roofHeights.length-1,Math.max(s.checkpoint,s.lastAnchor+1)));
         } else s.visual.rotation.set(clamp(-s.vy*.049,-.23,.24),Math.atan2(s.vx,Math.max(1,s.vz))*.89,s.bank);
         const camera=views[s.i];
-        if(kind==="wing"){camera.poz.set(x,y+.3,z);camera.bak.set(x+s.vx*.35,y-.9,z+12);}      // paraşütteki pilotun gözü
+        if(kind==="wing"){camera.poz.set(x,y+.3,z);camera.bak.set(x+s.vx*.27,y-.9+s.fren*(s.fren<0?1.5:.8),z+12);}      // paraşütteki pilotun gözü: dalışta aşağı, frende yukarı bakar
         else {const goz=y+1.63;camera.poz.set(x,goz,z+.12);camera.bak.set(x+s.vx*.25,goz+(s.snap?1.1:-.3),z+10);}      // salınan oyuncunun gözü
       }
       W?.guncelle(dt,players.map(s=>({x:s.x+s.lane,y:s.y,z:s.z,serit:s.lane})));

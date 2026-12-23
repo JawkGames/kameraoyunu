@@ -13,10 +13,10 @@ export default function hokeyKur(O) {
   const { THREE, R, PI, sinirla } = O;
   const { us, grupYap, oyuncuYeni, girdiOku, kamYeni, hud, hudSifirla, PZ } = K;
   const T = s => O.t(s);
-  const AD = O.oyuncuAdlari, GX = 3.0, GZ = 5.2, KALE = 1.05, SR = 0.42, PR = 0.3, HEDEF = 5, ILERI = 2.6;
+  const AD = O.oyuncuAdlari, GX = 3.0, GZ = 5.2, KALE = 1.05, SR = 0.42, PR = 0.3, HEDEF = 5, ILERI = 2.6, EL_ALT = .16, EL_UST = .64, AT_HIZ = 24;
   // Göz (m): oyun yüzeyinden yükseklik, tokmağın gerisi, bakış eğimi. Baş tokmağı bütünüyle izlemez, kol uzanır (KAM_X, KAM_Z: izleme payı)
   const KAM_Y = .46, KAM_GERI = .47, KAM_EGIM = Math.tan(.345), KAM_X = .72, KAM_Z = .42, KAM_FOV = 60;
-  // GX / GZ: oyun alanının yarı eni / yarı boyu • SR tokmak, PR disk yarıçapı • ILERI: tokmağın atılınca gittiği yol
+  // GX / GZ: oyun alanının yarı eni / yarı boyu • SR tokmak, PR disk yarıçapı • ILERI: tokmağın atılınca gittiği yol • EL_ALT / EL_UST: tokmağın geride / tam ileride olduğu el yüksekliği (0,1 göğüs, 0,45 omuz) • AT_HIZ: en yüksek atılış hızı
 
   const TOKMAK = [0x8e0f12, 0x0d2f86];
   function oyun(iki) {
@@ -56,10 +56,10 @@ export default function hokeyKur(O) {
       if (bot) { bot.x = 0; bot.z = taban(1); bot.vx = bot.vz = 0; }
     }
     // tokmak - disk çarpışması: değme noktasının yönünde seker (kenarından vurulan disk o yana gider), tokmağın hızı kadar sert
-    function vur(t) {
-      const dx = disk.position.x - t.x, dz = disk.position.z - t.z, d = Math.hypot(dx, dz) || 0.001;
+    function vur(t, geri) {      // geri (sn): tokmağın bu alt adımdaki yeri kare sonundakinden bu kadar geride; hızlı atılış diskin üstünden atlamaz
+      const tx = t.x - t.vx * geri, tz = t.z - t.vz * geri, dx = disk.position.x - tx, dz = disk.position.z - tz, d = Math.hypot(dx, dz) || 0.001;
       if (d >= SR + PR) return;
-      const nx = dx / d, nz = dz / d; disk.position.x = t.x + nx * (SR + PR); disk.position.z = t.z + nz * (SR + PR);
+      const nx = dx / d, nz = dz / d; disk.position.x = tx + nx * (SR + PR); disk.position.z = tz + nz * (SR + PR);
       const rel = (pv.x - t.vx) * nx + (pv.z - t.vz) * nz;
       if (rel < 0) {
         pv.x -= 1.95 * rel * nx; pv.z -= 1.95 * rel * nz; const sp = Math.hypot(pv.x, pv.z);
@@ -72,14 +72,13 @@ export default function hokeyKur(O) {
       const kam = O.kameraKontrol() && s.kamT > 0, y = yon(i), ox = s.x, oz = s.z;
       const yat = kam ? s.yatH : s.tusX || 0, hx = sinirla(-y * yat * 1.25, -1, 1) * (GX - SR - 0.05);      // ekranda sağa yatınca tokmak ekranın sağına
       s.x += (hx - s.x) * us(dt, 38);
-      const yukari = kam ? (s.elH > 0.62 ? 1 : s.elH < 0.42 ? 0 : s.yukari || 0) : (s.tusYukari ? 1 : 0);
-      if (yukari && !s.yukari) { s.atHiz = kam ? sinirla(4 + (s.kalkHiz || 0) * 4.5, 5, 22) : 14; O.cal("tokmakKay", 0.45, 0.95 + Math.min(0.25, s.atHiz / 60)); }      // kollar ne kadar hızlı kalktıysa o kadar hızlı atılır
-      s.yukari = yukari;
-      const hz = yukari ? taban(i) + y * ILERI : taban(i), sp = yukari ? s.atHiz : 5;
-      const fark = hz - s.z; s.z += Math.sign(fark) * Math.min(Math.abs(fark), sp * dt);
+      // v0.46: tokmak eşik beklemez, kolların yüksekliğini aynı anda izler; tokmağın hızı (vuruş gücü) kolun kalkış hızıdır
+      const u = kam ? sinirla((s.elH - EL_ALT) / (EL_UST - EL_ALT), 0, 1) : s.tusYukari ? 1 : 0, fark = taban(i) + y * ILERI * u - s.z;
+      s.z += sinirla(kam ? fark * O.uyumlu(fark, .3, dt, 12, 50) : fark, -AT_HIZ * dt, AT_HIZ * dt);
       s.z = y > 0 ? Math.min(s.z, sinirZ(i)) : Math.max(s.z, sinirZ(i));      // orta çizgiyi geçemez
       s.ileri = Math.abs(s.z - taban(i)) / ILERI;
       s.vx = (s.x - ox) / Math.max(dt, 1e-3); s.vz = (s.z - oz) / Math.max(dt, 1e-3);
+      const ilk = s.vz * y; if (ilk > 6 && s.ileri > .12 && !s.yukari) { s.yukari = 1; O.cal("tokmakKay", 0.45, 0.95 + Math.min(0.25, ilk / 60)); } else if (s.ileri < .08) s.yukari = 0;
     }
     return {
       kamOnce(i) { rakip.forEach((r, j) => { r.g.visible = i !== j; }); },      // kendi gövdesi kendi gözünden çizilmez
@@ -105,7 +104,7 @@ export default function hokeyKur(O) {
       },
       ac() {
         grup.visible = true; O.zeminGoster(false); hudSifirla();
-        ks.forEach((s, i) => Object.assign(s, { x: 0, z: taban(i), a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, vx: 0, vz: 0, ileri: 0, yukari: 0, atHiz: 10, kalkHiz: 0, oncElH: 0, tusX: 0, tusYukari: false, en: { onc: null, e: 0 } }));
+        ks.forEach((s, i) => Object.assign(s, { x: 0, z: taban(i), a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, vx: 0, vz: 0, ileri: 0, yukari: 0, tusX: 0, tusYukari: false, en: { onc: null, e: 0 } }));
         const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => O.karakterTak(q, ks[i].kok, 0, 0, 0, 0.8, 0)); ch.forEach(q => { q.kok.visible = false; });      // v5.154: bu oyunda çocuk görünmez, yalnız araç
         const z = O.Z(); sure = z.kolay ? 120 : z.zor ? 90 : 100; gol = [0, 0]; dur = 0; mesaj = ""; mesajT = 0; bitti = false; bitirildi = false; bitisT = 0; merkez(-1); O.fov(KAM_FOV); sahne_(0.016); yaz();
       },
@@ -135,7 +134,7 @@ export default function hokeyKur(O) {
         // disk: alt adımlarla hareket (hızlı vuruşta tokmağın içinden geçmesin)
         const N = 4;
         for (let k = 0; k < N; k++) {
-          const hh = h / N; (bot ? [...ks, bot] : ks).forEach(vur);
+          const hh = h / N; (bot ? [...ks, bot] : ks).forEach(t => vur(t, h - hh * (k + 1)));
           disk.position.x += pv.x * hh; disk.position.z += pv.z * hh;
           if (Math.abs(disk.position.x) > GX - PR) { disk.position.x = Math.sign(disk.position.x) * (GX - PR); pv.x *= -0.94; O.cal("hokeyBant", 0.4, 1.1); }
           const dz = disk.position.z;
@@ -163,9 +162,7 @@ export default function hokeyKur(O) {
       dokun() { if (ks[0]) { ks[0].tusYukari = true; clearTimeout(ks[0].tusZ); ks[0].tusZ = setTimeout(() => { ks[0].tusYukari = false; }, 450); } },
       pozAra: true, poz(P, dt, ara) {
         const oku = (s, H) => {
-          girdiOku(s, H, dt || 0.033, ara); if (ara) return;
-          const v = ((s.elH || 0) - (s.oncElH || 0)) / Math.max(dt || 0.033, 0.016); s.oncElH = s.elH || 0;      // kolların kalkış hızı (saniyede el yüksekliği)
-          s.kalkHiz = Math.max(v, (s.kalkHiz || 0) * Math.exp(-(dt || 0.033) * 5));
+          girdiOku(s, H, dt || 0.033, ara);
         };
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) oku(ks[i], H); }); }
         else oku(ks[0], P);
