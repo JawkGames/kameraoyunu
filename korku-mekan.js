@@ -252,7 +252,7 @@ export default function korkuMekanKur(O) {
     // koy(yer, yön, { I: güç, mekan, acik, dt, yakin }): yer / yön dünya; yakin: ışığın içindeki kişiye uzaklık; göz alışması: yakındaki duvarda ışık kısılır
     function koy(yer, yon, { I = 60, mekan, acik, dt = 1 / 60, titre = 1, hal = tekHal, yakin = 99 } = {}) {
       y.copy(yon).normalize(); l.position.copy(yer); l.target.position.copy(yer).addScaledVector(y, 4); l.target.updateMatrixWorld(); const D = Math.min(yakin, mekan ? mekan.isin(yer.x, yer.y, yer.z, y, 14, acik) : 6); hal.uz += (D - hal.uz) * Math.min(1, dt * 7); const al = Math.max(.009, Math.pow(kis(hal.uz / 7.6, 0, 1), 2.05) * (.36 + .64 * kis((hal.uz - 1.2) / 4.2, 0, 1))), g = guc = hal.guc = I * al * titre; l.intensity = g;
-      s.position.copy(yer).addScaledVector(y, Math.min(3.4, Math.max(.25, D - .55))); s.color.setRGB(1, .84, .66); s.intensity = g * .11 * Math.min(1, .35 + D * .17) / (1 + .45 * Math.max(0, D - 4)); s.distance = 10; D1 = D; elIsik();
+      s.position.copy(yer).addScaledVector(y, Math.min(3.4, yakin * .5, Math.max(.25, D - .55))); s.color.setRGB(1, .84, .66); s.intensity = g * .11 * Math.min(1, .35 + D * .17) / (1 + .45 * Math.max(0, D - 4)); s.distance = 10; D1 = D; elIsik();
       U.uFen.value.set(yer.x, yer.y, yer.z, g); U.uFenY.value.set(y.x, y.y, y.z, Math.cos(.60));
     }
     function ortam(v) { ort.copy(v); elIsik(); }

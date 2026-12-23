@@ -21,6 +21,7 @@ Bütün oyunların görselleri taranmış gerçek modeller ve fotoğraf dokular�
 - Sahneler: `labirent-sahne.js` (Karanlık Labirent), `galeri-sahne.js` (Labirent Yarışı), `hastane-sahne.js` (hastane 1P + 2P ortak dünya). Kurallar `labirent.js` ve `gece-korku.js`'te (çizimsiz), oyun döngüsü `korku-oyun.js`. İki kişilikte iki oyuncu aynı dünyada; `kamOnce(i)` o oyuncunun fenerini, eşyasını, kapısını, gözcüsünü, rakibini kurar. Hastanede duvar dibi eşyaları `plan.engel` kutularıyla çarpışır, gözcü içlerinden geçmez.
 - Yaratıklar `yaratik.js` = `O.yaratik`: `golge()` (uzatılmış iskelet, ışık almayan siyah siluet + arkada kalan duman; yüz YOK), `kadin()` (hastanenin gezgini; kemikleri `scripts/varlik/kadin-iskelet.py`). `model.mjs` `uzat`: iskeletli modelin kol / parmak / boyun oranını değiştirir.
 - Fener (v0.41): `koy(..., {yakin})` ışığın içindeki kişiye göre kısılır; `l.shadow.focus` 1'den büyük kalmalı (yoksa koninin kenarından haritasız ışık sızar). Duvarda kalkan boyanın kenarı `fwidth` ile yumuşatılır. Çıkış kapısının ardı `doku/manzara-safak.webp` (sisliCam göğünden kesit).
+- Kapaklar `assets/ui/kapak-foto/<a-k>.webp` (3×3, hücre 420×280; yerleri `kapak-foto-listesi.js`). v0.42: Karanlık Labirent (a: 1,0) ve Labirent Yarışı (g: 1,1) kapağı oyunun kendi görüntüsü.
 - Doku / model silmeden önce adı bütün js'lerde `doku/<ad>-` biçiminde de ara (varliklar.test.mjs bunu denetler).
 - Durum: 18 tek kişilik oyunun hepsi (+ iki kişilik eşleri) yenilendi.
 

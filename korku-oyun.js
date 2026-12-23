@@ -10,13 +10,16 @@ export default function korkuOyun(O) {
   const { THREE } = O, T = s => O.t(s), EKSEN = ["G", "D", "K", "B"], v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), dunyalar = new Map();
   const dunya = (klinik, plan) => { let d = dunyalar.get(klinik); if (!d) dunyalar.set(klinik, d = (klinik ? hastaneSahne : galeriSahne)(O, plan)); return d; };
 
+  const KUMAS = `{ vec3 c = diffuseColor.rgb; float t = max( c.r, max( c.g, c.b ) ), d = t - min( c.r, min( c.g, c.b ) ); diffuseColor.rgb = mix( c, mix( vec3( dot( c, vec3( .3, .5, .2 ) ) ), c, .85 ) * .50, smoothstep( .28, .55, d ) ); }`;      // doygun kumaş fener ışığında neon gibi parlamasın
   // Rakip: kendi feneriyle koridorda yürüyen insan (yalnız öbür oyuncunun görüntüsünde)
   function rakipYap(ad, ust) {
-    const I = O.insan.yap(ad, { es: O.insan.ES.rb, boy: 1.78 }), g = new THREE.Group(), fen = new THREE.Group(), f = O.V.kopya("elFeneri2"), P = {}; f.rotation.x = -Math.PI / 2; fen.add(f); g.add(I.kok); g.visible = false; ust.add(g); I.tuttur("R", fen, { tut: [0, .03, 0] });
+    const I = O.insan.yap(ad, { es: O.insan.ES.rb, boy: 1.78, malz: m => O.V.ek(m, "fenerKumas", { boya: KUMAS }) }), g = new THREE.Group(), fen = new THREE.Group(), f = O.V.kopya("elFeneri2"), P = {}; f.rotation.x = -Math.PI / 2; fen.add(f); g.add(I.kok); g.visible = false; ust.add(g); I.tuttur("R", fen, { tut: [0, .03, 0] });
     const isik = O.korku.P.parilti(g, [-.24, 1.20, .62], 0xffe6b8, .75); let faz = 0, hz = 0;
     return { g, guncelle(s, dt) {
       const h = s.adimHiz || 0; hz += (h - hz) * kis(dt * 6, 0, 1); faz += dt * (hz > .15 ? (.55 + hz * .22) : 0); const t = O.zaman(), a = O.insan.adim(P, faz, hz + .01, { gen: .10 }); g.position.set(s.x, 0, s.z); g.rotation.y = s.a;
-      P.elR = { p: [-.25, 1.17 + .014 * Math.sin(a.tek * 2), .46], dirsek: [-.7, -.8, -.3], b: [0, .05, 1], k: [.9, .1, .3] }; P.elL = { p: [.27, .90 + .03 * Math.sin(t), .10 - .22 * Math.sin(a.tek) * Math.min(1, hz)], dirsek: [.5, -.4, -1] }; I.poz(P); isik.material.opacity = s.son ? 0 : .95;
+      P.elR = { p: [-.25, 1.17 + .014 * Math.sin(a.tek * 2), .46], dirsek: [-.7, -.8, -.3], b: [0, .05, 1], k: [.9, .1, .3] }; P.elL = { p: [.27, .90 + .03 * Math.sin(t), .10 - .22 * Math.sin(a.tek) * Math.min(1, hz)], dirsek: [.5, -.4, -1] }; I.poz(P);
+    }, bakan(b, s) {      // b: bakan oyuncu; fenerin camı yalnız önden parlar
+      const dx = b.x - s.x, dz = b.z - s.z, k = kis(((dx * Math.sin(s.a) + dz * Math.cos(s.a)) / (Math.hypot(dx, dz) || 1) + .05) / .6, 0, 1); isik.material.opacity = s.son ? 0 : .95 * k * k * (3 - 2 * k);
     } };
   }
 
@@ -46,7 +49,7 @@ export default function korkuOyun(O) {
       const h = s.fen ||= { uz: 4, guc: 0, ort: new THREE.Vector3(), y: 0, p: 0 }, t = O.zaman(), k = Math.min(1, (s.adimHiz || 0) / 2.4), sw = Math.sin(s.iz * 7.14); h.y = .030 * Math.sin(t * .9) + .022 * k * Math.sin(s.iz * 3.57); h.p = -.055 + .016 * Math.sin(t * 1.3) + .020 * k * sw - .10 * yum(3.9, 4.2, s.gec);
       const a = s.a, fx = Math.sin(a), fz = Math.cos(a), y = 1.34 + .012 * k * sw, dy = klinik ? .22 : .30, il = Math.max(.1, Math.min(.62, W.mekan.isin(s.x, 1.5, s.z, v1.set(fx, 0, fz), 1.2) - .22)); v2.set(s.x + fx * il + fz * dy, y, s.z + fz * il - fx * dy); if (!plan.acik(Math.round(v2.x / 2.65), Math.round(v2.z / 2.65))) v2.set(s.x + fx * il * .5, y, s.z + fz * il * .5); const yaw = a + h.y;
       const av = s.av, d = Math.hypot(av.x - s.x, av.z - s.z), ya = yaratikVar(s) ? yum(7, 1.5, d) : 0, titre = (s.gec > 3.4 ? .35 + .3 * Math.random() : 1) * (1 - ya * .45 * Math.max(0, Math.sin(t * 31) * Math.sin(t * 13.7)));
-      let yakin = 99; for (const o of [...ks.filter(q => q !== s), ...(klinik && yaratikVar(s) ? [av] : [])]) { const dx = o.x - s.x, dz = o.z - s.z, m = Math.hypot(dx, dz); if (m > .3 && (dx * fx + dz * fz) / m > .9) yakin = Math.min(yakin, m * 1.15 + .3); }      // önündeki kişi ışıkta patlamasın
+      let yakin = 99; for (const o of [...ks.filter(q => q !== s), ...(klinik && yaratikVar(s) ? [av] : [])]) { const dx = o.x - s.x, dz = o.z - s.z, m = Math.hypot(dx, dz); if (m > .3 && (dx * fx + dz * fz) / m > .9) yakin = Math.min(yakin, m * .85 + .3); }      // önündeki kişi ışıkta patlamasın
       KM.fener.koy(v2, v1.set(Math.sin(yaw) * Math.cos(h.p), Math.sin(h.p), Math.cos(yaw) * Math.cos(h.p)), { I: klinik ? 150 : 165, mekan: W.mekan, dt: dtS, titre, hal: h, yakin }); W.mekan.lambalar({ x: s.x, y: 1.6, z: s.z }); W.mekan.ortam(s.x, 1.4, s.z, v1); h.ort.lerp(v1, .12); KM.fener.ortam(h.ort);
     }
     function goruntu(dt) {
@@ -59,7 +62,7 @@ export default function korkuOyun(O) {
       O.hPoz.copy(kam[0].poz); O.hBak.copy(kam[0].bak); if (iki) { const p = kam[0].poz, q = kam[1].poz; O.ikiTakip({ x: p.x, z: p.z }, { x: q.x, z: q.z }, { hep: true, bol: true, kameralar: kam, y: 1.63, geri: 0, ileri: 6 }); }
     }
     function bak(i) {
-      const s = ks[i]; if (!s || !W) return; W.mekan.goster(s.x, s.z); W.bak(i, s); fener(s, i); for (let j = 0; j < ks.length; j++) W.yaratik(j).goster(j === i && yaratikVar(s)); rakip.forEach((r, j) => { r.g.visible = j !== i; }); if (i) O.cizer.shadowMap.needsUpdate = true;
+      const s = ks[i]; if (!s || !W) return; W.mekan.goster(s.x, s.z); W.bak(i, s); fener(s, i); for (let j = 0; j < ks.length; j++) W.yaratik(j).goster(j === i && yaratikVar(s)); rakip.forEach((r, j) => { r.g.visible = j !== i; if (j !== i) r.bakan(s, ks[j]); }); if (i) O.cizer.shadowMap.needsUpdate = true;
     }
     function bitir(k) {
       if (sonKur) return; sonKur = true; const s = ks[k < 0 ? 0 : k], mesaj = s.son === "cikis" ? T(klinik ? "Kayıtlar kurtarıldı" : "Acil çıkışa ulaştın") : s.son === "yakalandi" ? T("Gölge yolunu kesti") : T("Süre doldu!"), puan = s.top * 100 + (s.son === "cikis" ? 350 + Math.floor(s.sure) : 0);
