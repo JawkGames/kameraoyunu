@@ -262,6 +262,12 @@ export default function oyunlariKur(O) {
       else if (son === "yenildi" || son === "sampiyon") { bitti = true; if (son === "sampiyon") siraYaz(0); O.bitir(skor, { baslik: son === "sampiyon" ? "🏆 " + O.t("Şampiyon oldun!") : "Nakavt oldun!", satir: "🥊 " + RG.yenilen + "/" + RG.RAKIP.length + (son === "yenildi" ? "   " + RG.RAKIP[RG.sira].ad : "") }); }
       return 0;
     }
+    const sureTam = () => Z().kolay ? 75 : Z().zor ? 50 : 60;
+    // L / K (yalnız tarayıcı): torba → 1. rakip → … → 9. rakip → torba sırasında ileri / geri
+    function rakipGez(yon) {
+      const n = RG.RAKIP.length + 1, i = ((RG.acik ? RG.sira + 1 : 0) + yon + n) % n; if (i) return RG.sec(i - 1);
+      RG.kapat(); M0.set(0, 0, 0); el.forEach(e => { e.t = 0; }); isi = lean = gardEl = 0; sure = sureTam(); O.kamYat(0); O.tehlike(0); sahne_(0.001);
+    }
     return {
       get ring() { return RG; }, id: "boks", baslaSes: "zil", ad: "Boks Ringi", elSerbest: true, elGerek: true, ipucu: "Torbaya vur: yumruğunu yandan savur, yukarıdan indir ya da aşağıdan kaldır. Hızlı vurursan torba daha çok savrulur. Parlayan banda vurmak iki kat puan.",
       kur() {
@@ -271,7 +277,7 @@ export default function oyunlariKur(O) {
       ac() {
         grup.visible = true; O.karakter().kok.visible = false;
         RG.kapat(); RG.bas = siraOku(); RG.bitti = false; RG.hazirla(RG.bas); M0.set(0, 0, 0); isi = lean = gardEl = 0; O.zeminGoster(false); Object.assign(S, { ax: 0, az: 0, wx: 0, wz: 0, ry: 0, wy: 0 }); goc = sars = 0;
-        sure = Z().kolay ? 75 : Z().zor ? 50 : 60; skor = 0; vurusSay = 0; enGuclu = 0; sonGuc = 0; kombo = 0; komboT = 0; bitti = false; hedef = "alt"; hedefDegis();
+        sure = sureTam(); skor = 0; vurusSay = 0; enGuclu = 0; sonGuc = 0; kombo = 0; komboT = 0; bitti = false; hedef = "alt"; hedefDegis();
         el.forEach((e, i) => { Object.assign(e, yeniEl(i ? 0.34 : -0.34)); yerel[i].set(e.x * 0.62, e.y - 0.1, DIN_Z); });
         O.fov(62); sahne_(0.001);
       },
@@ -282,7 +288,7 @@ export default function oyunlariKur(O) {
         if (bitti) return 0;
         if (RG.acik) return ringGuncelle(dt);
         O.sureBar(isi); RG.guncelle(dt, {});
-        sure -= dt; komboT -= dt; if ((hedefT -= dt) <= 0) hedefDegis();
+        if (!RG.istek) sure -= dt; komboT -= dt; if ((hedefT -= dt) <= 0) hedefDegis();
         sahne_(dt);
         O.solYaz(String(skor)); O.sagYaz("⏱ " + Math.ceil(Math.max(0, sure)) + "   💥 " + sonGuc + "%" + (kombo > 1 && komboT > 0 ? "   x" + kombo : ""));
         if (sure <= 0) { bitti = true; RG.kapat(); O.cal("zil", 0.9); O.bitir(skor, { baslik: "Süre doldu!", satir: "🥊 " + vurusSay + "   💥 " + enGuclu + "%" }); }
@@ -312,7 +318,7 @@ export default function oyunlariKur(O) {
           } else if (Math.max(iceri, Math.abs(e.vy)) < esik * 0.4) e.hazir = true;
         });
       },
-      tus(k) { if (k === "Enter") RG.cik(); else if (O.pcTest && RG.acik && k >= "1" && k <= "9") { M0.copy(RG.YER); RG.sec(+k - 1); } else if (k === "ArrowLeft") yumruk(0, "krose"); else if (k === "ArrowRight") yumruk(1, "krose"); else if (k === "a") yumruk(0, "govde"); else if (k === "d") yumruk(1, "govde"); else if (k === "ArrowUp") yumruk(ustSira ^= 1, "ust", 0.8); else if (k === "ArrowDown") yumruk(ustSira ^= 1, "aparkat", 0.8); },
+      tus(k) { if (k === "Enter") RG.cik(); else if (O.pcTest && RG.acik && k >= "1" && k <= "9") RG.sec(+k - 1); else if (O.pcTest && /^[lLkK]$/.test(k)) rakipGez(/l/i.test(k) ? 1 : -1); else if (k === "ArrowLeft") yumruk(0, "krose"); else if (k === "ArrowRight") yumruk(1, "krose"); else if (k === "a") yumruk(0, "govde"); else if (k === "d") yumruk(1, "govde"); else if (k === "ArrowUp") yumruk(ustSira ^= 1, "ust", 0.8); else if (k === "ArrowDown") yumruk(ustSira ^= 1, "aparkat", 0.8); },
       dokun(x, y) { yumruk(x < 0.5 ? 0 : 1, y < 0.5 ? "krose" : "govde"); },
       onizle() { this.ac(); S.az = 0.22; S.ax = 0.1; S.ry = 0.3; el[0].t = 0.12; el[0].tur = "krose"; sahne_(0.001); }
     };

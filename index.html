@@ -527,7 +527,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.49";
+const SURUM = "0.50";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -991,22 +991,20 @@ const EN = {
   "Savaş Sona Erdi": "The Battle Is Over",
   "Sol Oyuncu": "Left Player",
   "Sağ Oyuncu": "Right Player",
-  "Ringe çık": "Enter the ring",
-  "Isındın! Taç yap, ringe çık": "Warmed up! Make a crown to enter the ring",
+  "Antrenman bitti, maç zamanı!": "Training is over, it's fight time!",
   "Gardın açıldı!": "Your guard is open!",
-  "Yoruldun! Nefes al": "You're tired! Catch your breath",
   "Sersemledi!": "Stunned!",
   "Nakavt!": "Knockout!",
   "Dövüş!": "Fight!",
   "Şampiyon oldun!": "You are the champion!",
   "Gard": "Guard",
-  "Isınınca taç yap: ringe çık": "Once warm, make a crown: enter the ring",
+  "Isınınca maç başlar: ringe çıkarsın": "Once warm, the match starts: into the ring",
   "Rakipler giderek güçlenir": "Opponents get stronger and stronger",
   "İki yumruğunu yüzüne kaldır: gard": "Raise both fists to your face: guard",
   "Rakibin yumruğunu keser": "Blocks the opponent's punch",
   "Yana eğil: yumruktan kaç": "Lean sideways: dodge the punch",
   "Yumruk boşa gider": "The punch misses",
-  "Torbada ısın, taç yapıp ringe çık: giderek güçlenen rakipleri sırayla yen. Yüzünü yumruklarınla koru, yana eğilip kaç.": "Warm up on the bag, make a crown and enter the ring: beat stronger and stronger opponents one by one. Protect your face with your fists, lean to dodge.",
+  "Torbada ısın, sonra ringe çık: giderek güçlenen rakipleri sırayla yen. Yüzünü yumruklarınla koru, yana eğilip kaç.": "Warm up on the bag, then step into the ring: beat stronger and stronger opponents one by one. Protect your face with your fists, lean to dodge.",
   "Cambaz seninle birlikte yatar: bir yana kaydıkça öbür yana daha çok eğil, fazla eğilirsen o yana devrilir.": "The rope walker leans with you: the more they slip to one side, the more you lean to the other. Lean too far and they topple that way.",
   "Cambazlar sizinle birlikte yatar: kaydıkları yanın tersine eğilip dengede kalın, karşıya önce ulaşan kazanır.": "The rope walkers lean with you: lean against the slip to keep balance. First across wins.",
   "Cambaz kendiliğinden yürür ve seninle birlikte yatar. Bir yana kaydıkça öbür yana daha çok eğil; toplanınca dikleş, yoksa o yana devrilir. Her bölümde ip uzar": "The rope walker walks on their own and leans with you. The more they slip to one side, the more you lean to the other; straighten up once they recover or they topple that way. The rope gets longer every level",
@@ -3539,7 +3537,7 @@ const OG_ESKI = {
     { tr: "Yumruğunu yukarı kaldır, aşağı indir", a: og("gard", { ru: 2.9, rl: 2.9 }), b: og("gard", { ru: 0.8, rl: -0.6 }), efekt: "🥊⬇️", sonuc: "Torbayı geriye iter" },
     { tr: "Aşağıdan hızla yukarı kaldır: aparkat", a: og("gard", { ru: 0.3, rl: 0.2 }), b: og("gard", { ru: 2.2, rl: 2.6 }), efekt: "🥊⬆️", sonuc: "Hızlı vuruş daha güçlüdür" },
     { tr: "Parlayan banda vur", a: og("gard"), b: og("gard", { lu: -1.5, ll: 1.4 }), efekt: "🎯🥊", sonuc: "İki kat puan" },
-    { tr: "Isınınca taç yap: ringe çık", a: og("gard"), b: TAC_PZ, efekt: "🙆🥊", sonuc: "Rakipler giderek güçlenir" },
+    { tr: "Isınınca maç başlar: ringe çıkarsın", a: og("gard"), b: og("gard", { lu: -1.5, ll: 1.4 }), efekt: "🔔🥊", sonuc: "Rakipler giderek güçlenir" },
     { tr: "İki yumruğunu yüzüne kaldır: gard", a: og("duz"), b: og("gard"), efekt: "🛡️", sonuc: "Rakibin yumruğunu keser" },
     { tr: "Yana eğil: yumruktan kaç", a: og("gard", { egim: -0.3 }), b: og("gard", { egim: 0.3 }), efekt: "↔️💨", sonuc: "Yumruk boşa gider" }],
   dans: [{ tr: "Sağdaki eğitmenin duruşunu taklit et", a: og("duz"), b: og("yana", { lu: -2.4, ll: -2.4 }), efekt: "💃🕺", sonuc: "" }],
@@ -3559,7 +3557,7 @@ const AMAC = {
   araba2: "İkiniz de yumruklarınızı direksiyon gibi çevirerek arabanızı sürün; trafikten kaçın, elmasları kapın.",
   motor: "Gidonu tutar gibi dur, gövdeni sağa sola yatırarak motoru sür; trafikten kaç, elmasları topla.",
   motor2: "İkiniz de gövdenizi yatırarak motorunuzu sürün; trafikten kaçın, elmasları kapın.",
-  boks: "Torbada ısın, taç yapıp ringe çık: giderek güçlenen rakipleri sırayla yen. Yüzünü yumruklarınla koru, yana eğilip kaç.",
+  boks: "Torbada ısın, sonra ringe çık: giderek güçlenen rakipleri sırayla yen. Yüzünü yumruklarınla koru, yana eğilip kaç.",
   dans: "Karşındaki eğitmen bir duruş gösterir: ritim bitmeden kollarını ve bacaklarını aynı yere getir.",
   dans2: "Ortadaki eğitmenin duruşunu ikiniz de taklit edin: duruşu en çok tutturan kazanır.",
   kirma: "Havaya fırlayan nesnelere uzanıp yumrukla kır; gaz tüplerine sakın dokunma.",
