@@ -16,7 +16,7 @@ export default function galeriSahne(O, plan) {
     P.kasa(K, KAPI, false); const x = cx * S, z0 = (cz + .5) * S + KD, D = 3.1, B = metal.beton(); kutu(S, .1, D, B, { x, y: -.05, z: z0 + D / 2 });
     for (const s of [-1, 1]) koy(K.yuzGeo(D, H + 1.6), K.kitOf(cx, cz).duvar(), { x: x + s * S / 2, z: z0 + D / 2, ry: -s * PI / 2 }, false); koy(K.yuzGeo(S, H + 1.6), B, { x, z: z0 + D, ry: PI }, false);
     for (let i = 0; i < 9; i++) kutu(S - .02, .175 * (i + 1), .29, B, { x, y: .175 * (i + 1) / 2, z: z0 + .55 + i * .28 }); for (const s of [-1, 1]) koy(new T.CylinderGeometry(.018, .018, 2.9, 10).rotateX(PI / 2 + Math.atan2(1.575, 2.52)), metal.yesil(), { x: x + s * (S / 2 - .08), y: 1.65, z: z0 + 1.75 });
-    P.cikisLevha(K, { ...yuz(cx, cz, 0, 0, KH + .33, .035) }); K.serit(.9, .45, P.sablon("ÇIKIŞ", { renk: "#c9b98c", punto: 150 }), { ...yuz(cx, cz, 0, 0, KH + .33, .004), y: 0 });
+    P.cikisLevha(K, { ...yuz(cx, cz, 0, 0, KH + .33, .035) }); K.serit(.9, .45, P.sablon(O.tabela("ÇIKIŞ"), { renk: "#c9b98c", punto: 150 }), { ...yuz(cx, cz, 0, 0, KH + .33, .004), y: 0 });
     model("panoElektrik", { ...yuz(cx, cz, 3, 0, 1.45, .06), o: 1.5 }, { malz: m => boyali(m, .3) }); K.kablo(cx, cz, 3, [0, 1.80], [0, H - .02], "cift");
     // Sigorta panoları
     plan.koli.forEach((c, i) => { const j = duvarYon(c); model("panoSigorta", { ...yuz(...c, j, -.245, 1.35 - .435, .115) }, { malz: m => boyali(m, .22) }); K.kablo(...c, j, [0, 1.80], [0, H - .02], "cift"); K.kablo(...c, j, [0, .92], [0, .1]); K.serit(.42, .42, P.sablon("ABC"[i], { renk: "#d8cda6", w: 256, h: 256, punto: 220 }), yuz(...c, j, .62, 1.62, .006)); K.acil(...c, j, 0, 2.42, { r: [1, .56, .16], I: 1.9 }); });

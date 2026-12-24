@@ -66,11 +66,11 @@ export default function korkuOyun(O) {
     }
     function bitir(k) {
       if (sonKur) return; sonKur = true; const s = ks[k < 0 ? 0 : k], mesaj = s.son === "cikis" ? T(klinik ? "Kayıtlar kurtarıldı" : "Acil çıkışa ulaştın") : s.son === "yakalandi" ? T("Gölge yolunu kesti") : T("Süre doldu!"), puan = s.top * 100 + (s.son === "cikis" ? 350 + Math.floor(s.sure) : 0);
-      O.cal(s.son === "cikis" ? "basari" : "sureBitti", .51, .83); O.tehlike(0); O.bitir(puan, { baslik: iki ? (k < 0 ? T("Berabere") : T(k === 0 ? "Sol oyuncu kazandı" : "Sağ oyuncu kazandı")) : mesaj, satir: iki ? ks.map(x => x.top + "/" + num).join("  •  ") : puan + " " + T("puan") });
+      O.cal(s.son === "cikis" ? "basari" : "sureBitti", .51, .83); O.tehlike(0); O.bitir(puan, { baslik: iki ? (k < 0 ? T("Berabere") : "🏆 " + O.oyuncuAdlari[k] + " " + T("kazandı!")) : mesaj, satir: iki ? ks.map(x => x.top + "/" + num).join("  •  ") : puan + " " + T("puan") });
     }
     return {
       id, esi: iki ? id.slice(0, -1) : undefined, ad: isim, ikiKisi: iki, elSerbest: true, ayakGerek: true, amac: gorev,
-      ipucu: gorev + " Yerinde yürü, yana eğilerek dön. Klavye: " + (iki ? "WASD / oklar." : "oklar veya WASD.") + (klinik ? " İncelemek için dosyanın yanında dur." : ""),
+      get ipucu() { return [gorev, "Yerinde yürü, yana eğilerek dön.", klinik && "İncelemek için dosyanın yanında dur."].filter(Boolean).map(s => T(s)).join(" "); },
       ogretici: [
         { tr: "Yerinde yürü", a: O.PZ.duz, b: O.PZ.bacSag, efekt: "↑", sonuc: "Koridorda ileri ilerlersin" },
         { tr: "Sağa ya da sola eğil", a: O.PZ.duz, b: O.PZ.direL, efekt: "↶", sonuc: "Bakış yönün değişir" },

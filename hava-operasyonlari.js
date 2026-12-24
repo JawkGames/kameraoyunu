@@ -160,7 +160,7 @@ export default function havaOperasyonlari(O) {
       if(s.y<ridgeHeight(s.x,s.z)+1.1&&s.grace<=0){
         s.grace=1.65;s.score=Math.max(0,s.score-9);s.airoff=1;s.x=mix(s.x,center,.45);s.y=Math.max(s.y,ridgeHeight(s.x,s.z)+1.35);s.vz*=.55;O.cal("kusCarp",.55,.74);
       }
-      s.condition=(in_.hold?T("Fren"):"")+" "+Math.round(s.vz*3.6)+" km/sa";
+      s.condition=(in_.hold?T("Fren"):"")+" "+Math.round(s.vz*3.6)+" "+T("km/sa");
       if(s.z>gates.at(-1).z+9){s.done=true;s.score+=Math.max(0,Math.round(time));}
     }
     function frame(dt){
