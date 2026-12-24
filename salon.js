@@ -1,4 +1,5 @@
 // İÇ MEKÂNLAR (O.salon): boks salonu. Odalar O.Y (yapi.js) parçalarıyla gerçek ölçüde kurulur, durağan her şey V.pisir ile malzemeye göre tek ağa iner.
+import { AGIZ } from "./boks-eldiven.js";
 export function salonKur(O) {
   const { THREE: T, V, Y } = O, PI = Math.PI, r3 = (a, b) => a + Math.random() * (b - a);
   const pisirEkle = (ust, ham) => ust.add(V.pisir(ham));
@@ -57,11 +58,11 @@ export function salonKur(O) {
     // Yandaki torbalar hafifçe salınır
     const yan = [[-2.55, "torbaEski", 1.22, .3], [2.55, "torbaEski", 1.22, 2.1], [-4.4, "torbaDeri", 1.12, 1]].map(([x, ad, o, f]) => { const g = new T.Group(); g.position.set(x, PIVOT, 0); g.add(V.kopya(ad, { olcek: o, ry: f })); G.add(g); return { g, f }; });
 
-    // ---- Oyuncunun kolları: gri kapüşonlu kolu (bükülen kumaş boru) + eski deri boks eldiveni. Başlangıç eldivenin ortası, -z vuruş yönü ----
-    const geri = new T.Vector3(), eller = [-1, 1].map(s => { const g = new T.Group(), e = V.kopya("eldivenBoks", { malz: m => { const q = m.clone(); q.color.set(0xff8a74); q.roughness = 1.1; q.envMapIntensity = .9; return q; } }); e.rotation.z = PI / 2; const y = new T.Group(); y.add(e); y.scale.x = s < 0 ? 1 : -1; g.add(y); const kol = Y.hortum(V.pbr("keten", { tekrar: [2.2, 5], renk: 0x99948c, normal: 1.6 }), [.050, .066, .082], { kirisik: .05 }), manset = Y.hortum(V.pbr("keten", { tekrar: [1, .4], renk: 0x6e6a64, normal: 1.8 }), [.049, .052, .052]); G.add(g, kol, manset); return { g, kol, manset, s }; });
+    // ---- Oyuncunun kolları: gri kapüşonlu kolu (bükülen kumaş boru) → lastikli manşet → bandajlı bilek → kırmızı deri eldiven. Başlangıç eldivenin ortası, -z vuruş yönü ----
+    const ELD = .84, geri = new T.Vector3(), eller = [-1, 1].map(s => { const g = O.boksEldiven(s < 0 ? "L" : "R", { olcek: ELD, renk: 0x6a100c, bilek: 0x1c1b1c }); const kol = Y.hortum(V.pbr("keten", { tekrar: [2.2, 5], renk: 0x99948c, normal: 1.6 }), [.040, .057, .078], { kirisik: .05 }), manset = Y.hortum(V.pbr("keten", { tekrar: [1, .4], renk: 0x6e6a64, normal: 1.8 }), [.034, .038, .040]); G.add(g, kol, manset); return { g, kol, manset, s }; });
     return { G, salin, torba, u, eller, TORBA, PIVOT,
       // Kumaş kol eldivenin içinden çıkar, dirsekte bükülür, omza (dünya noktası) gider
-      kolBagla(i, ox, oy, oz) { const { g, kol, manset } = eller[i]; geri.set(0, 0, 1).applyQuaternion(g.quaternion); for (const [k, a, b] of [[kol, .11, .33], [manset, .10, .16]]) { const { uA, uB, uC } = k.userData.u; uA.value.copy(g.position).addScaledVector(geri, a); uB.value.copy(g.position).addScaledVector(geri, b); if (k === kol) uC.value.set(ox, oy, oz); else uC.value.copy(g.position).addScaledVector(geri, .215); } },
+      kolBagla(i, ox, oy, oz) { const { g, kol, manset } = eller[i], A = AGIZ * ELD; geri.set(0, 0, 1).applyQuaternion(g.quaternion); for (const [k, a, b] of [[kol, A + .045, A + .19], [manset, A + .016, A + .036]]) { const { uA, uB, uC } = k.userData.u; uA.value.copy(g.position).addScaledVector(geri, a); uB.value.copy(g.position).addScaledVector(geri, b); if (k === kol) uC.value.set(ox, oy, oz); else uC.value.copy(g.position).addScaledVector(geri, A + .056); } },
       canli(t) { for (const q of yan) q.g.rotation.set(Math.sin(t * .9 + q.f) * .012, 0, Math.sin(t * .7 + q.f * 2) * .016); } };
   }
   return { boks };

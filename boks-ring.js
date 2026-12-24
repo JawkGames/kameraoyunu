@@ -2,17 +2,19 @@
 // (Rocketbox), Şövalye oyununun şövalyesi ve Tank oyununun robotudur: yeni model dosyası yoktur, sıradaki rakip bir önceki dövüşürken yüklenir.
 // Kural burada, oyuncunun eldivenleri ve yumruk algılama oyunlar.js boks()'tadır. Birim metre; rakip yerel uzayda +z'ye (oyuncuya) bakar.
 import { MODEL } from "./varlik-model.js";
+import { AGIZ } from "./boks-eldiven.js";
+const ELD = .76;      // rakibin eldiveni (1.78 m boy için ölçek; ≈ 27 cm)
 // Güç sırası. can: sağlık • guc: yumruğun hasarı • ara: iki saldırı arası (sn) • uyari: yumruğu kurma süresi (sn, kısaldıkça zor) • seri: peş peşe en çok yumruk
-// gard / kac: yumruğunu kesme / yumruğundan sıyrılma olasılığı • eldiven rengi. Yeni rakip = yeni satır.
+// gard / kac: yumruğunu kesme / yumruğundan sıyrılma olasılığı • eldiven: [deri, bileklik] rengi. Yeni rakip = yeni satır.
 export const RAKIP = [
-  { ad: "RICO", model: "kisi3", boy: 1.74, can: 300, guc: 5, ara: 2.1, uyari: .62, seri: 1, gard: .18, kac: 0, eldiven: 0xffffff },
-  { ad: "RED", model: "insanKirmizi", boy: 1.79, can: 340, guc: 5.2, ara: 1.9, uyari: .56, seri: 2, gard: .25, kac: .04, eldiven: 0x7fa2ff },
-  { ad: "SMOKE", model: "kisi1", boy: 1.80, can: 380, guc: 5.6, ara: 1.7, uyari: .52, seri: 2, gard: .32, kac: .08, eldiven: 0x9aa0a4 },
-  { ad: "DEX", model: "kisi5", boy: 1.84, can: 420, guc: 6, ara: 1.55, uyari: .48, seri: 3, gard: .36, kac: .12, eldiven: 0xffc27a },
-  { ad: "BLADE", model: "insanMavi", boy: 1.83, can: 460, guc: 6.4, ara: 1.4, uyari: .44, seri: 3, gard: .40, kac: .17, eldiven: 0x6f8cff },
-  { ad: "HARDHAT", model: "insanIsci", boy: 1.88, can: 510, guc: 7.6, ara: 1.45, uyari: .43, seri: 3, gard: .44, kac: .08, eldiven: 0xffe08a },
-  { ad: "SARGE", model: "insanAsker", boy: 1.90, can: 560, guc: 7.4, ara: 1.2, uyari: .38, seri: 4, gard: .50, kac: .18, eldiven: 0x8a9a72 },
-  { ad: "IRON KNIGHT", model: "sovalye", es: "sovalye", boy: 1.96, can: 620, guc: 8.8, ara: 1.3, uyari: .37, seri: 4, gard: .55, kac: .06, metal: true },
+  { ad: "RICO", model: "kisi3", boy: 1.74, can: 300, guc: 5, ara: 2.1, uyari: .62, seri: 1, gard: .18, kac: 0, eldiven: [0x9a1c16, 0x1a1a1c] },
+  { ad: "RED", model: "insanKirmizi", boy: 1.79, can: 340, guc: 5.2, ara: 1.9, uyari: .56, seri: 2, gard: .25, kac: .04, eldiven: [0x16336e, 0xd8d2c6] },
+  { ad: "SMOKE", model: "kisi1", boy: 1.80, can: 380, guc: 5.6, ara: 1.7, uyari: .52, seri: 2, gard: .32, kac: .08, eldiven: [0x17181a, 0x8e1a14] },
+  { ad: "DEX", model: "kisi5", boy: 1.84, can: 420, guc: 6, ara: 1.55, uyari: .48, seri: 3, gard: .36, kac: .12, eldiven: [0x8a4a1c, 0x2a1a10] },
+  { ad: "BLADE", model: "insanMavi", boy: 1.83, can: 460, guc: 6.4, ara: 1.4, uyari: .44, seri: 3, gard: .40, kac: .17, eldiven: [0x1b1c20, 0xc9a24a] },
+  { ad: "HARDHAT", model: "insanIsci", boy: 1.88, can: 510, guc: 7.6, ara: 1.45, uyari: .43, seri: 3, gard: .44, kac: .08, eldiven: [0xb98a16, 0x1a1a1c] },
+  { ad: "SARGE", model: "insanAsker", boy: 1.90, can: 560, guc: 7.4, ara: 1.2, uyari: .38, seri: 4, gard: .50, kac: .18, eldiven: [0x3d4428, 0x14150f] },
+  { ad: "IRON KNIGHT", model: "sovalye", es: "sovalye", boy: 1.96, can: 620, guc: 8.8, ara: 1.3, uyari: .37, seri: 4, gard: .55, kac: .06, metal: true, eldiven: [0x2a0f0d, 0x141314] },
   { ad: "MK-9", robot: "robotPiyade", boy: 2.0, can: 690, guc: 7.4, ara: 1.12, uyari: .31, seri: 5, gard: .58, kac: .16, metal: true }
 ];
 // Yumruklar, rakibin SOL eli için (x sağ elde ters döner): kur → ara (yay) → vur bilek yerleri, dirsek yönü, gövde dönüşü; carp: hasar çarpanı
@@ -22,7 +24,7 @@ export const SALDIRI = {
   aparkat: { kur: [.26, .98, .16], ara: [.18, 1.12, .62], vur: [.05, 1.56, .88], dirsek: [.5, -1, -.4], don: .45, carp: 1.35 },
   govde: { kur: [.46, 1.08, .08], ara: [.42, 1.10, .60], vur: [.10, 1.26, .95], dirsek: [.9, -.6, -.4], don: .60, carp: .85 }
 };
-const GARD = {      // bilek yeri (sol el), avuç ve parmak yönü
+const GARD = {      // bilek yeri (sol el, sağ el). El duruşu: b başparmağın, k parmak köklerinin yönü (avuç rakibin kendine ve içe bakar)
   acik: { p: [.17, 1.44, .36], q: [.15, 1.38, .30] }, ust: { p: [.105, 1.57, .30], q: [.105, 1.55, .27] }, alt: { p: [.16, 1.26, .33], q: [.15, 1.22, .30] }
 };
 const VUR_SN = .15, DON_SN = .30, KACIS = .36, YAKIN = 1.34;      // yumruğun gidişi / dönüşü (sn), kaçış sayılan yana eğilme, oyuncunun gözünün uzaklığı
@@ -36,12 +38,17 @@ export function boksRingKur(O, ust) {
 
   // ---- Bedenler: iki tür de aynı duruşu alır (insan.js P alanları) ----
   function insanBeden(R) {
-    const kok = new T.Group(), I = O.insan.yap(R.model, { es: O.insan.ES[R.es || "rb"], boy: R.boy, hazir: R.metal ? I => I.yumruk() : null }), o = R.boy / 1.78, eld = {}; kok.add(I.kok);
-    if (!R.metal) for (const y of ["L", "R"]) { const e = new T.Group(), k = V.kopya("eldivenBoks", { malz: m => { const q = m.clone(); q.color.set(R.eldiven); q.roughness = 1.05; return q; } }); k.rotation.z = PI / 2; const s = new T.Group(); s.add(k); s.scale.setScalar(1.04); s.scale.x *= y === "L" ? 1 : -1; e.add(s); kok.add(e); eld[y] = e; }
-    const q = new Q(), z = new V3();
+    const kok = new T.Group(), kucult = I => { for (const y of ["L", "R"]) I.el[y].scale.setScalar(.04); }, I = O.insan.yap(R.model, { es: O.insan.ES[R.es || "rb"], boy: R.boy, hazir: kucult }), o = R.boy / 1.78, eld = {}; kok.add(I.kok);
+    for (const y of ["L", "R"]) kok.add(eld[y] = O.boksEldiven(y, { olcek: ELD * o, renk: R.eldiven[0], bilek: R.eldiven[1] }));
+    const z = new V3(), x = new V3(), yk = new V3(), bm = new V3(), m = new T.Matrix4(), BAS_R = .205 * o;
     return { kok, soz: I.soz, o, poz(P) {
       const B = { ...P }; for (const k of ["elL", "elR", "ayakL", "ayakR"]) if (P[k]) B[k] = { ...P[k], p: [P[k].p[0], P[k].p[1] * o, P[k].p[2]] }; I.poz(B); if (!I.hazir) return;
-      for (const y in eld) { const c = I["kol" + y], s = I.sira[c.el]; q.copy(s.q).multiply(c.canD); z.set(0, 0, -1).applyQuaternion(q); eld[y].quaternion.copy(q); eld[y].position.copy(s.p).addScaledVector(z, .085); }
+      // Gövde dönünce eldiven yüze girmesin: başın içine giren yumruk dışarı ve öne itilir, duruş bir kez daha çözülür
+      const hb = I.sira[I.k.bas]; bm.set(0, .10 * o, .03 * o).applyQuaternion(I.basD).add(hb.p); let it = false;
+      for (const y in eld) { const c = I["kol" + y], W = I.sira[c.el].p; z.copy(W).sub(I.sira[c.alt].p).normalize(); x.copy(W).addScaledVector(z, .08 * o).sub(bm); const u = x.length(); if (u < BAS_R && B["el" + y]) { x.z = Math.max(x.z, .3 * u); x.normalize().multiplyScalar(BAS_R - u + .01); const p = B["el" + y].p; B["el" + y].p = [p[0] + x.x, p[1] + x.y, p[2] + x.z]; it = true; } }
+      if (it) I.poz(B);
+      // Eldiven ön kolun ekseninde durur (bilek kırılmaz), elin yönünü az izler; dönüşü başparmağın yönü (b) verir
+      for (const y in eld) { const c = I["kol" + y], W = I.sira[c.el].p, e = P["el" + y]; z.copy(I.sira[c.alt].p).sub(W).normalize(); if (e.k) z.addScaledVector(x.set(...e.k).normalize(), -.30).normalize(); x.set(...(e.b || [0, 1, 0])).multiplyScalar(y === "L" ? 1 : -1); x.addScaledVector(z, -x.dot(z)).normalize(); eld[y].quaternion.setFromRotationMatrix(m.makeBasis(x, yk.copy(z).cross(x), z)); eld[y].position.copy(W).addScaledVector(z, .072 * o - AGIZ * ELD * o); }
     } };
   }
   function robotBeden(R) {
@@ -78,7 +85,7 @@ export function boksRingKur(O, ust) {
   const beden = [], al = i => beden[i] ||= (() => { const r = RAKIP[i], b = r.robot ? robotBeden(r) : insanBeden(r); b.kok.visible = false; g.add(b.kok); return b; })();
   const hazirla = i => { if (i < RAKIP.length) al(i); };
   const oy = { can: 100, goz: 0, nefes: 1, gard: 0, gardG: 1, L: 0, ex: 0, ey: 0, ez: 0, vx: 0, vy: 0, vz: 0, rol: 0, kiz: 0 }, d = { x: 0, z: 0, gz: 0, kacT: 0 }; let sira = 0, asama = "yok", at = 0, yenilen = 0, B = null, r = null, sonOlay = null;
-  const elDurum = () => ({ p: [...GARD.acik.p], b: [-1, 0, .3], k: [-.1, 1, .25], di: [.5, -1, -.2] });
+  const elDurum = () => ({ p: [...GARD.acik.p], b: [.62, .10, -.78], k: [-.16, 1, .42], di: [.5, -1, -.2] });
   function sifirla() { Object.assign(d, { can: r.can, dur: "hazir", t: 0, bekle: ras(.9, 1.4), el: "L", tur: "direkt", seri: 0, gard: "", gT: .6, kacT: 0, kacY: 1, sersT: 0, bagis: 0, son: [], bx: 0, by: 0, bz: 0, vx: 0, vy: 0, vz: 0, gz: 0, gvz: 0, x: 0, xh: 0, xT: 0, z: -2.5, faz: 0, elL: elDurum(), elR: elDurum(), dus: 0, ust: 0, alt: 0, adimS: -1 }); }
   function basla(i) {
     sira = i; r = RAKIP[i]; beden.forEach((b, j) => { b.kok.visible = false; }); B = al(i); B.kok.visible = true; B.kok.position.set(0, 0, 0); B.kok.rotation.set(0, 0, 0); sifirla(); asama = "giris"; at = 0; hazirla(i + 1);
@@ -97,9 +104,9 @@ export function boksRingKur(O, ust) {
     P.bel = [.08 + .10 * vur + .08 * kap - d.gz * .8, dn * .45 + d.by * .25, -kac * .30 + d.bz * .3]; P.gogus = [.08 + .06 * vur + .06 * kap - d.gz * .8, .10 + dn * .55 + d.by * .3, -kac * .22 + d.bz * .3]; if (yur) { P.bel = [.03, 0, 0]; P.gogus = [.05, 0, 0]; }
     P.bas = [-.02 - d.bx + .10 * kap + .25 * sers * Math.sin(zm * 9), (yur ? 0 : .22 - dn * .7) + d.by, d.bz + kac * .15 + .22 * sers * Math.sin(zm * 6.4)];
     for (const y of ["L", "R"]) {
-      const e = d["el" + y], G = GARD[d.gard && !sald ? d.gard : "acik"], h = { p: [...(y === "L" ? G.p : G.q)], b: [-1, 0, .25], k: [-.12, 1, d.gard === "alt" ? .5 : .18], di: [.5, -1, -.1] }; let hiz = 15; h.p[0] += .012 * Math.sin(zm * 3.1 + (y === "L" ? 0 : 1.7)); h.p[1] += .014 * Math.sin(zm * 5.2 + (y === "L" ? 0 : 2));
+      const e = d["el" + y], G = GARD[d.gard && !sald ? d.gard : "acik"], h = { p: [...(y === "L" ? G.p : G.q)], b: [.62, .10, -.78], k: [-.16, 1, d.gard === "alt" ? .7 : .42], di: [.5, -1, -.1] }; let hiz = 15; h.p[0] += .012 * Math.sin(zm * 3.1 + (y === "L" ? 0 : 1.7)); h.p[1] += .014 * Math.sin(zm * 5.2 + (y === "L" ? 0 : 2));
       if (d.dur === "sers" || sers) { h.p = [.24, 1.18, .30]; hiz = 7; } if (asama === "zafer") { h.p = [.42, 2.05, .05]; h.k = [.1, 1, 0]; h.di = [1, .2, -.2]; hiz = 6; }
-      if (y === d.el && (d.dur === "uyari" || d.dur === "vur")) { const ye = on("L", d.dur === "uyari" ? S.kur : uV < .5 ? S.ara : S.vur); h.p = d.dur === "uyari" ? ye : uV < .5 ? kar(S.kur, S.ara, uV * 2) : kar(S.ara, S.vur, uV * 2 - 1); h.di = S.dirsek; if (d.dur === "vur") { h.b = d.tur === "aparkat" ? [0, 0, -1] : [0, -1, 0]; h.k = d.tur === "aparkat" ? [0, 1, .35] : d.tur === "krose" ? [-.75, .05, .8] : [0, .05, 1]; } hiz = d.dur === "uyari" ? 13 : 75; if (d.dur === "vur") h.p[0] += -yn * d.x * .5; }
+      if (y === d.el && (d.dur === "uyari" || d.dur === "vur")) { const ye = on("L", d.dur === "uyari" ? S.kur : uV < .5 ? S.ara : S.vur); h.p = d.dur === "uyari" ? ye : uV < .5 ? kar(S.kur, S.ara, uV * 2) : kar(S.ara, S.vur, uV * 2 - 1); h.di = S.dirsek; if (d.dur === "vur") { h.b = d.tur === "aparkat" ? [1, .1, -.2] : d.tur === "direkt" ? [-.75, .65, 0] : [-.15, 1, 0]; h.k = d.tur === "aparkat" ? [0, 1, .35] : d.tur === "krose" ? [-.75, .05, .8] : [0, .05, 1]; } hiz = d.dur === "uyari" ? 13 : 75; if (d.dur === "vur") h.p[0] += -yn * d.x * .5; }
       h.p[2] += d.gz * .8; h.p[0] += kac * .16 * (y === "L" ? 1 : -1); h.p[2] += .06; h.p[1] += P.kalca[1] * .8 + .04; const k = us(dt, hiz); e.p = kar(e.p, h.p, k); e.b = kar(e.b, h.b, k); e.k = kar(e.k, h.k, k); e.di = kar(e.di, h.di, k);
       P["el" + y] = { p: on(y, e.p), b: on(y, e.b), k: on(y, e.k), dirsek: on(y, e.di) };
     }

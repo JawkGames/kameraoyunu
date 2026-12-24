@@ -40,7 +40,7 @@ export function insanKur(O) {
       }
       I.sira = sira; I.boyK = sira[I.k.kalca].p0.y; I.kok.position.copy(kp); I.kok.quaternion.copy(kq); I.kok.scale.copy(ko); if (u) u.add(I.kok); I.hazir = true; I.golgeler = klon; if (I.son) I.poz(I.son); hazir?.(I);
     }).catch(e => console.warn(e));
-    const D = {}, R = { kalca: new Q(), bel: new Q(), gogus: new Q(), bas: new Q() };
+    const D = {}, R = { kalca: new Q(), bel: new Q(), gogus: new Q(), bas: new Q() }; I.basD = R.bas;      // başın dönüşü (model uzayı)
     // Sıradaki kemikleri baştan sona yerleştir; hedef[j]: dünya dönüşü (model uzayı)
     const yay = (a, b, hedef) => { for (let j = a; j < b; j++) { const k = I.sira[j], u = k.ust < 0 ? null : I.sira[k.ust]; if (u) k.p.copy(k.lp).applyQuaternion(u.q).add(u.p); else k.p.copy(k.lp).add(hedef.kay || new V3()); const h = hedef[j]; if (h) k.q.copy(h); else if (u) k.q.copy(u.q).multiply(k.yq || (k.yq = u.q0.clone().invert().multiply(k.q0))); else k.q.copy(k.q0); } };
     I.poz = Pz => {
@@ -57,8 +57,6 @@ export function insanKur(O) {
       }
       yayK(); for (let j = 0; j < S.length; j++) { const k = S[j], u = k.ust < 0 ? null : S[k.ust]; k.n.quaternion.copy(u ? u.q : k.uq).invert().multiply(k.q); if (j === kj) { const pr = k.n.parent; if (!k.tm) { k.tm = new T.Matrix4(); const t = pr.matrixWorld.clone(); k.tm.copy(I.kok.matrixWorld).invert().multiply(t).invert(); } k.n.position.copy(k.p).applyMatrix4(k.tm); } }
     };
-    // Parmakları yumruk yapar: el kemiğinin altındaki (başparmak dışı) her boğum avuç eksenince bükülür
-    I.yumruk = (aci = 1.25) => { const S = I.sira, ax = new V3(), dq = new Q(); for (const y of ["L", "R"]) { const c = I["kol" + y]; ax.set(1, 0, 0).applyQuaternion(c.can); for (let j = c.el + 1; j < S.length; j++) { let a = S[j].ust, ic = false; while (a >= 0) { if (a === c.el) { ic = true; break; } a = S[a].ust; } if (!ic) continue; const bas = /thumb|Finger0/i.test(S[j].n.name), k = S[j]; dq.setFromAxisAngle(ax, (bas ? .35 : aci)); k.yq = S[k.ust].q0.clone().invert().multiply(dq).multiply(k.q0); } } if (I.son) I.poz(I.son); };
     // Avuca nesne: kabza eksenli model (+y namlu / sap yönü, z balçak) eldeki tutuş noktasına bağlanır
     I.tuttur = (y, nesne, { tut = [0, 0, 0], ters = 1, don = 0 } = {}) => { const kur = () => { const c = I["kol" + y], yn = y === "R" ? 1 : -1, b = I.el[y], g = new T.Group(), o = I.sira[c.el].o, ol = c.elBoy / .100; g.quaternion.copy(c.canD); g.scale.setScalar(1 / o); const uf = new V3(-.006 * yn, -.036, -.092).multiplyScalar(ol / o).applyQuaternion(c.canD); g.position.copy(uf); const ig = new T.Group(); ig.rotation.set(0, 0, yn * Math.PI / 2 * ters); ig.rotateY(don); nesne.position.set(...tut); ig.add(nesne); g.add(ig); b.add(g); }; if (I.hazir) kur(); else { const e = I.hazirT || []; e.push(kur); I.hazirT = e; const bek = () => I.hazir ? kur() : setTimeout(bek, 30); bek(); } return nesne; };
     return I;
