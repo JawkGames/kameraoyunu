@@ -153,7 +153,7 @@ export default function kepceKur(O) {
       hud(T("Tur") + " " + (tur + 1) + "   🚛 " + Math.floor(kamyon.yuk * 10) / 10 + "/" + kap + "   ⏱ " + Math.max(0, Math.ceil(sure)) + "   ⛏️ " + Math.round(s.dolu * 100) + "%" + (mesajT > 0 ? "   " + mesaj : ""));
     }
     function bitir_() {
-      if (bitirildi) return; bitirildi = true; O.sesDongu("arabaMotor", 0);
+      if (bitirildi) return; bitirildi = true; O.sesDongu("dizelMotor", 0);
       O.bitir(skor, { baslik: T("Süre doldu!"), satir: "🚛 " + tur + "  •  ⛏️ " + Math.round(s.tasinan * 10) / 10 });
     }
     const kucuk = { ru: 0.3, rl: 0.3 };
@@ -181,7 +181,7 @@ export default function kepceKur(O) {
         tur = 0; skor = 0; skorF = 0; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0;
         O.fov(70); isle(0.016); sahne_(0.016); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("dizelMotor", 0); },
       bekle(dt) { isle(dt); sahne_(dt); },
       guncelle(dt) {
         if (bitti) { bitisT += dt; sahne_(dt); if (bitisT > 1.8) bitir_(); return 0; }
@@ -191,7 +191,7 @@ export default function kepceKur(O) {
           s.donH = sinirla(s.donH + d * dt * 1.6, -0.45, 1.12); s.yukH = sinirla(s.yukH + u * dt * 1.3, 0, 1);
         } else if ((s.kamT -= dt) <= 0) { s.donH = s.don; s.yukH = s.yuk; }      // kol görünmüyor: olduğu yerde durur
         isle(dt); blop.guncelle(dt); kamyonGuncelle(dt);
-        O.sesDongu("arabaMotor", 0.28, 0.5 + Math.min(0.5, Math.abs(s.vy) * 0.06 + s.titre * 0.3));      // dizel + hidrolik yük
+        O.sesDongu("dizelMotor", 0.5, 0.9 + Math.min(0.4, Math.abs(s.vy) * 0.06 + s.titre * 0.3));      // dizel + hidrolik yük
         skor = Math.round(skorF); if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); O.durumYaz("⏰ " + T("Süre doldu!")); }
         sahne_(dt); if (!bitti) yaz();
         return 0;
@@ -250,7 +250,7 @@ export default function kepceKur(O) {
       O.solYaz(AD[0] + " 🏖️ " + yakinK(alanlar[0].yuk)); O.sagYaz(AD[1] + " 🏖️ " + yakinK(alanlar[1].yuk)); hud("⏱ " + Math.max(0, Math.ceil(sure)) + (mesajT > 0 ? "   " + mesaj : ""));
     }
     function bitir_() {
-      if (bitirildi) return; bitirildi = true; O.sesDongu("arabaMotor", 0);
+      if (bitirildi) return; bitirildi = true; O.sesDongu("dizelMotor", 0);
       const a = alanlar[0].yuk, b = alanlar[1].yuk, k = Math.abs(a - b) < 0.05 ? -1 : a > b ? 0 : 1; O.bitir(1, { baslik: k < 0 ? T("Berabere") : "🏆 " + AD[k] + " " + T("kazandı!"), satir: "🏖️ " + yakinK(a) + "  •  🏖️ " + yakinK(b) });
     }
     // bir kepçe: kum tepesine değince kendiliğinden iner ve kum alır; kendi köşesinin üstünden geçince kendiliğinden döker
@@ -296,7 +296,7 @@ export default function kepceKur(O) {
         sure = 120; bitti = false; bitirildi = false; bitisT = 0; mesaj = ""; mesajT = 0;
         O.fov(62); sahne_(0.016); kameralar(); yaz();
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("dizelMotor", 0); },
       bekle(dt) { sahne_(dt); kameralar(); },
       guncelle(dt) {
         if (bitti) { bitisT += dt; sahne_(dt); kameralar(); if (bitisT > 1.8) bitir_(); return 0; }
@@ -305,7 +305,7 @@ export default function kepceKur(O) {
         { const dx = pl[1].x - pl[0].x, dz = pl[1].z - pl[0].z, d = Math.hypot(dx, dz) || 1, mn = 3.6; if (d < mn) { const it = (mn - d) / 2; pl[0].x -= dx / d * it; pl[0].z -= dz / d * it; pl[1].x += dx / d * it; pl[1].z += dz / d * it; if (Math.abs(pl[0].v) + Math.abs(pl[1].v) > 2.5 && (!pl[0].acT || O.zaman() - pl[0].acT > 0.5)) { pl[0].acT = O.zaman(); O.cal("aracCarp", 0.5); } } }
         KUM.kum = Math.min(1, KUM.kum + dt * 0.03);
         pl.forEach((s, i) => kepceGuncelle(s, i, dt)); blop.guncelle(dt);
-        O.sesDongu("arabaMotor", 0.3, 0.55 + Math.abs(pl[0].v) * 0.05);
+        O.sesDongu("dizelMotor", 0.5, 0.88 + Math.abs(pl[0].v) * 0.035);
         if (sure <= 0) { sure = 0; bitti = true; bitisT = 0; O.cal("sureBitti", 0.8); O.durumYaz("⏰ " + T("Süre doldu!")); }
         sahne_(dt); kameralar(); if (!bitti) yaz();
         return 0;

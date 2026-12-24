@@ -89,7 +89,7 @@ export function boksRingKur(O, ust) {
   function sifirla() { Object.assign(d, { can: r.can, dur: "hazir", t: 0, bekle: ras(.9, 1.4), el: "L", tur: "direkt", seri: 0, gard: "", gT: .6, kacT: 0, kacY: 1, sersT: 0, bagis: 0, son: [], bx: 0, by: 0, bz: 0, vx: 0, vy: 0, vz: 0, gz: 0, gvz: 0, x: 0, xh: 0, xT: 0, z: -2.5, faz: 0, elL: elDurum(), elR: elDurum(), dus: 0, ust: 0, alt: 0, adimS: -1 }); }
   function basla(i) {
     sira = i; r = RAKIP[i]; beden.forEach((b, j) => { b.kok.visible = false; }); B = al(i); B.kok.visible = true; B.kok.position.set(0, 0, 0); B.kok.rotation.set(0, 0, 0); sifirla(); asama = "giris"; at = 0; hazirla(i + 1);
-    mesaj((i + 1) + " / " + RAKIP.length + "  •  " + r.ad, 2.0); oy.gardG = 1; O.cal("boksHazir", .7, .9); H.son = {};
+    mesaj((i + 1) + " / " + RAKIP.length + "  •  " + r.ad, 2.0); oy.gardG = 1; O.cal("savur", .5, .8); H.son = {};
   }
   // Rakibin duruşu
   const P = {}, on = (y, a) => [a[0] * (y === "L" ? 1 : -1), a[1], a[2]];
@@ -121,7 +121,7 @@ export function boksRingKur(O, ust) {
     if (d.dur === "hazir") {
       if (d.gT <= 0) { d.gT = ras(.6, 1.5); d.gard = Math.random() < r.gard ? (Math.random() * (d.ust + d.alt + .6) < d.ust + .4 ? "ust" : "alt") : ""; d.ust *= .6; d.alt *= .6; }
       if (d.t >= d.bekle) { d.seri = 1 + Math.floor(Math.random() * r.seri); saldir(); }
-    } else if (d.dur === "uyari") { if (d.t >= d.uy) { d.dur = "vur"; d.t = 0; d.vurdu = false; O.cal("tokmakKay", .30, 1.5); } }
+    } else if (d.dur === "uyari") { if (d.t >= d.uy) { d.dur = "vur"; d.t = 0; d.vurdu = false; O.cal("savur", .55, .92 + Math.random() * .16); } }
     else if (d.dur === "vur") { if (!d.vurdu && d.t >= VUR_SN * .82) { d.vurdu = true; oyuncuyaVur(); } if (d.t >= VUR_SN + .04) { d.dur = "don"; d.t = 0; } }
     else if (d.dur === "don" && d.t >= (d.seri > 0 ? DON_SN * .55 : DON_SN)) { if (d.seri > 0) saldir(true); else { d.dur = "hazir"; d.t = 0; d.bekle = r.ara * ras(.65, 1.25) * (O.Z().kolay ? 1.25 : O.Z().zor ? .82 : 1); } }
   }

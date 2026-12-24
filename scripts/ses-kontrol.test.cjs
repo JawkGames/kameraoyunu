@@ -5,12 +5,11 @@ const path = require("node:path");
 const vm = require("node:vm");
 
 const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
-const audio = html.slice(html.indexOf("const SES_YOL"), html.indexOf("//  ÇİZİCİ, SAHNE, IŞIK"));
+const audio = html.slice(html.indexOf("const SES_MODLARI"), html.indexOf("//  ÇİZİCİ, SAHNE, IŞIK"));
 
-let GERILIM_SES_YOL,yeniGorev;
+let S;
 before(async () => {
-  ({GERILIM_SES_YOL} = await import("../gerilim-ambiyans.js"));
-  ({yeniGorev} = await import("../yeni-portfoy.js"));
+  S = await import("../sesler.js");
 });
 
 function param(value = 0) {
@@ -51,7 +50,7 @@ function harness(items = {}, locale = "en") {
     }
   }
   const cx = vm.createContext({
-    GERILIM_SES_YOL, yeniGorev, localStorage, window: { AudioContext }, document: { getElementById: k => elements.get(k) },
+    ...S, localStorage, window: { AudioContext }, document: { getElementById: k => elements.get(k) },
     addEventListener() {}, setTimeout() {}, setInterval() {},
     fetch() { return new Promise(() => {}); },
     performance: { now: () => 1500 },
@@ -60,7 +59,7 @@ function harness(items = {}, locale = "en") {
   });
   const run = s => vm.runInContext(s, cx);
   run(audio);
-  run('sesleriYukle(); sesDugmesiYaz(); for (const ad of ["elmas", "ruzgar", "durKalkSarki"]) sesTampon[ad]=[{duration:1}]');
+  run('sesleriYukle(); sesDugmesiYaz(); for (const ad of ["elmas", "ruzgar"]) sesTampon[ad]=[{duration:1}]');
   return { saved, elements, sources, run };
 }
 
@@ -100,24 +99,22 @@ test("upgrades legacy music/mute preferences including a conflicting legacy sett
 test("effects remain live when music is off; full mute terminates FX and ambient loops", () => {
   const h = harness();
   const { run, sources } = h;
-  run('sesAcKapa(); cal("elmas"); sesDongu("ruzgar"); sesOynat("durKalkSarki", 1, 1, 4)');
+  run('sesAcKapa(); cal("elmas"); sesDongu("ruzgar");');
   assert.equal(run("sesModu"), "effects");
   assert.equal(run("sesAna.gain.value"), .9);
   assert.equal(run("sesMuzik.gain.value"), 0);
-  const [gem, wind, timedSong] = sources;
+  const [gem, wind] = sources;
   assert.equal(gem.started, true);
   assert.equal(wind.loop, true);
-  assert.equal(timedSong.playbackRate.value, 0.25);
-  const [effectsRoute, songRoute] = run("[sesAna,sesMuzik]");
+  const effectsRoute = run("sesAna");
   assert.equal(gem.dest.dest, effectsRoute);
   assert.equal(wind.dest.dest, effectsRoute);
-  assert.equal(timedSong.dest.dest, songRoute);
-  run('sesAcKapa(); cal("elmas"); sesDongu("ruzgar"); sesOynat("elmas")');
+  run('sesAcKapa(); cal("elmas"); sesDongu("ruzgar");');
   assert.equal(run("sesAna.gain.value"), 0);
   assert.equal(run("sesMuzik.gain.value"), 0);
   assert.equal(gem.stopped, true);
   assert.equal(wind.stopped, true);
-  assert.equal(sources.length, 3);
+  assert.equal(sources.length, 2);
   run("sesAcKapa()");
   assert.equal(run("sesAna.gain.value"), .9);
   assert.equal(run("sesMuzik.gain.value"), 1);
@@ -139,15 +136,23 @@ test("a delayed one-shot does not resurface if sound was muted while its file lo
   assert.equal(h.sources.length, 1);
 });
 
-test("new missions use authored ambient effects without the generic game score", () => {
+test("korku oyunlarında müzik yok, ortam döngüsü çalar; iki kişilik sürüm eşinin satırını kullanır", () => {
   const h=harness();
-  h.run(`durum="oyun"; aktif={id:"terkedilmishastane2"};
-    sesTampon.gerilimHastane=[{duration:14}]; sesDongu("gerilimHastane",.3);`);
+  h.run(`durum="oyun"; aktif={id:"terkedilmishastane2"}; sesTampon.ortamHastane=[{duration:14}]; ortamCal(aktif);`);
   assert.equal(h.run("muzikIstenen()"),null);
-  assert.equal(h.run("SES_YOL.gerilimHastane"),"assets/ses/oyunlar/gerilimHastane.ogg");
-  assert.equal(h.run("sesDonguler.gerilimHastane.k.loop"),true);
-  h.run('sesAcKapa()');
-  assert.ok(h.run("sesDonguler.gerilimHastane"));
-  h.run('sesAcKapa()');
-  assert.equal(h.run("sesDonguler.gerilimHastane"),undefined);
+  assert.equal(h.run("sesDonguler.ortamHastane.k.loop"),true);
+  h.run('sesAcKapa()'); assert.ok(h.run("sesDonguler.ortamHastane"));
+  h.run('sesAcKapa()'); assert.equal(h.run("sesDonguler.ortamHastane"),undefined);
+});
+
+test("ses listesi: her dosya var, kodda geçen her ses listede, listedeki her ses kullanılıyor, müzik tablosu geçerli", () => {
+  const kok = path.join(__dirname, ".."), L = S.SES_YOL;
+  const dosya = Object.values(L).flat(); for (const y of dosya) assert.ok(fs.existsSync(path.join(kok, y)), y);
+  const gez = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? gez(path.join(d, e.name)) : [path.relative(kok, path.join(d, e.name)).split(path.sep).join("/")]);
+  assert.deepEqual(gez(path.join(kok, "assets/ses")).sort(), [...dosya].sort(), "listede olmayan ses dosyası");
+  const kod = fs.readdirSync(kok).filter(f => (f.endsWith(".js") && f !== "ses-liste.js") || f === "index.html").map(f => fs.readFileSync(path.join(kok, f), "utf8")).join("\n");
+  for (const m of kod.matchAll(/(?:\bcal|sesDongu)\(\s*"(\w+)"/g)) assert.ok(L[m[1]], "listede yok: " + m[1]);
+  for (const ad in L) assert.ok(kod.includes('"' + ad + '"'), "kullanılmıyor: " + ad);
+  for (const ad of S.MENU_LISTE) assert.ok(S.MUZIK[ad]);
+  for (const id of ["sovalye", "kosu", "araba", "motor", "kayak", "kano", "kepce", "gokart", "denizalti", "hokey", "bowling", "ipcambazi", "boks", "tank", "aglasalinis", "yamac", "karanliklabirent"]) { const m = S.oyunMuzigi({ id: id + "2" }), o = S.oyunOrtami({ id }); assert.ok(m === null || S.MUZIK[m], id); assert.ok(o === null || L[o[0]], id); assert.ok(L[S.baslaSesi({ id })], id); }
 });

@@ -392,7 +392,7 @@ export default function labirentKur(O) {
     if (sonKur) return; sonKur = true;
     const gorevSay = [s.kapi1 > 0, s.kopru >= 1, s.salter !== "duvar", s.salter === "takili", s.vana >= 1, s.anahtar !== "yok" && s.anahtar !== "kapakta", s.cikisKapi > 0].filter(Boolean).length;
     const puan = gorevSay * 100 + (s.son === "cikis" ? 300 + Math.floor(s.sure) + s.can * 50 : 0);
-    O.cal(s.son === "cikis" ? "basari" : "sureBitti", 0.51, 0.83); O.tehlike(0); O.sesDongu("buhar", 0);
+    O.cal(s.son === "cikis" ? "basari" : "kaybet", 0.8); O.tehlike(0); O.sesDongu("buhar", 0);
     const m = s.son === "cikis" ? T("Acil çıkışa ulaştın") : s.son === "yakalandi" ? T("Gölge yolunu kesti") : T("Süre doldu!");
     O.bitir(puan, { baslik: m, satir: puan + " " + T("puan") });
   }

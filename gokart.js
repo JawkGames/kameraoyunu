@@ -108,7 +108,7 @@ export default function gokartKur(O) {
       kapat() {
         islakDugmeSil();
         const ks = iki ? O.oyuncular() : [O.karakter()]; ks.forEach(q => { if (q?.kok) q.kok.visible = true; else if (q) q.visible = true; });
-        grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0);
+        grup.visible = false; O.zeminGoster(true); O.sesDongu("kartMotor", 0);
       },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
@@ -116,7 +116,7 @@ export default function gokartKur(O) {
         if (bitis) {
           bitisT += dt; sahne_(dt);
           if (bitisT > 2 && !bitirildi) {
-            bitirildi = true; O.sesDongu("arabaMotor", 0); const k = karts[0];
+            bitirildi = true; O.sesDongu("kartMotor", 0); const k = karts[0];
             if (iki) { const w = karts[0].sira === 1 ? 0 : 1; O.bitir(1, { baslik: "🏆 " + AD[w] + " " + T("kazandı!"), satir: "🏁 " + Math.round(karts[w].bitisSn) + " " + T("sn") }); }
             else O.bitir(Math.max(0, (5 - k.sira) * 250 + Math.max(0, 90 - Math.round(k.bitisSn)) * 4), { baslik: k.sira === 1 ? "🏆 " + T("Birinci!") : "🏁 " + k.sira + ". " + T("sıra"), satir: "⏱ " + Math.round(k.bitisSn) + " " + T("sn") });
           }
@@ -158,7 +158,7 @@ export default function gokartKur(O) {
         for (let a = 0; a < karts.length; a++) for (let b = a + 1; b < karts.length; b++) { const A = karts[a], B = karts[b], dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz) || 1; if (d < 2.0) { const it = (2.0 - d) / 2; A.x -= dx / d * it; A.z -= dz / d * it; B.x += dx / d * it; B.z += dz / d * it; if ((!A.bot || !B.bot) && Math.abs(A.v) + Math.abs(B.v) > 5 && (!A.kcT || O.zaman() - A.kcT > 0.5)) { A.kcT = O.zaman(); O.cal("aracCarp", 0.55); } } }
         siraHesapla();
         if (iki ? karts.some(k => k.bitti) : karts[0].bitti) { bitis = true; bitisT = 0; hud("🏁"); }
-        O.sesDongu("arabaMotor", 0.2, 0.55 + Math.abs(karts[0].v) * 0.045);
+        O.sesDongu("kartMotor", 0.4, 0.8 + Math.abs(karts[0].v) * 0.045);
         sahne_(dt); if (!bitis) yaz();
         return 0;
       },

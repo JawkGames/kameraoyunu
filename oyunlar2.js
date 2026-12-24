@@ -129,7 +129,7 @@ export default function oyunlar2Kur(O) {
         x = sinirla(x + yon * 9 * dt, -6.2, 6.2);
         if (havada) { vy -= 22 * dt; py += vy * dt; if (py <= 0) { py = 0; havada = false; O.cal("kayakInis", 0.7); O.parAt(x, 0.1, 0.3, 8, 0xffffff, 3, 0.1); } }
         if (dokunulmaz > 0) dokunulmaz -= dt;
-        const adim = hiz * dt; mesafe += adim; O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); dunya.kaydir(adim, dt); kIz.kaydir(adim); if (!havada) O.kar.savur(x, 0, yon, hiz); izMes += adim; if (!havada && izMes > 0.4) { izMes = 0; for (const k of [-0.17, 0.17]) kIz.birak(x + k, 0.55, -yon * 0.3); }
+        const adim = hiz * dt; mesafe += adim; O.sesDongu("karKay", havada ? 0 : 0.35 + 0.4 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.2 * sinirla((hiz - 14) / 16, 0, 1)); O.sesDongu("ruzgar", 0.25 + 0.35 * sinirla((hiz - 14) / 16, 0, 1), 0.9 + 0.25 * sinirla((hiz - 14) / 16, 0, 1)); dunya.kaydir(adim, dt); kIz.kaydir(adim); if (!havada) O.kar.savur(x, 0, yon, hiz); izMes += adim; if (!havada && izMes > 0.4) { izMes = 0; for (const k of [-0.17, 0.17]) kIz.birak(x + k, 0.55, -yon * 0.3); }
         if (mesafe >= sonraki) { dalga(UZAK); sonraki = mesafe + hiz * (2.0 - zor * 0.8) / zr.yogun; }
         for (let i = nesneler.length - 1; i >= 0; i--) {
           const n = nesneler[i]; n.z += adim - n.hiz * dt; n.m.position.z = n.z; if (n.hiz) { const s = Math.sin(O.zaman() * 1.3 + n.f); n.m.rotation.set(0, -s * 0.22, 0); n.m.position.x = n.x + Math.cos(O.zaman() * 1.3 + n.f) * -0.18; if (n.z > -40) O.kar.savur(n.m.position.x, n.z, s * 0.6, 4, 0.5); }
@@ -514,7 +514,7 @@ export default function oyunlar2Kur(O) {
               O.cal("kosuZipla", 0.7); O.parAt(s.ox, s.taban + 0.1, s.zK + 0.2, 6, 0xfff2dc, 2.2, 0.1);
             }
           }
-          if (s.havada) { s.vy -= s.yerc * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.vy = 0; s.havada = false; O.cal("adim", 0.3); } }
+          if (s.havada) { s.vy -= s.yerc * dt; s.py += s.vy * dt; if (s.py <= 0) { s.py = 0; s.vy = 0; s.havada = false; O.cal("adimToprak", 0.5); } }
           // Eğilme (yardımlı)
           const egilG = s.egil || s.egilTus;
           if (egilG && !s.egilOnce) { s.egilTutT = sure + 0.45; s.egilHedef = null; for (const n of nesneler) if (n.tip === "yuksek" && n.z - s.zK < 0.6 && (s.zK - n.z) / hiz < KO.EGIL_YARDIM_SN && (!s.egilHedef || n.z > s.egilHedef.z)) s.egilHedef = n; }

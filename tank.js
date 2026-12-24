@@ -61,7 +61,7 @@ export default function tankKur(O, Y) {
     const PARCA = [0x2b2c2a, 0x4a4b44, 0x6b6a60];      // saçılan küçük sac parçalar
     function ezildi(e) {      // palet altında kalır: alçak savrulan parçalar, uzun kıvılcımlar, yağlı duman
       e.durum = "ez"; e.ezT = 0; ezilen++; skor += TUR[e.tur].puan; skorYaz(); const y = alan.yuk(e.x, e.z), [fx, fz] = ileri(), h = Math.sign(S.hiz) || 1;
-      RB.dagit(e, 2.6, [fx * h * .5, fz * h * .5], alan.yuk); O.cal("oyuncakEz", .8, .9 + Math.random() * .25); O.cal("teneke", .6, .9 + Math.random() * .2); O.sarsinti(.06);
+      RB.dagit(e, 2.6, [fx * h * .5, fz * h * .5], alan.yuk); O.cal("robotEz", .8, .9 + Math.random() * .25); O.cal("teneke", .6, .9 + Math.random() * .2); O.sarsinti(.06);
       O.par.kivilcim(e.x, y + .4, e.z, 22, 0xffa648, 6, .045); FX.parcaAt(e.x, y + .4, e.z, 7, 3.4, PARCA, .08, true); for (let i = 0; i < 4; i++) FX.duman(e.x, y + .3 + Math.random() * .4, e.z, .55, .9, i * .06, .14);
     }
     function oldu(e, buyuk) {      // top mermisi: parçalar havaya savrulur, alev ve kara duman
@@ -167,7 +167,7 @@ export default function tankKur(O, Y) {
         Object.assign(S, { x: 0, z: -6, yon: 0, hiz: 0, donus: 0, geri: 0, dal: 0, oncHiz: 0, y: alan.yuk(0, -6), rx: 0, rz: 0 }); Object.assign(G, { dir: 0, tekOnc: null, tekV: 0, tekHazir: true });
         can = Z().kolay ? 8 : 6; skor = 0; ezilen = 0; sure = 0; sayac = 2; ilk = 0; bitti = false; yukleT = 0; hasarT = 0; skorYaz(); O.kamHiz(12); O.fov(62); sahne_(.001);
       },
-      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("arabaMotor", 0); O.sesDongu("tankPalet", 0); },
+      kapat() { grup.visible = false; O.zeminGoster(true); O.sesDongu("tankMotor", 0); O.sesDongu("tankPalet", 0); },
       bekle(dt) { sahne_(dt); },
       guncelle(dt) {
         sure += dt; yukleT -= dt; hasarT -= dt;
@@ -178,7 +178,7 @@ export default function tankKur(O, Y) {
         const x0 = S.x, z0 = S.z, yon0 = S.yon; S.donus += (dir * 1.5 - S.donus) * us(dt, 24); S.yon -= S.donus * dt;      // direksiyon sağa → tank sağa döner
         S.hiz += (gaz * 7.5 - S.hiz) * us(dt, 3); const [fx, fz] = ileri(); S.x += fx * S.hiz * dt; S.z += fz * S.hiz * dt;
         const r = Math.hypot(S.x, S.z), sinir = ARENA - TANK_BOY - 1.5; if (r > sinir) { S.x *= sinir / r; S.z *= sinir / r; S.hiz *= .5; }
-        izBirak(x0, z0, yon0); O.sesDongu("arabaMotor", .2, .55 + Math.abs(S.hiz) * .06); O.sesDongu("tankPalet", Math.abs(S.hiz) > .35 ? .22 : 0, .8 + Math.abs(S.hiz) * .05);
+        izBirak(x0, z0, yon0); O.sesDongu("tankMotor", .42, .85 + Math.abs(S.hiz) * .035); O.sesDongu("tankPalet", Math.abs(S.hiz) > .35 ? .4 : 0, .8 + Math.abs(S.hiz) * .05);
         if (!bitti) { sayac -= dt; if (sayac <= 0) { dusmanGonder(); const zor = Math.min(1, sure * Z().rampa / 300); sayac = (2.6 - 1.5 * zor) / Z().yogun; } }
         for (const e of dusmanlar) if (e.aktif) dusmanGuncelle(e, dt); for (const m of mermiler) if (m.aktif) mermiGuncelle(m, dt); sahne_(dt); return 0;
       },

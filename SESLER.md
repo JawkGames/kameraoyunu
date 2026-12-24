@@ -1,183 +1,172 @@
-# Ses Efektleri Kaynak Listesi
+# Ses kaynakları
 
-Bu belgede oyuna yeni eklenen veya güncellenen tüm ses efektlerinin dosya yolları, kaynak sayfaları ve lisans bilgileri yer alır. Eski kısa efektlerin çoğu mono 44.1 kHz MP3, arka plan ve çevre döngüleri OGG biçimindedir. Etkin dosyaların gerçekçi düzenlemesi aşağıdadır.
+Bütün sesler gerçek kayıttır: Freesound, **CC0 1.0** (ticari kullanım serbest, isim yazma zorunluluğu yok). `scripts/ses-kayit.py` üretir; bu dosya da oradan yazılır.
 
-| Ses Adı (`SES_YOL`) | Dosya Yolu | Kaynak Sayfa Adresi | Lisans | Not |
+| Ses | Dosya | Kayıt | Kaydeden | Kullanım |
 |---|---|---|---|---|
-| `elmas` | `assets/ses/elmaslar/elmas.mp3` | Özgün sentez | Özgün, proje içi | Yontulmuş taş teması ve sönümlenen kristal rezonansı; eski madeni para jingle’ı kullanılmıyor. |
-| `geriSayim` | `assets/ses/genel/geriSayim.mp3` | Özgün sentez | Özgün, proje içi | Kısa, yumuşak mekanik yarış geri sayımı. |
-| `adim` | `assets/ses/genel/adim1.mp3`, `adim2.mp3`, `adim3.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Oyuncak Koşusu için 3 hafif adım varyasyonu (`sfx100v2_footstep_wood_01..03`) |
-| `kosuCarp` | `assets/ses/oyunlar/kosuCarp1.mp3`, `kosuCarp2.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Koşuda toprak ve ağırlık teması, kısa ayakkabı sürtünmesi; iki varyasyon. |
-| `halka` | `assets/ses/oyunlar/halka.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Halka geçişinde yaklaşan hava, kumaş esintisi ve tok temas; çan yok. |
-| `ruzgarItme` | `assets/ses/oyunlar/ruzgarItme.mp3` | https://opengameart.org/content/wind1 + https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | Kuş uçuşunda rüzgâr yükseltme esintisi (`wind1.wav` + `swosh-05.flac` katmanlandı) |
-| `kusCarp` | `assets/ses/oyunlar/kusCarp1.mp3`, `kusCarp2.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Kuş uçuşunda bastırılmış kanat/kumaş teması; iki varyasyon. |
-| `topSek` | `assets/ses/oyunlar/topSek1.mp3`, `topSek2.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Top ile çim/toprak arasında boğuk, kısa temas; iki varyasyon. |
-| `trambolin` | `assets/ses/oyunlar/trambolin.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Gergin ribaund filesi, top teması ve çelik çerçeve titreşimi. |
-| `balonPatla` | `assets/ses/oyunlar/balonPatla1.mp3`, `balonPatla2.mp3` | https://opengameart.org/content/balloon-sounds + https://opengameart.org/content/3-pop-sounds | CC0 1.0 | Balon patlama "pop", 2 varyasyon (`balloon_pop.flac`, `pop1.ogg`) |
-| `duvarCarp` | `assets/ses/oyunlar/duvarCarp.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Genel duvar/bariyer için sert kaplı minderin tok gövde teması; ıslak plop yok. |
-| `golYeme` | `assets/ses/oyunlar/golYeme.mp3` | https://opengameart.org/content/thwack-sounds + https://opengameart.org/content/oooooooooooooo | CC0 1.0 | Topun ağlara girişi + seyirci "ooh" (`thwack-02.wav` + `oooooooooo.ogg` katmanlandı) |
-| `kayakCarp` | `assets/ses/oyunlar/kayakCarp.mp3` | https://opengameart.org/content/18-random-video-game-sound-effects + https://opengameart.org/content/9-wet-snow-steps | CC0 1.0 | Karda çarpma ve kar sıçraması (`thump.wav` + `snow_step_wet-09.flac` katmanlandı) |
-| `rampa` | `assets/ses/oyunlar/rampa.mp3` | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | Kayak rampasından uçuş "whoosh" (`swosh-03.flac`) |
-| `kayakInis` | `assets/ses/oyunlar/kayakInis.mp3` | https://opengameart.org/content/100-cc0-sfx-2 + https://opengameart.org/content/4-dry-snow-steps | CC0 1.0 | Karlı zemine yumuşak iniş (`sfx100v2_hit_02.ogg` + `snow_step_dry-02.flac` katmanlandı) |
-| `yakalandi` | `assets/ses/oyunlar/yakalandi.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Dur–Kalk yakalanma: iki kısa mekanik vuruş. |
-| `ipAtla` | `assets/ses/oyunlar/ipAtla1.mp3`, `ipAtla2.mp3` | https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | İpin havada geçişi "vınn/swish", 2 varyasyon (`swish-1.wav`, `swish-9.wav`) |
-| `ipTakil` | `assets/ses/oyunlar/ipTakil.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | İp vuruşu, kauçuk ayakkabı sürtünmesi ve boğuk taban tepkisi. |
-| `nakavt` | `assets/ses/oyunlar/nakavt.mp3` | https://opengameart.org/content/37-hitspunches + https://opengameart.org/content/thwack-sounds + https://opengameart.org/content/applause-in-a-large-hall-or-church | CC0 1.0 | Son yumruk + yere düşme + seyirci tezahüratı (`hit12.mp3.flac` + `thwack-05.wav` + `applause-clapping-church-crowd-immersive.wav` katmanlandı) |
-| `boksHazir` | `assets/ses/oyunlar/boksHazir.mp3` | https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes | CC0 1.0 | Rakip kol savurma uyarısı (`swosh-07.flac`) |
-| `saksiKir` | `assets/ses/oyunlar/saksiKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç çiçekli saksı kırılma sesi |
-| `bardakKir` | `assets/ses/oyunlar/bardakKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç çay bardağı kırılma sesi |
-| `surahiKir` | `assets/ses/oyunlar/surahiKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç cam sürahi kırılma sesi |
-| `kutuKir` | `assets/ses/oyunlar/kutuKir.mp3` | Kullanıcı tarafından yüklendi | Özel/Kullanıcı | Kır Geç tahta kutu parçalanma sesi |
-| `davulKick` | `assets/ses/oyunlar/davulKick.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu kırmızı/sol davul gerçek kick örneği (`kick4.ogg`) |
-| `davulTom` | `assets/ses/oyunlar/davulTom.mp3` | https://opengameart.org/content/52-cc0-drums-and-synths | CC0 1.0 | Davulcu mavi/sağ davul gerçek tom örneği (`perc3.ogg`) |
-| `metronom` | `assets/ses/oyunlar/metronom.mp3` | https://opengameart.org/content/ticking-clock | CC0 1.0 | Davulcu son 10 saniye geri sayım tik sesi (`ticking clock - tick1.wav`) |
-| `davul` (müzik) | `assets/ses/muzik/davul.ogg` | https://opengameart.org/content/childrens-march-theme | CC0 1.0 | Davulcu arka plan müziği (`Children's March Theme.wav`, stereo 44.1 kHz ~64 kbps OGG) |
-| `durKalkSarki` | `assets/ses/oyunlar/durKalkSarki.mp3` | Özgün sentez | Özgün, proje içi | Yeşil-sarı ışıkta yumuşak derin vurmalı ve tuşlu motif; son üç vuruş, durma uyarısı. |
-| `durKalkDur` | `assets/ses/oyunlar/durKalkDur.mp3` | Özgün sentez | Özgün, proje içi | Kırmızı ışıkta kısa, tok dur işareti. |
-| `tankPalet` | `assets/ses/oyunlar/tankPalet.ogg` | Pixabay (u_3rdmeaw7un, tank track ratteling 197409) | Pixabay License | Düşman Savar: yaklaşan tank paleti (döngü, mono) |
-
-| `teneke` | `assets/ses/oyunlar/teneke.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy: vurulan teneke kutu (`mechanical-latch-light`) |
-| `duelloZil` | `assets/ses/oyunlar/duelloZil.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Kovboy düellosunda "ÇEK!" zili (`props-shop-bell`) |
-| `yayGer` | `assets/ses/oyunlar/yayGer.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Okçu: kiriş gerilmesi (`English Longbow Draw.wav`) |
-| `okAt` | `assets/ses/oyunlar/okAt.mp3` | Kullanıcının verdiği dosya (`djartmusic-arrow-swish_03-306040.mp3`) | Kullanıcı sağladı | Okçu: ok fırlama "swish" |
-| `okYere` | `assets/ses/oyunlar/okYere.mp3` | Kullanıcının verdiği dosya (`yodguard-…-arrow-impact`) | Kullanıcı sağladı | Okçu: ok kameranın gördüğü yerde yere saplanınca |
-| `okTahta` | `assets/ses/oyunlar/okTahta.mp3` | Kullanıcının verdiği dosya (`dennish18-arrow-wood-impact`) | Kullanıcı sağladı | Okçu: yamaç paraşütlü vurulunca |
-| `okZeplin` | `assets/ses/oyunlar/okZeplin.mp3` | Kullanıcının verdiği dosya (`bible_images-arrow-sound-effect`) | Kullanıcı sağladı | Okçu: zepline ilk ok |
-| `balonPatla3` | `assets/ses/oyunlar/balonPatla3.mp3` | Kullanıcının verdiği dosya (`universfield-balloon-burst`) | Kullanıcı sağladı | Okçu: balon patlaması (balonPatlaTek ile sırayla) |
-| `balonSonme` | `assets/ses/oyunlar/balonSonme.mp3` | Kullanıcının verdiği dosya (`faespencer-air-escaping-a-balloon`) | Kullanıcı sağladı | Okçu: havası kaçan balon, ekrandan çıkınca kısılır |
-| `balonPatlaTek` | `assets/ses/oyunlar/balonPatla1.mp3` | (balonPatla ile aynı) | CC0 1.0 | Okçu: sadece gerçek balon patlaması |
-| `okSapla` | `assets/ses/oyunlar/okSapla.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Okçu: okun saplanması (`impact-medium-firm`) |
-| `kungfuSavur` | `assets/ses/oyunlar/kungfuSavur.mp3` | https://opengameart.org/content/medieval-sound-effects-weapon-textures | CC0 1.0 | Kung Fu: uçan dev yıldız (`Katana Swing.wav`) |
-
-> **Not (`ikiliAcilis`):** `index.html` içindeki eski 2 kişilik bölünmüş ekran (`ciftBaslat`) kullanılmadığı için oradaki `cal("elmas", 0.6, 1.2)` çağrısı kaldırıldı; ayrı dosya eklenmedi.
-| `ipucuBoing` | `assets/ses/oyunlar/ipucuBoing.mp3` | Özgün sentez | Özgün, proje içi | Saklambaçta kısa, kapalı ahşap/bez ipucu; oyuncak yay efekti kullanılmıyor. |
-| `kapiAc` | `assets/ses/oyunlar/kapiAc1.mp3`, `kapiAc2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx ; https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | Saklambaç: ahşap ev ve dolap kapısı açılma (2 varyasyon) |
-| `kapiKapa` | `assets/ses/oyunlar/kapiKapa1.mp3`, `kapiKapa2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: ahşap kapı kapanma (`wood_close_01..02`) |
-| `konteynerAc` | `assets/ses/oyunlar/konteynerAc.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: metal konteyner kapısı açılma (`metal_open_01`) |
-| `konteynerKapa` | `assets/ses/oyunlar/konteynerKapa.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: metal konteyner kapısı kapanma (`metal_close_01`) |
-| `adimCim` | `assets/ses/oyunlar/adimCim1.mp3`, `adimCim2.mp3`, `adimCim3.mp3` | https://opengameart.org/content/footsteps-leather-cloth-armor | CC0 1.0 | Saklambaç: çim/toprak zemin yürüme adımları (3 varyasyon) |
-| `adimTahta` | `assets/ses/oyunlar/adimTahta1.mp3`, `adimTahta2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: ahşap köprü, ev içi ve kule adımları (`wood_hit_01..02`) |
-| `adimSu` | `assets/ses/oyunlar/adimSu1.mp3`, `adimSu2.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Saklambaç: sığ dere suyunda yürüme şıpırtısı (`splash_01..02`) |
-| `merdiven` | `assets/ses/oyunlar/merdiven1.mp3`, `merdiven2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Saklambaç: merdiven tırmanma basamak sesleri (`wood_hit_04..05`) |
-| `egilme` | `assets/ses/oyunlar/egilme.mp3` | https://opengameart.org/content/rpg-sound-pack | CC0 1.0 | Saklambaç: çömelme/kalkma kumaş hışırtısı (`cloth.wav`) |
-| `caliHisirti` | `assets/ses/oyunlar/caliHisirti1.mp3`, `caliHisirti2.mp3` | https://opengameart.org/content/footsteps-leather-cloth-armor | CC0 1.0 | Saklambaç: çalı öbeğine girince yaprak hışırtısı (`step_cloth1,3`) |
-| `saklambacBasla` | `assets/ses/oyunlar/saklambacBasla.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Saklanma evresi: iki tok, aralıklı mekanik sinyal. |
-| `aramaBasla` | `assets/ses/oyunlar/aramaBasla.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Arama evresi: daha kısa ve sık iki mekanik işaret. |
-| `sicakPing` | `assets/ses/oyunlar/sicakPing.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Sıcak/soğuk için sakin, kısa ahşap temas. Mevcut perde değişimi korunur. |
-| `bulundu` | `assets/ses/oyunlar/bulundu.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Bir yakın temas ve daha ağır ikinci vuruş; fanfar yok. |
-| `sureBitti` | `assets/ses/genel/sureBitti.mp3` | Özgün sentez | Özgün, proje içi | Süreli bölümlerde tok, iki vuruşlu bitiş sinyali. |
-| `tankAtes` | `assets/ses/oyunlar/tankAtes.mp3` | https://opengameart.org/content/100-cc0-sfx + https://github.com/wyzowl/sfx-kit | CC0 1.0 | Oyuncak Tank: namlu top atışı (`shot_01` + `boom-hit-medium`) |
-| `oyuncakEz` | `assets/ses/oyunlar/oyuncakEz1.mp3`, `oyuncakEz2.mp3` | https://opengameart.org/content/more-sound-effects + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Oyuncak Tank: plastik asker ezilme sesi, 2 varyasyon (`Plastic_05/07` + `plop_01/02`) |
-| `metalCarp` | `assets/ses/oyunlar/metalCarp1.mp3`, `metalCarp2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Sumo Dozer & Oyuncak Tank: zırh/dozer metal çarpışması (`metal_hit_01/03`) |
-| `kumKaz` | `assets/ses/oyunlar/kumKaz1.mp3`, `kumKaz2.mp3` | https://opengameart.org/content/4-dry-snow-steps | CC0 1.0 | Kepçe Yükleyici: kum kazma hışırtısı, 2 varyasyon |
-| `kepceDolu` | `assets/ses/oyunlar/kepceDolu.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Metal kepçeye taş/toprak oturuşu ve kısa titreşim. |
-| `kumDok` | `assets/ses/oyunlar/kumDok.mp3` | https://opengameart.org/content/4-dry-snow-steps + https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Kepçe Yükleyici: kumu kasaya/yere dökme |
-| `bisikletPedal` | `assets/ses/oyunlar/bisikletPedal.ogg` | https://opengameart.org/content/bicycle-sounds | CC0 1.0 | Gazete Dağıtımı: bisiklet tekerlek/zincir döngüsü (`bicycle_spokes-1`) |
-| `gazeteAt` | `assets/ses/oyunlar/gazeteAt1.mp3`, `gazeteAt2.mp3` | https://opengameart.org/content/100-cc0-sfx + https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | Gazete Dağıtımı: gazete fırlatma (`paper_01/02` + `swish-4/6`) |
-| `gazeteTeslim` | `assets/ses/oyunlar/gazeteTeslim.mp3` | https://opengameart.org/content/bicycle-sounds | CC0 1.0 | Gazete Dağıtımı: abone eve başarılı teslim bisiklet zili (`rotating_bicycle_bell-1`) |
-| `camKir` | `assets/ses/oyunlar/camKir1.mp3`, `camKir2.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Gazete Dağıtımı: pencere camı kırılması (`sfx100v2_glass_02/03`) |
-| `kopekHav` | `assets/ses/oyunlar/kopekHav.mp3` | https://opengameart.org/content/dog-barking-mono | CC0 1.0 | Gazete Dağıtımı: köpek engeline çarpma havlaması (`dog_barking_mono`) |
-| `kagitAl` | `assets/ses/oyunlar/kagitAl.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Gazete tomarının kâğıt sürtünmesi ve karton kenarı; yapay pop yok. |
-| `suSikma` | `assets/ses/oyunlar/suSikma.ogg` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | İtfaiye: hortumdan basınçlı su fışkırtma döngüsü (`loop_water_02`) |
-| `yanginAlarm` | `assets/ses/oyunlar/yanginAlarm.mp3` | https://opengameart.org/content/catching-fire + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | İtfaiye: yeni yangın çıkma alev + çan uyarısı (`flame_0` + `bell_02`) |
-| `suDoldur` | `assets/ses/oyunlar/suDoldur.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | İtfaiye: su deposunda tank doldurma (`bubble_02` + `splash_02`) |
-| `atesSondu` | `assets/ses/oyunlar/atesSondu.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Basıncı azalan buhar ve hafif kuru temas; arcade parıltısı yok. |
-| `binaYandi` | `assets/ses/oyunlar/binaYandi.mp3` | https://opengameart.org/content/fire-crackling + https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | İtfaiye: evin yanıp çökmesi (`fire-1` + `wood_breaking_01`) |
-| `sumoGong` | `assets/ses/oyunlar/sumoGong.mp3` | https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Sumo Dozer: raund başlangıç gongu (`gong_02`) |
-| `hamleAtil` | `assets/ses/oyunlar/hamleAtil.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Sumo Dozer: ileri atılma/hamle (`whoosh-fast-hard` + `machine_02`) |
-| `asagiDus` | `assets/ses/oyunlar/asagiDus.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Aşağı kayarken dokulu hava sesi; düşen arcade tonu yok. |
-| `cimBic` | `assets/ses/oyunlar/cimBic1.mp3`, `cimBic2.mp3`, `cimBic3.mp3` | https://kenney.nl/assets/rpg-audio + https://opengameart.org/content/footsteps-leather-cloth-armor | CC0 1.0 | Çim Biçme: taze çim biçme kesim hışırtısı, 3 varyasyon |
-| `ipAdim` | `assets/ses/oyunlar/ipAdim1.mp3`, `ipAdim2.mp3` | https://opengameart.org/content/footsteps-leather-cloth-armor + https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | İp Cambazı: gergin ipte adım ve ip gıcırtısı, 2 varyasyon |
-| `hafizaNota1..3` | `assets/ses/oyunlar/hafizaNota1.mp3` .. `hafizaNota3.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Ayrı perdeli kısa akustik ahşap bloklar; dört işarete kullanılan mevcut algılanabilir perde ayrımı korunur. |
-| `hafizaHata` | `assets/ses/oyunlar/hafizaHata.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Boğuk, iki kısa mekanik uyarı. |
-| `penceIn` | `assets/ses/oyunlar/penceIn.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Pençe Makinesi: pençe iniş/çıkış mekanik dişli sesi (`mechanical-ratchet-light` + `machine_01`) |
-| `pelusTut` | `assets/ses/oyunlar/pelusTut1.mp3`, `pelusTut2.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Karton kutulu ödül/kılıf teması, metal tırnak; iki varyasyon. |
-| `odulBirak` | `assets/ses/oyunlar/odulBirak.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Metal hazneye düşen kutunun tok ve sönümlü teması. |
-| `superZipla` | `assets/ses/oyunlar/superZipla.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Düşük hava üflemesi ve kumaş hareketi; dijital yükselme melodisi yok. |
-| `bulutPuf` | `assets/ses/oyunlar/bulutPuf.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Hafif, düşük hava akışı; çizgi-film pufu yok. |
-| `bowlingAt` | `assets/ses/oyunlar/bowlingAt.mp3` | driftworks, [Bowling Ball.wav](https://freesound.org/people/driftworks/sounds/128969/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Bowling topunun piste temas ve yuvarlanma alan kaydı; ilk bölüm, mono EQ ve kuyruk geçişi. |
-| `lobutDevril` | `assets/ses/oyunlar/lobutDevril1.mp3`, `lobutDevril2.mp3` | 1: ZusIsKing, [BowlingStrike](https://freesound.org/people/ZusIsKing/sounds/766871/); 2: Yarmonics / Stuart Bowditch, [Bowling ball striking pins](https://freesound.org/people/Yarmonics/sounds/441856/) | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | Gerçek lobut kaydı: iki ayrı kayıttan mono, ilgili temas penceresini kırpma ve kuyruk geçişi. |
-| `tirmanAdim` | `assets/ses/oyunlar/tirmanAdim1.mp3` .. `tirmanAdim3.mp3` | https://opengameart.org/content/100-cc0-sfx-2 + https://kenney.nl/assets/rpg-audio | CC0 1.0 | Dağ Tırmanışı: kaya tutamağına tutunma hamlesi, 3 varyasyon |
-| `kayaUyar` | `assets/ses/oyunlar/kayaUyar.mp3` | https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Dağ Tırmanışı: yukarıdan kaya kopma uyarısı (`sfx100v2_stones_03`) |
-| `kayaSek` | `assets/ses/oyunlar/kayaSek.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Dağ Tırmanışı: sıkı tutunurken kayanın sekmesi (`impact-medium-hard` + `stones_01`) |
-| `kayaCarp` | `assets/ses/oyunlar/kayaCarp.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Dağ Tırmanışı: düşen kayanın çarpması (`impact-heavy-firm` + `stones_02`) |
-| `blokKoy` | `assets/ses/oyunlar/blokKoy1.mp3`, `blokKoy2.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Beton katın oturuşu, kısa çelik bağlantı; iki varyasyon. |
-| `blokKes` | `assets/ses/oyunlar/blokKes.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Beton kenarın kırpılması ve tozlu/taş parçacıklı kısa doku. |
-| `kuleYikil` | `assets/ses/oyunlar/kuleYikil.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Kademeli beton parçaları, çelik destek ve ağır zemin teması. |
-| `hokeyVur` | `assets/ses/oyunlar/hokeyVur1.mp3`, `hokeyVur2.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Sert reçine diske tokmak vuruşu; iki varyasyon. |
-| `hokeyBant` | `assets/ses/oyunlar/hokeyBant.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Diskin ahşap/sert reçine kenardan kısa sekmesi. |
-| `tokmakKay` | `assets/ses/oyunlar/tokmakKay.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Masa hokeyi sürtünmesi: kısa, hafif ve kuru. |
-| `masaGol` | `assets/ses/oyunlar/masaGol.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Diskin gol kanalına metal/reçine-temasla düşüşü; skor melodisi yok. |
-| `masaGolYeme` | `assets/ses/oyunlar/masaGolYeme.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Kendi gol kanalına daha koyu, titreşimli disk düşüşü; hata melodisi yok. |
-| `trenCuf` | `assets/ses/oyunlar/trenCuf.ogg` | https://opengameart.org/content/steamboat-engine-sound | CC0 1.0 | Oyuncak Tren: ritmik buharlı lokomotif döngüsü (`steamboat_engine`) |
-| `trenDuduk` | `assets/ses/oyunlar/trenDuduk.mp3` | https://opengameart.org/content/steam-whistle | CC0 1.0 | Oyuncak Tren: buharlı oyuncak tren düdüğü (`steamwhistle_0`) |
-| `vagonEkle` | `assets/ses/oyunlar/vagonEkle.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Çelik kuplörün fiziksel kapanma sesi ve kısa gövde titreşimi. |
-| `vagonKop` | `assets/ses/oyunlar/vagonKop.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | CC0 1.0 | Oyuncak Tren: çarpışmada vagonların kopması (`wood_falling_02` + `metal_hit_02`) |
-| `lazerAtes` | `assets/ses/oyunlar/lazerAtes1.mp3`, `lazerAtes2.mp3` | https://kenney.nl/assets/digital-audio | CC0 1.0 | Uzay Gemisi: oyuncak lazer atışı, 2 varyasyon (`laser1,4`) |
-| `goktasiKir` | `assets/ses/oyunlar/goktasiKir.mp3` | https://opengameart.org/content/100-cc0-sfx + https://opengameart.org/content/100-cc0-sfx-2 | CC0 1.0 | Uzay Gemisi: göktaşı vurulup parçalanması (`explosion` + `stones_01`) |
-| `uzayHasar` | `assets/ses/oyunlar/uzayHasar.mp3` | https://kenney.nl/assets/digital-audio + https://github.com/wyzowl/sfx-kit | CC0 1.0 | Uzay Gemisi: göktaşı çarpması kalkan/gövde sarsıntısı (`zapThreeToneDown` + `impact-deep-firm`) |
-| `dalgaDongu` | `assets/ses/oyunlar/dalgaDongu.ogg` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Dalga Sörfü & Balıkçı Teknesi: deniz dalga/su akışı döngüsü (`loop_water_01`) |
-| `sorfZipla` | `assets/ses/oyunlar/sorfZipla.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx + https://github.com/wyzowl/sfx-kit | CC0 1.0 | Dalga Sörfü: dalga üstünden sıçrama (`splash_03` + `whoosh-fast-soft`) |
-| `suyaInis` | `assets/ses/oyunlar/suyaInis.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Dalga Sörfü: sıçramadan suya iniş şıpırtısı (`splash_06`) |
-| `dalgaCarp` | `assets/ses/oyunlar/dalgaCarp.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx + https://opengameart.org/content/thwack-sounds | CC0 1.0 | Dalga Sörfü: su engeline çarpma (`splash_10` + `thwack-04`) |
-| `denizaltiMotor` | `assets/ses/oyunlar/denizaltiMotor.ogg` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Denizaltı: su altı kabarcıklı pervane döngüsü (`loop_bubbles_02`) |
-| `inciAl` | `assets/ses/oyunlar/inciAl.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Kabuk/taş teması ve boğuk kabarcık; parıltı yok. |
-| `suAltiCarp` | `assets/ses/oyunlar/suAltiCarp.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Denizaltı: deniz tabanına çarpma (`impact-deep-soft` + `bubble_03`) |
-| `mayinPatla` | `assets/ses/oyunlar/mayinPatla.mp3` | https://opengameart.org/content/100-cc0-sfx + https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Denizaltı: su altı mayını boğuk patlaması (`explosion` + `splash_12`) |
-| `taksiKorna` | `assets/ses/oyunlar/taksiKorna.mp3` | https://opengameart.org/content/bicycle-horn | CC0 1.0 | Taksi: çift vuruşlu oyuncak taksi kornası (`bicycle-horn-1`) |
-| `yolcuBin` | `assets/ses/oyunlar/yolcuBin.mp3` | https://opengameart.org/content/100-cc0-sfx + https://github.com/wyzowl/sfx-kit | CC0 1.0 | Taksi: yolcunun binmesi ve kapı kapanması (`door_close_03` + `pop-medium-out`) |
-| `kasaPara` | `assets/ses/oyunlar/kasaPara.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Taksi: yolcu tesliminde ücret/bahşiş yazar kasa sesi (`money-register`) |
-| `balonAlev` | `assets/ses/oyunlar/balonAlev.ogg` | https://opengameart.org/content/fire-crackling | CC0 1.0 | Sıcak Hava Balonu: yükselirken çalışan brülör alev döngüsü (`fire-1`) |
-| `ayZipla` | `assets/ses/oyunlar/ayZipla.mp3` | https://kenney.nl/assets/digital-audio | CC0 1.0 | Ay Gezgini: düşük yerçekimi sıçrama iticisi (`phaseJump2`) |
-| `ayInis` | `assets/ses/oyunlar/ayInis.mp3` | https://github.com/wyzowl/sfx-kit | CC0 1.0 | Ay Gezgini: ay tozuna yumuşak tekerlek inişi (`impact-light-soft`) |
-| `agAt` | `assets/ses/oyunlar/agAt.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx | CC0 1.0 | Balıkçı Teknesi: balık ağını suya indirme/çekme şıpırtısı (`splash_04`) |
-| `balikTut` | `assets/ses/oyunlar/balikTut1.mp3`, `balikTut2.mp3` | https://opengameart.org/content/40-cc0-water-splash-slime-sfx + https://github.com/wyzowl/sfx-kit | CC0 1.0 | Balıkçı Teknesi: ağa balık girme su şıpırtısı + kabarcık sesi, 2 varyasyon |
-| `yilanYe` | `assets/ses/oyunlar/yilanYe1.mp3`, `yilanYe2.mp3` | https://opengameart.org/content/58-random-sound-effects + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Kobra: yılanın yumurta yutup uzaması (`eat1/2` + `plop_01/02`), 2 varyasyon |
-| `yilanTisla` | `assets/ses/oyunlar/yilanTisla1.mp3`, `yilanTisla2.mp3` | https://opengameart.org/content/steam-release-sounds + https://opengameart.org/content/swishes-sound-pack | CC0 1.0 | Kobra: yılanın sürünürken çıkardığı yumuşak tıslama, 2 varyasyon |
-| `kuyrukKop` | `assets/ses/oyunlar/kuyrukKop.mp3` | https://opengameart.org/content/squish-sounds-effects + https://opengameart.org/content/3-pop-sounds | CC0 1.0 | Kobra: yılanın kuyruğunun kopması (`squishsplat_impact` + `pop1`) |
-| `kamyonFren` | `assets/ses/oyunlar/kamyonFren.mp3` | https://opengameart.org/content/steam-release-sounds + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Kepçe Yükleyici: yeni kamyonun yanaşıp havalı frenle durması (`steam hiss` + `machine_03`) |
-| `bolumTamam` | `assets/ses/oyunlar/bolumTamam.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Yükleme aşaması bittiğinde hareketli metal mekanizmanın yerine oturması. |
-| `penceTut` | `assets/ses/oyunlar/penceTut.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Pençenin sert yüzeyi kavrayan tırnak ve mandal sesi. |
-| `penceTur` | `assets/ses/oyunlar/penceTur.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Ödül kapağı ve tırnak kapanış sırası; arcade fanfarı yok. |
-| `kuleMukemmel` | `assets/ses/oyunlar/kuleMukemmel.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Ağır beton katın tek ve sıkı oturuşu; melodi yok. |
-| `kraterSarsinti` | `assets/ses/oyunlar/kraterSarsinti.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Ay Gezgini: kratere girince gezgin süspansiyon sarsıntısı (`impact-deep-soft` + `machine_02`) |
-| `sorfTopla` | `assets/ses/oyunlar/sorfTopla.mp3` | Özgün fiziksel sentez (foley-yenile.py) | Özgün, proje içi | Kırılan yüzey suyu ve daha kısa tok tepkisi. |
-| `aracCarp` | `assets/ses/oyunlar/aracCarp1.mp3`, `aracCarp2.mp3` | https://opengameart.org/content/100-cc0-metal-and-wood-sfx + https://opengameart.org/content/more-sound-effects | CC0 1.0 | Park Et, Çim Biçme, Gokart, Sıcak Hava Balonu, Kepçe, Ay Gezgini: araç tampon/gövde çarpışması, 2 varyasyon |
-| `ufoSes` | `assets/ses/oyunlar/ufoSes.ogg` | https://opengameart.org/content/ufo-beam | CC0 1.0 | Göktaşı Vur: ekranda uçan daire varken çalan UFO titreşim döngüsü (`ufo-beam.wav`) |
-| `ufoAtes` | `assets/ses/oyunlar/ufoAtes.mp3` | https://opengameart.org/content/alien-sounds-0 + https://kenney.nl/assets/digital-audio | CC0 1.0 | Göktaşı Vur: uçan daire plazma atışı (`alien_device_2` + `laser6`) |
-| `uzayGuc` | `assets/ses/oyunlar/uzayGuc.mp3` | https://kenney.nl/assets/digital-audio | CC0 1.0 | Göktaşı Vur: uzay silah/kalkan güçlendirme kapsülü alma (`powerUp7` + `powerUp2`) |
-| `maymunSes` | `assets/ses/oyunlar/maymunSes1.mp3`, `maymunSes2.mp3`, `maymunSes3.mp3` | https://opengameart.org/content/some-animal-noise | CC0 1.0 | Maymun Hafızası: sevimli maymun sesleri, 3 varyasyon (`monkey1.ogg`, `monkey2.ogg`) |
-| `maymunHareket` | `assets/ses/oyunlar/maymunHareket1.mp3`, `maymunHareket2.mp3` | https://github.com/wyzowl/sfx-kit + https://opengameart.org/content/100-cc0-sfx | CC0 1.0 | Maymun Hafızası: kol/bacak kaldırma hareketi sesi, 2 varyasyon (`whoosh-fast-soft` + `plop_01`) |
-
-## Gerçekçi ses düzenlemesi
-
-- **Arayüz ve ödül:** `tikla`, `dogru`, `yanlis`, `basari`, `bonus`, `seviye`, `kalp`, `kazan`, `kaybet`, `sureBitti`, `geriSayim`, `zipla` ve `elmas` özgün sesler. Kısa mekanik tepkiler, koyu ve kısa kadanslar, taş/metalik ödül vuruşu. Aynı dosya yolları ve tetikler korunur.
-- **Çevre döngüleri:** Motorlar, rüzgâr, su/dalga, brülör, palet, pervane, bisiklet, tren ve uzay uğultuları mevcut kayıtların filtrelenmiş düzenlemeleridir. Döngü başı ve sonu yumuşatılmış, doğal yüzey dokusu için özgün düşük seviyeli gürültü katmanı eklenmiştir. Kaynak kayıtların yukarıdaki lisansları geçerlidir. Yukarıda linki listelenmeyen üç eski dosyanın (`arabaMotor`, `motorMotor`, `ruzgar`) kaynak arşivi depo geçmişindeki `e2f4fd6` sürümüdür; yeni bir üçüncü taraf kaynağı kullanılmamıştır.
-- **Müzik:** `muzik-menu.ogg`, `muzik-oyun.ogg` ve `muzik/acikHava.ogg` için özgün, 16 ölçülü üç altyapı. Menü ve bitiş ekranı menü/açık hava parçalarını sırayla kullanır; açık hava oyunlarında daha sakin parça, diğerlerinde ritmik altyapı çalar. Dansın eşzamanlı müziği değişmedi. Eski müzikler dosya olarak saklanır ama menü ve genel oyun müziği seçimlerine dahil edilmez.
-- **Yeniden üretim:** `python scripts/gercekci-ses.py`. NumPy, SciPy ve FFmpeg gerekir. `--only ui`, `--only ambience` veya `--only score` ile ayrı ayrı üretilebilir.
-
-## v0.13 | Taksi
-
-| Oyun sesi | Dosya | Kaynak ve lisans | Düzenleme |
-|---|---|---|---|
-| `taksiMotor` | `assets/ses/oyunlar/taksiMotor.ogg` | Mihacappy, [dv6_idle_bay.wav](https://freesound.org/people/Mihacappy/sounds/819133/), [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Sitenin herkese açık HQ önizlemesi kullanıldı. | Gerçek araç içten yanma kaydı; mono miks, hafif bant filtresi, 0,33 sn çapraz geçişli 32 kHz Ogg döngüsü. Hızla yumuşak devir değişimi; yalnız Taksi. |
-
-OpenGameArt adayları tarayıcı aramasında görülemedi. [Sonniss GDC lisansı](https://sonniss.com/gdc-bundle-license/) oyun senkronizasyonuna izin verse de bu turda yeniden dağıtım koşulları daha açık olan CC0 kaynak seçildi. Sonniss varlığı eklenmedi.
-
-## v0.14 | Gokart
-
-- `gokart.js` bariyer çarpma sesi: Çizgi film köpük/plastik karakterli `duvarCarp` (`squishsplat_impact.mp3` + `plop_02.ogg`) çağrısı kaldırıldı; yerine mevcut CC0 1.0 lisanslı `aracCarp` (`assets/ses/oyunlar/aracCarp1.mp3`, `aracCarp2.mp3`, kaynak: https://opengameart.org/content/100-cc0-metal-and-wood-sfx + https://opengameart.org/content/more-sound-effects) 0.36 düzeyinde bağlandı. `duvarCarp` diğer oyunlar için korunmuştu ve aşağıdaki pakette fiziksel olarak yeniden tasarlandı; Gokart yeni `aracCarp` yolunu kullanmaya devam eder.
-
-## Fiziksel oyun efektleri
-
-- 47 özgün kısa foley/sinyal ve 3 gerçek bowling kaydı yenilendi. Tetik adları, dosya yolları, varyasyon seçimi ve önceki çözümlenmiş ses süreleri korundu. Bu paket müzik parçalarını, silah seslerini, Taksi seslerini ve v0.14 Gokart sesini değiştirmez.
-- Özgün efektler, düzensiz frekanslarda fiziksel titreşimler ve filtrelenmiş sürtünme/temas katmanları kullanır; dış ses örneği alınmadı. Hafıza işaretleri oyuncunun ayırt edebilmesi için üç ayrı perdede kaldı.
-- Üç bowling kaydı için yukarıdaki doğrulanmış CC0 Freesound kaynaklarının herkese açık HQ önizlemeleri kullanıldı. Yeniden üretebilmek için ilgili dosyaları `128969.mp3`, `766871.mp3` ve `441856.mp3` adıyla bir dizine koyup `python scripts/foley-yenile.py --recordings DİZİN` çalıştır. SHA-256 doğrulaması script'te. Yalnız özgün foley için `--only foley` yeterli. NumPy, SciPy ve FFmpeg yalnız üretirken gerekir.
-| `korkuCiglik` | `assets/ses/oyunlar/korkuCiglik.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Kapak korkutması / yakalanma |
-| `kolCek` | `assets/ses/oyunlar/kolCek.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Köprü kolu |
-| `salterTak` | `assets/ses/oyunlar/salterTak.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Sigorta alma / takma |
-| `vanaDon` | `assets/ses/oyunlar/vanaDon.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Buhar vanası |
-| `kopru` | `assets/ses/oyunlar/kopru.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Köprü kızağı |
-| `kapakAc` | `assets/ses/oyunlar/kapakAc.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Duvar kapakları |
-| `kilitAc` | `assets/ses/oyunlar/kilitAc.mp3` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Çıkış kapısı kilidi |
-| `buhar` | `assets/ses/oyunlar/buhar.ogg` | Özgün fiziksel sentez (labirent-ses.py) | Özgün, proje içi | Karanlık Labirent: Patlak boru buharı (döngü) |
+| `tikla` | `assets/ses/efekt/tikla.mp3` | [Button Tick](https://freesound.org/s/268108/) |  | Düğme |
+| `yanlis` | `assets/ses/efekt/yanlis.mp3` | [wood bang](https://freesound.org/s/391965/) |  | Olmadı: ahşap vuruş |
+| `elmas` | `assets/ses/efekt/elmas.mp3` | [Gem Sparkle](https://freesound.org/s/878614/) | Qvantor | Elmas toplama |
+| `bonus` | `assets/ses/efekt/bonus.mp3` | [snd_fragment_retrieve.wav](https://freesound.org/s/562196/) |  | Görev adımı tamam |
+| `basari` | `assets/ses/efekt/basari.mp3` | [Orchestral Short.wav](https://freesound.org/s/331867/) |  | Çıkışı bulma: kısa orkestra |
+| `kazan` | `assets/ses/efekt/kazan1.mp3` | [Short Crowd Cheer.flac](https://freesound.org/s/182571/) |  | Kazanma: gerçek kalabalık |
+| `kazan` | `assets/ses/efekt/kazan2.mp3` | [smallcrowd.wav](https://freesound.org/s/32260/) | moxobna | Kazanma: gerçek kalabalık |
+| `kaybet` | `assets/ses/efekt/kaybet.mp3` | [Low impact.wav](https://freesound.org/s/430978/) |  | Kaybetme: derin vuruş |
+| `sureBitti` | `assets/ses/efekt/sureBitti.mp3` | [buzzer.wav](https://freesound.org/s/54047/) |  | Süre bitti: salon kornası |
+| `geriSayim` | `assets/ses/efekt/geriSayim.mp3` | [beep.wav](https://freesound.org/s/391650/) |  | Geri sayım |
+| `dudukKisa` | `assets/ses/efekt/dudukKisa.mp3` | [Referee whistle sound.wav](https://freesound.org/s/538422/) |  | Hakem düdüğü |
+| `dudukUzun` | `assets/ses/efekt/dudukUzun.mp3` | [Airhorn](https://freesound.org/s/414208/) |  | Yarış başlangıç kornası |
+| `kalp` | `assets/ses/efekt/kalp.mp3` | [Single Heartbeat Clean HQ_BeatSmith.wav](https://freesound.org/s/22440/) |  | Kalp atışı |
+| `adim` | `assets/ses/efekt/adim1.mp3` | [concrete footstep 1](https://freesound.org/s/166509/) |  | Beton zeminde bot adımı |
+| `adim` | `assets/ses/efekt/adim2.mp3` | [Concrete Footstep 2.mp3](https://freesound.org/s/690006/) |  | Beton zeminde bot adımı |
+| `adim` | `assets/ses/efekt/adim3.mp3` | [Hiking Boot Footsteps on Stone](https://freesound.org/s/521590/) |  | Beton zeminde bot adımı |
+| `adim` | `assets/ses/efekt/adim4.mp3` | [Hiking Boot Footsteps on Stone](https://freesound.org/s/521590/) |  | Beton zeminde bot adımı |
+| `adimToprak` | `assets/ses/efekt/adimToprak1.mp3` | [Footsteps_Dirt_Single_05.wav](https://freesound.org/s/487862/) | BenDrain | Toprakta koşu adımı |
+| `adimToprak` | `assets/ses/efekt/adimToprak2.mp3` | [Footsteps_Dirt_Single_07.wav](https://freesound.org/s/487864/) | BenDrain | Toprakta koşu adımı |
+| `adimToprak` | `assets/ses/efekt/adimToprak3.mp3` | [dirt/gravel footstep 4](https://freesound.org/s/223153/) | Yoyodaman234 | Toprakta koşu adımı |
+| `zipla` | `assets/ses/efekt/zipla1.mp3` | [Movement.wav](https://freesound.org/s/391551/) |  | Sıçrama: kumaş hareketi |
+| `zipla` | `assets/ses/efekt/zipla2.mp3` | [Blanket Movement 6](https://freesound.org/s/320144/) |  | Sıçrama: kumaş hareketi |
+| `savur` | `assets/ses/efekt/savur1.mp3` | [Whoosh](https://freesound.org/s/60013/) |  | Hızlı savurma |
+| `savur` | `assets/ses/efekt/savur2.mp3` | [SWOSH-01 44.1kHz](https://freesound.org/s/59988/) |  | Hızlı savurma |
+| `savur` | `assets/ses/efekt/savur3.mp3` | [Basic Melee Swing / Miss / Whoosh](https://freesound.org/s/420668/) |  | Hızlı savurma |
+| `yumruk` | `assets/ses/efekt/yumruk1.mp3` | [PUNCH-BOXING-03.wav](https://freesound.org/s/348242/) | newagesoup | Yumruk |
+| `yumruk` | `assets/ses/efekt/yumruk2.mp3` | [PUNCH-BOXING-02.wav](https://freesound.org/s/348243/) | newagesoup | Yumruk |
+| `yumruk` | `assets/ses/efekt/yumruk3.mp3` | [Punch 6.wav](https://freesound.org/s/560328/) | JakeEaton | Yumruk |
+| `yumruk` | `assets/ses/efekt/yumruk4.mp3` | [Punch 5.wav](https://freesound.org/s/560327/) | JakeEaton | Yumruk |
+| `torbaVur` | `assets/ses/efekt/torbaVur1.mp3` | [11.2) Punching bag.WAV](https://freesound.org/s/497916/) | 16FPanskaLipovska_Katerina | Kum torbasına vuruş |
+| `torbaVur` | `assets/ses/efekt/torbaVur2.mp3` | [OBJPBag-Int_TwoHitPunchingBag_Zus_OwSFX_Hard](https://freesound.org/s/766865/) | ZusIsKing | Kum torbasına vuruş |
+| `torbaVur` | `assets/ses/efekt/torbaVur3.mp3` | [7 Thump.wav](https://freesound.org/s/118401/) | numar | Kum torbasına vuruş |
+| `guard` | `assets/ses/efekt/guard1.mp3` | [Punch2.wav](https://freesound.org/s/507131/) | Daleonfire | Eldivene gelen yumruk |
+| `guard` | `assets/ses/efekt/guard2.mp3` | [boxing glove hit shoulder body softly.flac](https://freesound.org/s/637251/) | kyles | Eldivene gelen yumruk |
+| `zil` | `assets/ses/efekt/zil.mp3` | [Boxing Bell/Trip Gong](https://freesound.org/s/871008/) | friendlyjoe | Boks zili |
+| `nakavt` | `assets/ses/efekt/nakavt.mp3` | [Body fall.wav](https://freesound.org/s/417994/) | DylanTheFish | Yere düşme + kalabalık |
+| `nakavt` | `assets/ses/efekt/nakavt.mp3` | [Small crowd cheering](https://freesound.org/s/400590/) | misjoc | Yere düşme + kalabalık |
+| `egilme` | `assets/ses/efekt/egilme.mp3` | [light slow swoosh.mp3](https://freesound.org/s/349698/) | Mikes-MultiMedia | Yana kaçış |
+| `ortamBoks` | `assets/ses/dongu/ortamBoks.ogg` | [boxing with bag](https://freesound.org/s/192589/) | alebrujo | Boks salonu |
+| `kilicSavur` | `assets/ses/efekt/kilicSavur1.mp3` | [Clean fast Swoosh.aiff](https://freesound.org/s/507466/) | Danjocross | Kılıç savurma |
+| `kilicSavur` | `assets/ses/efekt/kilicSavur2.mp3` | [swosh swinging sword 37.flac](https://freesound.org/s/60024/) | qubodup | Kılıç savurma |
+| `kilicVur` | `assets/ses/efekt/kilicVur1.mp3` | [Sword Impact](https://freesound.org/s/733887/) | velcronator | Kılıcın zırha değmesi |
+| `kilicVur` | `assets/ses/efekt/kilicVur2.mp3` | [Sword sound 1.wav](https://freesound.org/s/568170/) | Merrick079 | Kılıcın zırha değmesi |
+| `kilicVur` | `assets/ses/efekt/kilicVur3.mp3` | [Sword Clash.wav](https://freesound.org/s/275159/) | Bird_man | Kılıcın zırha değmesi |
+| `kalkan` | `assets/ses/efekt/kalkan1.mp3` | [shield guard](https://freesound.org/s/370203/) | nekoninja | Kalkanla kesme |
+| `kalkan` | `assets/ses/efekt/kalkan2.mp3` | [Attack Blocked.wav](https://freesound.org/s/523760/) | LilMati | Kalkanla kesme |
+| `zirhDus` | `assets/ses/efekt/zirhDus.mp3` | [Metallic / mechanical sound (Clings and Clangs)](https://freesound.org/s/505669/) | Breviceps | Zırhlı askerin düşmesi |
+| `zirhDus` | `assets/ses/efekt/zirhDus.mp3` | [Body fall.wav](https://freesound.org/s/417994/) | DylanTheFish | Zırhlı askerin düşmesi |
+| `darbeAl` | `assets/ses/efekt/darbeAl.mp3` | [Sword Clash](https://freesound.org/s/334169/) | loudernoises | Oyuncunun yediği darbe |
+| `darbeAl` | `assets/ses/efekt/darbeAl.mp3` | [body_hit.wav](https://freesound.org/s/276600/) | insanity54 | Oyuncunun yediği darbe |
+| `ortamKale` | `assets/ses/dongu/ortamKale.ogg` | [fire2.wav](https://freesound.org/s/47835/) | tc630 | Meşaleler |
+| `arabaMotor` | `assets/ses/dongu/arabaMotor.ogg` | [auto5.wav](https://freesound.org/s/141459/) | escortmarius | Otomobil, yolda sabit devir |
+| `motorMotor` | `assets/ses/dongu/motorMotor.ogg` | [motorbike crm 250 cc onboard ride pullaway.wav](https://freesound.org/s/148868/) | martian | 250 cc motosiklet, sürüş |
+| `kartMotor` | `assets/ses/dongu/kartMotor.ogg` | [Engine, motor (loopable)](https://freesound.org/s/398675/) | Dominik_W | Küçük benzinli motor |
+| `tankMotor` | `assets/ses/dongu/tankMotor.ogg` | [tank_engine.wav](https://freesound.org/s/572294/) | monosfera | Tank motoru |
+| `tankPalet` | `assets/ses/dongu/tankPalet.ogg` | [t26_moving_01.wav](https://freesound.org/s/329800/) | greatmganga | T-26 paleti |
+| `dizelMotor` | `assets/ses/dongu/dizelMotor.ogg` | [Truck Engine Idle Loops.flac](https://freesound.org/s/187564/) | qubodup | Dizel iş makinesi |
+| `kaza` | `assets/ses/efekt/kaza1.mp3` | [Car Crash](https://freesound.org/s/237375/) | squareal | Araba kazası |
+| `kaza` | `assets/ses/efekt/kaza2.mp3` | [Car Crash (with Glass)](https://freesound.org/s/592388/) | magnuswaker | Araba kazası |
+| `aracCarp` | `assets/ses/efekt/aracCarp1.mp3` | [Clank Car Crash Collision](https://freesound.org/s/151624/) | qubodup | Hafif çarpma |
+| `aracCarp` | `assets/ses/efekt/aracCarp2.mp3` | [Luggage Drop 1.wav](https://freesound.org/s/434781/) | stephenbist | Hafif çarpma |
+| `hizBonus` | `assets/ses/efekt/hizBonus.mp3` | [Car peels off](https://freesound.org/s/271337/) | therisingorder | Patinajla kalkış |
+| `bayrak` | `assets/ses/efekt/bayrak1.mp3` | [Canvas Dropcloth Snap 1](https://freesound.org/s/428337/) | zembacraftworks | Bayrak |
+| `bayrak` | `assets/ses/efekt/bayrak2.mp3` | [Canvas Dropcloth Snap 2](https://freesound.org/s/428336/) | zembacraftworks | Bayrak |
+| `tankAtes` | `assets/ses/efekt/tankAtes.mp3` | [Tank fire Mixed.wav](https://freesound.org/s/127845/) | GaryQ | Tank topu |
+| `patlama` | `assets/ses/efekt/patlama1.mp3` | [explosion_big_02.ogg](https://freesound.org/s/587193/) | derplayer | Patlama |
+| `patlama` | `assets/ses/efekt/patlama2.mp3` | [explosion_big_01.ogg](https://freesound.org/s/587194/) | derplayer | Patlama |
+| `patlama` | `assets/ses/efekt/patlama3.mp3` | [Explosion.mp3](https://freesound.org/s/563010/) | florianreichelt | Patlama |
+| `robotEz` | `assets/ses/efekt/robotEz1.mp3` | [Fall debris (crash)](https://freesound.org/s/703248/) | xkeril | Ezilen robot |
+| `robotEz` | `assets/ses/efekt/robotEz2.mp3` | [Debris Falling on Tank 1.wav](https://freesound.org/s/530209/) | Richard27 | Ezilen robot |
+| `metalCarp` | `assets/ses/efekt/metalCarp1.mp3` | [Heavy Metal Thud on Ground](https://freesound.org/s/640204/) | 7of9Designs | Ağır metal vuruş |
+| `metalCarp` | `assets/ses/efekt/metalCarp2.mp3` | [drop-item-heavy2.mp3](https://freesound.org/s/693582/) | rottako | Ağır metal vuruş |
+| `metalCarp` | `assets/ses/efekt/metalCarp3.mp3` | [ANI Big Pipe Hit](https://freesound.org/s/244983/) | ani_music | Ağır metal vuruş |
+| `teneke` | `assets/ses/efekt/teneke.mp3` | [Clank1.wav](https://freesound.org/s/94127/) | BMacZero | Metal parça |
+| `ortamSavas` | `assets/ses/dongu/ortamSavas.ogg` | [Strong wind](https://freesound.org/s/344887/) | lextrack | Meydanda sert rüzgâr |
+| `kumKaz` | `assets/ses/efekt/kumKaz1.mp3` | [Shovel - Sand/Gravel/Snow](https://freesound.org/s/560957/) | Bricklover | Toprak kazma |
+| `kumKaz` | `assets/ses/efekt/kumKaz2.mp3` | [Digging in wet course sand (2)](https://freesound.org/s/651293/) | f3bbbo | Toprak kazma |
+| `kumKaz` | `assets/ses/efekt/kumKaz3.mp3` | [Digging in wet course sand (1)](https://freesound.org/s/651292/) | f3bbbo | Toprak kazma |
+| `kepceDolu` | `assets/ses/efekt/kepceDolu.mp3` | [Gravel Stone Dirt Debris Falling Small 1 12](https://freesound.org/s/569745/) | Sheyvan | Kovaya dolan taş toprak |
+| `kumDok` | `assets/ses/efekt/kumDok1.mp3` | [Bricks/Stones/Rocks/Gravel Falling](https://freesound.org/s/567249/) | iwanPlays | Kasaya dökülen taş |
+| `kumDok` | `assets/ses/efekt/kumDok2.mp3` | [Dropping Rocks](https://freesound.org/s/567250/) | iwanPlays | Kasaya dökülen taş |
+| `kamyonFren` | `assets/ses/efekt/kamyonFren.mp3` | [air brake sound effect](https://freesound.org/s/801435/) | okpato123 | Havalı fren |
+| `bolumTamam` | `assets/ses/efekt/bolumTamam.mp3` | [Industrial Air Horn](https://freesound.org/s/131930/) | mcpable | Kamyon dolu: korna |
+| `ortamSantiye` | `assets/ses/dongu/ortamSantiye.ogg` | [INDUSTRY CONSTRUCTION SITE 01.wav](https://freesound.org/s/193351/) | sengjinn | Şantiye |
+| `dinoAdim` | `assets/ses/efekt/dinoAdim1.mp3` | [Big robot footstep](https://freesound.org/s/813056/) | AudioPapkin | Ağır adım |
+| `dinoAdim` | `assets/ses/efekt/dinoAdim2.mp3` | [Big robot footstep 002](https://freesound.org/s/813053/) | AudioPapkin | Ağır adım |
+| `dinoIsir` | `assets/ses/efekt/dinoIsir1.mp3` | [Dinosaur Growl](https://freesound.org/s/147527/) | 123agumon | Dinozor kükremesi |
+| `dinoIsir` | `assets/ses/efekt/dinoIsir2.mp3` | [Dinosaur 5.wav](https://freesound.org/s/233284/) | JarredGibb | Dinozor kükremesi |
+| `kosuCarp` | `assets/ses/efekt/kosuCarp1.mp3` | [Box Falling Down](https://freesound.org/s/500283/) | danlucaz | Sandığa / kütüğe çarpma |
+| `kosuCarp` | `assets/ses/efekt/kosuCarp2.mp3` | [Wood Crate Destory 2](https://freesound.org/s/500901/) | Bertsz | Sandığa / kütüğe çarpma |
+| `kosuZipla` | `assets/ses/efekt/kosuZipla1.mp3` | [Movement.wav](https://freesound.org/s/391551/) |  | Sıçrama |
+| `kosuZipla` | `assets/ses/efekt/kosuZipla2.mp3` | [Clothes Rustling Movement 13_22](https://freesound.org/s/493505/) | Joao_Janz | Sıçrama |
+| `ortamOrman` | `assets/ses/dongu/ortamOrman.ogg` | [sfx_amb_forest_spring_afternoon-01.wav](https://freesound.org/s/385280/) | bajko | Orman, kuşlar |
+| `karKay` | `assets/ses/dongu/karKay.ogg` | [Snowboard_Slide_Loop_Mono_01.wav](https://freesound.org/s/612665/) | Nox_Sound | Karda kayma |
+| `ruzgar` | `assets/ses/dongu/ruzgar.ogg` | [Strong Wind](https://freesound.org/s/459981/) | florianreichelt | Sert rüzgâr |
+| `rampa` | `assets/ses/efekt/rampa.mp3` | [woosh.wav](https://freesound.org/s/243400/) |  | Rampadan uçuş |
+| `kayakCarp` | `assets/ses/efekt/kayakCarp1.mp3` | [JM_IMPACT_01c - Snow on cement.wav](https://freesound.org/s/167080/) | Julien_Matthey | Kara düşme |
+| `kayakCarp` | `assets/ses/efekt/kayakCarp2.mp3` | [JM_IMPACT_01b - Snow on cement.wav](https://freesound.org/s/167081/) | Julien_Matthey | Kara düşme |
+| `kayakInis` | `assets/ses/efekt/kayakInis.mp3` | [JM_IMPACT_01a - Snow on cement.wav](https://freesound.org/s/167076/) | Julien_Matthey | Karlı iniş |
+| `kurek` | `assets/ses/efekt/kurek1.mp3` | [Water_Paddle_soft_023.wav](https://freesound.org/s/316598/) | EpicWizard | Kürek |
+| `kurek` | `assets/ses/efekt/kurek2.mp3` | [R23-38-Oar Splash.wav](https://freesound.org/s/480840/) | craigsmith | Kürek |
+| `sandalCarp` | `assets/ses/efekt/sandalCarp1.mp3` | [Luggage Drop 2.wav](https://freesound.org/s/434782/) | stephenbist | Kayaya çarpan tekne |
+| `sandalCarp` | `assets/ses/efekt/sandalCarp2.mp3` | [Luggage Drop 3.wav](https://freesound.org/s/434783/) | stephenbist | Kayaya çarpan tekne |
+| `girdap` | `assets/ses/efekt/girdap.mp3` | [Big Water Splash](https://freesound.org/s/442773/) | qubodup | Büyük su sıçraması |
+| `ortamNehir` | `assets/ses/dongu/ortamNehir.ogg` | [Stream River Water Up Close](https://freesound.org/s/433589/) | jackthemurray | Akan nehir |
+| `halka` | `assets/ses/efekt/halka.mp3` | [quick woosh](https://freesound.org/s/683101/) | florianreichelt | Halkadan geçiş |
+| `kusCarp` | `assets/ses/efekt/kusCarp1.mp3` | [Canvas Dropcloth Snap 1](https://freesound.org/s/428337/) | zembacraftworks | Kanopi çırpması |
+| `kusCarp` | `assets/ses/efekt/kusCarp2.mp3` | [Canvas Dropcloth Snap 2](https://freesound.org/s/428336/) | zembacraftworks | Kanopi çırpması |
+| `ruzgarItme` | `assets/ses/efekt/ruzgarItme1.mp3` | [light slow swoosh.mp3](https://freesound.org/s/349698/) | Mikes-MultiMedia | Rüzgâr darbesi |
+| `ruzgarItme` | `assets/ses/efekt/ruzgarItme2.mp3` | [woosh.wav](https://freesound.org/s/243400/) |  | Rüzgâr darbesi |
+| `ipAdim` | `assets/ses/efekt/ipAdim1.mp3` | [Wood Creak Single V3](https://freesound.org/s/502511/) | Rudmer_Rotteveel | Gerilen ip |
+| `ipAdim` | `assets/ses/efekt/ipAdim2.mp3` | [Wooden Creak](https://freesound.org/s/377552/) | Mafon2 | Gerilen ip |
+| `asagiDus` | `assets/ses/efekt/asagiDus.mp3` | [woosh.wav](https://freesound.org/s/243400/) |  | Düşüş |
+| `asagiDus` | `assets/ses/efekt/asagiDus.mp3` | [Body fall.wav](https://freesound.org/s/417994/) | DylanTheFish | Düşüş |
+| `ortamCati` | `assets/ses/dongu/ortamCati.ogg` | [City Terrace Night 2](https://freesound.org/s/567387/) | Sotiris_Laskaris | Terastan kent |
+| `ortamDag` | `assets/ses/dongu/ortamDag.ogg` | [wind_forest_08_strong_l_01.wav](https://freesound.org/s/403051/) | teadrinker | Dağ rüzgârı |
+| `denizaltiMotor` | `assets/ses/dongu/denizaltiMotor.ogg` | [Truck Engine Idle Loops.flac](https://freesound.org/s/187564/) | qubodup | Boğuk tekne motoru |
+| `ortamDeniz` | `assets/ses/dongu/ortamDeniz.ogg` | [Underwater Ambience](https://freesound.org/s/504641/) | Fission9 | Su altı |
+| `inciAl` | `assets/ses/efekt/inciAl.mp3` | [Bubbles 004.wav](https://freesound.org/s/539819/) | ristooooo1 | Toplama |
+| `inciAl` | `assets/ses/efekt/inciAl.mp3` | [Item Pickup Chime](https://freesound.org/s/735168/) |  | Toplama |
+| `suAltiCarp` | `assets/ses/efekt/suAltiCarp.mp3` | [Underwater Deep Impact](https://freesound.org/s/470084/) | Sheyvan | Su altında çarpma |
+| `mayinPatla` | `assets/ses/efekt/mayinPatla1.mp3` | [Water Explosion](https://freesound.org/s/519008/) | Sheyvan | Su altı patlaması |
+| `mayinPatla` | `assets/ses/efekt/mayinPatla2.mp3` | [underwater explosion.wav](https://freesound.org/s/124544/) | cubix | Su altı patlaması |
+| `hokeyVur` | `assets/ses/efekt/hokeyVur1.mp3` | [air hockey smack.WAV](https://freesound.org/s/118604/) | krb21 | Gerçek masa hokeyi vuruşu |
+| `hokeyVur` | `assets/ses/efekt/hokeyVur2.mp3` | [air hockey smack.WAV](https://freesound.org/s/118604/) | krb21 | Gerçek masa hokeyi vuruşu |
+| `hokeyVur` | `assets/ses/efekt/hokeyVur3.mp3` | [air hockey smack.WAV](https://freesound.org/s/118604/) | krb21 | Gerçek masa hokeyi vuruşu |
+| `hokeyBant` | `assets/ses/efekt/hokeyBant1.mp3` | [air hockey smack.WAV](https://freesound.org/s/118604/) | krb21 | Diskin kenara çarpması |
+| `hokeyBant` | `assets/ses/efekt/hokeyBant2.mp3` | [air hockey smack.WAV](https://freesound.org/s/118604/) | krb21 | Diskin kenara çarpması |
+| `tokmakKay` | `assets/ses/efekt/tokmakKay.mp3` | [Swosh / Whoosh / Air Cut](https://freesound.org/s/60030/) | qubodup | Tokmağın kayması |
+| `masaGol` | `assets/ses/efekt/masaGol.mp3` | [Plastic cup dropping](https://freesound.org/s/401773/) | oztrum | Gol + alkış |
+| `masaGol` | `assets/ses/efekt/masaGol.mp3` | [Small applause](https://freesound.org/s/462362/) | Breviceps | Gol + alkış |
+| `masaGolYeme` | `assets/ses/efekt/masaGolYeme.mp3` | [Plastic Thud 2](https://freesound.org/s/342538/) | sgrowe | Yenen gol |
+| `ortamBar` | `assets/ses/dongu/ortamBar.ogg` | [Small Crowd pre-concert talking party bar walla talking](https://freesound.org/s/243373/) | JohnsonBrandEditing | Bar kalabalığı |
+| `bowlingAt` | `assets/ses/efekt/bowlingAt1.mp3` | [Bowling Ball.wav](https://freesound.org/s/128969/) | driftworks | Yuvarlanan top |
+| `bowlingAt` | `assets/ses/efekt/bowlingAt2.mp3` | [B_4 bowling ball rolling thunder.wav](https://freesound.org/s/441862/) | Yarmonics | Yuvarlanan top |
+| `lobutDevril` | `assets/ses/efekt/lobutDevril1.mp3` | [SPRTInd-Int_BowlingStrike_Zus_OwSfx_Hard](https://freesound.org/s/766871/) | ZusIsKing | Devrilen lobutlar |
+| `lobutDevril` | `assets/ses/efekt/lobutDevril2.mp3` | [Bowling Strike](https://freesound.org/s/514385/) | SieuAmThanh | Devrilen lobutlar |
+| `ortamBowling` | `assets/ses/dongu/ortamBowling.ogg` | [Bowling Environment 2.wav](https://freesound.org/s/389592/) | alexanderdanner | Bowling salonu |
+| `duvarCarp` | `assets/ses/efekt/duvarCarp.mp3` | [7 Thump.wav](https://freesound.org/s/118401/) | numar | Duvara çarpma |
+| `kapiAc` | `assets/ses/efekt/kapiAc1.mp3` | [door open + creak - outside to inside.wav](https://freesound.org/s/398749/) | Anthousai | Gıcırdayan kapı |
+| `kapiAc` | `assets/ses/efekt/kapiAc2.mp3` | [Squeaky_Door_Open.wav](https://freesound.org/s/400327/) | N-RAZM | Gıcırdayan kapı |
+| `kolCek` | `assets/ses/efekt/kolCek.mp3` | [Mechanical1.wav](https://freesound.org/s/94120/) | BMacZero | Demir kol |
+| `kolCek` | `assets/ses/efekt/kolCek.mp3` | [Mechanical2.wav](https://freesound.org/s/94121/) | BMacZero | Demir kol |
+| `salterTak` | `assets/ses/efekt/salterTak.mp3` | [Breaker-1.wav](https://freesound.org/s/404049/) | Deathscyp | Sigorta |
+| `vanaDon` | `assets/ses/efekt/vanaDon1.mp3` | [Creaking Metal Wire of Wooden Gate](https://freesound.org/s/861827/) | qubodup | Paslı vana |
+| `vanaDon` | `assets/ses/efekt/vanaDon2.mp3` | [Metal Creak 4.wav](https://freesound.org/s/119468/) | ingudios | Paslı vana |
+| `kopru` | `assets/ses/efekt/kopru.mp3` | [Metal Drag Short.mp3](https://freesound.org/s/543625/) | belanhud | Sürüklenen demir |
+| `kapakAc` | `assets/ses/efekt/kapakAc1.mp3` | [file cabinet metal locker hit or close drawer metal impact.wav](https://freesound.org/s/452620/) | kyles | Metal kapak |
+| `kapakAc` | `assets/ses/efekt/kapakAc2.mp3` | [Lock - strong door](https://freesound.org/s/734641/) | Vrymaa | Metal kapak |
+| `kilitAc` | `assets/ses/efekt/kilitAc.mp3` | [Unlocking Door](https://freesound.org/s/208805/) | Buldfot | Kilit açma |
+| `buhar` | `assets/ses/dongu/buhar.ogg` | [Steam.wav](https://freesound.org/s/365071/) | sniperous | Buhar kaçağı |
+| `korkuCiglik` | `assets/ses/efekt/korkuCiglik1.mp3` | [Jumpscare Scream](https://freesound.org/s/587354/) | Breviceps | Korkutma |
+| `korkuCiglik` | `assets/ses/efekt/korkuCiglik2.mp3` | [Jumpscare 1](https://freesound.org/s/712416/) | zombyKlr | Korkutma |
+| `gerilimYanki` | `assets/ses/efekt/gerilimYanki1.mp3` | [Stinger 3.wav](https://freesound.org/s/441342/) | AudioPapkin | Gerilim vuruşu |
+| `gerilimYanki` | `assets/ses/efekt/gerilimYanki2.mp3` | [Stingers and Stabs 001.wav](https://freesound.org/s/271945/) | OverlookHotelRecords | Gerilim vuruşu |
+| `gokGurultu` | `assets/ses/efekt/gokGurultu1.mp3` | [thunder3.ogg](https://freesound.org/s/475094/) | Josh74000MC | Gök gürültüsü |
+| `gokGurultu` | `assets/ses/efekt/gokGurultu2.mp3` | [Mouth_Lightening.wav](https://freesound.org/s/165908/) | Deganoth | Gök gürültüsü |
+| `ortamLabirent` | `assets/ses/dongu/ortamLabirent.ogg` | [Dark Cave Factory Atmo.wav](https://freesound.org/s/583474/) | szegvari | Karanlık dehliz |
+| `ortamHastane` | `assets/ses/dongu/ortamHastane.ogg` | [Fan industrial old.wav](https://freesound.org/s/164662/) | deleted_user_2104797 | Eski havalandırma, floresan |
+| `ortamHastane` | `assets/ses/dongu/ortamHastane.ogg` | [Faulty Fluorescent Light Starter & Hum.wav](https://freesound.org/s/125064/) | EverydaySounds | Eski havalandırma, floresan |
+| `muzikMenu` | `assets/ses/muzik/muzikMenu.ogg` | [Orchestral Suspense Loop 1](https://freesound.org/s/387223/) | awrmacd | Menü: orkestra gerilimi |
+| `muzikOyun` | `assets/ses/muzik/muzikOyun.ogg` | [Action music loop with dark ambient drones](https://freesound.org/s/155139/) | burning-mir | Hareketli, karanlık |
+| `muzikSakin` | `assets/ses/muzik/muzikSakin.ogg` | [Calm background Music](https://freesound.org/s/671900/) | Bertsz | Sakin |
+| `muzikSavas` | `assets/ses/muzik/muzikSavas.ogg` | [Battle - Cinematic soundtrack music atmo background.wav](https://freesound.org/s/594223/) | szegvari | Savaş, sinematik |
+| `muzikDavul` | `assets/ses/muzik/muzikDavul.ogg` | [Taiko Drum Sequence for Looping (The Sacrifice)](https://freesound.org/s/459561/) | Infinita08 | Taiko davulları |
+| `muzikYaris` | `assets/ses/muzik/muzikYaris.ogg` | [Street action](https://freesound.org/s/560759/) | szegvari | Sokak yarışı |

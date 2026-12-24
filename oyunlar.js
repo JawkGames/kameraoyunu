@@ -187,7 +187,7 @@ export default function oyunlariKur(O) {
     }
     function yumruk(i, tur, guc = 0.6) {
       if (bitti || el[i].t > 0 || RG.acik && !RG.dovus) return; if (RG.dovus) RG.yumrukBasladi(tur);
-      const e = el[i]; e.t = VURUS_SN; e.tur = tur; e.guc = sinirla(guc, 0.15, 1); e.temas = false;
+      const e = el[i]; e.t = VURUS_SN; e.tur = tur; e.guc = sinirla(guc, 0.15, 1); e.temas = false; O.cal("savur", 0.25 + 0.3 * e.guc, 0.92 + Math.random() * 0.16);
     }
     // Temas anı: torbaya itiş, dönme, ezilme, ses, toz ve puan
     function temas(i) {
@@ -200,7 +200,7 @@ export default function oyunlariKur(O) {
       sars = Math.max(sars, g);
       const p0 = torbaMerkez(v.y);
       temasNoktasi(i, tmp); goc = 0.045 + 0.075 * g; torba.updateMatrixWorld(true); torba.worldToLocal(eh.copy(tmp)); SL.u.uVur.value.set(eh.x, eh.y, eh.z, goc);
-      O.cal("yumruk", 0.45 + 0.55 * g, 0.85 + 0.35 * (1 - g)); O.par.toz(tmp.x - yd.x * 0.05, tmp.y, tmp.z - yd.z * 0.05, 3 + Math.round(5 * g), 0xc9bda8, 0.9 + 1.2 * g, 0.03 + 0.02 * g, { yog: 0.16, sure: 0.8, buyu: 3.4 });
+      O.cal("torbaVur", 0.5 + 0.5 * g, 0.92 + 0.16 * (1 - g)); O.par.toz(tmp.x - yd.x * 0.05, tmp.y, tmp.z - yd.z * 0.05, 3 + Math.round(5 * g), 0xc9bda8, 0.9 + 1.2 * g, 0.03 + 0.02 * g, { yog: 0.16, sure: 0.8, buyu: 3.4 });
       if (g > 0.75) { O.sarsinti(0.12 * g); O.cal("metalCarp", 0.18 * g, 0.7); }
       const bant = hedef === (v.y > TORBA_Y + 0.1 ? "ust" : "alt");
       kombo = komboT > 0 ? kombo + 1 : 1; komboT = 1.1;

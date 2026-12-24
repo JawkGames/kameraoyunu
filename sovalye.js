@@ -112,21 +112,21 @@ export default function sovalyeKur(O) {
   function kilicSavur(yon) {
     if (bitti || savurma.t > 0.05) return;
     savurma = { t: 0.34, yon, vurdu: false };
-    O.cal("hokeyVur", 0.72, yon === 0 ? 0.85 : 1.05);
+    O.cal("kilicSavur", 0.72, yon === 0 ? 0.85 : 1.05);
   }
 
   // Bir askere kılıç değdi: hasar, geri itme, puan
   function askerVur(d) {
     d.can -= 1; d.sersem = 0.35; d.z -= 1.35; d.vurT = 0.4;
     O.parAt(d.x, 1.35, d.z + 1.35, 12, 0xffd27a, 4.5, 0.11);
-    O.cal("aracCarp", 0.62, 1.25 + Math.random() * 0.2);
+    O.cal("kilicVur", 0.8, 0.94 + Math.random() * 0.14);
     O.sarsinti(0.18);
     if (d.can <= 0) {
       d.durum = "olu"; d.t = 0;
       kesilen++; kombo++;
       skor += 25 + Math.min(50, kombo * 5);
       if (kesilen % 5 === 0) dalga++;
-      O.cal("nakavt", 0.55, 1.1);
+      O.cal("zirhDus", 0.8, 0.94 + Math.random() * 0.12);
     } else if (d.durum === "hazirlan") { d.durum = "yuru"; d.t = 0; }
   }
   // Namlu boyunca 9 nokta: savrulurken (uç hızı VURUS_HIZ üstü) gövdesine değen her asker bir kez vurulur
@@ -136,7 +136,7 @@ export default function sovalyeKur(O) {
     const hiz = ucOnce ? uc.distanceTo(ucOnce) / Math.max(dt, 1e-3) : 0;
     ucOnce = (ucOnce || new THREE.Vector3()).copy(uc);
     savurSesT -= dt;
-    if (hiz > VURUS_HIZ * 1.3 && savurSesT <= 0 && savurma.t <= 0) { O.cal("hokeyVur", 0.55, 1); savurSesT = 0.35; }      // elle savurma sesi
+    if (hiz > VURUS_HIZ * 1.3 && savurSesT <= 0 && savurma.t <= 0) { O.cal("kilicSavur", 0.6, 1); savurSesT = 0.35; }      // elle savurma sesi
     if (hiz < VURUS_HIZ) return;
     for (const d of dusmanlar) {
       if (d.durum === "olu" || d.vurT > 0) continue;
@@ -276,7 +276,7 @@ export default function sovalyeKur(O) {
           d.z += d.hiz * dt;
           d.x += (0 - d.x) * Math.min(1, dt * 0.45);
           d.g.position.set(d.x, 0, d.z);
-          if (d.z >= DUR_Z) { d.durum = "hazirlan"; d.t = 0; d.vurdu = false; O.cal("boksHazir", 0.6, 0.82); }
+          if (d.z >= DUR_Z) { d.durum = "hazirlan"; d.t = 0; d.vurdu = false; O.cal("kilicSavur", 0.4, 0.8); }
         } else if (d.durum === "hazirlan") {
           // Kılıcı yukarı kaldırır — oyuncuya kalkan veya kesme fırsatı verir
           if (d.t > (O.Z().kolay ? 0.9 : O.Z().zor ? 0.55 : 0.72)) { d.durum = "vur"; d.t = 0; }
@@ -284,13 +284,13 @@ export default function sovalyeKur(O) {
           if (!d.vurdu && d.t > 0.11) {
             d.vurdu = true;
             if (kalkanAcik) {
-              O.cal("guard", 1, 0.92);
+              O.cal("kalkan", 0.95, 0.92 + Math.random() * 0.14);
               O.parAt(-0.1, 1.58, 2.0, 12, 0xdce6f5, 4, 0.1);
               d.sersem = 0.65; d.z -= 1.0; d.durum = "yuru"; d.t = 0;
               skor += 10;
             } else {
               can -= Math.round((14 + dalga * 2) * O.Z().hasar);
-              O.cal("aracCarp", 0.75, 0.78);
+              O.cal("darbeAl", 0.85);
               O.flas(); O.sarsinti(0.32); kombo = 0;
             }
           }

@@ -66,7 +66,7 @@ export default function korkuOyun(O) {
     }
     function bitir(k) {
       if (sonKur) return; sonKur = true; const s = ks[k < 0 ? 0 : k], mesaj = s.son === "cikis" ? T(klinik ? "Kayıtlar kurtarıldı" : "Acil çıkışa ulaştın") : s.son === "yakalandi" ? T("Gölge yolunu kesti") : T("Süre doldu!"), puan = s.top * 100 + (s.son === "cikis" ? 350 + Math.floor(s.sure) : 0);
-      O.cal(s.son === "cikis" ? "basari" : "sureBitti", .51, .83); O.tehlike(0); O.bitir(puan, { baslik: iki ? (k < 0 ? T("Berabere") : "🏆 " + O.oyuncuAdlari[k] + " " + T("kazandı!")) : mesaj, satir: iki ? ks.map(x => x.top + "/" + num).join("  •  ") : puan + " " + T("puan") });
+      O.cal(s.son === "cikis" ? "basari" : "kaybet", .8); O.tehlike(0); O.bitir(puan, { baslik: iki ? (k < 0 ? T("Berabere") : "🏆 " + O.oyuncuAdlari[k] + " " + T("kazandı!")) : mesaj, satir: iki ? ks.map(x => x.top + "/" + num).join("  •  ") : puan + " " + T("puan") });
     }
     return {
       id, esi: iki ? id.slice(0, -1) : undefined, ad: isim, ikiKisi: iki, elSerbest: true, ayakGerek: true, amac: gorev,

@@ -443,7 +443,7 @@ body[data-gorev] #bolucu{width:2px;margin-left:-1px;background:#bacdce;box-shado
 import { tabelaYaz } from "./tabela.js";
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js";
 import { yeniGorev, yeniSoz } from "./yeni-portfoy.js";
-import { GERILIM_SES_YOL, gerilimAmbiyans } from "./gerilim-ambiyans.js";
+import { SES_YOL, MUZIK, MENU_LISTE, oyunMuzigi, oyunOrtami, baslaSesi } from "./sesler.js";
 import korkuOyun from "./korku-oyun.js";
 import labirentKur from "./labirent.js";
 import korkuMekanKur from "./korku-mekan.js";
@@ -527,7 +527,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.50";
+const SURUM = "0.51";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -1110,59 +1110,6 @@ const dokunmatik = matchMedia("(pointer: coarse)").matches;
 // =====================================================================================================
 //  SES (WebAudio: gecikmesiz, çizimi yormaz)
 // =====================================================================================================
-// Ses tablosu: ad → dosya (dizi verilirse her çalışta rastgele biri). Kodda sesin sadece adı kullanılır.
-const SES_YOL = {
-  ...GERILIM_SES_YOL,
-  elmas: "assets/ses/elmaslar/elmas.mp3",
-  geriSayim: "assets/ses/genel/geriSayim.mp3",
-  adim: ["assets/ses/genel/adim1.mp3", "assets/ses/genel/adim2.mp3", "assets/ses/genel/adim3.mp3"],
-  // genel: düğme, zıplama, kaybetme/kazanma, kalp, düdük
-  tikla: "assets/ses/genel/tikla.mp3", zipla: "assets/ses/genel/zipla.mp3", kaybet: "assets/ses/genel/kaybet.mp3", kazan: "assets/ses/genel/kazan.mp3",
-  kalp: "assets/ses/genel/kalp.mp3", yanlis: "assets/ses/genel/yanlis.mp3", basari: "assets/ses/genel/basari.mp3", bonus: "assets/ses/genel/bonus.mp3", dudukKisa: "assets/ses/genel/dudukKisa.mp3", dudukUzun: "assets/ses/genel/dudukUzun.mp3",
-  // oyunlara özel
-  kaza: "assets/ses/oyunlar/kaza.mp3", yumruk: "assets/ses/oyunlar/yumruk.mp3",
-  zil: "assets/ses/oyunlar/zil.mp3", guard: "assets/ses/oyunlar/guard.mp3", sandalCarp: "assets/ses/oyunlar/sandalCarp.mp3", girdap: "assets/ses/oyunlar/girdap.mp3", bayrak: "assets/ses/oyunlar/bayrak.mp3", hizBonus: "assets/ses/oyunlar/hizBonus.mp3",
-  kurek: ["assets/ses/oyunlar/kurek1.mp3", "assets/ses/oyunlar/kurek2.mp3"],
-  kosuCarp: ["assets/ses/oyunlar/kosuCarp1.mp3", "assets/ses/oyunlar/kosuCarp2.mp3"],
-  halka: "assets/ses/oyunlar/halka.mp3", ruzgarItme: "assets/ses/oyunlar/ruzgarItme.mp3",
-  kusCarp: ["assets/ses/oyunlar/kusCarp1.mp3", "assets/ses/oyunlar/kusCarp2.mp3"],      // sadece gerçek balon patlaması (Okçu: "pop" varyasyonu çalmaz)
-  duvarCarp: "assets/ses/oyunlar/duvarCarp.mp3",
-  kayakCarp: "assets/ses/oyunlar/kayakCarp.mp3", rampa: "assets/ses/oyunlar/rampa.mp3", kayakInis: "assets/ses/oyunlar/kayakInis.mp3",
-  yakalandi: "assets/ses/oyunlar/yakalandi.mp3",
-  // Kovboy, Okçu, Kung Fu
-  teneke: "assets/ses/oyunlar/teneke.mp3",
-  nakavt: "assets/ses/oyunlar/nakavt.mp3", boksHazir: "assets/ses/oyunlar/boksHazir.mp3",
-  // döngü sesleri (sesDongu ile çalar)
-  arabaMotor: "assets/ses/oyunlar/arabaMotor.ogg", motorMotor: "assets/ses/oyunlar/motorMotor.ogg", ruzgar: "assets/ses/oyunlar/ruzgar.ogg",
-  kosuZipla: "assets/ses/oyunlar/kosuZipla.mp3",      // Oyuncak Koşusu zıplama
-  patlama: "assets/ses/oyunlar/patlama.mp3",      // Kır Geç: bomba patlaması
-  dinoIsir: "assets/ses/oyunlar/dinoIsir.mp3",      // koşu: dinozor ısırması
-  dinoAdim: ["assets/ses/oyunlar/dinoAdim1.mp3", "assets/ses/oyunlar/dinoAdim2.mp3"],      // koşu: dinozorun ağır adımları
-  durKalkSarki: "assets/ses/oyunlar/durKalkSarki.mp3",      // Dur-Kalk: yeşil ışıkta çalan robot şarkısı
-  tankPalet: "assets/ses/oyunlar/tankPalet.ogg",
-  // Karanlık Labirent görevleri (v0.32, scripts/labirent-ses.py özgün sentez)
-  korkuCiglik: "assets/ses/oyunlar/korkuCiglik.mp3", kolCek: "assets/ses/oyunlar/kolCek.mp3", salterTak: "assets/ses/oyunlar/salterTak.mp3", vanaDon: "assets/ses/oyunlar/vanaDon.mp3",
-  kopru: "assets/ses/oyunlar/kopru.mp3", kapakAc: "assets/ses/oyunlar/kapakAc.mp3", kilitAc: "assets/ses/oyunlar/kilitAc.mp3", buhar: "assets/ses/oyunlar/buhar.ogg",
-  // Kapı sesi (Terk Edilmiş Hastane)
-  kapiAc: ["assets/ses/oyunlar/kapiAc1.mp3", "assets/ses/oyunlar/kapiAc2.mp3"], gokGurultu: "assets/ses/oyunlar/gokGurultu.mp3",
-  // Yeni oyunların özel sesleri
-  sureBitti: "assets/ses/genel/sureBitti.mp3",
-  tankAtes: "assets/ses/oyunlar/tankAtes.mp3",
-  oyuncakEz: ["assets/ses/oyunlar/oyuncakEz1.mp3", "assets/ses/oyunlar/oyuncakEz2.mp3"],
-  metalCarp: ["assets/ses/oyunlar/metalCarp1.mp3", "assets/ses/oyunlar/metalCarp2.mp3"],
-  kumKaz: ["assets/ses/oyunlar/kumKaz1.mp3", "assets/ses/oyunlar/kumKaz2.mp3"],
-  kepceDolu: "assets/ses/oyunlar/kepceDolu.mp3", kumDok: "assets/ses/oyunlar/kumDok.mp3", asagiDus: "assets/ses/oyunlar/asagiDus.mp3",
-  ipAdim: ["assets/ses/oyunlar/ipAdim1.mp3", "assets/ses/oyunlar/ipAdim2.mp3"],
-  bowlingAt: "assets/ses/oyunlar/bowlingAt.mp3",
-  lobutDevril: ["assets/ses/oyunlar/lobutDevril1.mp3", "assets/ses/oyunlar/lobutDevril2.mp3"],
-  hokeyVur: ["assets/ses/oyunlar/hokeyVur1.mp3", "assets/ses/oyunlar/hokeyVur2.mp3"],
-  hokeyBant: "assets/ses/oyunlar/hokeyBant.mp3", tokmakKay: "assets/ses/oyunlar/tokmakKay.mp3",
-  masaGol: "assets/ses/oyunlar/masaGol.mp3", masaGolYeme: "assets/ses/oyunlar/masaGolYeme.mp3",
-  kamyonFren: "assets/ses/oyunlar/kamyonFren.mp3", bolumTamam: "assets/ses/oyunlar/bolumTamam.mp3",
-  aracCarp: ["assets/ses/oyunlar/aracCarp1.mp3", "assets/ses/oyunlar/aracCarp2.mp3"],
-  denizaltiMotor: "assets/ses/oyunlar/denizaltiMotor.ogg",
-  inciAl: "assets/ses/oyunlar/inciAl.mp3", suAltiCarp: "assets/ses/oyunlar/suAltiCarp.mp3", mayinPatla: "assets/ses/oyunlar/mayinPatla.mp3"
-};
 const SES_MODLARI = ["all", "effects", "mute"], SES_MOD_ANAHTAR = "ig_audio_mode";
 let sesModu = SES_MODLARI[0];
 try {
@@ -1211,31 +1158,18 @@ function sesIste(ad, sonra) {
 }
 function sesOnYukle() {      // ana sayfa açıldıktan sonra: genel sesler çözülür, diğerlerinin dosyası arkada iner
   if (!sesCtx) return;
-  for (const ad in SES_YOL) if ([].concat(SES_YOL[ad]).some(y => y.includes("/genel/") || y.includes("/elmaslar/"))) sesIste(ad);
-  for (const ad in SES_YOL) for (const y of [].concat(SES_YOL[ad])) sesGetir(y).catch(() => {});
+  for (const ad of ["tikla", "elmas", "geriSayim", "dudukKisa", "kazan", "kaybet", "sureBitti"]) sesIste(ad);
+  for (const ad in SES_YOL) for (const y of [].concat(SES_YOL[ad])) if (y.includes("/efekt/")) sesGetir(y).catch(() => {});      // döngü ve müzik oyunu açılınca iner
 }
-const SES_DESEN = /(?:\bcal|sesOynat|sesDongu)\(\s*["'](\w+)["']/g;
+const SES_DESEN = /(?:\bcal|sesDongu)\(\s*["'](\w+)["']/g;
 function oyunSesleri(o) {      // oyun açılınca: oyunun kodunda geçen sesler önceden çözülür
   if (!o || !sesCtx) return;
   if (!o._sesler) { const k = new Set(); for (const v of Object.values(o)) if (typeof v === "function") for (const m of String(v).matchAll(SES_DESEN)) k.add(m[1]); o._sesler = [...k]; }
-  o._sesler.forEach(ad => sesIste(ad));
+  o._sesler.concat(oyunOrtami(o)?.[0] || [], baslaSesi(o)).forEach(ad => sesIste(ad));
 }
-// Arka plan müziği. MUZIK: parça adı → dosya; OYUN_MUZIK: oyun → parça (2 kişilik sürüm eşinin parçasını çalar).
-// Oyunda parça döngüde çalar. Ana sayfada (ve oyun sonunda) MENU_LISTE sırayla çalar: parça bitince sıradakine geçer,
+// Arka plan müziği (tablolar sesler.js): oyunda parça döngüde çalar. Ana sayfada (ve oyun sonunda) MENU_LISTE sırayla çalar: parça bitince sıradakine geçer,
 // her oyuna girip çıkışta da sıradaki parça gelir. Ayarlardan kapatılabilir.
-// Menü ve oyun müzikleri: özgün sakin/ritmik altyapılar (SESLER.md). Dans parçası koreografi süresini korumak için aynı kalır.
-const MZ = "assets/ses/muzik/";
-const MUZIK = {
-  menu: "assets/ses/muzik-menu.ogg", oyun: "assets/ses/muzik-oyun.ogg",
-  acikHava: MZ + "acikHava.ogg", dans: MZ + "dans.ogg"
-}, MUZIK_SES = 0.22;
-const OYUN_MUZIK = {
-  dans: "dans", durkalk: null,
-  kus: "acikHava", kayak: "acikHava", yuzme: "acikHava", kano: "acikHava",
-  okcu: "acikHava", saklambac: "acikHava", cim: "acikHava", tekne: "acikHava",
-  balon: "acikHava", denizalti: "acikHava", sorf: "acikHava", tirmanis: "acikHava", ucurtma: "acikHava"
-};
-const MENU_LISTE = ["menu", "acikHava"];
+const MUZIK_SES = 0.22;
 let menuSira = 0;
 try { menuSira = (parseInt(localStorage.getItem("ig_menuSira")) || 0) % MENU_LISTE.length; } catch (e) {}
 const muzikParca = {};      // ad → { tampon, kaynak, kazanc, yukleniyor }
@@ -1243,9 +1177,7 @@ let muzikSon = "";
 const menuMuzigi = () => durum === "menu" || durum === "bitti";
 function muzikIstenen() {
   if (menuMuzigi()) return MENU_LISTE[menuSira];
-  const o = aktif || {}; if (yeniGorev(o.id)) return null; // yeni görevlerde müzik yerine sahne ambiyansı
-  const ad = OYUN_MUZIK[o.esi || String(o.id).replace(/2$/, "")];
-  return ad === undefined ? "oyun" : ad;
+  return oyunMuzigi(aktif);
 }
 function menuSiradaki() { menuSira = (menuSira + 1) % MENU_LISTE.length; try { localStorage.setItem("ig_menuSira", String(menuSira)); } catch (e) {} }
 function muzikGuncelle() {
@@ -1270,9 +1202,6 @@ function muzikGuncelle() {
     }
   }
 }
-// Oyunun çaldığı parçayı baştan başlatır (dans turları şarkıyla eş başlasın); süresini verir (yüklenmediyse null)
-function muzikBastan() { const ad = muzikIstenen(), m = ad && muzikParca[ad]; if (!m || !m.kaynak) return; const k = m.kaynak; m.kaynak = null; k.onended = null; try { k.stop(); } catch (e) {} muzikGuncelle(); }
-function muzikSure() { const ad = muzikIstenen(), m = ad && muzikParca[ad]; return m && m.tampon ? m.tampon.duration : null; }
 for (const olay of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(olay, () => {
   sesleriYukle(); if (sesCtx && sesCtx.state !== "running") sesCtx.resume().then(muzikGuncelle).catch(() => {}); else muzikGuncelle();
 }, true);
@@ -1359,23 +1288,9 @@ function cal(ad, siddet = 1, perde = 1) {
     k.connect(g); g.connect(sesAna); tekSesBaslat(k);
   } catch (e) {}
 }
-// Durdurulabilir tek seferlik ses (ör. Dur-Kalk şarkısı kırmızı ışıkta veya çıkışta anında susar)
-function sesOynat(ad, siddet = 1, perde = 1, hedefSure = 0) {
-  // Dur-Kalk şarkısı oyun zamanlamasına bağlı; zamanlamayı koru, sesini müzik yolunda kapat.
-  const sarki = ad === "durKalkSarki", l = sesTampon[ad];
-  if (!sesCtx || (!sarki && !sesAcik())) return null;
-  if (!l || !l.length) { sesIste(ad); return null; }
-  try {
-    const k = sesCtx.createBufferSource(); k.buffer = l[0]; k.playbackRate.value = hedefSure > 0 ? k.buffer.duration / hedefSure : perde;
-    const g = sesCtx.createGain(); g.gain.value = siddet;
-    k.connect(g); g.connect(sarki ? sesMuzik : sesAna);
-    if (sarki) k.start(); else tekSesBaslat(k);
-    return { dur() { try { g.gain.setTargetAtTime(0, sesCtx.currentTime, 0.025); setTimeout(() => { try { k.stop(); } catch (e) {} }, 100); } catch (e) {} },
-      kis(sure = 0.5) { try { g.gain.setTargetAtTime(0, sesCtx.currentTime, sure / 4); setTimeout(() => { try { k.stop(); } catch (e) {} }, sure * 1000 + 100); } catch (e) {} } };      // yavaşça kısarak bitir
-  } catch (e) { return null; }
-}
 // Döngü sesi (motor, rüzgâr): oyun her karede çağırır; çağrılmayı bırakınca (oyun bitti/durdu/çıkıldı) kendiliğinden kısılıp durur.
 const sesDonguler = {};
+function ortamCal(o) { const r = oyunOrtami(o); if (r) sesDongu(r[0], r[1]); }      // oyunun ortam sesi: oyun sürdükçe her karede; durunca kendiliğinden kısılır
 function sesDongu(ad, siddet = 1, perde = 1) {
   if (!sesCtx || !sesAcik()) return;
   const l = sesTampon[ad]; if (!l || !l.length) { if (siddet > 0) sesIste(ad); return; }
@@ -2553,7 +2468,7 @@ function geriSayYaz(metin) {
 function geriSayGuncelle(dt) {
   geriSayT -= dt; const simdi = Math.ceil(Math.max(geriSayT, 0));
   if (simdi !== geriSayYazildi) {
-    geriSayYazildi = simdi; geriSayYaz(simdi > 0 ? String(simdi) : t("BAŞLA!")); simdi > 0 ? cal("geriSayim", 0.9) : cal(aktif.baslaSes || "dudukKisa", 0.8);      // oyun kendi başlama sesini verebilir (boks: ring zili)
+    geriSayYazildi = simdi; geriSayYaz(simdi > 0 ? String(simdi) : t("BAŞLA!")); simdi > 0 ? cal("geriSayim", 0.9) : cal(baslaSesi(aktif), 0.8);      // oyun kendi başlama sesini verebilir (boks: ring zili)
     if (simdi === 0) setTimeout(() => { if (geriSayT <= 0) geriSayYaz(""); }, 900);
   }
   if (!geriSayDevam) { if (aktif.yerlesik) bekleGuncelle(dt); else if (aktif.bekle) aktif.bekle(dt); }
@@ -4119,7 +4034,7 @@ function oyunGuncelle(dt) {
   }
   if (havada) {
     vy -= yerc * dt; py += vy * dt;
-    if (py <= 0) { py = 0; vy = 0; havada = false; cal("adim", 0.35); parAt(ox, 0.1, 0.2, 8, 0xfff2dc, 2.6, 0.11); }
+    if (py <= 0) { py = 0; vy = 0; havada = false; cal("adimToprak", 0.6); parAt(ox, 0.1, 0.2, 8, 0xfff2dc, 2.6, 0.11); }
   }
 
   // Eğilme (yardımlı: yakındaki kiriş geçilene kadar eğik kalır)
@@ -4175,7 +4090,7 @@ function oyunGuncelle(dt) {
   // Koşu duruşu
   const oncekiAdim = Math.floor(kosuFaz / PI);
   kosuFaz += dtO * (6.5 + hiz * 0.5) * Math.min(1, kosOran * 1.3);      // durunca bacaklar da durur
-  if (!havada && kosOran > 0.15 && Math.floor(kosuFaz / PI) !== oncekiAdim) cal("adim", 0.16);
+  if (!havada && kosOran > 0.15 && Math.floor(kosuFaz / PI) !== oncekiAdim) cal("adimToprak", 0.4);
   const ka = Math.min(1, kosOran * 1.4), s = Math.sin(kosuFaz) * ka, c = Math.cos(kosuFaz) * ka, wE = egikK, wH = havaK * (1 - wE), wK = 1 - wE - wH;
   D.kalcaY = wK * 0.06 * Math.abs(s) + wE * -0.37;
   D.govdeX = wK * -0.2 + wH * -0.05 + wE * -1.0; D.govdeY = wK * 0.14 * s;
@@ -4440,18 +4355,11 @@ const O = { tabela: s => tabelaYaz(s, dil), V, atmosfer, hat, cizer, kosuBakisYa
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   // Uyarlanır izleme payı: fark (hedefe uzaklık) esik'in altındayken kamera titremesi sayılır ve ağır, üstündeyken gerçek harekettir ve anında izlenir. x += fark * O.uyumlu(fark, .05, dt)
   uyumlu: (fark, esik, dt, yavas = 4, hizli = 36) => { const u = Math.min(1, Math.abs(fark) / esik); return 1 - Math.exp(-dt * (yavas + (hizli - yavas) * u * u)); },
-  rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kamYat: (v, i = 0) => { kamYat[i] = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
+  rast, sinirla, yaklas, cal, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kamYat: (v, i = 0) => { kamYat[i] = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
   elmasEkle, elmasYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, fareKilit, fareAl, pcTest: !UYGULAMA, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, muzikBastan, muzikSure, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
-const yeniAmbiyanslar = new Map();
-function yeniOrtam(o) {
-  const ayar=yeniGorev(o.id);
-  if (!ayar) return;
-  if (!yeniAmbiyanslar.has(ayar.ortam)) yeniAmbiyanslar.set(ayar.ortam,gerilimAmbiyans(O,ayar.ortam));
-  return yeniAmbiyanslar.get(ayar.ortam);
-}
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
@@ -4505,7 +4413,7 @@ if (UygulamaEk) UygulamaEk.addListener("backButton", geriTusu);
 let menude = false;
 function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisini kur ve göster
   const onceki = aktif, cocuk = new Set(sahne.children);
-  if (aktif && aktif !== o) { yeniOrtam(aktif)?.kapat(); if (aktif.yerlesik) { sifirla(); kosuGoster(false); } else aktif.kapat(); }
+  if (aktif && aktif !== o) { if (aktif.yerlesik) { sifirla(); kosuGoster(false); } else aktif.kapat(); }
   K = KARAKTER[o.ikiKisi ? "kiz" : secili];      // 2 kişilikte her zaman kız solda, erkek sağda
   karakterSifirla(); fpsKollar.sifirla(); aktif = o;
   if(yeniGorev(o.id)) document.body.dataset.gorev=o.id; else delete document.body.dataset.gorev;
@@ -4895,7 +4803,7 @@ function dongu(damga) {
     dinoGuncelle(dt); dinoKamera(dt);
   } else if (durum === "oyun" && !durdu()) {
     if (kameraKontrol() && performance.now() - sonGorulme > 1500) { if (!duraklat) { duraklat = true; durumYaz("Seni göremiyorum, kadraja gir"); } }
-    else { if (duraklat) { duraklat = false; durumYaz(""); } if (geriSayT > 0) geriSayGuncelle(dt); else { pozTaze(dt); adim = aktif.guncelle(dt) || 0; if (durum === "oyun") yeniOrtam(aktif)?.guncelle(yeniGorev(aktif.id).guc); } }
+    else { if (duraklat) { duraklat = false; durumYaz(""); } if (geriSayT > 0) geriSayGuncelle(dt); else { pozTaze(dt); adim = aktif.guncelle(dt) || 0; } if (durum === "oyun") ortamCal(aktif); }
   } else if (durum !== "oyun") aktif.bekle(dt);
   if (durum === "bitti") bittiSure += dt;
   uyariKontrol(dt);
