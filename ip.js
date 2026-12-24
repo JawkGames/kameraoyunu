@@ -1,7 +1,6 @@
 // Interactive Game — İP CAMBAZI (1 kişi) ve İP YARIŞI (2 kişi)
-// v5.153: cambaz kendiliğinden orta hızda yürür (yürüme hareketi gerekmez). Ara ara rüzgâr onu yavaşça bir yana yatırır (süzülerek);
-// sen gövdeni TERS yana yatırınca cambaz yavaşça ortaya döner — öbür yana geçirmez. Düzeldikten sonra sen de dik durunca bir süre sonra
-// yeni rüzgâr gelir; rüzgâr peş peşe aynı yana yatırmaz. Çok yatarsa düşer, son kontrol noktasından devam eder (1 kişide 3 can).
+// Cambaz kendiliğinden yürür ve oyuncuyla birlikte yatar; rüzgâr ve kendi ağırlığı onu yana kaydırır, oyuncu ters yana eğilerek dengeler (denge()).
+// Çok kayarsa düşer, son kontrol noktasından devam eder (1 kişide 3 can).
 // 1 kişi: bölümler, her bölümde ip daha uzun. 2 kişi: iki ip yan yana, önce ulaşan kazanır.
 // Denge sopası ve tutuş ortak birinci şahıs katmanında çizilir.
 import ortakKur from "./yeniOrtak.js";
@@ -64,7 +63,6 @@ export default function ipKur(O) {
     }
     const Z = () => O.Z();
     const hiz = () => 2.2 + Math.min(0.8, (bolum - 1) * 0.12);      // kendiliğinden yürüme hızı (orta)
-    const araSure = () => { const b = Z().kolay ? 5.3 : Z().zor ? 3.7 : 4.5; return Math.max(1.8, b - (bolum - 1) * 0.45) + Math.random() * 1.7; };      // iki rüzgâr arası (v5.154: %50 daha sık, bölüm geçtikçe daha da sık)
     function yaz() {
       const bar = s => { const k = Math.round((sinirla(s.th, -1, 1) + 1) / 2 * 8); return "◀" + "─".repeat(k) + "●" + "─".repeat(8 - k) + "▶"; };
       if (iki) { O.solYaz(AD[0] + " 🎪 " + Math.round(ks[0].z) + " m"); O.sagYaz(AD[1] + " 🎪 " + Math.round(ks[1].z) + " m"); hud("🎪 " + LEN + " m" + (mesajT > 0 ? "   " + mesaj : "")); }
@@ -80,7 +78,7 @@ export default function ipKur(O) {
     }
     // Öbür cambaz: ayaklar halatın üstünde bir çizgide, sopa iki elde, gövde rüzgâra karşı; düşerken kollar açılır
     function rakipDurus(r, s) {
-      const f = (s.adF || 0) / (2 * PI), th = s.th, P = {}, dus = s.dus, sc = .16, SY = 1.03, SZ = .36, eg = -th * .55, G = (x, y = 0) => [x * Math.cos(eg), SY + y + x * Math.sin(eg), SZ];
+      const f = (s.adF || 0) / (2 * PI), th = sinirla(s.th + s.L * .4, -1.2, 1.2), P = {}, dus = s.dus, sc = .16, SY = 1.03, SZ = .36, eg = -th * .55, G = (x, y = 0) => [x * Math.cos(eg), SY + y + x * Math.sin(eg), SZ];
       r.sopa.visible = !dus; r.sopa.position.set(0, SY, SZ); r.sopa.rotation.z = eg;
       if (dus) { const k = Math.min(1, dus.t * 3), w = Math.sin(dus.t * 17); r.I.poz({ kalca: [0, 0, 0], kalcaD: [.2 * k, 0, 0], bel: [.1, 0, .1 * w], gogus: [0, .1 * w, 0], bas: [-.4 * k, 0, 0], ayakL: { p: [.18 + .1 * k, .16 + .12 * w * k, .20 * k], egim: .5, yon: .3 }, ayakR: { p: [-.18 - .1 * k, .20 - .12 * w * k, -.22 * k], egim: .7, yon: -.3 }, elL: { p: [.30 + .38 * k, 1.1 + .55 * k + .12 * w, .3], dirsek: [1, -.3, -.3] }, elR: { p: [-.30 - .38 * k, 1.1 + .55 * k - .12 * w, .3], dirsek: [-1, -.3, -.3] } }); return; }
       O.insan.adim(P, f, s.bitirdi || (iki && bitti) ? 0 : 1.25, { gen: .10 }); for (const y of ["L", "R"]) { const a = P["ayak" + y], k = y === "L" ? 1 : -1; a.p[0] = k * (.012 + .07 * Math.max(0, a.p[1] - .10) * 6); a.p[1] += .018; a.yon = k * .20; }
@@ -92,7 +90,7 @@ export default function ipKur(O) {
       D.tr.guncelle(Math.min(dt, .1)); D.halk.guncelle(zm); D.kus.guncelle(zm, (i, t) => { const b = i < 13 ? 0 : 1, f = (i * .618 % 1), a = t * (b ? -.13 : .16) + (b ? 2.6 : 0) + f * .55, R = (b ? 26 : 17) + f * 7 + Math.sin(t * .5 + i) * 1.2; return [Math.cos(a) * R * 1.15, (b ? -26 : -9) + f * 7 + Math.sin(t * .4 + i * 1.7) * 1.6, (b ? 62 : 34) + Math.sin(a) * R]; });
       ks.forEach((s, i) => {
         if (s.dus) { s.g.position.set(s.cx + s.dus.vx * s.dus.t, -s.dus.t * s.dus.t * 9, s.z); s.g.rotation.set(0, 0, s.dus.yon * s.dus.t * 3); }
-        else { s.g.position.set(s.cx, 0.05, s.z); s.g.rotation.set(0, 0, s.th * 0.6); }
+        else { s.g.position.set(s.cx, 0.05, s.z); s.g.rotation.set(0, 0, s.th * 0.5 + s.L * 0.16); }
       });
       const ch = iki ? O.oyuncular() : [O.karakter()]; ch.forEach((q, i) => cambazDurus(q, ks[i], i ? ks[i].D : O.D));
       ks.forEach((s, i) => {
@@ -105,30 +103,35 @@ export default function ipKur(O) {
         k.bak.set(s.cx + (k.poz.x - s.cx) * .30,
           k.poz.y - 1.78 - (s.dus ? Math.min(3.6, s.dus.t * 3.2) : 0), k.poz.z + 7.4);      // bakış aşağıda: ip, karşı çatı ve altındaki boşluk birlikte görünür
       });
+      ks.forEach((s, i) => O.kamYat(s.dus ? -s.dus.yon * Math.min(0.9, 0.27 + s.dus.t * 1.1) : -(s.th * 0.21 + s.L * 0.06), i));      // ufuk da yatar: kayma gözle görülür
       O.hPoz.copy(kamB[0].poz); O.hBak.copy(kamB[0].bak);
       if (iki) O.ikiTakip({ x: ks[0].cx, z: ks[0].z }, { x: ks[1].cx, z: ks[1].z },
         { hep: true, bol: true, kameralar: kamB });
     }
-    function cambazSifirla(s, i) { Object.assign(s, { x: s.cx, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, th: 0, dus: null, kp: 0, bitirdi: false, kor: 0, faz: "sakin", fazT: 2.5 + i * 0.7, yon: Math.random() < 0.5 ? -1 : 1, adF: 0, en: { onc: null, e: 0 } }); }
-    // denge: "sakin" (rüzgâr yok, dik) → "yat" (rüzgâr yavaşça bir yana yatırır; ters yatış ortaya döndürür) → "bekle" (oyuncu dik durana kadar)
+    function cambazSifirla(s, i) { Object.assign(s, { x: s.cx, z: 0, a: 0, v: 0, don: 0, el: 0, elH: 0, dir: 0, kamT: 0, th: 0, dus: null, kp: 0, bitirdi: false, kor: 0, L: 0, om: 0, ruz: 0, ruzH: 0, ruzT: 1.6 + i * 0.5, esinti: false, ayniSay: 0, yon: Math.random() < 0.5 ? -1 : 1, adF: 0, en: { onc: null, e: 0 } }); }
+    // Denge (v0.48): cambaz oyuncuyla birlikte yatar ve devrilen bir direk gibi davranır. th: kayma (-1..1, ±1 düşer), om: kayma hızı.
+    // Hız = kaydıkça artan devrilme + rüzgâr + oyuncunun yatışı: çok kayan cambazı toplamak daha çok eğilmek ister, toplandıktan sonra da eğik kalırsan
+    // cambaz o yana kayar. om yavaşça değişir (ATALET): ne birden ortaya zıplar ne birden öbür yana geçer. |th| < TOLERANS iken kendi kendine devrilmez.
+    const DEVRIL = 0.55, YATIS = 0.95, ATALET = 3.4, TOLERANS = 0.07;
+    const zorluk = () => (Z().kolay ? 0.72 : Z().zor ? 1.22 : 1) * Math.min(1.55, 1 + (bolum - 1) * 0.08);
     function denge(s, i, dt) {
-      const kamD = O.kameraKontrol() && s.kamT > 0, L = kamD ? s.yatH : s.dir;      // L > 0: oyuncu sağa yatık (ekranda)
-      if (s.faz === "sakin") { s.th *= Math.exp(-dt * 2); s.fazT -= dt; if (s.fazT <= 0) { s.faz = "yat"; s.yon = -s.yon; O.cal("ruzgarItme", 0.35); } return; }      // peş peşe aynı yana yatmaz
-      if (s.faz === "bekle") { s.th *= Math.exp(-dt * 3); if (Math.abs(L) < 0.18) { s.dikT = (s.dikT || 0) + dt; if (s.dikT > 0.4) { s.faz = "sakin"; s.fazT = araSure(); s.dikT = 0; } } else s.dikT = 0; return; }
-      // yat: rüzgâr süzülerek yatırır (önce yavaş, yattıkça biraz hızlanır)
-      const ters = L * s.yon < -0.2, ayni = L * s.yon > 0.25;
-      if (ters) {      // oyuncu ters yana yattı: cambaz yavaşça ortaya döner, öbür yana geçmez
-        const g = (0.55 + 0.9 * Math.min(1, Math.abs(L))) * dt; s.th = s.yon > 0 ? Math.max(0, s.th - g) : Math.min(0, s.th + g);
-        if (Math.abs(s.th) < 0.02) { s.th = 0; s.faz = "bekle"; s.dikT = 0; O.cal("tikla", 0.4, 1.2); }
-      } else s.th += s.yon * (0.16 + 0.32 * Math.abs(s.th) + (ayni ? 0.25 : 0)) * dt;
+      const kamD = O.kameraKontrol() && s.kamT > 0, L = kamD ? s.yatH : s.dir; s.L += (L - s.L) * us(dt, 26);      // L > 0: oyuncu sağa yatık (ekranda)
+      s.ruzT -= dt; if (s.ruzT <= 0) {      // esinti ile ara dönüşümlü; aynı yana en çok iki kez üst üste
+        s.esinti = !s.esinti; const z = zorluk();
+        if (s.esinti) { const y = s.ayniSay >= 2 || Math.random() < 0.6 ? -s.yon : s.yon; s.ayniSay = y === s.yon ? s.ayniSay + 1 : 1; s.yon = y; s.ruzH = y * (0.19 + Math.random() * 0.17) * z; s.ruzT = 1.3 + Math.random() * 1.3; O.cal("ruzgarItme", 0.25 + Math.abs(s.ruzH) * 0.6); }
+        else { s.ruzH = 0; s.ruzT = (0.7 + Math.random() * 1.3) / z; }
+      }
+      s.ruz += (s.ruzH - s.ruz) * us(dt, 2.2);
+      const dev = Math.sign(s.th) * Math.max(0, Math.abs(s.th) - TOLERANS) * DEVRIL * Math.min(1.25, zorluk()), h = dev + s.ruz + YATIS * L;
+      s.om += (h - s.om) * us(dt, ATALET); s.th += s.om * dt;
     }
     return {
       id: iki ? "ip2" : "ipcambazi", esi: iki ? "ipcambazi" : undefined, ad: iki ? "Cambaz Yarışı" : "İp Cambazı", ikiKisi: iki, elSerbest: true, elGerek: false, ayakGerek: false,
-      ipucu: iki ? "Cambazlar kendiliğinden yürür. Rüzgâr cambazı bir yana yatırınca gövdenizi ters yana yatırın: ortaya döner. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır" : "Cambaz kendiliğinden yürür. Rüzgâr onu bir yana yatırınca gövdeni ters yana yatır: ortaya döner. Sonra dik dur. Her bölümde ip uzar",
+      ipucu: iki ? "Cambazlar kendiliğinden yürür ve sizinle birlikte yatar. Bir yana kaydıkça öbür yana daha çok eğilin; toplanınca dikleşin, yoksa o yana devrilir. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır" : "Cambaz kendiliğinden yürür ve seninle birlikte yatar. Bir yana kaydıkça öbür yana daha çok eğil; toplanınca dikleş, yoksa o yana devrilir. Her bölümde ip uzar",
       ogretici: [
         { tr: "Cambaz kendiliğinden yürür", a: PZ.duz, b: PZ.duz, efekt: "🎪🚶", sonuc: "" },
-        { tr: "Rüzgâr onu yavaşça bir yana yatırır", a: PZ.duz, b: PZ.duz, efekt: "💨↔️", sonuc: "" },
-        { tr: "Gövdeni ters yana yatır: ortaya döner", a: { ...PZ.yana, egim: -0.3 }, b: { ...PZ.yana, egim: 0.3 }, efekt: "🎡⚖️", sonuc: "Sonra dik dur" },
+        { tr: "Cambaz seninle birlikte yatar", a: { ...PZ.yana, egim: -0.2 }, b: { ...PZ.yana, egim: 0.2 }, efekt: "🧍↔️", sonuc: "" },
+        { tr: "Bir yana kaydıkça öbür yana daha çok eğil", a: { ...PZ.yana, egim: -0.4 }, b: { ...PZ.yana, egim: 0.4 }, efekt: "🎡⚖️", sonuc: "Toplanınca dikleş, yoksa o yana devrilir" },
         { tr: "Karşı kuleye ulaş", a: PZ.duz, b: PZ.duz, efekt: "🏁🏆", sonuc: iki ? "Önce ulaşan kazanır" : "Her bölümde ip uzar" }
       ],
       kur() { grup = grupYap(); dunya(grup); ks = []; const n = iki ? 2 : 1; for (let i = 0; i < n; i++) ks.push(ipKur(i));
@@ -150,15 +153,15 @@ export default function ipKur(O) {
           return 0;
         }
         mesajT = Math.max(0, mesajT - dt); const dtc = Math.min(dt, 0.04);
-        if (araT > 0) { araT -= dt; O.araSayim(araT - 0.6); if (araT <= 0) O.araSayim(null); ks.forEach(s => { s.th *= Math.exp(-dt * 4); surus(s, dt, { vmax: 0, don: 0 }, iki); }); sahne_(dt); yaz(); return 0; }      // bölüm arası 3-2-1
+        if (araT > 0) { araT -= dt; O.araSayim(araT - 0.6); if (araT <= 0) O.araSayim(null); ks.forEach(s => { s.th *= Math.exp(-dt * 4); s.L *= Math.exp(-dt * 4); surus(s, dt, { vmax: 0, don: 0 }, iki); }); sahne_(dt); yaz(); return 0; }      // bölüm arası 3-2-1
         ks.forEach((s, i) => {
           surus(s, dt, { vmax: 0, don: 0 }, iki); s.a = 0; s.x = s.cx; s.v = 0;
-          if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0; s.dus = null; s.kor = 1.5; s.faz = "sakin"; s.fazT = 2.5; if (!iki && can <= 0) { bitti = true; bitisT = 0; } } return; }
+          if (s.dus) { s.dus.t += dt; if (s.dus.t > 1.3) { s.z = s.kp * KP; s.th = 0; s.dus = null; s.kor = 1.2; s.om = s.ruz = s.ruzH = 0; s.ruzT = 1.4; s.esinti = false; if (!iki && can <= 0) { bitti = true; bitisT = 0; } } return; }
           if (s.bitirdi) return;
           s.kor = Math.max(0, s.kor - dt);
           const v = hiz() * (1 - 0.45 * Math.min(1, Math.abs(s.th))); s.z = Math.min(LEN, s.z + v * dtc); s.adF += v * dtc * 2.6; s.kp = Math.floor(s.z / KP);
           s.adT = (s.adT || 0) - dt; if (s.adT <= 0) { s.adT = 0.42; O.cal("ipAdim", 0.32, 0.95 + Math.random() * 0.15); }
-          if (s.kor <= 0) denge(s, i, dtc);
+          if (s.kor <= 0) denge(s, i, dtc); else s.L *= Math.exp(-dtc * 6);
           if (Math.abs(s.th) >= 1.0) {
             s.dus = { t: 0, yon: Math.sign(s.th), vx: Math.sign(s.th) * -1.5 }; O.cal("asagiDus", 0.6); O.parAt(s.cx, 0.2, s.z, 10, 0xffffff, 4, 0.1);
             if (!iki) can--; mesaj = (iki ? AD[i] + ": " : "") + T("Düştün!"); mesajT = 1.4;
@@ -175,14 +178,14 @@ export default function ipKur(O) {
       fpsPoz(i) {
         const s = ks[i];
         if (!s) return null;
-        return { tutus:'pole', egim: -s.th * .39, dusuyor: !!s.dus };
+        return { tutus:'pole', egim: -(s.th * .20 + s.L * .16), dusuyor: !!s.dus };
       },
       tus() {}, dokun() {},
       pozAra: true, poz(P, dt, ara) {
         if (iki) { const [Lp, Rp] = O.ikiP(); [Lp, Rp].forEach((H, i) => { if (H.var) girdiOku(ks[i], H, dt || 0.033, ara); }); }
         else girdiOku(ks[0], P, dt || 0.033, ara);
       },
-      onizle() { this.ac(); ks.forEach((s, i) => { s.z = 14 + i * 4; s.th = 0.4 * (i ? -1 : 1); }); sahne_(0.05); yaz(); }
+      onizle() { this.ac(); ks.forEach((s, i) => { s.z = 14 + i * 4; s.th = 0.4 * (i ? -1 : 1); s.L = -s.th; }); sahne_(0.05); yaz(); }
     };
   }
   return [oyun(false), oyun(true)];

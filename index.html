@@ -463,6 +463,7 @@ import { atesKur } from "./ates.js";
 import { yolKur } from "./yol.js";
 import { yapiKur } from "./yapi.js";
 import { salonKur } from "./salon.js";
+import { boksRingKur } from "./boks-ring.js";
 import { karKur } from "./kar.js";
 import { aynaKur, suKur } from "./su.js";
 import { nehirKur } from "./nehir.js";
@@ -525,7 +526,7 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.47";
+const SURUM = "0.48";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
@@ -988,7 +989,30 @@ const EN = {
   "Düşman kılıcını engelleyip sersemletirsin": "You block the enemy's sword and stun them",
   "Savaş Sona Erdi": "The Battle Is Over",
   "Sol Oyuncu": "Left Player",
-  "Sağ Oyuncu": "Right Player"
+  "Sağ Oyuncu": "Right Player",
+  "Ringe çık": "Enter the ring",
+  "Isındın! Taç yap, ringe çık": "Warmed up! Make a crown to enter the ring",
+  "Gardın açıldı!": "Your guard is open!",
+  "Yoruldun! Nefes al": "You're tired! Catch your breath",
+  "Sersemledi!": "Stunned!",
+  "Nakavt!": "Knockout!",
+  "Dövüş!": "Fight!",
+  "Şampiyon oldun!": "You are the champion!",
+  "Gard": "Guard",
+  "Isınınca taç yap: ringe çık": "Once warm, make a crown: enter the ring",
+  "Rakipler giderek güçlenir": "Opponents get stronger and stronger",
+  "İki yumruğunu yüzüne kaldır: gard": "Raise both fists to your face: guard",
+  "Rakibin yumruğunu keser": "Blocks the opponent's punch",
+  "Yana eğil: yumruktan kaç": "Lean sideways: dodge the punch",
+  "Yumruk boşa gider": "The punch misses",
+  "Torbada ısın, taç yapıp ringe çık: giderek güçlenen rakipleri sırayla yen. Yüzünü yumruklarınla koru, yana eğilip kaç.": "Warm up on the bag, make a crown and enter the ring: beat stronger and stronger opponents one by one. Protect your face with your fists, lean to dodge.",
+  "Cambaz seninle birlikte yatar: bir yana kaydıkça öbür yana daha çok eğil, fazla eğilirsen o yana devrilir.": "The rope walker leans with you: the more they slip to one side, the more you lean to the other. Lean too far and they topple that way.",
+  "Cambazlar sizinle birlikte yatar: kaydıkları yanın tersine eğilip dengede kalın, karşıya önce ulaşan kazanır.": "The rope walkers lean with you: lean against the slip to keep balance. First across wins.",
+  "Cambaz kendiliğinden yürür ve seninle birlikte yatar. Bir yana kaydıkça öbür yana daha çok eğil; toplanınca dikleş, yoksa o yana devrilir. Her bölümde ip uzar": "The rope walker walks on their own and leans with you. The more they slip to one side, the more you lean to the other; straighten up once they recover or they topple that way. The rope gets longer every level",
+  "Cambazlar kendiliğinden yürür ve sizinle birlikte yatar. Bir yana kaydıkça öbür yana daha çok eğilin; toplanınca dikleşin, yoksa o yana devrilir. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır": "The rope walkers walk on their own and lean with you. The more they slip to one side, the more you lean to the other; straighten up once they recover or they topple that way. If you fall you continue from the last checkpoint. First across wins",
+  "Cambaz seninle birlikte yatar": "The rope walker leans with you",
+  "Bir yana kaydıkça öbür yana daha çok eğil": "The more they slip, the more you lean the other way",
+  "Toplanınca dikleş, yoksa o yana devrilir": "Straighten up once they recover or they topple that way"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -3435,6 +3459,7 @@ function jestOlay(tur) {      // true dönerse olay kullanıldı (eller inene ka
     }
     return false;
   }
+  if (durum === "oyun") return !!aktif?.jest?.(tur);      // oyunun kendi sorusu (boks: ringe çık)
   if (durum === "bitti" && bittiSure > 1.0) {
     if (tur === "tac") { olcumeGec(); return true; }      // taç: tekrar oyna
     if (tur === "tam") { bitisOgretici(); return true; }      // kollar yukarı: nasıl oynanır
@@ -3512,7 +3537,10 @@ const OG_ESKI = {
   boks: [{ tr: "Kroşe: yumruğunu yandan içeri savur", a: og("gard"), b: og("gard", { lu: -1.5, ll: 1.4 }), efekt: "🥊💥", sonuc: "Torba vurduğun yöne savrulur" },
     { tr: "Yumruğunu yukarı kaldır, aşağı indir", a: og("gard", { ru: 2.9, rl: 2.9 }), b: og("gard", { ru: 0.8, rl: -0.6 }), efekt: "🥊⬇️", sonuc: "Torbayı geriye iter" },
     { tr: "Aşağıdan hızla yukarı kaldır: aparkat", a: og("gard", { ru: 0.3, rl: 0.2 }), b: og("gard", { ru: 2.2, rl: 2.6 }), efekt: "🥊⬆️", sonuc: "Hızlı vuruş daha güçlüdür" },
-    { tr: "Parlayan banda vur", a: og("gard"), b: og("gard", { lu: -1.5, ll: 1.4 }), efekt: "🎯🥊", sonuc: "İki kat puan" }],
+    { tr: "Parlayan banda vur", a: og("gard"), b: og("gard", { lu: -1.5, ll: 1.4 }), efekt: "🎯🥊", sonuc: "İki kat puan" },
+    { tr: "Isınınca taç yap: ringe çık", a: og("gard"), b: TAC_PZ, efekt: "🙆🥊", sonuc: "Rakipler giderek güçlenir" },
+    { tr: "İki yumruğunu yüzüne kaldır: gard", a: og("duz"), b: og("gard"), efekt: "🛡️", sonuc: "Rakibin yumruğunu keser" },
+    { tr: "Yana eğil: yumruktan kaç", a: og("gard", { egim: -0.3 }), b: og("gard", { egim: 0.3 }), efekt: "↔️💨", sonuc: "Yumruk boşa gider" }],
   dans: [{ tr: "Sağdaki eğitmenin duruşunu taklit et", a: og("duz"), b: og("yana", { lu: -2.4, ll: -2.4 }), efekt: "💃🕺", sonuc: "" }],
   kirma: [{ tr: "Kolunu nesneye uzat ve vur", a: og("duz"), b: og("duz", { lu: -2.2, ll: -2.2 }), efekt: "🏺💥", sonuc: "Nesne kırılır" },
     { tr: "Gaz tüpüne dokunma!", a: og("duz"), b: og("duz"), efekt: "💣❌", sonuc: "" }],
@@ -3530,7 +3558,7 @@ const AMAC = {
   araba2: "İkiniz de yumruklarınızı direksiyon gibi çevirerek arabanızı sürün; trafikten kaçın, elmasları kapın.",
   motor: "Gidonu tutar gibi dur, gövdeni sağa sola yatırarak motoru sür; trafikten kaç, elmasları topla.",
   motor2: "İkiniz de gövdenizi yatırarak motorunuzu sürün; trafikten kaçın, elmasları kapın.",
-  boks: "Ağır torbaya kroşe, yukarıdan yumruk ve aparkat at; ne kadar hızlı vurursan torba o kadar savrulur, parlayan banda vurmak iki kat puan.",
+  boks: "Torbada ısın, taç yapıp ringe çık: giderek güçlenen rakipleri sırayla yen. Yüzünü yumruklarınla koru, yana eğilip kaç.",
   dans: "Karşındaki eğitmen bir duruş gösterir: ritim bitmeden kollarını ve bacaklarını aynı yere getir.",
   dans2: "Ortadaki eğitmenin duruşunu ikiniz de taklit edin: duruşu en çok tutturan kazanır.",
   kirma: "Havaya fırlayan nesnelere uzanıp yumrukla kır; gaz tüplerine sakın dokunma.",
@@ -3596,8 +3624,8 @@ const AMAC = {
   park2: "Arabanızı yeşil park yerine düzgün park edin: ilk park eden puanı alır.",
   hafiza: "Mankenin yaptığı hareketleri aklında tut, sonra aynı sırayla kolların ve ayaklarınla yap.",
   hafiza2: "Mankenin hareketlerini aklınızda tutup aynı sırayla yapın: yanlış yapan elenir.",
-  ipcambazi: "Cambaz kendiliğinden yürür: rüzgâr yatırınca gövdeni ters yana yatırıp onu ortala.",
-  ip2: "Cambazlar kendiliğinden yürür: rüzgâra karşı ters yana yatıp dengede kalın, karşıya önce ulaşan kazanır.",
+  ipcambazi: "Cambaz seninle birlikte yatar: bir yana kaydıkça öbür yana daha çok eğil, fazla eğilirsen o yana devrilir.",
+  ip2: "Cambazlar sizinle birlikte yatar: kaydıkları yanın tersine eğilip dengede kalın, karşıya önce ulaşan kazanır.",
   ucurtma: "Yerinde yürüyerek uçurtmayı uçur, yumruklarınla yönlendir, ellerinle yüksel; halkalardan geç.",
   ucurtma2: "Uçurtmalarınızı uçurup halkalardan geçin: çok halka toplayan kazanır.",
   saklambac: "Biriniz saklanır, biriniz arar: yerinde yürüyün, eğilerek dönün, çömelerek saklanın."
@@ -3999,7 +4027,7 @@ function ekranCiz(dt) {
   for (let yer = 0; yer < 2; yer++) {      // yer 0: sol yarı, 1: sağ yarı
     const i = yer === 0 ? bolSol : 1 - bolSol, b = bolKam[i], c = b.kam;
     c.position.lerpVectors(ortak.poz, b.poz, e); c.position.x += sars(); c.position.y += sars();
-    bolB.lerpVectors(ortak.bak, b.bak, e); c.lookAt(bolB);
+    bolB.lerpVectors(ortak.bak, b.bak, e); c.lookAt(bolB); if (kamYat[i]) c.rotateZ(kamYat[i] * e);
     const x0 = yer ? w - yari : 0, ofs = x0 + ((w - yari) / 2 - x0) * e;      // ortak görüntünün dilimi → kendi ortalanmış görüntüsü
     c.fov = kamera.fov; c.aspect = w / h; c.setViewOffset(w, h, ofs, 0, yari, h); c.updateProjectionMatrix();
     cizer.setViewport(x0, 0, yari, h); cizer.setScissor(x0, 0, yari, h);
@@ -4413,7 +4441,7 @@ const O = { tabela: s => tabelaYaz(s, dil), V, atmosfer, hat, cizer, kosuBakisYa
   oyuncuAdlari, t, Z, THREE, sahne, kamera, R, CANLI, PI, p, N, birlestir, kure, sil, koni, kapsul, simit, yKutu, dokuYap, mPlastik, mBoya, mCam, mKumas, mDokuma, mTen, mGoz, mParlak, mMetal, mCelik,
   // Uyarlanır izleme payı: fark (hedefe uzaklık) esik'in altındayken kamera titremesi sayılır ve ağır, üstündeyken gerçek harekettir ve anında izlenir. x += fark * O.uyumlu(fark, .05, dt)
   uyumlu: (fark, esik, dt, yavas = 4, hizli = 36) => { const u = Math.min(1, Math.abs(fark) / esik); return 1 - Math.exp(-dt * (yavas + (hizli - yavas) * u * u)); },
-  rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
+  rast, sinirla, yaklas, cal, sesOynat, parAt, durumYaz, solYaz, sagYaz, ortaYaz, hPoz, hBak, fov: v => { hFov = v; }, kamHiz: v => { kamHizD = v; }, kamYat: (v, i = 0) => { kamYat[i] = v; }, kisiler: () => kisiListe, ikiP: () => [PL, PR],
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
   elmasEkle, elmasYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, fareKilit, fareAl, pcTest: !UYGULAMA, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
@@ -4428,7 +4456,7 @@ function yeniOrtam(o) {
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
-O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; O.golgeKare = () => atmosfer.golge.kare; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O); O.yamac = yamacKur(O); O.yaratik = yaratikKur(O); O.korku = korkuMekanKur(O);
+O.fps = fpsKollar; O.Y = yapiKur(O); O.yol = yolKur(O); O.salon = salonKur(O); O.boksRing = ust => boksRingKur(O, ust); O.kar = karKur(O); O.ayna = aynaKur(O); O.ayna.kalite(kalite); hat.once = O.ayna.ciz; O.golgeKare = () => atmosfer.golge.kare; aynaKalite = O.ayna.kalite; O.su = suKur(O); O.nehir = nehirKur(O); O.savas = savasKur(O); O.santiye = santiyeKur(O); O.pist = pistKur(O); O.hat = hat; O.atmosfer = atmosfer; O.sualti = suAltiKur(O); O.deniz = denizKur(O); O.oda = odaKur(O, V); O.lokal = lokalKur(O); O.hokey = hokeyTakimKur(O); O.bowl = bowlingSalonKur(O); O.kent = kentKur(O); O.salin = salinKur(O); O.yamac = yamacKur(O); O.yaratik = yaratikKur(O); O.korku = korkuMekanKur(O);
 O.ekipman = fpsEkipmanKur(O);      // FPS eldeki aletler (kürek, kayak batonu, paraşüt, tokmak)
 const TUM_OYUNLAR = [KOSU, sovalyeKur(O), ...oyunlariKur(O), ...oyunlar2Kur(O), ...kepce(O), ...gokart(O), ...denizalti(O), ...hokey(O), ...bowling(O), ...ip(O),
   ...labirentKur(O), ...korkuOyun(O), ...havaOperasyonlari(O)];
@@ -4444,6 +4472,7 @@ for (const o of OYUNLAR) if (o.ikiKisi) { const e = o.esi && OYUNLAR.find(x => x
 
 for (const o of OYUNLAR) o.amac = AMAC[o.id] || o.ipucu;
 
+const kamYat = [0, 0];      // bakışın yana yatması (radyan, + sola): O.kamYat(aci, oyuncu)
 let kamHizD = 0;      // 0: kamera oyuncuyu gecikmesiz izler (kam-izle.js) • > 0: arkadan takip kamerası, saniyede bu kadar hızla yaklaşır
 function durdu() { return ogAcik() || $("ayarCubuk").style.display === "flex" || cikisAcik(); }
 const cikisAcik = () => $("cikisPanel").style.display === "flex";
@@ -4483,7 +4512,7 @@ function modGec(o) {      // bir oyundan diğerine geç: öncekini gizle, yenisi
   if(yeniGorev(o.id)) document.body.dataset.gorev=o.id; else delete document.body.dataset.gorev;
   O.par.sifirla(); oyunSesleri(o); if (dino) dino.kok.visible = false; sonSol = sonSag = null; duraklat = false;
   hasDeger = 1; try { hasDeger = parseFloat(localStorage.getItem("ig_has_" + o.id)) || 1; } catch (e) {}
-  hasYaz(); kamHizD = 0; kamIz.yeni = true; sureBar(null); araSayim(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
+  hasYaz(); kamHizD = kamYat[0] = kamYat[1] = 0; kamIz.yeni = true; sureBar(null); araSayim(null); $("ayarCubuk").style.display = "none"; $("duraklatYazi").style.display = "none";
   atmosfer.sec(o.id);
   zemin.visible = true; { const d = tabanDoku(o); zeminHarita(d, d && TABAN_PURUZ[O.cevre.kaplama.tabanTur(o)]); }      // oyun kendi zeminini ac()'ta yine verebilir
   O.cevre.salonGoster(o.id);
@@ -4888,7 +4917,7 @@ function dongu(damga) {
   kamIz.izle(hPoz, hBak, dt, kamHizD);
   kamera.position.copy(kamPoz);
   if (sarsinti > 0) { sarsinti -= dt; kamera.position.x += (Math.random() - 0.5) * sarsinti * 0.7; kamera.position.y += (Math.random() - 0.5) * sarsinti * 0.7; }
-  kamera.lookAt(kamBak);
+  kamera.lookAt(kamBak); if (kamYat[0]) kamera.rotateZ(kamYat[0]);
   if (Math.abs(kamera.fov - hFov) > 0.05) { kamera.fov = yaklas(kamera.fov, hFov, 1 - Math.exp(-dt * 10)); kamera.updateProjectionMatrix(); }
   ekranCiz(dt);
 
