@@ -36,7 +36,7 @@ export default function ortakKur(O) {
     const dr = O.direksiyon(H);
     if (dr !== null) {
       s.dirH = dr;
-      const w = Math.max(H.tgovde || 0.25, 0.05); s.elH = sinirla(((H.oy - (H.sol.y + H.sag.y) / 2) / w + 0.4) / 0.9, 0, 1);      // eller göğüste: 0.1 • omuzda: 0.45 • başın üstünde: 1
+      const w = Math.max(H.tgovde || 0.25, 0.05); s.elH = sinirla(O.kolOlcek(H, ((H.oy - (H.sol.y + H.sag.y) / 2) / w + 0.4) / 0.9), 0, 1);      // eller göğüste: 0.1 • omuzda: 0.45 • başın üstünde: 1
     }
   }
   // bir karelik sürüş: hız (ayak gazı; a.yurume ise yerinde yürüme), dönüş (yumruklar), el yüksekliği (s.el). a: { vmax, don, yurume, yurumeK (yürümede gereken hız oranı), kendi, sabit (gaz sabit: araç kendi gider, yalnız direksiyon) }

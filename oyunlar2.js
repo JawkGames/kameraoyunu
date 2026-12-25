@@ -73,7 +73,7 @@ export default function oyunlar2Kur(O) {
   // ===================================================================================================
   //  6. KAYAK — sağa sola yatarak kay, çömel = hızlan, zıpla = tümsekten uç; ağaçlardan kaç, bayraklardan geç
   // ===================================================================================================
-  const comelOku = H => (H.ty - H.oy) / H.tgovde < -0.25 / O.has() ? 1 : 0;      // kayakta çömelme (1P ve 2P ortak): omuzlar kalibrasyondan aşağıda
+  const comelOku = H => (H.ty - H.oy) / H.tgovde < -0.25 / O.has() / O.comOlcek(H) ? 1 : 0;      // kayakta çömelme (1P ve 2P ortak): omuzlar kalibrasyondan aşağıda
   function kayak() {
     let kIz, izMes = 0;
     let grup, dunya, kayaklar, nesneler = [], x, yon, hedefYon, hiz, sure, mesafe, can, dokunulmaz, elmas, bayrak, sonraki, py, vy, havada, comel, hedefComel;
@@ -378,7 +378,7 @@ export default function oyunlar2Kur(O) {
     // Kamera girdisi: tek kişilikle aynı eşikler (şerit = omuzların yana kayması, zıplama = omuzların yükselmesi ya da iki kolu açmak, eğilme = omuzların alçalması).
     // Yatınca bir şerit kayar, yatık durdukça AKMA_SN'de bir şerit daha; dik durunca o şeritte kalır.
     function girdiOku(s, H) {
-      const has = O.has(), simdi = performance.now(), sE = KO.SERIT_ESIK / has, zE = KO.ZIPLA_ESIK / has, eE = KO.EGIL_ESIK / has;
+      const has = O.has(), simdi = performance.now(), sE = KO.SERIT_ESIK / has, zE = KO.ZIPLA_ESIK / has, eE = KO.EGIL_ESIK / has / O.comOlcek(H);
       const kayma = (H.ox - H.tx) / Math.max(H.tgen, 0.03), yon = kayma > sE ? 1 : kayma < -sE ? -1 : 0;
       if (yon && (s.yonHazir || simdi > s.yonT)) { serit(s, yon); s.yonHazir = false; s.yonT = simdi + AKMA_SN * 1000; }
       else if (Math.abs(kayma) < sE * 0.55) s.yonHazir = true;

@@ -182,5 +182,18 @@ export default [
 "Người đi dây tự bước và nghiêng cùng các bạn. Họ trượt sang một bên càng nhiều, các bạn càng nghiêng sang bên kia; đứng thẳng khi họ lấy lại thăng bằng, nếu không họ đổ về bên đó. Nếu ngã, tiếp tục từ điểm kiểm tra cuối. Ai sang trước sẽ thắng",
 "Người đi dây nghiêng cùng bạn",
 "Họ càng trượt, bạn càng nghiêng sang bên kia",
-"Đứng thẳng khi họ lấy lại thăng bằng, nếu không họ đổ"
+"Đứng thẳng khi họ lấy lại thăng bằng, nếu không họ đổ",
+"Ánh sáng",
+"Khung hình",
+"Tay",
+"Chân",
+"Quá tối: hãy bật đèn",
+"Nghiêng sang trái",
+"Nghiêng sang phải",
+"Giơ hai tay lên",
+"Ngồi xổm",
+"Trong mức thoải mái",
+"Bỏ qua",
+"Đo lại chuyển động của tôi",
+"Sẽ được đo khi bắt đầu trò chơi một người tiếp theo"
 ];

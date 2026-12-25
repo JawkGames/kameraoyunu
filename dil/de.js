@@ -182,5 +182,18 @@ export default [
 "Die Seiltänzer laufen von selbst und neigen sich mit euch. Je mehr sie zur einen Seite rutschen, desto mehr neigt ihr euch zur anderen; richtet euch auf, wenn sie sich fangen, sonst kippen sie dorthin. Nach einem Sturz geht es am letzten Kontrollpunkt weiter. Wer zuerst drüben ist, gewinnt",
 "Der Seiltänzer neigt sich mit dir",
 "Je mehr er rutscht, desto mehr neigst du dich dagegen",
-"Richte dich auf, wenn er sich fängt, sonst kippt er dorthin"
+"Richte dich auf, wenn er sich fängt, sonst kippt er dorthin",
+"Licht",
+"Bildausschnitt",
+"Hände",
+"Füße",
+"Zu dunkel: Mach das Licht an",
+"Nach links lehnen",
+"Nach rechts lehnen",
+"Beide Arme heben",
+"In die Hocke",
+"So weit es angenehm ist",
+"Überspringen",
+"Meine Bewegung neu messen",
+"Wird zu Beginn deines nächsten Einzelspiels gemessen"
 ];

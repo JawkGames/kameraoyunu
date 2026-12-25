@@ -268,6 +268,8 @@ export default function oyunlariKur(O) {
       const n = RG.RAKIP.length + 1, i = ((RG.acik ? RG.sira + 1 : 0) + yon + n) % n; if (i) return RG.sec(i - 1);
       RG.kapat(); M0.set(0, 0, 0); el.forEach(e => { e.t = 0; }); isi = lean = gardEl = 0; sure = sureTam(); O.kamYat(0); O.tehlike(0); sahne_(0.001);
     }
+    // Eldivenin yeri oyuncunun omuz genişliğine göre: kameradan uzak ya da küçük oyuncu da aynı erişimi bulur
+    const elYer = (e, w, P) => { const g = Math.max(P.tgen || 0.2, 0.03); e.x = sinirla((w.x - (P.nx ?? 0.5)) / g * 0.28, -0.9, 0.9); e.y = sinirla(1.74 + (P.ty - w.y) / (g * (P.oran || 1.33)) * 0.21, 1.2, 2.1); };
     return {
       get ring() { return RG; }, id: "boks", baslaSes: "zil", ad: "Boks Ringi", elSerbest: true, elGerek: true, ipucu: "Torbaya vur: yumruğunu yandan savur, yukarıdan indir ya da aşağıdan kaldır. Hızlı vurursan torba daha çok savrulur. Parlayan banda vurmak iki kat puan.",
       kur() {
@@ -295,7 +297,7 @@ export default function oyunlariKur(O) {
         return 0;
       },
       pozAra: true, poz(P, dt, ara) {
-        if (ara) { lean = O.yatis(P); [P.sol, P.sag].forEach((w, i) => { if (w.g >= 0.4) { el[i].x = (w.x - 0.5) * 1.6; el[i].y = 1.62 + (0.5 - w.y) * 0.9; } }); return; }      // eldiven eli izler; yumruk hızı ham kareden
+        if (ara) { lean = O.yatis(P); [P.sol, P.sag].forEach((w, i) => { if (w.g >= 0.4) { elYer(el[i], w, P); } }); return; }      // eldiven eli izler; yumruk hızı ham kareden
         lean = O.yatis(P); const G = P; P = P.ham || P;
         { const y = [O.elYuk(P, P.sol), O.elYuk(P, P.sag)], yakin = [P.sol, P.sag].every(w => w.g > 0.4 && Math.abs(w.x - P.bx) < P.tgen * 1.05); gardEl = yakin && y[0] > 0.42 && y[1] > 0.42 && el.every(e => e.t <= 0) ? 1 : 0; }      // iki yumruk yüzün önünde: gard
         // Hızlar omuz genişliği/saniye cinsinden. Kamera ileri yumruğu göremez: yandan içeri savuruş kroşe (omuz hizasının
@@ -307,7 +309,7 @@ export default function oyunlariKur(O) {
           if (w.g < 0.4) { e.var = false; return; }
           if (e.var) { e.vx += ((w.x - e.px) / d / gen - e.vx) * 0.6; e.vy += ((w.y - e.py) / d / (gen * P.oran) - e.vy) * 0.6; } else e.vx = e.vy = 0;
           e.var = true; e.px = w.x; e.py = w.y;
-          const o = i ? G.sag : G.sol; e.x = (o.x - 0.5) * 1.6; e.y = 1.62 + (0.5 - o.y) * 0.9;
+          const o = i ? G.sag : G.sol; elYer(e, o, G);
           if (w.y < P.by - 0.25 * gen * P.oran) e.ustT = simdi;                    // yumruk başın üstünde
           if (w.y > omuzY + 0.9 * gen * P.oran) e.altT = simdi;                    // yumruk göğsün altında
           const iceri = i ? -e.vx : e.vx;

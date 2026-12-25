@@ -37,6 +37,8 @@ if (adim === "www") {
   const tv = path.join(nm, "@mediapipe/tasks-vision");
   fs.copyFileSync(path.join(tv, "vision_bundle.mjs"), path.join(mp, "vision_bundle.mjs"));
   for (const f of fs.readdirSync(path.join(tv, "wasm"))) fs.copyFileSync(path.join(tv, "wasm", f), path.join(mpw, f));
+  const lt = path.join(lib, "litert"); fs.mkdirSync(lt);      // hızlı algılama (WebGPU): yalnız kullanılan sürüm; eski cihazda bulunamazsa oyun bugünkü yolla sürer
+  for (const f of ["litert_wasm_internal.js", "litert_wasm_internal.wasm"]) fs.copyFileSync(path.join(nm, "@litertjs/core/wasm", f), path.join(lt, f));
   const model = path.join(kok, "model/pose_landmarker_lite.task");
   if (!fs.existsSync(model) || fs.statSync(model).size < 1e6) { console.error("HATA: model/pose_landmarker_lite.task yok (derleme adımı indirmeli)"); process.exit(1); }
   fs.copyFileSync(model, path.join(mp, "pose_landmarker_lite.task"));
@@ -48,6 +50,7 @@ if (adim === "www") {
   const degis = (a, b) => { if (!h.includes(a)) { console.error("HATA: bulunamadı " + a); process.exit(1); } h = h.split(a).join(b); };
   degis('"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"', '"./lib/three.module.min.js"');
   degis('"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs"', 'new URL("lib/mp/vision_bundle.mjs", location.href).href');
+  degis('"https://cdn.jsdelivr.net/npm/@litertjs/core@2.6.0/wasm"', 'new URL("lib/litert", location.href).href');
   degis('"https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm"', 'new URL("lib/mp/wasm", location.href).href');
   degis('"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"', 'new URL("lib/mp/pose_landmarker_lite.task", location.href).href');
   degis('"https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"', 'new URL("lib/mp/hand_landmarker.task", location.href).href');

@@ -182,5 +182,18 @@ export default [
 "Os equilibristas andam sozinhos e se inclinam com vocês. Quanto mais escorregam para um lado, mais vocês se inclinam para o outro; endireitem-se quando se recuperarem ou eles tombam para esse lado. Se caírem, continuam do último ponto. Quem atravessar primeiro vence",
 "O equilibrista se inclina com você",
 "Quanto mais ele escorrega, mais você se inclina ao contrário",
-"Endireite-se quando ele se recuperar ou ele tomba"
+"Endireite-se quando ele se recuperar ou ele tomba",
+"Luz",
+"Enquadramento",
+"Mãos",
+"Pés",
+"Pouca luz: acenda uma lâmpada",
+"Incline-se para a esquerda",
+"Incline-se para a direita",
+"Levante os dois braços",
+"Agache",
+"Até onde for confortável",
+"Pular",
+"Medir meu movimento de novo",
+"Será medido no início do seu próximo jogo individual"
 ];

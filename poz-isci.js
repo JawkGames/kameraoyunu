@@ -38,16 +38,27 @@ function elPaketle(sonuc) {
 const simdi = () => performance.timeOrigin + performance.now();
 let durum = { dur: true, el: false, kisi: 3, ara: 0 }, sonZaman = 0, elSira = 0, okur = null, okurIz = null, olcum = false;      // olcum: hız denemesi, noktalar yollanmaz
 
+// Hızlı yol (poz-hizli.js, WebGPU): noktaları o bulur; MediaPipe yalnız kişiyi ilk kez bulmak ya da eksik ikinci oyuncuyu aramak için çalışır.
+let hizli = null, aramaT = -1e9;
+async function hizliBul(kare, t) {
+  const en = kare.displayWidth || kare.width, boy = kare.displayHeight || kare.height; let l = null;
+  try { if (hizli.koptu) throw new Error("ekran kartı bağlantısı koptu"); l = await hizli.coz(kare, en, boy, Math.min(2, kisiSay)); }
+  catch (h) { hizli = null; self.postMessage({ tip: "hizliBitti", mesaj: String((h && h.message) || h) }); return { r: alg.detectForVideo(kare, t), h: false }; }
+  if (l && (l.length >= Math.min(2, kisiSay) || t - aramaT < 700)) return { r: { landmarks: l }, h: true };
+  aramaT = t; const r = alg.detectForVideo(kare, t); hizli.bul(r.landmarks, en, boy, Math.min(2, kisiSay));
+  return { r: l && l.length >= (r.landmarks || []).length ? { landmarks: l } : r, h: false };
+}
 async function algila(kare, zaman, ek) {
   let veri = null, hata = null, el = null;
   if (durum.kisi && durum.kisi !== kisiSay) { kisiSay = durum.kisi; try { await alg.setOptions({ numPoses: kisiSay }); } catch (h) {} }
   const t0 = performance.now(), t = sonZaman = Math.max(sonZaman + 1, t0);      // modele giden zaman hep artmalı
-  try { veri = paketle(alg.detectForVideo(kare, t)); } catch (h) { hata = String((h && h.message) || h); }
+  let hz = false;
+  try { if (hizli) { const s = await hizliBul(kare, t); veri = paketle(s.r); hz = s.h; } else veri = paketle(alg.detectForVideo(kare, t)); } catch (h) { hata = String((h && h.message) || h); }
   const sure = performance.now() - t0;
   if (durum.el && elAlg && ++elSira % 2 === 0) { try { el = elPaketle(elAlg.detectForVideo(kare, t)); } catch (h) {} }
   try { kare.close(); } catch (h) {}
   const aktar = []; if (veri && !olcum) aktar.push(veri.buffer); if (el) aktar.push(el.buffer);
-  self.postMessage({ tip: "sonuc", veri: olcum ? null : veri, el, hata, zaman, sure, kisi: kisiSay, ...ek }, aktar);
+  self.postMessage({ tip: "sonuc", veri: olcum ? null : veri, el, hata, zaman, sure, kisi: kisiSay, hizli: hz, ...ek }, aktar);
 }
 
 // Doğrudan yol: her turda EN YENİ kare alınır (akış yalnız son kareyi tutar), bekleyen eski kare birikmez.
@@ -90,7 +101,7 @@ self.onmessage = async (e) => {
         runningMode: "VIDEO", numPoses: kisiSay,      // ilk değer 3; sonra sayfanın istediği sayı (kare mesajındaki kisi)
         minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5
       });
-      let delege = m.delege || "GPU"; olcum = !!m.olcum;
+      const webgpu = m.delege === "WEBGPU"; let delege = webgpu ? "GPU" : m.delege || "GPU"; olcum = !!m.olcum;
       // Wasm yükleyicisini bir kez al; GPU olmazsa CPU ile ikinci kez kurabilmek için elde tutulur
       const fabrika = (await import(m.wasm + "/vision_wasm_module_internal.js")).default;
       const fs = { wasmBinaryPath: m.wasm + "/vision_wasm_module_internal.wasm" };
@@ -98,7 +109,8 @@ self.onmessage = async (e) => {
       try { alg = await kur(delege); }
       catch (h) { if (delege === "CPU") throw h; delege = "CPU"; alg = await kur("CPU"); }
       kurulum = { v, fabrika, fs, delege };
-      self.postMessage({ tip: "hazir", delege });
+      if (webgpu) try { hizli = await (await import("./poz-hizli.js")).hizliKur({ ...m.hizli, model: m.model }); } catch (h) { console.warn("WebGPU algılama açılamadı:", (h && h.message) || h); }
+      self.postMessage({ tip: "hazir", delege: hizli ? "WEBGPU" : delege });
     } catch (h) {
       self.postMessage({ tip: "hata", mesaj: String((h && h.message) || h) });
     }

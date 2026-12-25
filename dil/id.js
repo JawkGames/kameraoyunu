@@ -182,5 +182,18 @@ export default [
 "Pejalan tali berjalan sendiri dan miring bersama kalian. Makin mereka tergelincir ke satu sisi, makin kalian miring ke sisi lain; tegakkan badan saat mereka pulih, kalau tidak mereka jatuh ke sisi itu. Jika jatuh, lanjut dari titik terakhir. Yang menyeberang lebih dulu menang",
 "Pejalan tali miring bersamamu",
 "Makin ia tergelincir, makin kamu miring ke sisi lain",
-"Tegakkan badan saat ia pulih, kalau tidak ia jatuh"
+"Tegakkan badan saat ia pulih, kalau tidak ia jatuh",
+"Cahaya",
+"Bingkai",
+"Tangan",
+"Kaki",
+"Terlalu gelap: nyalakan lampu",
+"Miring ke kiri",
+"Miring ke kanan",
+"Angkat kedua tangan",
+"Jongkok",
+"Sejauh yang nyaman",
+"Lewati",
+"Ukur ulang gerakanku",
+"Akan diukur di awal permainan solo berikutnya"
 ];

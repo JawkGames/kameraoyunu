@@ -195,9 +195,9 @@ export default function labirentKur(O) {
     if (!s || !P?.var) return;
     const gen = Math.max(P.tgen || P.gen || 0.2, 0.05), oran = P.oran || 1;
     const bacak = (P.ayakSol.g > 0.4 || P.dizSol.g > 0.4) && (P.ayakSag.g > 0.4 || P.dizSag.g > 0.4);
-    if (ara); else if (bacak) { O.uzuvHiz(s.uzD, P, dt, "sira"); s.ad = s.uzD.eL + s.uzD.eR; } else { O.uzuvSifirla(s.uzD); s.ad = 0; }      // bacaklar görünmüyor: yürüme yok
+    if (!ara) { s.bacakT = bacak ? 0 : (s.bacakT || 0) + dt; if (bacak || s.bacakT > 1) { O.uzuvHiz(s.uzD, P, dt, "sira"); s.ad = s.uzD.eL + s.uzD.eR; } else { O.uzuvSifirla(s.uzD); s.ad = 0; } }      // bacaklar 1 sn görünmezse yarım vücut: yerinde yürürken omuzların inip kalkması sayılır
     if (P.kalcaG > 0.5) {      // + sağa yatık (P aynalı: x büyüdükçe oyuncunun sağı)
-      const aci = Math.atan2((P.ox - P.kalcaX) * oran, Math.max(0.02, P.kalcaY - P.oy)), fazla = Math.abs(aci) - EGIL_OLU;
+      const aci = Math.atan2((P.ox - P.kalcaX) * oran, Math.max(0.02, P.kalcaY - P.oy)), fazla = Math.abs(aci) * (P.k ? aci < 0 ? P.k.sol : P.k.sag : 1) - EGIL_OLU;      // P.k: oyuncunun yatabildiği kadarı
       s.egim = fazla > 0 ? Math.sign(aci) * Math.min(1, fazla / EGIL_TAM) : 0;
     } else s.egim = 0;
     s.kam = 0.4;

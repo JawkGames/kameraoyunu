@@ -155,6 +155,15 @@
     font: 900 clamp(48px, 13vw, 120px) var(--yazi); color: rgba(255,255,255,.55); text-shadow: 0 4px 18px rgba(74,42,107,.35); letter-spacing: 4px; }
   #uyari { position: fixed; left: 50%; top: 104px; transform: translate(-50%, -10px); z-index: 28; max-width: 80vw; padding: 8px 16px; border-radius: 16px;
     background: rgba(60,36,90,.82); color: #fff; font: 800 14px var(--yazi); text-align: center; opacity: 0; pointer-events: none; transition: opacity .35s, transform .35s; }
+  /* Başlamadan önceki kontrol ve hareket ölçümü */
+  #kontrol { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 28; display: none; gap: 8px; pointer-events: none; }
+  #kontrol span { padding: 7px 14px; border-radius: 8px; background: rgba(120,28,24,.86); color: #fff; font: 800 15px var(--yazi); white-space: nowrap; }
+  #kontrol span::after { content: " ✗"; } #kontrol span.tamam { background: rgba(24,82,48,.86); } #kontrol span.tamam::after { content: " ✓"; }
+  #prova { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 29; display: none; flex-direction: column; align-items: center; gap: 6px; min-width: 300px; max-width: 86vw; max-height: 92vh; box-sizing: border-box;
+    padding: 14px 26px; border-radius: 12px; background: rgba(16,18,24,.86); color: #fff; font: 600 15px var(--yazi); text-align: center; }
+  #prova canvas { height: min(34vh, 220px); border-radius: 8px; background: #dcd8cf; } #prova b { font-size: clamp(24px, 6vh, 38px); line-height: 1.15; } #prova span, #prova small { opacity: .75; }
+  #prova .yol { width: 100%; height: 10px; border-radius: 5px; background: rgba(255,255,255,.18); overflow: hidden; margin: 4px 0; } #prova .yol i { display: block; height: 100%; width: 0; background: #7fd39a; }
+  #prova button { padding: 7px 20px; border: 1px solid rgba(255,255,255,.5); border-radius: 8px; background: none; color: #fff; font: inherit; }
   #uyari.acik { opacity: 1; transform: translate(-50%, 0); }
   /* Yaş sorusu (Aile politikası): yönlendirmesiz — hiçbir yıl önceden seçili değil, yaş sınırı yazmaz */
   #yasPanel { position: fixed; inset: 0; z-index: 44; display: none; align-items: center; justify-content: center; background: rgba(74,42,107,.5); }
@@ -401,7 +410,8 @@ body[data-gorev] #bolucu{width:2px;margin-left:-1px;background:#bacdce;box-shado
 <div id="flas"></div>
 <div id="tehlike"></div>
 <div id="duraklatYazi"><div class="ikili"><i class="dur">⏸</i><button id="devamBtn" aria-label="Devam">▶️</button></div><span>PAUSE</span></div>
-<div id="uyari"></div>
+<div id="uyari"></div><div id="kontrol"></div>
+<div id="prova"><small id="provaNo"></small><canvas id="provaResim" width="300" height="220"></canvas><b id="provaYazi"></b><span id="provaAlt"></span><div class="yol"><i id="provaDol"></i></div><button id="provaAtla"></button></div>
 <div id="yasPanel"><div class="kutu"><h2 id="yasBaslik"></h2><p id="yasYazi"></p><div id="yasYillar"></div><button id="yasTamam" disabled></button></div></div>
 <div id="bilgiPanel"><div class="kutu" id="bilgiKutu"></div></div>
 <div id="cikisPanel"><div class="kutu"><h2 id="ckBaslik"></h2><p id="ckEvet"></p><p id="ckHayir"></p><button id="ckEvetB"></button><button class="ikinci" id="ckHayirB"></button></div></div>
@@ -419,7 +429,7 @@ body[data-gorev] #bolucu{width:2px;margin-left:-1px;background:#bacdce;box-shado
     <button class="kart" data-q="1">Medium</button><button class="kart" data-q="0">High</button>
   </div>
   <p id="ayDil"></p><div class="secim" id="dilSecim"></div>
-  <div class="secim"><button class="kart" id="ayMuzik"></button></div>
+  <div class="secim"><button class="kart" id="ayMuzik"></button><button class="kart" id="ayBeden"></button></div>
   <div class="secim"><button class="kart" id="ayGeri"></button><button class="kart" id="ayGuvenlik"></button><button class="kart" id="ayHata"></button></div>
   <div class="secim"><button class="kart" id="ayPuan"></button></div><p class="kucuk" id="ayMesaj"></p>
   <button class="ana" id="ayKapat"></button><div><button id="ayKaynak"></button></div></div></div>
@@ -498,6 +508,7 @@ import oyunlar2Kur from "./oyunlar2.js";
 import cocukKit from "./cocuk.js";
 import { KamIz } from "./kam-izle.js";
 import { Ongoru } from "./takip.js";
+import { KamEgim, Kopma, Aralik, Prova, TEKK, olcekYenile, kontrol } from "./beden.js";
 import menuKapagi, { fotoKapakKonumu } from "./assets/ui/kart-kapak.js";
 import { LISTE as COCUKLAR, yukle as cocukDosya } from "./karakterler/hepsi.js";
 // Çocuk tanımları gerektiğinde yüklenir: açılışta sadece seçili P1 / P2 çocuğu, seçim ekranında ve oyunlar ekranı açıldıktan sonra arkada hepsi (tumCocuklar)
@@ -527,10 +538,11 @@ const gorunur = o => oyuncuModu === 2 ? !!o.ikiKisi : !o.ikiKisi;      // 2 Play
 // =====================================================================================================
 //  AYARLAR
 // =====================================================================================================
-const SURUM = "0.51";
+const SURUM = "0.52";
 const POZ_KUTUPHANE = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/vision_bundle.mjs";
 const POZ_WASM = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/wasm";
 const POZ_MODEL = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+const LITERT_WASM = "https://cdn.jsdelivr.net/npm/@litertjs/core@2.6.0/wasm";      // hızlı algılama yolu (WebGPU, poz-hizli.js)
 const EL_MODEL = "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task";      // parmak okuyan oyunlar (Kovboy) için, istenince kurulur
 
 const SERIT_X = [-2, 0, 2];
@@ -1011,7 +1023,20 @@ const EN = {
   "Cambazlar kendiliğinden yürür ve sizinle birlikte yatar. Bir yana kaydıkça öbür yana daha çok eğilin; toplanınca dikleşin, yoksa o yana devrilir. Düşerseniz son kontrol noktasından devam edersiniz. Karşıya önce ulaşan kazanır": "The rope walkers walk on their own and lean with you. The more they slip to one side, the more you lean to the other; straighten up once they recover or they topple that way. If you fall you continue from the last checkpoint. First across wins",
   "Cambaz seninle birlikte yatar": "The rope walker leans with you",
   "Bir yana kaydıkça öbür yana daha çok eğil": "The more they slip, the more you lean the other way",
-  "Toplanınca dikleş, yoksa o yana devrilir": "Straighten up once they recover or they topple that way"
+  "Toplanınca dikleş, yoksa o yana devrilir": "Straighten up once they recover or they topple that way",
+  "Işık": "Light",
+  "Kadraj": "Framing",
+  "Eller": "Hands",
+  "Ayaklar": "Feet",
+  "Işık az: lambayı aç": "Too dark: turn on a light",
+  "Sola yat": "Lean left",
+  "Sağa yat": "Lean right",
+  "İki kolunu yukarı kaldır": "Raise both arms",
+  "Çömel": "Squat",
+  "Rahatça yapabildiğin kadar": "As far as is comfortable",
+  "Atla": "Skip",
+  "Hareketimi yeniden ölç": "Measure my movement again",
+  "Sıradaki tek kişilik oyunun başında ölçülecek": "It will be measured at the start of your next single-player game"
 };
 // UYARI: yeni metinler EN'in SONUNA eklenir ve dil/*.js dizilerinin sonuna da aynı sırayla eklenmelidir (scripts/dil-kontrol.js denetler)
 // 16 dil (Play Store listesiyle aynı). Metin anahtarı Türkçedir; "en" yukarıdaki EN sözlüğünden, diğerleri dil/<kod>.js dosyasından yüklenir.
@@ -2518,10 +2543,10 @@ function isciYap(delege, olcum = false) {      // hazır iş parçacığını d�
       if (m.tip === "hazir") { clearTimeout(sayac); w.onerror = null; w.delege = m.delege; tamam(w); }
       else if (m.tip === "hata") { clearTimeout(sayac); w.terminate(); hata(new Error(m.mesaj)); }
     };
-    w.postMessage({ tip: "kur", kutuphane: POZ_KUTUPHANE, wasm: POZ_WASM, model: POZ_MODEL, delege, olcum });
+    w.postMessage({ tip: "kur", kutuphane: POZ_KUTUPHANE, wasm: POZ_WASM, model: POZ_MODEL, delege, olcum, hizli: { kutuphane: new URL("lib3/litert.mjs", location.href).href, wasm: LITERT_WASM } });
   });
 }
-async function isciKur() { isci = await isciYap(lsAl("ig_alg") || "GPU"); isci.onmessage = isciSonuc; isciDurumSon = ""; akisBagla(isci); }
+async function isciKur() { isci = await isciYap(lsAl("ig_alg2") || "GPU"); isci.onmessage = isciSonuc; isciDurumSon = ""; akisBagla(isci); }
 // İş parçacığına ne yapacağını bildirir (yalnız değişince): dur = kare işleme, el = el modeli, kisi = aranacak kişi sayısı
 let isciDurumSon = "";
 function isciDurum() {
@@ -2557,31 +2582,36 @@ function akisDenet(ms) {      // doğrudan yol sustuysa ya da görüntü yan / t
 }
 // EN HIZLI ALGILAMA YOLU: ağır sahnede ekran kartı oyuna yetişmeye çalışırken algılama sıra bekler. Oyun sırasında algılama ALG_YAVAS'tan
 // uzun sürüyorsa ikinci iş parçacığı aynı anda işlemcide (CPU) denenir; belirgin hızlıysa oyun durmadan ona geçilir. Sonuç cihazda saklanır.
-const ALG_YAVAS = 24, algSec = { olc: [], dene: null, bitti: false }, ortanca = l => l.slice().sort((a, b) => a - b)[l.length >> 1];
+// Adaylar sırayla denenir: önce WebGPU yolu (poz-hizli.js; aynı model, kare işlemciye inmeden), algılama ağırsa işlemci.
+const ALG_YAVAS = 24, ALG_HAFIF = 9, algSec = { olc: [], dene: null, bitti: false }, ortanca = l => l.slice().sort((a, b) => a - b)[l.length >> 1];
 function algOlc(sure) {
-  if (algSec.bitti || algSec.dene || (algSec.bitti = !!lsAl("ig_alg")) || !akisAcik || durum !== "oyun" || geriSayT > 0 || isci.delege === "CPU") return;
+  if (algSec.bitti || algSec.dene || (algSec.bitti = !!lsAl("ig_alg2")) || !akisAcik || durum !== "oyun" || geriSayT > 0 || isci.delege === "CPU") return;
   algSec.olc.push(sure); if (algSec.olc.length < 12 || algSec.olc.length < 90 && algSec.olc.reduce((a, b) => a + b, 0) < 3000) return;
-  const g = ortanca(algSec.olc); algSec.olc = [];
-  if (g > ALG_YAVAS && (navigator.deviceMemory || 8) >= 4) algDene();
+  const g = ortanca(algSec.olc); algSec.olc = []; if ((navigator.deviceMemory || 8) < 4) { algSec.bitti = true; return; }
+  const aday = [g > ALG_HAFIF && navigator.gpu && "WEBGPU", g > ALG_YAVAS && "CPU"].filter(Boolean); if (aday.length) algDene(aday); else algSec.bitti = true;
 }
-async function algDene() {
-  algSec.dene = true; let w = null;
-  try {
-    w = await isciYap("CPU", true); const c = [], g = [];
-    if (!isci || !akisAcik) throw new Error("kamera kapandı");
-    w.postMessage({ tip: "durum", durum: { dur: false, el: false, kisi: kisiHedef() } });
-    await new Promise((tamam, hata) => {
-      const sayac = setTimeout(() => c.length >= 12 ? tamam() : hata(new Error("zaman aşımı")), 15000), eski = isci;
-      w.onmessage = e => { if (e.data.tip === "sonuc" && !e.data.hata) c.push(e.data.sure); if (c.length >= 40) { clearTimeout(sayac); eski.dinle = null; tamam(); } };
-      eski.dinle = m => g.push(m.sure); if (!akisBagla(w)) { clearTimeout(sayac); hata(new Error("akış yok")); }
-    });
-    const cs = ortanca(c.slice(Math.min(10, c.length >> 1))), gs = ortanca(g) || 999; console.info("Algılama hızı: işlemci " + cs.toFixed(0) + " ms, ekran kartı " + gs.toFixed(0) + " ms");
-    if (cs < gs * .8 && isci && akisAcik) {
-      const eski = isci; w.onmessage = isciSonuc; w.postMessage({ tip: "olcum", ac: false }); isci = w; w = null; isciDurumSon = ""; elIstendi = false; isciDurum(); eski.onmessage = null; eski.terminate(); lsYaz("ig_alg", "CPU");
-    } else lsYaz("ig_alg", "GPU");
-    algSec.bitti = true;
-  } catch (e) { console.warn("Algılama hız denemesi:", e.message); algSec.bitti = true; }
-  if (w) w.terminate(); algSec.dene = null;
+async function algDene(aday) {
+  algSec.dene = true; let secildi = false;
+  for (const ad of aday) {
+    let w = null;
+    try {
+      w = await isciYap(ad, true); const c = [], g = []; if (w.delege !== ad) throw new Error("kurulamadı");
+      if (!isci || !akisAcik || durum !== "oyun") throw new Error("oyun bitti");
+      w.postMessage({ tip: "durum", durum: { dur: false, el: false, kisi: kisiHedef() } });
+      await new Promise((tamam, hata) => {
+        const sayac = setTimeout(() => c.length >= 12 ? tamam() : hata(new Error("zaman aşımı")), 15000), eski = isci;
+        w.onmessage = e => { const m = e.data; if (m.tip === "sonuc" && !m.hata && (ad !== "WEBGPU" || m.hizli)) c.push(m.sure); if (c.length >= 40) { clearTimeout(sayac); eski.dinle = null; tamam(); } };
+        eski.dinle = m => g.push(m.sure); if (!akisBagla(w)) { clearTimeout(sayac); hata(new Error("akış yok")); }
+      });
+      const cs = ortanca(c.slice(Math.min(10, c.length >> 1))), gs = ortanca(g) || 999; console.info("Algılama hızı: " + ad + " " + cs.toFixed(0) + " ms, şimdiki " + gs.toFixed(0) + " ms");
+      if (cs < gs * .8 && isci && akisAcik) {
+        const eski = isci; w.onmessage = isciSonuc; w.postMessage({ tip: "olcum", ac: false }); isci = w; w = null; isciDurumSon = ""; elIstendi = false; isciDurum(); eski.onmessage = null; eski.terminate(); lsYaz("ig_alg2", ad); secildi = true;
+      }
+    } catch (e) { console.warn("Algılama hız denemesi (" + ad + "):", e.message); if (isci) isci.dinle = null; }
+    if (w) w.terminate(); if (secildi) break;
+  }
+  if (!secildi && durum === "oyun") lsYaz("ig_alg2", "GPU");
+  algSec.bitti = true; algSec.dene = null;
 }
 async function anaKur() {
   const v = await import(POZ_KUTUPHANE);
@@ -2611,6 +2641,7 @@ let tersSay = 0;
 const basAsagi = v => !!v && v[2] > .5 && v[5] > .5 && v[8] > .5 && v[23] > .5 && v[26] > .5 && v[1] > Math.max(v[4], v[7]) + .04 && (v[22] + v[25]) / 2 < Math.min(v[4], v[7]) - .04;
 function isciSonuc(e) {
   const m = e.data;
+  if (m.tip === "hizliBitti") { console.warn("Hızlı algılama kapandı:", m.mesaj); lsYaz("ig_alg2", "GPU"); return; }
   if (m.tip === "akisBitti") { if (kameraVar && akisAcik) akisBirak(); return; }
   if (m.tip !== "sonuc") return;
   isciMesgul = false; if (m.akis) { if (!akisAcik) return; akisT = 0; }
@@ -2680,10 +2711,13 @@ function kareIsle(cekim = 0) {      // eski yol: kareyi ana sayfa kopyalar (doğ
 //  KİŞİ SEÇİMİ — kadrajda 2 kişi varsa oyuncu, önceki karedeki kişiye en yakın olandır (karakter atlamaz).
 //  Arkada başka biri sürekli görünürse veya oyuncu bir anda başka yere "atlarsa" kısa bir uyarı çıkar.
 // =====================================================================================================
+// Ortak vücut katmanı (beden.js): bütün oyunların verisi buradan geçer
+const kamEgim = new KamEgim(), kopAna = new Kopma(), kopIki = [new Kopma(), new Kopma()], aralik = new Aralik((() => { try { return localStorage.getItem("ig_beden"); } catch (e) { return null; } })()); let prova = null, isikBekle = 0;
 let kisiListe = [], anaMerkez = null, anaGorT = 0, kalabalik = false, atlamalar = [], sonAna = null;
 function kisiAyir(veri, aranan = 2) {
   kisiListe = [];
   if (!veri) { sonAna = null; return null; }
+  kamEgim.duzelt(veri, video.videoWidth / Math.max(1, video.videoHeight));
   for (let i = 0; i + 52 <= veri.length; i += 52) { const k = veri.subarray(i, i + 52); if (k[5] > 0.5 && k[8] > 0.5) kisiListe.push(k); }
   if (!kisiListe.length) { sonAna = null; return veri.subarray(0, 52); }
   const merkez = k => [(k[3] + k[6]) / 2, (k[4] + k[7]) / 2], gen = k => Math.abs(k[3] - k[6]), simdi = performance.now();
@@ -2717,6 +2751,7 @@ function uyariGoster(tur, yazi) {
   uyariSon[tur] = simdi; const e = $("uyari"); e.textContent = t(yazi); e.classList.add("acik"); uyariT = 4.5;
 }
 function uyariKontrol(dt) {
+  if (durum !== "olcum") { if (kontrolSon) kontrolYaz(null); provaKapat(); }
   if (uyariT > 0 && (uyariT -= dt) <= 0) $("uyari").classList.remove("acik");
   if (ayakUyT > 0 && (ayakUyT -= dt) <= 0) { $("uyari").classList.remove("acik"); uyariT = 0; }
   if (!kameraKontrol() || durum !== "oyun" || durdu() || !kameraVar) { for (const k in uyariSay) uyariSay[k] = 0; return; }
@@ -2799,15 +2834,41 @@ class BirEuro {
 }
 const fX = new BirEuro(1.6, 5), fY = new BirEuro(2.0, 8);
 const temel = { x: 0.5, y: 0.4, gen: 0.2, govde: 0.25 };
-const olcum = { n: 0, x: 0, y: 0, gen: 0, govde: 0 };
+const olcum = { n: 0, x: 0, y: 0, gen: 0, govde: 0, om: 0 };
 const ayna = { var: false, sol: 0, solAlt: 0, sag: 0, sagAlt: 0 };   // oyuncunun kol açıları (oyuncak taklit eder)
 let ziplaHazir = true, kolHazir = true, ziplaBekle = 0, egilYasakT = 0, egilBirakT = 0, oncekiFark = 0;
 let elHavaT = 0, sonPozT = 0, sonGorulme = 0;
 const sar = a => a > PI ? a - 2 * PI : a < -PI ? a + 2 * PI : a;
-function olcumSifirla(mesaj) { olcum.n = olcum.x = olcum.y = olcum.gen = olcum.govde = 0; if (mesaj) durumYaz(mesaj); }
+// Başlamadan önceki kontrol satırı: ✓ / ✗ (yalnız ölçüm sırasında görünür)
+const KONTROL = [["isik", "💡", "Işık"], ["kadraj", "🧍", "Kadraj"], ["eller", "✋", "Eller"], ["ayaklar", "🦶", "Ayaklar"]], isikDeger = () => akisAcik && kareBilgi && kareBilgi.isik >= 0 ? kareBilgi.isik : -1;
+let kontrolSon = "";
+function kontrolYaz(d) {
+  const y = d ? KONTROL.filter(k => d[k[0]] !== null).map(([a, i, ad]) => "<span class='" + (d[a] ? "tamam" : "") + "'>" + i + " " + t(ad) + "</span>").join("") : "";
+  if (y === kontrolSon) return; kontrolSon = y; const e = $("kontrol"); e.innerHTML = y; e.style.display = y ? "flex" : "none";
+}
+// Hareket ölçümü (beden.js Prova): ilk tek kişilik oyunda bir kez, sonra ayarlardan istenince
+const PROVA_YAZ = { sol: "Sola yat", sag: "Sağa yat", kol: "İki kolunu yukarı kaldır", com: "Çömel" };
+const PROVA_PZ = { sol: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1, egim: -0.45 }, sag: { lu: -0.15, ll: -0.1, ru: 0.15, rl: 0.1, egim: 0.45 }, kol: { lu: -2.95, ll: -2.95, ru: 2.95, rl: 2.95 }, com: { lu: -0.3, ll: -0.3, ru: 0.3, rl: 0.3, cok: 1 } };
+function hareketHam(H) {      // ölçümün ve oyunun gördüğü aynı ham değerler
+  const y = yatisHam(H), l = elYukHam(H, H.sol), r = elYukHam(H, H.sag); return { sol: -y, sag: y, kol: l === null || r === null ? null : Math.min(l, r), com: (H.oy - H.ty) / Math.max(H.tgovde || 0.25, 0.05) };
+}
+function provaYaz() {
+  const son = !prova, e = $("prova"); e.style.display = son ? "none" : "flex"; if (son) { sureBar(null); return; }
+  kontrolYaz(null); durumYaz(""); $("provaNo").textContent = prova.i + 1 + " / 4"; $("provaYazi").textContent = t(PROVA_YAZ[prova.ad]); $("provaAlt").textContent = t("Rahatça yapabildiğin kadar"); $("provaAtla").textContent = t("Atla");
+  const c = $("provaResim").getContext("2d"); c.clearRect(0, 0, 300, 220); figur(c, 150, 198, 58, PROVA_PZ[prova.ad], 0);
+}
+function provaAdim(dt) {
+  const i = prova.i, bitti = prova.besle(hareketHam(P), dt); if (bitti) { provaBitir(); return; }
+  if (prova.i !== i) { cal("elmas", 0.6); provaYaz(); } $("provaDol").style.width = prova.oran * 100 + "%";
+}
+function provaBitir() {      // Atla: o ana kadar ölçülenler geçerli, ötekiler olağan
+  if (!prova) return; aralik.yaz(prova.en); lsYaz("ig_beden", aralik.metin); P.k = aralik.k; provaKapat(); if (durum === "olcum") oyunuBaslat(olcumDevam);
+}
+function provaKapat() { if (prova) { prova = null; provaYaz(); } }
+function olcumSifirla(mesaj) { olcum.n = olcum.x = olcum.y = olcum.gen = olcum.govde = olcum.om = 0; if (mesaj) durumYaz(mesaj); }
 
 // Oyunların kullandığı ortak hareket verisi. x'ler aynalıdır: ekranın solu = oyuncunun solu.
-const P = { var: false, oran: 1, gen: 0.2, govde: 0.25, ox: 0.5, oy: 0.4, bx: 0.5, by: 0.3, tx: 0.5, ty: 0.4, tgen: 0.2, tgovde: 0.25,
+const P = { var: false, oran: 1, gen: 0.2, govde: 0.25, ox: 0.5, oy: 0.4, bx: 0.5, by: 0.3, tx: 0.5, ty: 0.4, tgen: 0.2, tgovde: 0.25, nx: 0.5, tom: 0, k: TEKK(),      // nx: yatışın sıfırı • tom: dik dururken omuz çizgisi • k: oyuncunun hareket aralığı çarpanları (beden.js Aralik)
   sol: { x: 0, y: 0, z: 0, g: 0, ex: 0, ey: 0, ez: 0, sx: 0, sy: 0, sz: 0 }, sag: { x: 0, y: 0, z: 0, g: 0, ex: 0, ey: 0, ez: 0, sx: 0, sy: 0, sz: 0 },
   kalcaX: 0.5, kalcaY: 0.7, kalcaG: 0, dizSol: { x: 0, y: 0, z: 0, g: 0 }, dizSag: { x: 0, y: 0, z: 0, g: 0 }, ayakSol: { x: 0, y: 0, z: 0, g: 0 }, ayakSag: { x: 0, y: 0, z: 0, g: 0 } };
 P.ham = JSON.parse(JSON.stringify(P));      // öngörüsüz ham noktalar: hız / enerji ölçen algılayıcılar bunu okur
@@ -2816,7 +2877,7 @@ const PANA = P;
 // pozlama + teslim süresi (gerçek kare aralığına bağlı: 60 karede 26, 30 karede 40 ms)
 // (tarayıcı çekim anını veriyorsa eklenmez). Ayrıca kamera kareleri arasında her çizimde yenilenir (pozTaze): 30 karelik kamera 60 karede akar.
 const ongAna = new Ongoru(), ongIki = [new Ongoru(), new Ongoru()], ongV = new Float32Array(52); let ekranPay = .022, ongPay = .04, ongOran = 1;
-const kameraPay = b => sinirla(.012 + .00084 * (b && b.kam || 33.3), .02, .06), modelPay = b => b && b.kisi === 1 ? .008 * Math.min(1, kareAralik / 33) : 0;      // model tek kişide kendi de biraz yumuşatır
+const kameraPay = b => sinirla(.012 + .00084 * (b && b.kam || 33.3), .02, .06), modelPay = b => b && b.kisi === 1 && !b.hizli ? .008 * Math.min(1, kareAralik / 33) : 0;      // model tek kişide kendi de biraz yumuşatır
 const ongAn = () => performance.now() / 1000 + ekranPay + ongPay;
 function ongYaz(o, P) { const v = o.al(ongAn(), ongV); pDoldur(v, ongOran, P.gen, P.govde, (v[3] + v[6]) / 2, (v[4] + v[7]) / 2, P); }
 function pozTaze(dt) {      // çizimden hemen önce: oyunun okuduğu noktalar bu karenin anına taşınır (oyun "pozAra" ile ister)
@@ -2883,17 +2944,21 @@ const BAC_OLU = 0.1, BAC_TAM = 0.7, BAC_EGRI = 1.7, BAC_GERI = 0.55,      // v5.
 function ayakGaz(d, H, dt) {
   H = H.ham || H;
   dt = Math.max(dt || 0.033, 0.016); if (d.g === undefined) { d.g = 0; d.taban = null; d.yon = 1; d.yokT = 9; d.yok = true; }
-  const a = H.ayakSol, b = H.ayakSag, w = Math.max(H.tgen || 0.2, 0.03); let hedef = 0;
+  let a = H.ayakSol, b = H.ayakSag, diz = false; const w = Math.max(H.tgen || 0.2, 0.03); let hedef = 0;
+  if (!(a.g > 0.4 && b.g > 0.4) && H.dizSol.g > 0.5 && H.dizSag.g > 0.5 && H.kalcaG > 0.4) {      // ayaklar kadraj dışında, dizler görünüyor: açıklık dizden okunur (diz, ayağın yaklaşık yarısı kadar açılır)
+    a = H.dizSol; b = H.dizSag; diz = true;
+  }
+  if (d.diz !== diz) { d.diz = diz; d.taban = null; }
   if (a.g > 0.4 && b.g > 0.4) {
     d.yokT = 0; d.yok = false;
     const ac = (b.x - a.x) / w * hasDeger;      // sağ ayak ekranda sağda (ayna)
     if (d.taban === null || ac < d.taban) d.taban = ac; else d.taban += (ac - d.taban) * Math.min(1, dt * 0.02);
-    const kap = sinirla(d.taban, BAC_KAPALI[0], BAC_KAPALI[1]), acik = Math.max(0, ac - kap);
+    const kat = diz ? 1.9 : 1, kap = sinirla(d.taban, BAC_KAPALI[0], diz ? 0.75 : BAC_KAPALI[1]), acik = Math.max(0, ac - kap) * kat;
     const guc = Math.pow(sinirla((acik - BAC_OLU) / (BAC_TAM - BAC_OLU), 0, 1), BAC_EGRI);      // kademeli: ilk açıklık yavaş, sonra hızlı artar
     if (guc > 0) {      // hangi ayak açıldı
       const mx = H.kalcaG > 0.4 ? H.kalcaX : H.ox;
-      let asim = ((b.x - mx) - (mx - a.x)) / w;
-      if (H.dizSag.g > 0.4 && H.dizSol.g > 0.4) asim += ((b.x - H.dizSag.x) - (H.dizSol.x - a.x)) / w;      // açılan bacağın baldırı yana eğik
+      let asim = ((b.x - mx) - (mx - a.x)) / w * kat;
+      if (!diz && H.dizSag.g > 0.4 && H.dizSol.g > 0.4) asim += ((b.x - H.dizSag.x) - (H.dizSol.x - a.x)) / w;      // açılan bacağın baldırı yana eğik
       const r = asim * hasDeger / Math.max(acik, 0.25);
       if (r < -0.35) d.yon = -1; else if (r > -0.1) d.yon = 1;
     }
@@ -2910,7 +2975,10 @@ function yanKayma(H) {
   return Math.abs(v) < KAY_OLU ? 0 : (v - Math.sign(v) * KAY_OLU) / (1 - KAY_OLU);
 }
 // elYuk(H, h): bir elin yüksekliği (gövde boyuna göre): ≈-0.7 kalça • 0 göğüs • 0.45 omuz • 1 başın üstü. El görünmüyorsa null.
-function elYuk(H, h) { return h && h.g > 0.4 ? ((H.oy - h.y) / Math.max(H.tgovde || 0.25, 0.05) + 0.4) / 0.9 : null; }
+const elYukHam = (H, h) => h && h.g > 0.4 ? ((H.oy - h.y) / Math.max(H.tgovde || 0.25, 0.05) + 0.4) / 0.9 : null;
+const kolOlcek = (H, y) => y > 0.45 && H.k ? 0.45 + (y - 0.45) * H.k.kol : y;      // omzun üstü oyuncunun kolunu kaldırabildiği yere göre
+function elYuk(H, h) { const y = elYukHam(H, h); return y === null ? null : kolOlcek(H, y); }
+const comOlcek = H => H.k ? H.k.com : 1;      // çömelme / eğilme payı: eşik buna bölünür
 // altSalla(d, H, dt): kolu aşağıdan öne savurma (bowling atışı) — bir el kalça hizasından göğüs/omuz hizasına SAL_SN içinde çıkınca
 // o karede 0.35…1 güç döner (hızlı savuruş = güçlü), yoksa 0. Kol yeniden aşağı inmeden ikinci atış sayılmaz.
 const SAL_ALT = -0.25, SAL_UST = 0.3, SAL_SN = 0.9;
@@ -2926,8 +2994,10 @@ function altSalla(d, H, dt) {
 }
 // yatis(H): kayak / motor / sörf gibi kendi giden oyunlarda yön — gövdeyi sağa sola yatırmak (omuz eğimi + omuzların kalçaya göre kayması) → -1…1
 const YAT_ACI = 0.45, YAT_OLU = 0.12, YAT_US = 1.4;
+const omuzAci = H => Math.atan2(H.sag.sy - H.sol.sy, (H.sag.sx - H.sol.sx) * (H.oran || 1));
+const yatisHam = H => (omuzAci(H) - (H.tom || 0)) / YAT_ACI + (H.ox - (H.nx ?? H.tx)) / Math.max(H.tgen || 0.2, 0.03) * 0.6;
 function yatis(H) {
-  const v = sinirla((Math.atan2(H.sag.sy - H.sol.sy, (H.sag.sx - H.sol.sx) * (H.oran || 1)) / YAT_ACI + (H.ox - H.tx) / Math.max(H.tgen || 0.2, 0.03) * 0.6) * hasDeger, -1, 1);
+  const r = yatisHam(H), v = sinirla(r * (H.k ? r < 0 ? H.k.sol : H.k.sag : 1) * hasDeger, -1, 1);      // H.k: oyuncunun kendi en çoğu tam sayılır
   const d = Math.abs(v) < YAT_OLU ? 0 : (v - Math.sign(v) * YAT_OLU) / (1 - YAT_OLU);
   return Math.sign(d) * Math.pow(Math.abs(d), YAT_US);
 }
@@ -3034,11 +3104,12 @@ function ikiAyir(oran) {
     H.var = true; iz[i].m = [ekX(v), ekY(v)]; iz[i].t = simdi;
     const omuzX = (v[3] + v[6]) / 2, omuzY = (v[4] + v[7]) / 2, g = gen(v);
     const govde = v[23] > 0.4 && v[26] > 0.4 ? Math.abs((v[22] + v[25]) / 2 - omuzY) : g * oran * 1.35;
-    hamYaz(v, oran, g, govde, omuzX, omuzY, H); ongIki[i].besle(v, sonPozT); ongYaz(ongIki[i], H);
+    hamYaz(v, oran, g, govde, omuzX, omuzY, H); { const d = kopIki[i].doldur(v, sonPozT); ongIki[i].besle(d, sonPozT, kopIki[i].yeni); } ongYaz(ongIki[i], H);
+    if (durum === "oyun") olcekYenile(H, 1 / 30, yatisHam(H));
   });
   return yer;
 }
-function hamYaz(v, oran, gen, govde, omuzX, omuzY, P) { pDoldur(v, oran, gen, govde, omuzX, omuzY, P.ham); for (const k of ["tx", "ty", "tgen", "tgovde"]) P.ham[k] = P[k]; P.gen = gen; P.govde = govde; }
+function hamYaz(v, oran, gen, govde, omuzX, omuzY, P) { pDoldur(v, oran, gen, govde, omuzX, omuzY, P.ham); for (const k of ["tx", "ty", "tgen", "tgovde", "nx", "tom", "k"]) P.ham[k] = P[k]; P.gen = gen; P.govde = govde; }
 const pYeni = () => JSON.parse(JSON.stringify(P));
 const PL = pYeni(), PR = pYeni(); PL.var = PR.var = false;      // 2 kişilik oyunlar: ekranın solundaki ve sağındaki kişi
 const olcum2 = [{}, {}];
@@ -3058,7 +3129,9 @@ function pDoldur(v, oran, gen, govdeBoy, omuzX, omuzY, P = PANA) {
 function pozIsle(v, tSn, cekim = false) {      // tSn: karenin çekildiği an (sn); cekim: bu an kameranın kendi bildirdiği an
   const simdi = performance.now(), dtPoz = Math.min(0.2, Math.max(0, tSn - sonPozT)); sonPozT = tSn; ongPay = (cekim ? 0 : kameraPay(kareBilgi)) + modelPay(kareBilgi);
   if (!v || v[5] < 0.5 || v[8] < 0.5) {
+    if (simdi - sonGorulme < IZ_TUT && (durum === "oyun" || durum === "olcum")) return;      // bir iki kare kaçtı: son hâl kısa süre tutulur (2 kişilikteki gibi)
     girdi.elHavada = false; elHavaT = 0; ayna.var = false; P.var = false;      // kişi yok: oyunların poz(P) girişi boşalır
+    if (durum === "olcum") kontrolYaz(kontrol(null, { isik: isikDeger(), elGerek: aktif.elGerek, ayakGerek: aktif.ayakGerek }));
     if (durum === "olcum") olcumSifirla("Seni göremiyorum, kadraja gir");
     return;
   }
@@ -3084,17 +3157,20 @@ function pozIsle(v, tSn, cekim = false) {      // tSn: karenin çekildiği an (s
     ayna.solAlt = v[17] > 0.35 ? sar(Math.atan2(-(v[15] - v[9]) * oran, v[16] - v[10]) - ayna.sol) : 0;
     ayna.sagAlt = v[20] > 0.35 ? sar(Math.atan2(-(v[18] - v[12]) * oran, v[19] - v[13]) - ayna.sag) : 0;
   }
-  ongOran = oran; hamYaz(v, oran, gen, govdeBoy, omuzX, omuzY, P); ongAna.besle(v, tSn); ongYaz(ongAna, P);
+  ongOran = oran; hamYaz(v, oran, gen, govdeBoy, omuzX, omuzY, P); ongAna.besle(kopAna.doldur(v, tSn), tSn, kopAna.yeni); ongYaz(ongAna, P);
   jestGuncelle(v, oran, gen, govdeBoy, bilekGor, dtPoz);
   const ikiK = aktif && aktif.ikiKisi, yer = ikiK ? ikiAyir(oran) : null;
 
   if (durum === "olcum" && ikiK) {      // iki kişiyi ayrı ayrı ölç
+    { const l = yer.map((k, i) => { const H = i ? PR : PL; return kontrol(k, { gen: H.gen, omuzX: .5, omuzY: H.oy, isik: isikDeger(), elGerek: aktif.elGerek, ayakGerek: aktif.ayakGerek }); }), b = {}; for (const a in l[0]) b[a] = l[0][a] === null ? null : l[0][a] && l[1][a]; kontrolYaz(b); }
     if (!yer[0] || !yer[1]) { olcumSifirla("İki kişi yan yana kameraya geçin"); olcum2[0] = {}; olcum2[1] = {}; return; }
     if (PL.gen > 0.36 || PR.gen > 0.36) { olcumSifirla("Biraz geri çekilin: ikiniz de görünün"); olcum2[0] = {}; olcum2[1] = {}; return; }
-    [PL, PR].forEach((H, i) => { const o = olcum2[i]; o.n = (o.n || 0) + 1; o.x = (o.x || 0) + H.ox; o.y = (o.y || 0) + H.oy; o.gen = (o.gen || 0) + H.gen; o.govde = (o.govde || 0) + H.govde; });
+    yer.forEach(k => kamEgim.topla(k, oran));
+    [PL, PR].forEach((H, i) => { const o = olcum2[i]; o.n = (o.n || 0) + 1; o.x = (o.x || 0) + H.ox; o.y = (o.y || 0) + H.oy; o.gen = (o.gen || 0) + H.gen; o.govde = (o.govde || 0) + H.govde; o.om = (o.om || 0) + omuzAci(H); });
     durumYaz(t("Dik durun, ölçüyorum… %") + Math.round(olcum2[0].n / OLCUM_KARE * 100));
     if (olcum2[0].n >= OLCUM_KARE) {
-      [PL, PR].forEach((H, i) => { const o = olcum2[i]; H.tx = o.x / o.n; H.ty = o.y / o.n; H.tgen = Math.max(o.gen / o.n, 0.03); H.tgovde = Math.max(o.govde / o.n, 0.05); olcum2[i] = {}; });
+      const e = kamEgim.bitir();
+      [PL, PR].forEach((H, i) => { const o = olcum2[i]; H.tx = o.x / o.n; H.ty = o.y / o.n; H.tgen = Math.max(o.gen / o.n, 0.03); H.tgovde = Math.max(o.govde / o.n, 0.05); if (e) { const [x, y] = KamEgim.cevir(1 - H.tx, H.ty, e, oran); H.tx = 1 - x; H.ty = y; } H.nx = H.tx; H.tom = sinirla(o.om / o.n + e, -.12, .12); olcum2[i] = {}; });
       temel.x = omuzX; temel.y = omuzY; temel.gen = Math.max(gen, 0.04); temel.govde = Math.max(govdeBoy, 0.06);
       P.tx = 1 - temel.x; P.ty = temel.y; P.tgen = temel.gen; P.tgovde = temel.govde;
       oyunuBaslat(olcumDevam);
@@ -3102,15 +3178,18 @@ function pozIsle(v, tSn, cekim = false) {      // tSn: karenin çekildiği an (s
     return;
   }
   if (durum === "olcum") {
-    let msj = null;
+    if (prova) { provaAdim(dtPoz); return; }
+    let msj = null; const hz = kontrol(v, { gen, omuzX, omuzY, isik: isikDeger(), elGerek: aktif.elGerek, ayakGerek: aktif.ayakGerek }); kontrolYaz(hz);
     if (gen > 0.36) msj = "Biraz geri çekil";
     else if (gen < 0.05) msj = "Biraz yaklaş";
     else if (Math.abs(omuzX - 0.5) > 0.2) msj = "Ortaya gel";
     else if (omuzY < 0.14) msj = "Zıplamaya yer kalsın: biraz geri çekil";
     else if (elUst && !aktif.elSerbest) msj = "Ellerini indir, dik dur";
     else if (aktif.elGerek && !bilekGor) msj = "İki elini de göster";
-    else if (aktif.ayakGerek && !(v.length >= 52 && v[44] > 0.4 && v[47] > 0.4)) msj = "Ayakların görünsün: telefonu uzağa koy";
-    if (msj) { olcumSifirla(msj); return; }
+    else if (hz.ayaklar === false) msj = "Ayakların görünsün: telefonu uzağa koy";
+    else if (!hz.isik && isikBekle < 5) { isikBekle += dtPoz; msj = "Işık az: lambayı aç"; }      // 5 sn sonra yine de başlatılır (uyarı oyunda da çıkar)
+    if (msj) { olcumSifirla(msj); kamEgim.sifirla(); return; }
+    kamEgim.topla(v, oran); olcum.om += omuzAci(P);
     olcum.n++; olcum.x += omuzX; olcum.y += omuzY; olcum.gen += gen; olcum.govde += govdeBoy;
     durumYaz(t("Dik dur, ölçüyorum… %") + Math.round(olcum.n / OLCUM_KARE * 100));
     if (olcum.n >= OLCUM_KARE) {
@@ -3118,16 +3197,21 @@ function pozIsle(v, tSn, cekim = false) {      // tSn: karenin çekildiği an (s
       temel.gen = Math.max(olcum.gen / OLCUM_KARE, 0.04); temel.govde = Math.max(olcum.govde / OLCUM_KARE, 0.06);
       fX.sifirla(); fY.sifirla(); ziplaHazir = kolHazir = true; ziplaBekle = egilYasakT = 0; oncekiFark = 0;
       girdi.serit = serit; girdi.zipla = false; girdi.egil = false;
-      P.tx = 1 - temel.x; P.ty = temel.y; P.tgen = temel.gen; P.tgovde = temel.govde;
-      oyunuBaslat(olcumDevam);
+      { const om = olcum.om / OLCUM_KARE, e = kamEgim.bitir(); if (e) [temel.x, temel.y] = KamEgim.cevir(temel.x, temel.y, e, oran); P.tom = sinirla(om + e, -.12, .12); }      // P aynalı: görüntüdeki eğim ters işaretli
+      P.tx = P.nx = 1 - temel.x; P.ty = temel.y; P.tgen = temel.gen; P.tgovde = temel.govde; P.k = aralik.k;
+      if (!aralik.var && !olcumDevam) { prova = new Prova(); provaYaz(); } else oyunuBaslat(olcumDevam);
     }
     return;
   }
   if (durum !== "oyun") return;
   if (durdu()) return;
+  if (!ikiK) {      // oyun sırasında: uzaklık değişince ölçü, oyuncu fazlasını yapabiliyorsa aralık yenilenir
+    if (olcekYenile(P, dtPoz, yatisHam(P)) && aktif.yerlesik) { temel.gen = P.tgen; temel.govde = P.tgovde; temel.y = P.ty; }
+    if (aralik.gor(hareketHam(P), dtPoz)) { P.k = aralik.k; lsYaz("ig_beden", aralik.metin); }
+  }
   if (!aktif.yerlesik) { aktif.poz(P, dtPoz); return; }
 
-  const sE = SERIT_ESIK / hasDeger, zE = ZIPLA_ESIK / hasDeger, eE = EGIL_ESIK / hasDeger;      // hassasiyet arttıkça eşik küçülür
+  const sE = SERIT_ESIK / hasDeger, zE = ZIPLA_ESIK / hasDeger, eE = EGIL_ESIK / hasDeger / comOlcek(P);      // hassasiyet arttıkça eşik küçülür
   // Şerit: ön kamera aynalı olduğu için yön ters çevrilir
   const kayma = (P.ox - (1 - temel.x)) / temel.gen;
   if (kayma > sE) girdi.serit = 2;
@@ -3787,7 +3871,7 @@ function olcumeGec(devam) {
   if (!olcumDevam) { if (aktif.yerlesik) sifirla(); else aktif.ac(); }
   panel.style.display = "none";
   if (!kameraKontrol()) { oyunuBaslat(olcumDevam); return; }
-  olcumSifirla("Ortada dik dur, ölçüyorum…");
+  provaKapat(); isikBekle = 0; kamEgim.sifirla(); kopAna.sifirla(); kopIki.forEach(k => k.sifirla()); olcumSifirla("Ortada dik dur, ölçüyorum…");
   durum = "olcum";
 }
 
@@ -4359,7 +4443,7 @@ const O = { tabela: s => tabelaYaz(s, dil), V, atmosfer, hat, cizer, kosuBakisYa
   bekciYap: () => karakterYap("bekci"), oyuncular: () => [KARAKTER.kiz, KARAKTER.erkek], kosuYol: (b, n) => kosuGoster(b, n), ucuncu: () => UCUNCU || (UCUNCU = cocukYerlestir(ucuncuId(), () => karakterYap("erkek"))), kameraKontrol, flas,
   D, yeniDurus, durusSifir, durusUygula, karakter: () => K, diger: () => KARAKTER[secili === "kiz" ? "erkek" : "kiz"], karakterTak, nesneKopya,
   elmasEkle, elmasYap, elmasListe: () => elmaslar, ELMAS_PUAN, elmasAl: elmasPuanGoster, tus, isaretci, fareKilit, fareAl, pcTest: !UYGULAMA, zaman: () => zaman, bitir: bitisGoster, sarsinti: v => { sarsinti = v; },
-  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
+  ses: () => ({ ctx: sesCtx, ana: sesAna }), eller: elListe, oyuncuYaz, zeminKaydir, izYap, karliUfuk: b => atmosfer.sec(b ? "kayak" : "kosu"), ikiTakip, hareketEnerji, direksiyon, egilmeGaz, ayakGaz, ayakUyari, yanKayma, elYuk, kolOlcek, comOlcek, altSalla, yatis, adimHiz, uzuvHiz, uzuvSifirla, tehlike: v => { $("tehlike").style.opacity = String(v || 0); }, sureBar, araSayim, sesDongu, susGoster, zeminHarita, zeminGoster: b => { zemin.visible = b; }, has: () => hasDeger, ZEMIN_EN, ZEMIN_BOY, zeminZ: zemin.position.z };
 O.varlikHazir = async () => { await atmosfer.bekle(); await V.bekle(); };
 O.B = bitkiKur(O); O.orman = ormanKur(O); O.insan = insanKur(O); O.ates = atesKur(O); O.par = parcacikKur(O);
 const fpsKollar = fpsKollarKur(O);
@@ -4443,7 +4527,7 @@ function dilUygula() {
   document.documentElement.dir = SAGDAN_SOLA.has(dil) ? "rtl" : "ltr";
   $("ayDil").textContent = "🌐 " + (dil === "tr" ? "Dil / Language" : "Language / Dil"); $("ayKapat").textContent = t("Tamam");
   sesDugmesiYaz();
-  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayKaynak").textContent = t("Kaynaklar"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️";
+  $("ayGeri").textContent = "🔄 " + t("Satın alımı geri yükle"); $("ayGuvenlik").textContent = "🛡️ " + t("Güvenli oyun"); $("ayHata").textContent = "🐞 " + t("Sorun bildir"); $("ayKaynak").textContent = t("Kaynaklar"); $("ayBeden").textContent = "📏 " + t("Hareketimi yeniden ölç"); $("ayPuan").textContent = "⭐ " + t("Puan ver") + " (Google Play)"; $("ayarAc").textContent = "⚙️";
   zYaz();
   for (const o of OYUNLAR) if (o.kartAd) {
     o.kartAd.textContent=t(o.ad); o.kart.title=o.kartAd.textContent;
@@ -4531,6 +4615,8 @@ function hubKur() {
   $("ayKapat").addEventListener("click", () => { $("ayarPanel").style.display = "none"; menuGoster(); });
   $("sesAc").addEventListener("click", sesAcKapa); $("sesBtn").addEventListener("click", sesAcKapa); sesDugmesiYaz();
   $("ayMuzik").addEventListener("click", () => { if (sesAcik()) sesModunuDegistir(muzikAcik() ? "effects" : "all"); });
+  $("provaAtla").addEventListener("click", provaBitir);
+  $("ayBeden").addEventListener("click", () => { try { localStorage.removeItem("ig_beden"); } catch (e) {} aralik.en = {}; aralik.var = false; aralik.hesapla(); $("ayMesaj").textContent = t("Sıradaki tek kişilik oyunun başında ölçülecek"); });
   $("ayGeri").addEventListener("click", () => geriYukle(false)); $("ayGuvenlik").addEventListener("click", () => { $("ayarPanel").style.display = "none"; guvenlikGoster(); }); $("ayHata").addEventListener("click", sorunBildir); $("ayKaynak").addEventListener("click", () => { $("ayarPanel").style.display = "none"; kaynakGoster(); });
   $("ayPuan").addEventListener("click", () => { window.location.href = PLAY_URL; });      // oyunun Play sayfası (puan / yorum)
   for (const b of document.querySelectorAll("#zPanel [data-z]")) b.addEventListener("click", () => { zorlukAd = b.dataset.z; try { localStorage.setItem("igZorluk", zorlukAd); } catch (e) {} lsYaz("ig_zSec","1"); $("zPanel").close(); dilUygula(); menuGoster(); ogreticiGoster(t("Menü hareketleri"), MENU_OG, { amac: MENU_AMAC, otoKapat: true }); });      // zorluk seçilince menü hareketleri kendiliğinden gelir, son sayfadan sonra kapanır

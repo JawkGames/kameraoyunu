@@ -182,5 +182,18 @@ export default [
 "Les funambules marchent tout seuls et se penchent avec vous. Plus ils glissent d'un côté, plus vous vous penchez de l'autre ; redressez-vous quand ils se rétablissent, sinon ils basculent de ce côté. En cas de chute, vous reprenez au dernier point. Le premier arrivé gagne",
 "Le funambule se penche avec toi",
 "Plus il glisse, plus tu te penches de l'autre côté",
-"Redresse-toi quand il se rétablit, sinon il bascule"
+"Redresse-toi quand il se rétablit, sinon il bascule",
+"Lumière",
+"Cadrage",
+"Mains",
+"Pieds",
+"Trop sombre : allume une lampe",
+"Penche-toi à gauche",
+"Penche-toi à droite",
+"Lève les deux bras",
+"Accroupis-toi",
+"Autant que c'est confortable",
+"Passer",
+"Mesurer à nouveau mes mouvements",
+"La mesure se fera au début de ta prochaine partie solo"
 ];

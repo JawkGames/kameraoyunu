@@ -182,5 +182,18 @@ export default [
 "Los equilibristas caminan solos y se inclinan con vosotros. Cuanto más resbalan a un lado, más os inclináis al otro; enderezaos cuando se recuperen o caerán hacia ese lado. Si caéis, seguís desde el último control. Gana quien cruce primero",
 "El equilibrista se inclina contigo",
 "Cuanto más resbala, más te inclinas al otro lado",
-"Enderézate cuando se recupere o caerá hacia ese lado"
+"Enderézate cuando se recupere o caerá hacia ese lado",
+"Luz",
+"Encuadre",
+"Manos",
+"Pies",
+"Poca luz: enciende una lámpara",
+"Inclínate a la izquierda",
+"Inclínate a la derecha",
+"Levanta los dos brazos",
+"Agáchate",
+"Hasta donde te sea cómodo",
+"Omitir",
+"Volver a medir mi movimiento",
+"Se medirá al empezar tu próxima partida individual"
 ];

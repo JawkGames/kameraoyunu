@@ -37,7 +37,7 @@ function kukla(t, s) {
   const H = { oran: ORAN, gen: OMUZ, govde: GOVDE, tgen: OMUZ, tgovde: GOVDE, tx: 0.5, ty: 0.32, ox: bx, oy: omY,
     sol: Object.assign(wL, { sx: sL.x, sy: sL.y, ex: 0, ey: 0 }), sag: Object.assign(wR, { sx: sR.x, sy: sR.y, ex: 0, ey: 0 }),
     kalcaX: kx + n(), kalcaY: kaY + n(), kalcaG: 0.9,
-    dizSol: nokta(kx - 0.03 + (s.dar || 0) / 2 - (s.acL || 0) / 2 + n(), kaY + 0.17 - kalkL * 0.8 + n()), dizSag: nokta(kx + 0.03 - (s.dar || 0) / 2 + (s.acR || 0) / 2 + n(), kaY + 0.17 - kalkR * 0.8 + n()),
+    dizSol: nokta(kx - 0.03 + (s.dar || 0) / 2 - (s.acL || 0) / 2 + n(), kaY + 0.17 - kalkL * 0.8 + n(), s.dizYok ? 0.1 : 0.95), dizSag: nokta(kx + 0.03 - (s.dar || 0) / 2 + (s.acR || 0) / 2 + n(), kaY + 0.17 - kalkR * 0.8 + n(), s.dizYok ? 0.1 : 0.95),
     ayakSol: nokta(kx - 0.03 + (s.dar || 0) - (s.acL || 0) + n(), kaY + 0.33 - kalkL - (t > 2 ? s.ayakKalk || 0 : 0) + n(), s.ayakYok ? 0.1 : 0.9),
     ayakSag: nokta(kx + 0.03 - (s.dar || 0) + (s.acR || 0) + n(), kaY + 0.33 - kalkR + n(), s.ayakYok ? 0.1 : 0.9) };
   return H;
@@ -86,12 +86,15 @@ bak("Hızlanınca hız artar (yavaş < normal < hızlı)", +(yavas < normal && n
 const gaz = s => olc(s, A.ayakGaz, 6, 4).ort;
 bak("Ayaklar bitişik (hazır ol): durur", Math.abs(gaz({ dar: 0.02 })), 0, 0.05);
 bak("Normal duruş: yavaş", gaz({}), 0, 0.35);
+bak("Yarım vücut (ayak yok, diz var) normal duruş: durur", Math.abs(gaz({ ayakYok: true })), 0, 0.05);
+bak("Yarım vücut: sağ bacak açık, ileri", olc({ ayakYok: true, acR: 0 }, (d, H, dt) => { d.t = (d.t || 0) + dt; if (d.t > 2) H.dizSag.x += 0.035; return A.ayakGaz(d, H, dt); }, 6, 4).ort, 0.6, 1.01);
+bak("Yarım vücut: sol bacak açık, geri", olc({ ayakYok: true }, (d, H, dt) => { d.t = (d.t || 0) + dt; if (d.t > 2) H.dizSol.x -= 0.035; return A.ayakGaz(d, H, dt); }, 6, 4).ort, -0.56, -0.25);
 bak("Sağ ayağı biraz sağa açtı: yavaş (v5.153 kademeli)", gaz({ acR: 0.012 }), 0.03, 0.3);
 bak("Sağ ayağı yarım adım sağa açtı: orta hız (v5.153 yarı tepki)", gaz({ acR: 0.035 }), 0.3, 0.7);
 bak("Sağ ayağı bir adım sağa açtı: tam hız ileri", gaz({ acR: 0.07 }), 0.9, 1);
 bak("Sol ayağı sola açtı: geri gider", gaz({ acL: 0.07 }), -0.56, -0.4);
 bak("İki ayak birden açık: ileri", gaz({ acL: 0.04, acR: 0.04 }), 0.6, 1);
-bak("Ayaklar kadrajda değil: durur", gaz({ ayakYok: true, acR: 0.07 }), 0, 0.01);
+bak("Ayaklar ve dizler kadrajda değil: durur", gaz({ ayakYok: true, dizYok: true, acR: 0.07 }), 0, 0.01);
 bak("Bitişik dururken yerinde yürüme: kıpırdamaz", Math.abs(gaz(Object.assign(tum(0.06, 1, 0.04), { dar: 0.02 }))), 0, 0.15);
 
 // --- Direksiyon (yumruklar) ---

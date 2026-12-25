@@ -11,13 +11,13 @@ const yum = (x, a, b) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a)))
 export class Ongoru {
   constructor(ayar = AYAR) { this.a = ayar; this.x = new Float64Array(N * 2); this.v = new Float64Array(N * 2); this.i = new Float64Array(N * 2); this.r = new Float64Array(N * 2); this.n = .001; this.son = new Float32Array(52); this.t = -9; }
   sifirla() { this.t = -9; }
-  besle(v, t) {
+  besle(v, t, taze) {      // taze: kısa kayıptan dönen noktalar (beden.js Kopma): hızları sıfırdan başlar
     const A = this.a, dt = t - this.t, yeni = dt > .35 || dt <= 0, s = Math.exp(-A.sur * dt); this.son.set(v.subarray(0, 52));
     // Titreme düzeyi kameradan kameraya ve ışığa göre değişir: bütün noktaların sapmasının ortancası (tek kol oynarken gövde durur) yavaşça izlenir
     const gur = Math.min(A.gurCok, Math.max(A.gurAz, this.n * A.gurCarp));
     for (let k = 0; k < N; k++) for (let e = 0; e < 2; e++) {
       const j = k * 2 + e, z = v[NOK[k] + e], iv = this.i[j] * s, xp = this.x[j] + this.v[j] * dt + .5 * iv * dt * dt, r = z - xp;
-      if (yeni || Math.abs(z - this.x[j]) > SICRA) { this.x[j] = z; this.v[j] = this.i[j] = 0; continue; }
+      if (yeni || Math.abs(z - this.x[j]) > SICRA || taze && taze.has(NOK[k])) { this.x[j] = z; this.v[j] = this.i[j] = 0; continue; }
       this.r[j] = Math.abs(r); const h = Math.min(1, (r / gur) ** 2);      // 0: titreme • 1: gerçek hareket
       this.x[j] = xp + (A.al0 + (A.al - A.al0) * h) * r; this.v[j] += iv * dt + (A.be0 + (A.be - A.be0) * h) * r / dt; this.i[j] = iv + A.ga * h * 2 * r / (dt * dt);
     }
