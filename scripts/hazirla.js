@@ -135,6 +135,9 @@ public class MainActivity extends BridgeActivity {
   }
   // Küçültme: R8 kod + kaynak küçültme (yayın sürümünde)
   g = g.replace(/(release\s*\{[^}]*?)minifyEnabled false/, "$1minifyEnabled true\n            shrinkResources true");
+  // Play Console: yerel kod hata ayıklama sembolleri AAB'ye eklenir (eksik sembol uyarısı çıkmaz)
+  if (!g.includes('debugSymbolLevel'))
+    g = g.replace(/defaultConfig\s*\{/, "$&\n        ndk { debugSymbolLevel 'FULL' }");
   fs.writeFileSync(gradle, g);
   const pro = path.join(app, "proguard-rules.pro");
   let pr = fs.existsSync(pro) ? fs.readFileSync(pro, "utf8") : "";
